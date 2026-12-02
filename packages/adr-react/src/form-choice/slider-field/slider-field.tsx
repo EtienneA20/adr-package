@@ -1,0 +1,89 @@
+import { Box, Slider } from "@mui/material";
+import type { ReactElement } from "react";
+import type { FieldPath, FieldValues } from "react-hook-form";
+
+import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { FieldControl } from "../../form-shared";
+
+/**
+ * Props de {@link SliderField}.
+ *
+ * @typeParam TValues - Valeurs du formulaire.
+ * @typeParam TName - Chemin du champ.
+ * @example
+ * ```tsx
+ * const props: ISliderFieldProps<IFilters> = { name: "maxPages", label: "Pages au plus", min: 0, max: 1000 };
+ * ```
+ * @since 0.3.0
+ */
+export interface ISliderFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  /** Valeur minimale. Par défaut 0. */
+  min?: number | undefined;
+  /** Valeur maximale. Par défaut 100. */
+  max?: number | undefined;
+  /** Pas entre deux valeurs. Par défaut 1. */
+  step?: number | undefined;
+  /** Graduations : `true` pour une par pas, ou une liste de valeurs avec un libellé facultatif. */
+  marks?: boolean | readonly { value: number; label?: string }[] | undefined;
+  /**
+   * Texte d'une valeur, affiché dans la bulle et lu par les lecteurs d'écran (« 300 pages »).
+   * Par défaut : le nombre.
+   */
+  formatValue?: ((value: number) => string) | undefined;
+}
+
+/**
+ * Curseur d'une valeur numérique entre deux bornes, avec la valeur affichée dans une bulle et
+ * annoncée en texte (`aria-valuetext`), relié à react-hook-form.
+ *
+ * À utiliser quand une valeur approximative suffit et que les bornes sont connues (note,
+ * volume, seuil). Pour une valeur précise : `NumberField` ; pour un intervalle :
+ * `RangeSliderField`.
+ *
+ * @typeParam TValues - Valeurs du formulaire.
+ * @typeParam TName - Chemin du champ.
+ * @param props - Voir {@link ISliderFieldProps}.
+ * @returns Le champ.
+ * @example
+ * ```tsx
+ * <SliderField name="maxPages" label="Pages au plus" max={1000} step={50} formatValue={(v) => `${v} pages`} />
+ * ```
+ * @since 0.3.0
+ */
+export function SliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: ISliderFieldProps<TValues, TName>,
+): ReactElement {
+  const state = useFormField(props);
+  const { field } = state;
+  // Référence isolée : la règle react-hooks/refs traiterait sinon tout `field` comme une ref.
+  const { ref: fieldRef } = field;
+  const min = props.min ?? 0;
+  const format = props.formatValue ?? String;
+  return (
+    <FieldControl base={props} state={state} variant="label">
+      <Box sx={{ px: 1 }}>
+        <Slider
+          name={field.name}
+          value={typeof field.value === "number" ? field.value : min}
+          min={min}
+          max={props.max ?? 100}
+          step={props.step ?? 1}
+          marks={props.marks}
+          valueLabelDisplay="auto"
+          valueLabelFormat={format}
+          getAriaValueText={format}
+          aria-labelledby={`${state.inputId}-label`}
+          disabled={field.disabled}
+          onChange={(_, value) => {
+            if (props.readOnly !== true) field.onChange(value);
+          }}
+          onBlur={field.onBlur}
+          ref={fieldRef}
+        />
+      </Box>
+    </FieldControl>
+  );
+}

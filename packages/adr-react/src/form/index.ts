@@ -6,4 +6,6 @@
  */
 
 export * from "../form-core";
+export * from "../form-choice";
+export * from "../form-file";
 export * from "../form-text";

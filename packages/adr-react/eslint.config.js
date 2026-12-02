@@ -33,7 +33,9 @@ export default defineAdrConfig({
     { name: "react-hook-form", allowedIn: FORM },
     { name: "@mui/x-date-pickers", allowedIn: "src/form-date/**" },
     { name: "@mui/x-date-pickers/AdapterDayjs", allowedIn: "src/form-date/**" },
+    { name: "@mui/x-date-pickers/locales", allowedIn: "src/form-date/**" },
     { name: "dayjs", allowedIn: "src/form-date/**" },
+    { name: "dayjs/locale/fr.js", allowedIn: "src/form-date/**" },
     { name: "@etiennea20/adr-misc", allowedIn: [...MUI, "src/fetch/**"] },
     {
       name: "@etiennea20/adr-misc/contract",
