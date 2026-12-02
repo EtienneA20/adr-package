@@ -4,33 +4,51 @@ Complète le `CLAUDE.md` racine (à lire d'abord), puis lire `SKILLS.md` de ce p
 
 ## Rôle
 
-Composants React, hooks et utilitaires front, classés par catégorie. Démo live de chaque
-composant dans `apps/docs` (section adr-react).
+Composants React, hooks et utilitaires front, classés par catégorie, construits sur **MUI**
+(≥ 9) et le skill `adr-ui-design`. Démo live de chaque composant dans `apps/docs` (section
+adr-react).
 
 ## Build et points d'entrée
 
 - tsup : ESM (`.js`) + CJS (`.cjs`) + types (`.d.ts` / `.d.cts`), bannière `"use client"` sur
-  chaque fichier, `sideEffects: false`. Les peerDependencies sont `external`.
+  chaque fichier, `sideEffects: false`. Les peerDependencies (et leurs sous-modules) sont
+  `external`.
 - Points d'entrée (`exports` de package.json, `entry` de tsup.config.ts) :
 
-| Spécificateur                   | Source                 | Catégories                               |
-| ------------------------------- | ---------------------- | ---------------------------------------- |
-| `@etiennea20/adr-react`         | `src/index.ts`         | content-display, form, ui, crud, filters |
-| `@etiennea20/adr-react/fetch`   | `src/fetch/index.ts`   | fetch (axios, @tanstack/react-query)     |
-| `@etiennea20/adr-react/routing` | `src/routing/index.ts` | routing (react-router)                   |
+| Spécificateur                     | Source                   | Catégories                                   |
+| --------------------------------- | ------------------------ | -------------------------------------------- |
+| `@etiennea20/adr-react`           | `src/index.ts`           | ui, crud, filters (aucune peerDependency)    |
+| `@etiennea20/adr-react/mui`       | `src/mui/index.ts`       | theme, content-display                       |
+| `@etiennea20/adr-react/form`      | `src/form/index.ts`      | form-core, form-text, form-choice, form-file |
+| `@etiennea20/adr-react/form-date` | `src/form-date/index.ts` | form-date (@mui/x-date-pickers, dayjs)       |
+| `@etiennea20/adr-react/fetch`     | `src/fetch/index.ts`     | fetch (axios, @tanstack/react-query)         |
+| `@etiennea20/adr-react/routing`   | `src/routing/index.ts`   | routing (@tanstack/react-router)             |
 
+- `src/mui/` et `src/form/` ne contiennent que l'`index.ts` du sous-chemin, qui réexporte ses
+  catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
+  et sous-chemin.
+- Catégories **privées** (jamais réexportées par un point d'entrée, éléments `@internal`) :
+  `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`) et
+  `src/form-shared/` (logique commune aux champs de plusieurs catégories de formulaire).
 - **Règle des sous-chemins** : une catégorie qui importe une peerDependency **optionnelle** a son
   propre sous-chemin et n'est **jamais** réexportée par `src/index.ts`. Sinon, un projet qui
   n'a pas installé cette dépendance casserait dès l'import du point d'entrée principal. ESLint
   l'impose (`optionalPeers` dans `eslint.config.js`).
 - Ajouter un sous-chemin = modifier **ensemble** `exports` (package.json), `entry`
-  (tsup.config.ts), `optionalPeers` (eslint.config.js), ce fichier et `SKILLS.md`. Demander
-  avant d'en créer un.
+  (tsup.config.ts), `optionalPeers` (eslint.config.js), ce fichier, `SKILLS.md` et la portée
+  des démos (`apps/docs/src/theme/ReactLiveScope`). Demander avant d'en créer un.
 
 ## Dépendances
 
-- peerDependencies : `react` et `react-dom` (≥ 18) ; optionnelles : `axios` (≥ 1),
-  `@tanstack/react-query` (≥ 5), `react-router` (≥ 7, testé en 8).
+- peerDependencies : `react` et `react-dom` (≥ 18) ; optionnelles : `@mui/material` (^9),
+  `@emotion/react` et `@emotion/styled` (^11), `react-hook-form` (^7.55), `@mui/x-date-pickers`
+  (^9), `dayjs` (^1.11), `@etiennea20/adr-misc` (≥ 0.5, < 1) et `zod` (^4, pour
+  `@etiennea20/adr-misc/contract`), `axios` (≥ 1), `@tanstack/react-query` (≥ 5),
+  `@tanstack/react-router` (^1.120). Toutes sont aussi en devDependencies pour les tests.
+- Import d'un sous-module d'une peerDependency (`@mui/material/styles`) : l'ajouter à
+  `optionalPeers` (ESLint compare le spécificateur exact). Préférer le barrel `@mui/material`.
+- Pas de `@mui/icons-material` (19 Mo) ni de `@hookform/resolvers` : icônes dans `src/icons/`,
+  résolveur Standard Schema maison.
 - Ne pas ajouter de dépendance directe (`dependencies`) : tout ce qui touche React passe en
   peerDependency. Demander avant tout ajout.
 
@@ -38,13 +56,18 @@ composant dans `apps/docs` (section adr-react).
 
 | Dossier                | Contenu                                                              |
 | ---------------------- | -------------------------------------------------------------------- |
+| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`)              |
 | `src/content-display/` | Affichage de contenu (listes, tableaux, cartes, états vides…)        |
-| `src/form/`            | Champs, hooks et helpers de formulaire                               |
+| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections             |
+| `src/form-text/`       | Champs de saisie de texte et de nombres                              |
+| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)             |
+| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                |
+| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                 |
 | `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)          |
 | `src/crud/`            | Utilitaires de modèle CRUD (types, hooks de liste/détail sans fetch) |
 | `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks        |
 | `src/fetch/`           | Surcharge de fetch : hooks, Axios, TanStack Query (sous-chemin)      |
-| `src/routing/`         | Utilitaires de routing basés sur react-router (sous-chemin)          |
+| `src/routing/`         | Utilitaires de routing basés sur TanStack Router (sous-chemin)       |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
 de `crud` ou `filters` a besoin d'une peerDependency optionnelle, il va dans la catégorie du
@@ -58,7 +81,12 @@ une quinzaine d'éléments, proposer de la diviser.
 - Hooks : `useXxx`, règles des hooks respectées (ESLint `react-hooks`).
 - Accessibilité d'abord : éléments HTML natifs et rôles ARIA corrects (ESLint `jsx-a11y` en
   mode strict). Le nom accessible de chaque contrôle doit être testé.
-- Pas de dépendance CSS imposée : styles inline minimaux ou `className` passé par le consommateur.
+- Composants des sous-chemins MUI : style uniquement par le thème (`createAdrTheme`) et `sx`,
+  aucune couleur en dur (palette du thème : `primary`, `divider`, `text.secondary`…). Le point
+  d'entrée principal (`ui`) reste sans dépendance CSS : styles inline minimaux ou `className`.
+- Mode clair / sombre : jamais lu en JavaScript (`theme.palette.mode` vaut toujours `light`) ;
+  utiliser les variables du thème (`theme.vars`) ou `theme.applyStyles("dark", …)`.
+- Messages affichés à l'utilisateur en français, libellés surchargeables par une prop.
 - Pas d'accès à `window` / `document` au chargement du module (compatibilité SSR) : uniquement
   dans des effets ou des gestionnaires d'évènements.
 
@@ -68,24 +96,32 @@ une quinzaine d'éléments, proposer de la diviser.
   et démonte les rendus après chaque test).
 - Interactions avec `userEvent.setup()` puis `await user.click(...)`, jamais `fireEvent`.
 - Requêtes par rôle et nom accessible (`getByRole("button", { name: "…" })`) en priorité.
-- Hooks : `renderHook` de `@testing-library/react`. Réseau : mocker axios / `fetch` avec `vi`.
+- Hooks : `renderHook` de `@testing-library/react`. Réseau : mocker axios / `fetch` avec `vi`
+  (pour Axios, un `adapter` de test suffit).
 
 ## Pièges connus
 
 - La bannière `"use client"` est ajoutée par tsup : ne pas l'écrire dans les sources.
 - `clip` est déprécié dans les types CSS : utiliser `clipPath`.
 - `react.configs.flat` de eslint-plugin-react et jsx-a11y imposent ESLint 9 (pas 10).
+- `AdrThemeProvider` passe `colorSchemeNode={null}` à MUI : sans cela, MUI réécrit lui-même
+  l'attribut de mode de `<html>` et entre en conflit avec la bascule de l'application.
+- jsdom : un `ArrayBuffer` créé par `TextEncoder` vient d'un autre contexte que la globale
+  (`instanceof ArrayBuffer` est faux) ; tester l'étiquette `[object ArrayBuffer]`.
+- `userEvent.setup()` installe un faux presse-papiers (`navigator.clipboard`) : le lire avec
+  `readText()` dans les tests.
 
 ## Skill de conventions d'UI
 
 `skills-src/adr-ui-design.md` est la source du skill `adr-ui-design` (commande
 `adr-ui-design-skills`) : tokens, thème par section, mode clair / sombre, règles des composants.
-Il guide les applications qui utilisent le package (et `apps/docs`) ; les composants, eux,
-restent sans feuille de style imposée (voir « Pas de dépendance CSS imposée »). Après
-modification :
-`pnpm run install:skills`, puis commiter `.claude/skills/adr-ui-design/`.
+Il guide les applications qui utilisent le package (et `apps/docs`). `src/theme/` en est la
+traduction pour MUI : les tokens de `src/theme/adr-tokens/` sont recopiés du skill et se
+modifient avec lui. Après modification : `pnpm run install:skills`, puis commiter
+`.claude/skills/adr-ui-design/`.
 
 ## Élément de référence
 
 `src/ui/visually-hidden/` : modèle à suivre (props documentées, TSDoc complet, tests de rendu,
-d'interaction et d'accessibilité, entrées SKILLS.md du composant et de ses props).
+d'interaction et d'accessibilité, entrées SKILLS.md du composant et de ses props). Pour un
+composant MUI : `src/content-display/api-error-alert/`.

@@ -1,8 +1,12 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
+  // Un point d'entrée par sous-chemin `exports` (voir CLAUDE.md, « Build et points d'entrée »).
   entry: {
     index: "src/index.ts",
+    "mui/index": "src/mui/index.ts",
+    "form/index": "src/form/index.ts",
+    "form-date/index": "src/form-date/index.ts",
     "fetch/index": "src/fetch/index.ts",
     "routing/index": "src/routing/index.ts",
   },
@@ -11,6 +15,20 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  external: ["react", "react-dom", "axios", "@tanstack/react-query", "react-router"],
+  // Les peerDependencies (et leurs sous-chemins : `@mui/material/styles`…) ne sont jamais
+  // embarquées.
+  external: [
+    "react",
+    "react-dom",
+    /^@emotion\//,
+    /^@mui\//,
+    /^@etiennea20\/adr-misc/,
+    "react-hook-form",
+    /^dayjs/,
+    "zod",
+    "axios",
+    "@tanstack/react-query",
+    "@tanstack/react-router",
+  ],
   banner: { js: '"use client";' },
 });

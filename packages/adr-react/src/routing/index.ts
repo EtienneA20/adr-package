@@ -1,2 +1,2 @@
-// Sous-chemin `@etiennea20/adr-react/routing` (react-router) : aucun élément public pour l'instant.
+// Sous-chemin `@etiennea20/adr-react/routing` (@tanstack/react-router) : aucun élément public pour l'instant.
 export {};
