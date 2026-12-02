@@ -15,6 +15,8 @@ const FORM = [
 const MUI = [
   "src/theme/**",
   "src/content-display/**",
+  "src/value-display/**",
+  "src/data-table/**",
   "src/icons/**",
   "src/mui-shared/**",
   ...FORM,
