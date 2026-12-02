@@ -1,0 +1,33 @@
+---
+title: CurrencyText
+sidebar_position: 5
+---
+
+# CurrencyText
+
+Montant au format français (« 1 234,50 € »).
+
+```tsx
+import { CurrencyText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Typography>
+  Caution : <CurrencyText value={15} /> — Amende : <CurrencyText value={2.5} />
+</Typography>
+```
+
+## Props
+
+| Prop             | Type             | Défaut | Description                                      |
+| ---------------- | ---------------- | ------ | ------------------------------------------------ |
+| `value`          | `number \| null` |        | Montant en unités.                               |
+| `currency`       | `string`         | `EUR`  | Code ISO 4217.                                   |
+| `fractionDigits` | `number`         |        | Décimales.                                       |
+| `fallback`       | `ReactNode`      | « — »  | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour saisir un montant : `CurrencyField`.

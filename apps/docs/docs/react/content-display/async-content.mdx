@@ -1,0 +1,72 @@
+---
+title: AsyncContent
+sidebar_position: 1
+---
+
+# AsyncContent
+
+Enchaîne les états d'un contenu chargé : squelette pendant le premier chargement, alerte d'erreur (format d'erreur d'API, référence copiable, nouvel essai), état vide, puis contenu. L'erreur l'emporte sur le chargement.
+
+```tsx
+import { AsyncContent } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [state, setState] = useState("loading");
+  const error = new ApiRequestError({
+    type: "about:blank",
+    title: "Service indisponible",
+    status: 503,
+    code: "INTERNAL_ERROR",
+    requestId: "req-71",
+  });
+  return (
+    <Stack spacing={2}>
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={state}
+        onChange={(_, next) => next && setState(next)}
+      >
+        <ToggleButton value="loading">Chargement</ToggleButton>
+        <ToggleButton value="error">Erreur</ToggleButton>
+        <ToggleButton value="empty">Vide</ToggleButton>
+        <ToggleButton value="ready">Contenu</ToggleButton>
+      </ToggleButtonGroup>
+      <AsyncContent
+        loading={state === "loading"}
+        error={state === "error" ? error : null}
+        empty={state === "empty"}
+        emptyTitle="Aucun livre"
+        emptyDescription="Le catalogue est vide pour l'instant."
+        errorTitle="Impossible de charger les livres"
+        onRetry={() => setState("ready")}
+      >
+        <Typography>Germinal, Dune, Les Misérables</Typography>
+      </AsyncContent>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop               | Type                                     | Description                               |
+| ------------------ | ---------------------------------------- | ----------------------------------------- |
+| `loading`          | `boolean`                                | Premier chargement (`isPending`).         |
+| `error`            | `unknown`                                | Erreur du chargement, `null` sans erreur. |
+| `empty`            | `boolean`                                | Contenu chargé vide.                      |
+| `emptyTitle`       | `ReactNode`                              | Titre de l'état vide (« Aucun élément »). |
+| `emptyDescription` | `ReactNode`                              | Explication de l'état vide.               |
+| `emptyAction`      | `ReactNode`                              | Action de l'état vide.                    |
+| `errorTitle`       | `string`                                 | Titre de l'alerte d'erreur.               |
+| `onRetry`          | `() => void`                             | Nouvel essai (`refetch`).                 |
+| `loadingVariant`   | `"list" \| "table" \| "cards" \| "text"` | Forme du squelette.                       |
+| `children`         | `ReactNode`                              | Contenu chargé.                           |
+
+## Quand ne pas l'utiliser
+
+Pour un tableau : `DataTable` gère déjà ces états. Pour un rechargement (contenu déjà affiché), ne pas remplacer le contenu par un squelette.

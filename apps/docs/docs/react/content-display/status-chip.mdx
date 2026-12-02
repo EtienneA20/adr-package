@@ -1,0 +1,44 @@
+---
+title: StatusChip
+sidebar_position: 5
+---
+
+# StatusChip
+
+Pastille d'état : libellé lisible et couleur cohérente à partir d'une seule table `statuses`, typée par les valeurs possibles. La couleur complète le libellé, elle ne le remplace jamais.
+
+```tsx
+import { StatusChip } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const LOAN_STATUSES = {
+    active: { label: "En cours", color: "primary" },
+    late: { label: "En retard", color: "error" },
+    returned: { label: "Rendu", color: "success" },
+  };
+  return (
+    <Stack direction="row" spacing={1}>
+      <StatusChip status="active" statuses={LOAN_STATUSES} />
+      <StatusChip status="late" statuses={LOAN_STATUSES} variant="filled" />
+      <StatusChip status="returned" statuses={LOAN_STATUSES} />
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop       | Type                             | Défaut     | Description                        |
+| ---------- | -------------------------------- | ---------- | ---------------------------------- |
+| `status`   | valeur de l'état                 |            | État à afficher (« — » sans état). |
+| `statuses` | `Record<état, { label, color }>` |            | Libellé et couleur de chaque état. |
+| `variant`  | `"outlined" \| "filled"`         | `outlined` | Plein pour un état à traiter.      |
+| `size`     | `"small" \| "medium"`            | `small`    | Taille.                            |
+
+## Quand ne pas l'utiliser
+
+Pour un oui / non sans enjeu : `BooleanText`.

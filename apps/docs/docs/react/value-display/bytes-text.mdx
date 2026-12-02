@@ -1,0 +1,32 @@
+---
+title: BytesText
+sidebar_position: 7
+---
+
+# BytesText
+
+Taille de fichier en unités françaises (« 1,5 Mo »).
+
+```tsx
+import { BytesText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Typography>
+  Export : <BytesText value={1536000} decimals={1} />
+</Typography>
+```
+
+## Props
+
+| Prop       | Type             | Défaut | Description                                      |
+| ---------- | ---------------- | ------ | ------------------------------------------------ |
+| `value`    | `number \| null` |        | Taille en octets.                                |
+| `decimals` | `number`         |        | Décimales.                                       |
+| `fallback` | `ReactNode`      | « — »  | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour un nombre qui n'est pas une taille : `NumberText`.

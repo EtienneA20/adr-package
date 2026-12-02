@@ -1,0 +1,34 @@
+---
+title: TruncatedText
+sidebar_position: 6
+---
+
+# TruncatedText
+
+Texte coupé par des points de suspension après un nombre de lignes ; le texte complet reste lisible en info-bulle (survol et focus clavier) et pour les lecteurs d'écran.
+
+```tsx
+import { TruncatedText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Box sx={{ maxWidth: 280 }}>
+  <TruncatedText
+    lines={2}
+    text="Germinal décrit la grève des mineurs du Nord à la fin du XIXe siècle et la naissance de la conscience ouvrière."
+  />
+</Box>
+```
+
+## Props
+
+| Prop    | Type     | Défaut | Description                        |
+| ------- | -------- | ------ | ---------------------------------- |
+| `text`  | `string` |        | Texte complet.                     |
+| `lines` | `number` | `1`    | Lignes affichées avant la coupure. |
+
+## Quand ne pas l'utiliser
+
+Pour une information indispensable qu'il faut lire en entier.

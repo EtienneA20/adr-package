@@ -1,0 +1,272 @@
+---
+title: DataTable
+sidebar_position: 1
+---
+
+# DataTable
+
+Tableau de données relié au **contrat de liste** d'`@etiennea20/adr-misc/contract`, construit sur
+la `Table` de MUI : tri simple ou multiple (Maj + clic), pagination à partir d'une `IPage` (total
+facultatif), recherche globale `q`, panneau de filtres généré depuis les champs du contrat,
+colonnes masquables, densité, sélection, ligne cliquable, actions, export CSV, en-tête fixe,
+première colonne fixée, et mise en évidence au survol de la ligne, de la colonne ou des deux.
+
+```tsx
+import { DataTable, type IDataTableColumn } from "@etiennea20/adr-react/mui";
+```
+
+Deux modes :
+
+- **serveur** : `page` (réponse de l'API), `query` et `onQueryChange` (par exemple les
+  paramètres d'URL de TanStack Router, voir [Listes et TanStack Router](../routing/list-search-options.mdx)) ;
+- **local** : `rows` (tri, recherche, filtre et pagination en mémoire, avec la même
+  sémantique de filtre que `matchesCriteria` d'adr-nest).
+
+## Démo : catalogue
+
+Le contrat de la démo déclare les champs triables, filtrables et cherchables : le panneau
+« Filtres » propose les opérateurs permis par type. Cliquez sur un titre de colonne (Maj + clic
+pour un second critère), cherchez « mis », filtrez « pages est supérieur à 500 ».
+
+```jsx live
+function Demo() {
+  const bookListQuery = defineListQuery({
+    fields: {
+      title: { type: "string", sort: true, search: true, filter: true },
+      authorName: { type: "string", sort: true, search: true, filter: ["eq", "contains"] },
+      pages: { type: "number", sort: true, filter: true },
+      publishedAt: { type: "date", sort: true, filter: true },
+      status: { type: "enum", values: ["available", "loaned"], filter: ["eq", "in"] },
+    },
+    defaults: { pageSize: 5 },
+  });
+  const STATUSES = {
+    available: { label: "Disponible", color: "success" },
+    loaned: { label: "Emprunté", color: "warning" },
+  };
+  const books = [
+    {
+      id: "b1",
+      title: "Les Misérables",
+      authorName: "Victor Hugo",
+      pages: 1900,
+      publishedAt: "1862-04-03",
+      status: "available",
+    },
+    {
+      id: "b2",
+      title: "Dune",
+      authorName: "Frank Herbert",
+      pages: 412,
+      publishedAt: "1965-08-01",
+      status: "loaned",
+    },
+    {
+      id: "b3",
+      title: "Germinal",
+      authorName: "Émile Zola",
+      pages: 591,
+      publishedAt: "1885-03-02",
+      status: "available",
+    },
+    {
+      id: "b4",
+      title: "Madame Bovary",
+      authorName: "Gustave Flaubert",
+      pages: 478,
+      publishedAt: "1857-04-15",
+      status: "loaned",
+    },
+    {
+      id: "b5",
+      title: "Le Rouge et le Noir",
+      authorName: "Stendhal",
+      pages: 576,
+      publishedAt: "1830-11-13",
+      status: "available",
+    },
+    {
+      id: "b6",
+      title: "Notre-Dame de Paris",
+      authorName: "Victor Hugo",
+      pages: 940,
+      publishedAt: "1831-03-16",
+      status: "available",
+    },
+    {
+      id: "b7",
+      title: "Le Père Goriot",
+      authorName: "Honoré de Balzac",
+      pages: 352,
+      publishedAt: "1835-03-01",
+      status: "loaned",
+    },
+  ];
+  const columns = [
+    { field: "title", header: "Titre", sticky: true, hideable: false },
+    { field: "authorName", header: "Auteur" },
+    {
+      field: "pages",
+      header: "Pages",
+      align: "right",
+      render: (book) => <NumberText value={book.pages} />,
+    },
+    {
+      field: "publishedAt",
+      header: "Parution",
+      render: (book) => <DateText value={book.publishedAt} />,
+    },
+    {
+      field: "status",
+      header: "Statut",
+      render: (book) => <StatusChip status={book.status} statuses={STATUSES} />,
+    },
+  ];
+  const [selected, setSelected] = useState([]);
+  return (
+    <Stack spacing={1}>
+      <DataTable
+        label="Catalogue"
+        columns={columns}
+        rows={books}
+        definition={bookListQuery}
+        defaultPageSize={5}
+        pageSizeOptions={[5, 10]}
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        rowActions={(book) => <Button size="small">Prêter</Button>}
+        toolbar={{ export: true }}
+        exportFileName="catalogue"
+      />
+      <Typography variant="body2">Sélection : {selected.join(", ") || "aucune"}</Typography>
+    </Stack>
+  );
+}
+```
+
+## Mise en évidence et apparence
+
+```jsx live
+function Demo() {
+  const [highlight, setHighlight] = useState("both");
+  const [striped, setStriped] = useState(false);
+  const rows = Array.from({ length: 6 }, (_, index) => ({
+    id: index + 1,
+    shelf: `Rayon ${index + 1}`,
+    books: 120 + index * 17,
+    loans: 30 + index * 5,
+    rate: (30 + index * 5) / (120 + index * 17),
+  }));
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={highlight}
+          onChange={(_, next) => next && setHighlight(next)}
+          aria-label="Mise en évidence"
+        >
+          <ToggleButton value="row">Ligne</ToggleButton>
+          <ToggleButton value="column">Colonne</ToggleButton>
+          <ToggleButton value="both">Les deux</ToggleButton>
+          <ToggleButton value="none">Aucune</ToggleButton>
+        </ToggleButtonGroup>
+        <FormControlLabel
+          control={
+            <Switch checked={striped} onChange={(event) => setStriped(event.target.checked)} />
+          }
+          label="Rayures"
+        />
+      </Stack>
+      <DataTable
+        label="Statistiques par rayon"
+        columns={[
+          { field: "shelf", header: "Rayon" },
+          { field: "books", header: "Livres", align: "right" },
+          { field: "loans", header: "Prêts", align: "right" },
+          {
+            field: "rate",
+            header: "Taux de prêt",
+            align: "right",
+            render: (row) => <PercentText value={row.rate} maximumFractionDigits={1} />,
+          },
+        ]}
+        rows={rows}
+        highlight={highlight}
+        striped={striped}
+        defaultDensity="compact"
+        maxHeight={240}
+        toolbar={{ search: false }}
+      />
+    </Stack>
+  );
+}
+```
+
+## Mode serveur
+
+```tsx
+import { listSearchOptions } from "@etiennea20/adr-react/routing";
+
+export const Route = createFileRoute("/books")({
+  ...listSearchOptions(bookListQuery),
+  component: BooksPage,
+});
+
+function BooksPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { data, isFetching, error, refetch } = useQuery({
+    queryKey: ["books", search],
+    queryFn: () =>
+      api.get("/books", { params: toListQuerySearchParams(search) }).then((r) => r.data),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      page={data}
+      query={search}
+      onQueryChange={(next) => void navigate({ search: next })}
+      loading={isFetching}
+      error={error}
+      onRetry={() => void refetch()}
+      onRowClick={(book) => void navigate({ to: "/books/$id", params: { id: book.id } })}
+    />
+  );
+}
+```
+
+Toute modification du tri, de la taille de page, de la recherche ou du filtre revient à la
+page 1. Sans total (`withTotal: false`), la pagination affiche « 21–40 sur plus de 40 » et le
+bouton suivant suit `hasNextPage`.
+
+## Props principales
+
+| Prop                | Type                                       | Défaut     | Description                                                                                                    |
+| ------------------- | ------------------------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------- |
+| `label`             | `string`                                   |            | Nom accessible du tableau.                                                                                     |
+| `columns`           | `IDataTableColumn[]`                       |            | Colonnes (`field`, `header`, `render`, `value`, `align`, `width`, `sortable`, `hidden`, `hideable`, `sticky`). |
+| `rows`              | `TRow[]`                                   |            | Toutes les lignes (mode local).                                                                                |
+| `page`              | `IPage<TRow>`                              |            | Page du serveur (mode serveur).                                                                                |
+| `query`             | `IListQuery`                               |            | Requête contrôlée (mode serveur).                                                                              |
+| `onQueryChange`     | `(query) => void`                          |            | Nouvelle requête.                                                                                              |
+| `definition`        | contrat de liste                           |            | Colonnes triables, filtres, limites.                                                                           |
+| `loading` / `error` | `boolean` / `unknown`                      |            | États de chargement et d'erreur.                                                                               |
+| `selectedIds`       | `(string \| number)[]`                     |            | Active la sélection (avec `onSelectionChange`).                                                                |
+| `onRowClick`        | `(row) => void`                            |            | Ligne cliquable (souris et Entrée).                                                                            |
+| `rowActions`        | `(row) => ReactNode`                       |            | Colonne « Actions ».                                                                                           |
+| `toolbar`           | `boolean \| IDataTableToolbarOptions`      | affichée   | `search`, `filters`, `columns`, `density`, `export`.                                                           |
+| `highlight`         | `"row" \| "column" \| "both" \| "none"`    | `row`      | Mise en évidence au survol.                                                                                    |
+| `striped`           | `boolean`                                  | `false`    | Rayures (les conventions d'UI n'en mettent pas).                                                               |
+| `defaultDensity`    | `"compact" \| "standard" \| "comfortable"` | `standard` | Densité initiale.                                                                                              |
+| `maxHeight`         | `number \| string`                         |            | En-tête fixe et défilement du corps.                                                                           |
+
+## Quand ne pas l'utiliser
+
+- Moins d'une dizaine d'éléments à lire, pas à comparer : une liste ou des cartes (`CardGrid`).
+- Édition en ligne de cellules ou des dizaines de milliers de lignes sans pagination : ce tableau
+  ne virtualise pas les lignes ; paginer côté serveur.

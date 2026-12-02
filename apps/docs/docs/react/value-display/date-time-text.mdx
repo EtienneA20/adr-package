@@ -1,0 +1,32 @@
+---
+title: DateTimeText
+sidebar_position: 2
+---
+
+# DateTimeText
+
+Date et heure au format français (JJ/MM/AAAA HH:mm, heure locale) dans un élément `<time>`.
+
+```tsx
+import { DateTimeText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Typography>
+  Emprunté le <DateTimeText value="2026-03-10T14:30:00" />
+</Typography>
+```
+
+## Props
+
+| Prop       | Type                               | Défaut             | Description                                      |
+| ---------- | ---------------------------------- | ------------------ | ------------------------------------------------ |
+| `value`    | `string \| number \| Date \| null` |                    | Instant.                                         |
+| `format`   | `string`                           | `DD/MM/YYYY HH:mm` | Format dayjs.                                    |
+| `fallback` | `ReactNode`                        | « — »              | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour une date sans heure : `DateText`.

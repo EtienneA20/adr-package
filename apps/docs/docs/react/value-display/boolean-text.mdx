@@ -1,0 +1,33 @@
+---
+title: BooleanText
+sidebar_position: 8
+---
+
+# BooleanText
+
+Booléen en texte (« Oui » / « Non » ou des libellés métier), jamais par une couleur ou une icône seule.
+
+```tsx
+import { BooleanText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Typography>
+  Abonné à la lettre : <BooleanText value={true} trueLabel="Abonné" falseLabel="Non abonné" />
+</Typography>
+```
+
+## Props
+
+| Prop         | Type              | Défaut  | Description                                      |
+| ------------ | ----------------- | ------- | ------------------------------------------------ |
+| `value`      | `boolean \| null` |         | Valeur.                                          |
+| `trueLabel`  | `ReactNode`       | « Oui » | Texte pour `true`.                               |
+| `falseLabel` | `ReactNode`       | « Non » | Texte pour `false`.                              |
+| `fallback`   | `ReactNode`       | « — »   | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour un état coloré : `StatusChip`.
