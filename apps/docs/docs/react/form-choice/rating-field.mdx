@@ -1,0 +1,34 @@
+---
+title: RatingField
+sidebar_position: 13
+---
+
+# RatingField
+
+Note par étoiles : chaque étoile est un bouton radio nommé (« 3 étoiles »), au clavier comme à la souris. La valeur est un nombre, `null` sans note.
+
+```tsx
+import { RatingField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ stars: null }}>
+  <RatingField name="stars" label="Votre avis sur ce livre" precision={0.5} />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop        | Type     | Défaut | Description                  |
+| ----------- | -------- | ------ | ---------------------------- |
+| `max`       | `number` | `5`    | Nombre d'étoiles.            |
+| `precision` | `number` | `1`    | `0.5` pour des demi-étoiles. |
+
+## Quand ne pas l'utiliser
+
+Pour une échelle sans notion de qualité (quantité, intensité) : `SliderField`.

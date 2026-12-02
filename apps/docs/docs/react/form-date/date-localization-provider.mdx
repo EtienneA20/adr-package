@@ -1,0 +1,41 @@
+---
+title: DateLocalizationProvider
+sidebar_position: 10
+---
+
+# DateLocalizationProvider
+
+Configure les composants de date de MUI X en français avec dayjs : format JJ/MM/AAAA, semaine
+commençant le lundi, 24 heures, textes et annonces des lecteurs d'écran en français.
+
+```tsx
+import { DateLocalizationProvider } from "@etiennea20/adr-react/form-date";
+```
+
+Les champs de date du package l'incluent déjà : ce fournisseur ne sert qu'à utiliser
+**directement** les composants de `@mui/x-date-pickers` (calendrier, horloge) avec les mêmes
+réglages.
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [date, setDate] = useState(null);
+  return (
+    <DateLocalizationProvider>
+      <DateCalendar value={date} onChange={setDate} />
+      <Typography>Date choisie : {date ? date.format("dddd D MMMM YYYY") : "aucune"}</Typography>
+    </DateLocalizationProvider>
+  );
+}
+```
+
+## Props
+
+| Prop       | Type        | Description                                       |
+| ---------- | ----------- | ------------------------------------------------- |
+| `children` | `ReactNode` | Composants qui utilisent les sélecteurs de MUI X. |
+
+## Quand ne pas l'utiliser
+
+Autour des champs du package (`DatePickerField`…) : ils l'incluent déjà.

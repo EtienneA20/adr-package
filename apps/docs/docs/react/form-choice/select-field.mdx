@@ -1,0 +1,51 @@
+---
+title: SelectField
+sidebar_position: 1
+---
+
+# SelectField
+
+Liste déroulante d'une valeur parmi des options connues : le type de la valeur (texte ou nombre) est conservé, `null` quand rien n'est choisi.
+
+```tsx
+import { SelectField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ days: 14, status: null }}>
+  <SelectField
+    name="days"
+    label="Durée du prêt"
+    options={[
+      { value: 14, label: "2 semaines" },
+      { value: 28, label: "4 semaines" },
+      { value: 56, label: "8 semaines (adhérents premium)", disabled: true },
+    ]}
+  />
+  <SelectField
+    name="status"
+    label="Statut"
+    emptyLabel="Tous"
+    options={[
+      { value: "available", label: "Disponible" },
+      { value: "loaned", label: "Emprunté" },
+    ]}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop         | Type             | Description                                 |
+| ------------ | ---------------- | ------------------------------------------- |
+| `options`    | `IFieldOption[]` | Options (`value`, `label`, `disabled`).     |
+| `emptyLabel` | `string`         | Première option vide qui enregistre `null`. |
+
+## Quand ne pas l'utiliser
+
+Moins de 5 options : `RadioGroupField` (toutes visibles). Plus d'une quinzaine, ou besoin de chercher : `AutocompleteField`.

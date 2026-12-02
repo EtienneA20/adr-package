@@ -1,0 +1,44 @@
+---
+title: RangeSliderField
+sidebar_position: 12
+---
+
+# RangeSliderField
+
+Curseur à deux poignées dont la valeur est un intervalle `[minimum, maximum]` ; les poignées ne se croisent pas et chacune a son nom accessible.
+
+```tsx
+import { RangeSliderField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ years: [1850, 1950] }}>
+  <RangeSliderField
+    name="years"
+    label="Années de parution"
+    min={1800}
+    max={2026}
+    minDistance={10}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type                | Défaut                   | Description                       |
+| ------------- | ------------------- | ------------------------ | --------------------------------- |
+| `min`         | `number`            | `0`                      | Borne minimale.                   |
+| `max`         | `number`            | `100`                    | Borne maximale.                   |
+| `step`        | `number`            | `1`                      | Pas.                              |
+| `minDistance` | `number`            | `0`                      | Écart minimal entre les poignées. |
+| `formatValue` | `(value) => string` |                          | Texte d'une valeur.               |
+| `thumbLabels` | `[string, string]`  | « Minimum », « Maximum » | Noms des poignées.                |
+
+## Quand ne pas l'utiliser
+
+Pour des bornes précises à saisir : deux `NumberField`.

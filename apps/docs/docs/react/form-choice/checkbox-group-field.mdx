@@ -1,0 +1,42 @@
+---
+title: CheckboxGroupField
+sidebar_position: 8
+---
+
+# CheckboxGroupField
+
+Groupe de cases à cocher (`fieldset` nommé par le libellé), précision facultative sous chaque option. La valeur est le tableau des options cochées.
+
+```tsx
+import { CheckboxGroupField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ channels: ["email"] }}>
+  <CheckboxGroupField
+    name="channels"
+    label="Prévenir par"
+    options={[
+      { value: "email", label: "E-mail" },
+      { value: "sms", label: "SMS", description: "Numéro de portable requis" },
+      { value: "mail", label: "Courrier", disabled: true },
+    ]}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop      | Type             | Description                |
+| --------- | ---------------- | -------------------------- |
+| `options` | `IFieldOption[]` | Options, une case chacune. |
+| `row`     | `boolean`        | Cases sur une ligne.       |
+
+## Quand ne pas l'utiliser
+
+Plus de 7 options environ : `MultiSelectField`.

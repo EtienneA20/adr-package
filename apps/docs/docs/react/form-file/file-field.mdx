@@ -1,0 +1,43 @@
+---
+title: FileField
+sidebar_position: 1
+---
+
+# FileField
+
+Champ de fichier : bouton qui ouvre le sélecteur du système, liste des fichiers choisis (nom, taille, bouton pour retirer), refus immédiat d'un fichier d'un type non accepté ou trop lourd. La valeur est `File | null`, ou `File[]` en multiple.
+
+```tsx
+import { FileField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ proof: null, attachments: [] }}>
+  <FileField
+    name="proof"
+    label="Justificatif de domicile"
+    accept=".pdf,image/*"
+    maxSize={5 * 1024 * 1024}
+  />
+  <FileField name="attachments" label="Pièces jointes" multiple maxFiles={3} />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type      | Description                              |
+| ------------- | --------- | ---------------------------------------- |
+| `accept`      | `string`  | Types acceptés (`.pdf,image/*`).         |
+| `maxSize`     | `number`  | Taille maximale d'un fichier, en octets. |
+| `multiple`    | `boolean` | Plusieurs fichiers (valeur `File[]`).    |
+| `maxFiles`    | `number`  | Nombre maximal de fichiers.              |
+| `buttonLabel` | `string`  | Libellé du bouton.                       |
+
+## Quand ne pas l'utiliser
+
+Pour une zone de dépôt visible : `FileDropzoneField` ; pour une image : `ImageField`. Le contrôle de type au choix ne remplace pas celui du serveur.

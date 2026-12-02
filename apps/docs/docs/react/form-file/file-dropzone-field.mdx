@@ -1,0 +1,42 @@
+---
+title: FileDropzoneField
+sidebar_position: 2
+---
+
+# FileDropzoneField
+
+Zone de dépôt : glisser-déposer, ou clic / Entrée / Espace pour ouvrir le sélecteur ; contraintes rappelées dans la zone, refus immédiat des fichiers non acceptés, liste des fichiers retenus. La valeur est `File[]`.
+
+```tsx
+import { FileDropzoneField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ imports: [] }}>
+  <FileDropzoneField
+    name="imports"
+    label="Fichiers du catalogue"
+    accept=".csv,.xlsx"
+    maxSize={2_000_000}
+    maxFiles={3}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop       | Type     | Description                              |
+| ---------- | -------- | ---------------------------------------- |
+| `accept`   | `string` | Types acceptés.                          |
+| `maxSize`  | `number` | Taille maximale d'un fichier, en octets. |
+| `maxFiles` | `number` | Nombre maximal de fichiers.              |
+| `prompt`   | `string` | Texte de la zone.                        |
+
+## Quand ne pas l'utiliser
+
+Pour une pièce jointe dans un formulaire compact : `FileField`.

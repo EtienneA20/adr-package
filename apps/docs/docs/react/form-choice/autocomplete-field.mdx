@@ -1,0 +1,44 @@
+---
+title: AutocompleteField
+sidebar_position: 3
+---
+
+# AutocompleteField
+
+Choix avec recherche dans une liste connue d'options, filtrée au fil de la frappe. La valeur est celle de l'option choisie (`null` sans choix).
+
+```tsx
+import { AutocompleteField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ country: "FR" }}>
+  <AutocompleteField
+    name="country"
+    label="Pays de l'éditeur"
+    options={[
+      { value: "FR", label: "France" },
+      { value: "BE", label: "Belgique" },
+      { value: "CH", label: "Suisse" },
+      { value: "CA", label: "Canada" },
+      { value: "LU", label: "Luxembourg" },
+    ]}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop            | Type             | Défaut             | Description                     |
+| --------------- | ---------------- | ------------------ | ------------------------------- |
+| `options`       | `IFieldOption[]` |                    | Options proposées.              |
+| `noOptionsText` | `string`         | « Aucun résultat » | Texte quand rien ne correspond. |
+
+## Quand ne pas l'utiliser
+
+Options à chercher sur le serveur : `AsyncAutocompleteField`.

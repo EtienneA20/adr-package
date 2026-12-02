@@ -1,0 +1,41 @@
+---
+title: TimePickerField
+sidebar_position: 2
+---
+
+# TimePickerField
+
+Champ d'heure sur 24 heures dont la valeur est le texte `HH:mm`, `null` si vide.
+
+```tsx
+import { TimePickerField } from "@etiennea20/adr-react/form-date";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ opensAt: "09:00" }}>
+  <TimePickerField
+    name="opensAt"
+    label="Ouverture"
+    minTime="08:00"
+    maxTime="20:00"
+    minutesStep={15}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type     | Description                              |
+| ------------- | -------- | ---------------------------------------- |
+| `minTime`     | `string` | Heure minimale (`HH:mm`).                |
+| `maxTime`     | `string` | Heure maximale.                          |
+| `minutesStep` | `number` | Pas des minutes (`15` : quarts d'heure). |
+
+## Quand ne pas l'utiliser
+
+Pour une durée (1 h 30) : un `NumberField` en minutes, plus juste qu'une heure.
