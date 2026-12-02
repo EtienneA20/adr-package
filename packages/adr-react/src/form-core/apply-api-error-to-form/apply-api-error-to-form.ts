@@ -51,7 +51,8 @@ function describeIssue(issue: ApiErrorIssue): string {
  * À appeler dans le `catch` d'une soumission (le composant `Form` le fait automatiquement).
  * L'erreur globale reçoit le détail (ou le titre) de l'erreur et les problèmes sans champ
  * visible ; elle n'est posée que si l'erreur n'a aucun problème de champ ou s'il en reste
- * d'inaffichables. Toute autre erreur qu'une `ApiRequestError` est ignorée : la fonction
+ * d'inaffichables ; son identifiant de corrélation est dans `types.requestId` (affiché par
+ * `FormErrorSummary`). Toute autre erreur qu'une `ApiRequestError` est ignorée : la fonction
  * renvoie alors `false` pour que l'appelant la traite (ou la relance).
  *
  * @typeParam TValues - Valeurs du formulaire.
@@ -94,6 +95,7 @@ export function applyApiErrorToForm<TValues extends FieldValues>(
     setError(SERVER_ERROR_KEY, {
       type: error.code,
       message: [summary, ...otherIssues.map(describeIssue)].join("\n"),
+      ...(error.requestId === undefined ? {} : { types: { requestId: error.requestId } }),
     });
   }
   return true;

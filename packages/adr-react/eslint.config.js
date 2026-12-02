@@ -8,9 +8,17 @@ const FORM = [
   "src/form-choice/**",
   "src/form-file/**",
   "src/form-date/**",
+  // Utilitaires de test (jamais exportés) : rendent des champs dans un vrai formulaire.
+  "src/test-utils/**",
 ];
 // Catégories qui s'appuient sur MUI : thème et affichage (`/mui`), formulaires, icônes internes.
-const MUI = ["src/theme/**", "src/content-display/**", "src/icons/**", ...FORM];
+const MUI = [
+  "src/theme/**",
+  "src/content-display/**",
+  "src/icons/**",
+  "src/mui-shared/**",
+  ...FORM,
+];
 
 export default defineAdrConfig({
   tsconfigRootDir: import.meta.dirname,

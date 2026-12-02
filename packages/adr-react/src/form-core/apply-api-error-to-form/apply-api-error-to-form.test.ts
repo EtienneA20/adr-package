@@ -74,6 +74,16 @@ describe("applyApiErrorToForm", () => {
     });
   });
 
+  it("joint l'identifiant de corrélation à l'erreur globale", () => {
+    const setError = vi.fn();
+    applyApiErrorToForm(apiError({ status: 409, code: "CONFLICT", requestId: "req-9" }), setError);
+    expect(setError).toHaveBeenCalledWith(SERVER_ERROR_KEY, {
+      type: "CONFLICT",
+      message: "Requête invalide",
+      types: { requestId: "req-9" },
+    });
+  });
+
   it("ne donne pas le focus si shouldFocus vaut false", () => {
     const setError = vi.fn();
     applyApiErrorToForm(apiError({ errors: [{ path: "title", message: "x" }] }), setError, {

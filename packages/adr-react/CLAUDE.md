@@ -28,8 +28,10 @@ adr-react).
   catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
   et sous-chemin.
 - Catégories **privées** (jamais réexportées par un point d'entrée, éléments `@internal`) :
-  `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`) et
-  `src/form-shared/` (logique commune aux champs de plusieurs catégories de formulaire).
+  `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`), `src/mui-shared/`
+  (helpers MUI communs : `mergeSx`), `src/form-shared/` (logique commune aux champs de
+  plusieurs catégories : `textFieldPropsOf`, `useTextBuffer`, `textOf`) et `src/test-utils/`
+  (réservé aux tests : `renderInForm` rend des champs dans un vrai `Form`).
 - **Règle des sous-chemins** : une catégorie qui importe une peerDependency **optionnelle** a son
   propre sous-chemin et n'est **jamais** réexportée par `src/index.ts`. Sinon, un projet qui
   n'a pas installé cette dépendance casserait dès l'import du point d'entrée principal. ESLint
@@ -98,6 +100,19 @@ une quinzaine d'éléments, proposer de la diviser.
 - Requêtes par rôle et nom accessible (`getByRole("button", { name: "…" })`) en priorité.
 - Hooks : `renderHook` de `@testing-library/react`. Réseau : mocker axios / `fetch` avec `vi`
   (pour Axios, un `adapter` de test suffit).
+
+## Champs de formulaire : règles
+
+- Un champ = `useFormField(props)` + un composant MUI ; ses props étendent `IFieldBaseProps`
+  (chemin `name` typé, `control` facultatif dans un `Form`). Pour un `TextField` :
+  `textFieldPropsOf(props, state, overrides)` porte le comportement commun.
+- La validation vient du **schéma** (`standardSchemaResolver`) : un champ gère la saisie et la
+  présentation (clavier, mise en forme à la sortie du champ), jamais la règle d'acceptation.
+- Valeur différente du texte affiché (nombre, SIRET) : `useTextBuffer` (pas de saut du curseur).
+- Valeur d'un champ générique : la lire avec `textOf(field.value)` (son type est inconnu).
+- Règles ESLint à anticiper : complexité ≤ 10 (les `??`, `?.` et valeurs par défaut des
+  paramètres comptent), 60 lignes par fonction : extraire des sous-composants.
+- Fusionner le `sx` du consommateur avec `mergeSx(base, sx)`.
 
 ## Pièges connus
 
