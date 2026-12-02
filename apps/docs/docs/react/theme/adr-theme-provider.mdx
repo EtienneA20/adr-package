@@ -1,0 +1,98 @@
+---
+title: AdrThemeProvider et createAdrTheme
+---
+
+# AdrThemeProvider et createAdrTheme
+
+Thème MUI des [conventions d'UI](../conventions-ui.mdx) : neutres chauds, un accent (corail par
+défaut, une couleur par section), typographie système, aucune ombre ni ripple, cibles tactiles de
+44 px, focus visible et liens soulignés.
+
+```tsx
+import { AdrThemeProvider, createAdrTheme, EAdrAccent } from "@etiennea20/adr-react/mui";
+```
+
+À installer en plus : `@mui/material`, `@emotion/react`, `@emotion/styled`, et
+`@etiennea20/adr-misc` avec `zod` (utilisés par les composants d'affichage du même sous-chemin).
+
+## Mise en place
+
+```tsx
+<AdrThemeProvider accent={EAdrAccent.CORAL}>
+  <App />
+</AdrThemeProvider>
+```
+
+Le mode **ne dépend pas du fournisseur** : il suit l'attribut `data-theme` de `<html>`
+(`"light"` par défaut, `"dark"`), que l'application pose avant le premier rendu et modifie avec
+sa bascule à deux états. Le fournisseur ne lit ni le thème du système ni `localStorage`, et
+n'écrit jamais l'attribut : la page s'affiche directement dans le bon mode, y compris avec un
+rendu serveur (TanStack Start).
+
+## Démo
+
+Cette page utilise l'accent `react`. Basculez le mode du site (icône en haut à droite) : la démo
+suit sans nouveau rendu.
+
+```jsx live
+function Demo() {
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+        <Button variant="contained">Enregistrer</Button>
+        <Button variant="outlined" color="secondary">
+          Annuler
+        </Button>
+        <Button>Plus d'options</Button>
+      </Stack>
+      <TextField
+        label="Titre du livre"
+        defaultValue="Germinal"
+        helperText="200 caractères au plus"
+      />
+      <Stack direction="row" spacing={1}>
+        <Chip label="Disponible" color="success" />
+        <Chip label="Emprunté" color="primary" variant="outlined" />
+      </Stack>
+      <Alert severity="info" variant="outlined">
+        Les ombres et l'effet d'onde au clic sont désactivés.
+      </Alert>
+    </Stack>
+  );
+}
+```
+
+## Adapter le thème
+
+`createAdrTheme` crée le même thème avec des surcharges MUI (fusionnées après celles du thème
+adr), à passer au fournisseur :
+
+```tsx
+const theme = createAdrTheme({
+  accent: EAdrAccent.MISC,
+  overrides: {
+    typography: { fontSize: 15 },
+    components: { MuiTextField: { defaultProps: { size: "small" } } },
+  },
+});
+
+<AdrThemeProvider theme={theme}>
+  <App />
+</AdrThemeProvider>;
+```
+
+## Props de AdrThemeProvider
+
+| Prop          | Type         | Défaut  | Description                                                                |
+| ------------- | ------------ | ------- | -------------------------------------------------------------------------- |
+| `children`    | `ReactNode`  |         | Application ou zone à thémer.                                              |
+| `accent`      | `EAdrAccent` | `coral` | Palette d'accent (`coral`, `react`, `nest`, `misc`), ignorée avec `theme`. |
+| `theme`       | `Theme`      |         | Thème créé par `createAdrTheme`, prioritaire sur `accent`.                 |
+| `cssBaseline` | `boolean`    | `true`  | Ajoute le `CssBaseline` de MUI. `false` si le site a ses styles globaux.   |
+
+## Dans vos composants
+
+- Styles par `sx` et la palette du thème (`primary`, `divider`, `text.secondary`,
+  `action.hover`) : jamais de couleur en dur.
+- Ne pas tester `theme.palette.mode` (toujours `light` côté JavaScript) : pour un style propre
+  au mode sombre, utiliser `theme.applyStyles("dark", { … })`.

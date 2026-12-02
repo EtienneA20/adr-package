@@ -1,0 +1,57 @@
+---
+title: CopyableText
+---
+
+# CopyableText
+
+Affiche un texte suivi d'un bouton qui le copie dans le presse-papiers, avec une confirmation
+visible et annoncée aux lecteurs d'écran. À utiliser pour un identifiant à transmettre :
+référence d'erreur, numéro de dossier, clé d'API.
+
+```tsx
+import { CopyableText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [last, setLast] = useState("");
+  return (
+    <Stack spacing={1}>
+      <Typography>
+        Numéro de dossier :{" "}
+        <CopyableText text="DOS-2026-00412" label="Copier le numéro" onCopy={setLast} />
+      </Typography>
+      <Typography>
+        IBAN :{" "}
+        <CopyableText text="FR7630006000011234567890189" label="Copier l'IBAN">
+          FR76 3000 6000 0112 3456 7890 189
+        </CopyableText>
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        Dernière copie : {last || "aucune"}
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop          | Type                     | Défaut     | Description                                        |
+| ------------- | ------------------------ | ---------- | -------------------------------------------------- |
+| `text`        | `string`                 |            | Texte copié (et affiché si `children` est absent). |
+| `children`    | `ReactNode`              |            | Contenu affiché à la place de `text`.              |
+| `label`       | `string`                 | « Copier » | Nom accessible du bouton.                          |
+| `copiedLabel` | `string`                 | « Copié »  | Message après une copie réussie.                   |
+| `monospace`   | `boolean`                | `true`     | Police à chasse fixe.                              |
+| `onCopy`      | `(text: string) => void` |            | Appelé après une copie réussie.                    |
+
+Si le presse-papiers est indisponible (page non sécurisée, refus du navigateur), le bouton
+affiche « Copie impossible » au lieu d'échouer silencieusement.
+
+## Quand ne pas l'utiliser
+
+Pour un texte long (paragraphe, extrait de code), préférer un bloc de code avec son propre bouton
+de copie : `CopyableText` est fait pour une valeur courte, sur une ligne.
