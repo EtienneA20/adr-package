@@ -8,6 +8,7 @@
 
 export * from "./api-error";
 export * from "./api-error-code";
+export * from "./api-request-error";
 export type * from "./field-definition";
 export * from "./field-type";
 export * from "./filter-node";
@@ -16,3 +17,4 @@ export * from "./list-query";
 export * from "./list-query-limits";
 export * from "./page";
 export * from "./search-params";
+export * from "./to-api-error";
