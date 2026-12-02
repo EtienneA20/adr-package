@@ -1,0 +1,37 @@
+---
+title: OtpField
+sidebar_position: 15
+---
+
+# OtpField
+
+Champ de code à usage unique : une case par caractère (nom accessible « Caractère 2 sur 6 »), passage automatique à la suivante, retour arrière, collage du code entier. La valeur est le code complet.
+
+```tsx
+import { OtpField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ code: "" }}
+  schema={z.object({ code: z.string().length(6, "Le code compte 6 chiffres.") })}
+>
+  <OtpField name="code" label="Code reçu par SMS" helperText="Valable 10 minutes" />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop      | Type      | Défaut | Description                                       |
+| --------- | --------- | ------ | ------------------------------------------------- |
+| `length`  | `number`  | `6`    | Nombre de caractères.                             |
+| `numeric` | `boolean` | `true` | Chiffres seulement ; sinon lettres en majuscules. |
+
+## Quand ne pas l'utiliser
+
+Pour un code long (clé de licence) : `FormattedTextField`, plus simple à saisir et à coller.

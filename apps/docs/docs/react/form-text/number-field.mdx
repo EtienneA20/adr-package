@@ -1,0 +1,44 @@
+---
+title: NumberField
+sidebar_position: 7
+---
+
+# NumberField
+
+Champ numérique dont la valeur est un `number` (ou `null` si vide) : saisie à la française (virgule ou point), clavier décimal, bornes et arrondi à la sortie du champ, unité. N'utilise pas `type="number"` : pas de changement à la molette, virgule acceptée.
+
+```tsx
+import { NumberField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ weight: null, copies: 1 }}>
+  <NumberField name="weight" label="Poids" unit="kg" min={0} decimals={2} />
+  <NumberField
+    name="copies"
+    label="Exemplaires"
+    min={1}
+    max={20}
+    decimals={0}
+    helperText="Entre 1 et 20"
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop       | Type        | Description                                  |
+| ---------- | ----------- | -------------------------------------------- |
+| `min`      | `number`    | Saisie inférieure ramenée au minimum.        |
+| `max`      | `number`    | Saisie supérieure ramenée au maximum.        |
+| `decimals` | `number`    | Arrondi à la sortie du champ (`0` : entier). |
+| `unit`     | `ReactNode` | Unité affichée à la fin du champ.            |
+
+## Quand ne pas l'utiliser
+
+Pour un identifiant fait de chiffres (code postal, SIRET) : ce n'est pas un nombre, utiliser `FormattedTextField` ou un champ dédié.

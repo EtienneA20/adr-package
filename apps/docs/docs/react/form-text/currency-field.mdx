@@ -1,0 +1,36 @@
+---
+title: CurrencyField
+sidebar_position: 8
+---
+
+# CurrencyField
+
+Champ de montant : `NumberField` avec le symbole de la monnaie, deux décimales et un minimum de 0. La valeur est en unités (12,5 pour 12,50 €).
+
+```tsx
+import { CurrencyField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ deposit: 15 }}>
+  <CurrencyField name="deposit" label="Caution" helperText="Rendue au retour du livre" />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop       | Type     | Défaut | Description            |
+| ---------- | -------- | ------ | ---------------------- |
+| `symbol`   | `string` | `€`    | Symbole de la monnaie. |
+| `decimals` | `number` | `2`    | Nombre de décimales.   |
+| `min`      | `number` | `0`    | Montant minimal.       |
+| `max`      | `number` |        | Montant maximal.       |
+
+## Quand ne pas l'utiliser
+
+Pour un montant en centimes côté API : convertir dans `onSubmit` (le champ travaille en unités).

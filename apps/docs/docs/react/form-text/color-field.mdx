@@ -1,0 +1,33 @@
+---
+title: ColorField
+sidebar_position: 16
+---
+
+# ColorField
+
+Champ de couleur hexadécimale : saisie au clavier ou sélecteur natif du navigateur (qui sert d'aperçu), normalisation à la sortie du champ (« E8735A » devient « #e8735a »).
+
+```tsx
+import { ColorField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ color: "#2160c4" }}>
+  <ColorField name="color" label="Couleur de la catégorie" />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type     | Défaut                 | Description                        |
+| ------------- | -------- | ---------------------- | ---------------------------------- |
+| `pickerLabel` | `string` | « Choisir la couleur » | Nom accessible du sélecteur natif. |
+
+## Quand ne pas l'utiliser
+
+Pour choisir parmi quelques couleurs imposées : un champ de choix (boutons radio, liste) qui garantit le contraste.

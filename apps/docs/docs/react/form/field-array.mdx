@@ -1,0 +1,61 @@
+---
+title: FieldArray
+sidebar_position: 8
+---
+
+# FieldArray
+
+Liste de groupes de champs répétés (auteurs d'un livre, lignes d'une commande) : ajout,
+suppression avec un nom accessible par élément, bornes et message d'erreur de la liste. Relié à
+`useFieldArray` de react-hook-form.
+
+```tsx
+import { FieldArray } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ authors: [{ name: "Terry Pratchett" }] }}
+  schema={z.object({
+    authors: z
+      .array(z.object({ name: z.string().min(1, "Nom requis") }))
+      .min(1, "Au moins un auteur.")
+      .max(3, "Trois auteurs au plus."),
+  })}
+>
+  <FieldArray
+    name="authors"
+    label="Auteurs"
+    createItem={() => ({ name: "" })}
+    addLabel="Ajouter un auteur"
+    removeLabel={(index) => `Retirer l'auteur ${index + 1}`}
+    maxItems={3}
+    emptyText="Aucun auteur pour l'instant."
+    renderItem={({ index }) => (
+      <TextInputField name={`authors.${index}.name`} label={`Auteur ${index + 1}`} />
+    )}
+  />
+</DemoForm>
+```
+
+## Props
+
+| Prop          | Type                        | Défaut                    | Description                                          |
+| ------------- | --------------------------- | ------------------------- | ---------------------------------------------------- |
+| `name`        | chemin de liste             |                           | Chemin de la liste dans les valeurs.                 |
+| `label`       | `ReactNode`                 |                           | Titre (légende) de la liste.                         |
+| `createItem`  | `() => item`                |                           | Valeur d'un nouvel élément.                          |
+| `renderItem`  | `({ index, item }) => node` |                           | Champs d'un élément (chemins composés avec `index`). |
+| `addLabel`    | `string`                    | « Ajouter »               | Libellé du bouton d'ajout.                           |
+| `removeLabel` | `(index) => string`         | « Supprimer l'élément n » | Nom accessible du bouton de suppression.             |
+| `minItems`    | `number`                    | `0`                       | Suppression bloquée en dessous.                      |
+| `maxItems`    | `number`                    |                           | Ajout bloqué au-delà.                                |
+| `emptyText`   | `ReactNode`                 |                           | Texte d'une liste vide.                              |
+| `control`     | `Control`                   | contexte                  | Hors d'un `Form` seulement.                          |
+
+## Quand ne pas l'utiliser
+
+Pour choisir plusieurs valeurs dans une liste connue : `CheckboxGroupField` ou un champ de choix
+multiple.

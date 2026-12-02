@@ -1,0 +1,29 @@
+---
+title: IbanField
+sidebar_position: 13
+---
+
+# IbanField
+
+Champ d'IBAN : valeur compacte en majuscules, présentation par groupes de quatre caractères à la sortie du champ (`formatIban` d'adr-misc).
+
+```tsx
+import { IbanField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ iban: "" }}>
+  <IbanField name="iban" label="IBAN" helperText="Essayez fr7630006000011234567890189" />
+</DemoForm>
+```
+
+## Props
+
+Uniquement les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`,
+`helperText`, `required`, `disabled`, `readOnly`…).
+
+## Quand ne pas l'utiliser
+
+La clé de contrôle se vérifie dans le schéma (`isIban` d'adr-misc). Pour afficher un IBAN sans l'exposer : `formatIban(iban, { masked: true })`.

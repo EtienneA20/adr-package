@@ -1,0 +1,41 @@
+---
+title: SubmitButton
+sidebar_position: 4
+---
+
+# SubmitButton
+
+Bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de
+chargement et désactivation **pendant l'envoi** pour éviter une double soumission.
+
+```tsx
+import { SubmitButton } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ title: "" }}
+  onSubmit={() => new Promise((resolve) => setTimeout(resolve, 1500))}
+>
+  <TextInputField name="title" label="Titre" />
+  <SubmitButton disableWhenPristine variant="outlined">
+    Enregistrer (actif après modification)
+  </SubmitButton>
+</DemoForm>
+```
+
+## Props
+
+Toutes celles du `Button` de MUI (sauf `type`), et :
+
+| Prop                  | Type        | Défaut          | Description                                         |
+| --------------------- | ----------- | --------------- | --------------------------------------------------- |
+| `children`            | `ReactNode` | « Enregistrer » | Libellé.                                            |
+| `disableWhenPristine` | `boolean`   | `false`         | Désactivé tant que le formulaire n'est pas modifié. |
+| `variant`             | `string`    | `contained`     | Variante MUI.                                       |
+
+## Quand ne pas l'utiliser
+
+Hors d'un `Form` (ou d'un `FormProvider`) : il lit l'état du formulaire englobant.

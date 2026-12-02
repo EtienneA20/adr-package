@@ -1,0 +1,43 @@
+---
+title: FormSection
+sidebar_position: 7
+---
+
+# FormSection
+
+Groupe de champs liés (`<fieldset>` et `<legend>`) : titre annoncé par les lecteurs d'écran,
+explication, et grille responsive (une colonne sur mobile).
+
+```tsx
+import { FormSection } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ firstName: "", lastName: "", street: "", postalCode: "", city: "" }}>
+  <FormSection title="Identité" columns={2}>
+    <TextInputField name="firstName" label="Prénom" autoComplete="given-name" />
+    <TextInputField name="lastName" label="Nom" autoComplete="family-name" />
+  </FormSection>
+  <FormSection title="Adresse" description="Utilisée pour l'envoi des rappels papier." columns={3}>
+    <TextInputField name="street" label="Rue" autoComplete="street-address" />
+    <PostalCodeField name="postalCode" label="Code postal" />
+    <TextInputField name="city" label="Ville" autoComplete="address-level2" />
+  </FormSection>
+</DemoForm>
+```
+
+## Props
+
+| Prop          | Type          | Défaut | Description                                        |
+| ------------- | ------------- | ------ | -------------------------------------------------- |
+| `title`       | `ReactNode`   |        | Titre (légende) du groupe.                         |
+| `description` | `ReactNode`   |        | Explication sous le titre.                         |
+| `columns`     | `1 \| 2 \| 3` | `1`    | Colonnes sur grand écran.                          |
+| `disabled`    | `boolean`     |        | Désactive les champs natifs (`fieldset disabled`). |
+| `sx`          | `SxProps`     |        | Styles du groupe.                                  |
+
+## Quand ne pas l'utiliser
+
+Pour un formulaire de deux ou trois champs : un titre de page suffit.

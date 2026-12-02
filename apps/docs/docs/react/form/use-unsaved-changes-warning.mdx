@@ -1,0 +1,43 @@
+---
+title: useUnsavedChangesWarning
+sidebar_position: 11
+---
+
+# useUnsavedChangesWarning
+
+Demande confirmation (boîte de dialogue native du navigateur) avant de fermer l'onglet, de
+recharger la page ou de suivre un lien externe, tant que `enabled` vaut `true`.
+
+```tsx
+import { useUnsavedChangesWarning } from "@etiennea20/adr-react/form";
+
+const { isDirty, isSubmitSuccessful } = form.formState;
+useUnsavedChangesWarning(isDirty && !isSubmitSuccessful);
+```
+
+Le composant `Form` l'active avec `warnUnsavedChanges`.
+
+## Démo
+
+Modifiez le champ puis rechargez la page : le navigateur demande confirmation.
+
+```jsx live
+function Demo() {
+  const [text, setText] = useState("");
+  useUnsavedChangesWarning(text !== "");
+  return (
+    <TextField
+      label="Brouillon"
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      fullWidth
+    />
+  );
+}
+```
+
+## Quand ne pas l'utiliser
+
+Pour la navigation interne d'une application monopage (changement de route sans rechargement) :
+le navigateur n'émet pas `beforeunload`, utiliser le blocage du routeur (`useBlocker` de TanStack
+Router).

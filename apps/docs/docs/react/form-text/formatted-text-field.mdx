@@ -1,0 +1,48 @@
+---
+title: FormattedTextField
+sidebar_position: 11
+---
+
+# FormattedTextField
+
+Champ dont la valeur enregistrée diffère du texte affiché : saisie libre (pas de saut du curseur), valeur extraite à chaque frappe par `parse`, texte remis en forme par `format` à la sortie du champ.
+
+```tsx
+import { FormattedTextField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ reference: "" }}>
+  <FormattedTextField
+    name="reference"
+    label="Référence de prêt"
+    helperText="Lettres et chiffres, groupés par quatre"
+    parse={(text) =>
+      text
+        .replace(/[^\da-z]/gi, "")
+        .toUpperCase()
+        .slice(0, 12)
+    }
+    format={(value) => value.replace(/(.{4})(?=.)/g, "$1-")}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop           | Type                        | Description                             |
+| -------------- | --------------------------- | --------------------------------------- |
+| `parse`        | `(text: string) => string`  | Valeur enregistrée pour un texte saisi. |
+| `format`       | `(value: string) => string` | Texte affiché, à la sortie du champ.    |
+| `inputMode`    | `string`                    | Clavier virtuel.                        |
+| `autoComplete` | `string`                    | Indice de saisie automatique.           |
+| `maxLength`    | `number`                    | Longueur maximale du texte affiché.     |
+
+## Quand ne pas l'utiliser
+
+Pour un nombre : `NumberField` (la valeur doit être un `number`, pas un texte).

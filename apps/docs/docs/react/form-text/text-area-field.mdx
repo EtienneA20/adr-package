@@ -1,0 +1,36 @@
+---
+title: TextAreaField
+sidebar_position: 2
+---
+
+# TextAreaField
+
+Zone de texte sur plusieurs lignes qui grandit avec son contenu, avec un compteur de caractères quand une longueur maximale est fixée.
+
+```tsx
+import { TextAreaField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ summary: "" }}>
+  <TextAreaField name="summary" label="Résumé" maxLength={300} minRows={3} maxRows={8} />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type      | Défaut | Description                                  |
+| ------------- | --------- | ------ | -------------------------------------------- |
+| `minRows`     | `number`  | `3`    | Lignes affichées au départ.                  |
+| `maxRows`     | `number`  |        | Au-delà, le champ défile au lieu de grandir. |
+| `maxLength`   | `number`  |        | Nombre maximal de caractères.                |
+| `showCounter` | `boolean` | `true` | Compteur (avec `maxLength`).                 |
+
+## Quand ne pas l'utiliser
+
+Pour du texte mis en forme (gras, listes, liens) : un éditeur riche, hors du périmètre du package.

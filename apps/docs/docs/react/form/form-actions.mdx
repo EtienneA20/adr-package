@@ -1,0 +1,40 @@
+---
+title: FormActions
+sidebar_position: 6
+---
+
+# FormActions
+
+Barre d'actions d'un formulaire : en ligne sur grand écran, empilée en pleine largeur sur mobile
+(≤ 600 px) avec l'action principale en premier, comme le prévoient les conventions d'UI.
+
+```tsx
+import { FormActions } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+Réduisez la largeur de la fenêtre pour voir l'empilement.
+
+```jsx live
+<DemoForm defaultValues={{ note: "" }}>
+  <TextAreaField name="note" label="Note" />
+  <FormActions align="space-between">
+    <Button color="error">Supprimer</Button>
+    <ResetButton />
+  </FormActions>
+</DemoForm>
+```
+
+## Props
+
+| Prop       | Type                                  | Défaut | Description                                      |
+| ---------- | ------------------------------------- | ------ | ------------------------------------------------ |
+| `children` | `ReactNode`                           |        | Boutons, de l'action secondaire à la principale. |
+| `align`    | `"start" \| "end" \| "space-between"` | `end`  | Alignement sur grand écran.                      |
+| `sx`       | `SxProps`                             |        | Styles de la barre.                              |
+
+## Quand ne pas l'utiliser
+
+Pour une barre d'outils hors formulaire (actions d'une liste) : elle n'a pas le même ordre de
+lecture.

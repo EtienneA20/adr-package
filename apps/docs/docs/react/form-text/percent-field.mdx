@@ -1,0 +1,35 @@
+---
+title: PercentField
+sidebar_position: 9
+---
+
+# PercentField
+
+Champ de pourcentage : `NumberField` avec l'unité « % », borné entre 0 et 100. La valeur est le pourcentage lui-même (12,5 pour 12,5 %).
+
+```tsx
+import { PercentField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ discount: 10 }}>
+  <PercentField name="discount" label="Remise adhérent" decimals={1} />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop       | Type     | Défaut | Description          |
+| ---------- | -------- | ------ | -------------------- |
+| `min`      | `number` | `0`    | Minimum.             |
+| `max`      | `number` | `100`  | Maximum.             |
+| `decimals` | `number` |        | Nombre de décimales. |
+
+## Quand ne pas l'utiliser
+
+Pour une fraction (0,125) attendue par l'API : convertir dans `onSubmit`.

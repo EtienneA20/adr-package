@@ -1,0 +1,36 @@
+---
+title: UrlField
+sidebar_position: 5
+---
+
+# UrlField
+
+Champ d'adresse web : clavier adapté, sans correction orthographique, et `https://` ajouté si l'utilisateur l'omet.
+
+```tsx
+import { UrlField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ website: "" }}
+  schema={z.object({ website: z.url("Adresse web invalide") })}
+>
+  <UrlField name="website" label="Site de l'éditeur" placeholder="exemple.fr" />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type      | Défaut | Description                                    |
+| ------------- | --------- | ------ | ---------------------------------------------- |
+| `addProtocol` | `boolean` | `true` | Ajoute `https://` à une saisie sans protocole. |
+
+## Quand ne pas l'utiliser
+
+Pour un chemin interne à l'application : `TextInputField`.
