@@ -69,6 +69,16 @@
         "default": "./dist/routing/index.cjs"
       }
     },
+    "./permissions": {
+      "import": {
+        "types": "./dist/permissions/index.d.ts",
+        "default": "./dist/permissions/index.js"
+      },
+      "require": {
+        "types": "./dist/permissions/index.d.cts",
+        "default": "./dist/permissions/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {

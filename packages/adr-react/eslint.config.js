@@ -43,6 +43,7 @@ export default defineAdrConfig({
       name: "@etiennea20/adr-misc/contract",
       allowedIn: [...MUI, "src/fetch/**", "src/routing/**"],
     },
+    { name: "@etiennea20/adr-misc/permissions", allowedIn: "src/permissions/**" },
     { name: "axios", allowedIn: "src/fetch/**" },
     { name: "@tanstack/react-query", allowedIn: "src/fetch/**" },
     { name: "@tanstack/react-router", allowedIn: "src/routing/**" },

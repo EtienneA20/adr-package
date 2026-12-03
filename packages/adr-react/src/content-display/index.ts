@@ -3,6 +3,7 @@ export * from "./async-content";
 export * from "./card-grid";
 export * from "./copyable-text";
 export * from "./description-list";
+export * from "./download-button";
 export * from "./empty-state";
 export * from "./highlight";
 export * from "./loading-state";
