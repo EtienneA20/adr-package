@@ -135,5 +135,8 @@ d'intégration avec `Test.createTestingModule` et `Reflector`).
   jokers) se décide d'abord : c'est un contrat partagé.
 - **Échec fermé** : sujet absent, rôles mal typés, référence absente du sujet → pas de droit.
   Tout nouveau cas d'évaluation est testé dans les deux sens (accordé, refusé).
+- L'évaluation (`evaluate-permissions`) est reproduite dans `@etiennea20/adr-misc/permissions`
+  pour le front (adr-react `useCan`) : `permissions-parity.test.ts` vérifie que les deux donnent
+  les mêmes décisions. Modifier les deux ensemble.
 - `PermissionScope` reste compatible avec `CriteriaNode` (test de types dans
   `permission-scope.test.ts`) sans que l'entrée principale importe le filtrage.
