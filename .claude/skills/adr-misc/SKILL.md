@@ -1,6 +1,6 @@
 ---
 name: adr-misc
-description: "À utiliser pour développer ou utiliser @etiennea20/adr-misc : utilitaires TypeScript partagés entre front (navigateur) et back (Node, NestJS) : assertions et gestion d'erreurs, gardes et types utilitaires, fonctions asynchrones (retry, debounce, timeout), tableaux, objets, chaînes et casse, calculs, aléatoire, parsing (nombres, dates avec dayjs, durées, CSV), formatage français, dates (jours fériés, jours ouvrés), énumérations, validation (email, SIRET, IBAN, NIR), URL, fichiers et couleurs ; sous-chemin /contract (zod) : contrat de liste partagé front / back (filtre, tri, pagination, sélection de champs) et format d'erreur d'API RFC 9457. Donne l'inventaire des fonctions, types et énumérations publics, leur signature, leurs erreurs et un exemple d'utilisation."
+description: "À utiliser pour développer ou utiliser @etiennea20/adr-misc : utilitaires TypeScript partagés entre front (navigateur) et back (Node, NestJS) : assertions et gestion d'erreurs, gardes et types utilitaires, fonctions asynchrones (retry, debounce, timeout), tableaux, objets, chaînes et casse, calculs, aléatoire, parsing (nombres, dates avec dayjs, durées, CSV), formatage français, dates (jours fériés, jours ouvrés), énumérations, validation (email, SIRET, IBAN, NIR), URL, fichiers et couleurs ; sous-chemin /contract (zod) : contrat de liste partagé front / back (filtre, tri, pagination, sélection de champs) et format d'erreur d'API RFC 9457 ; sous-chemin /permissions : règles de permission sérialisables et leur évaluation (front et back). Donne l'inventaire des fonctions, types et énumérations publics, leur signature, leurs erreurs et un exemple d'utilisation."
 metadata:
   generated-by: adr-package/install-skills
   source: packages/adr-misc/SKILLS.md
@@ -13,9 +13,10 @@ metadata:
 Utilitaires sans dépendance d'environnement, utilisables dans le navigateur comme dans Node
 (ESM et CJS). Aucune dépendance React ni NestJS.
 
-- Points d'entrée : `@etiennea20/adr-misc` (tout sauf `contract`) et
+- Points d'entrée : `@etiennea20/adr-misc` (tout sauf `contract` et `permissions`),
   `@etiennea20/adr-misc/contract` (contrat de liste et format d'erreur d'API ; exige `zod` ≥ 4,
-  peerDependency optionnelle).
+  peerDependency optionnelle) et `@etiennea20/adr-misc/permissions` (règles de permission
+  sérialisables et leur évaluation, sans dépendance, identique à celle d'adr-nest).
 - `dayjs` est une peerDependency : le projet consommateur l'installe et configure ses plugins
   (`dayjs.extend`) une seule fois ; les fonctions du package utilisent cette même instance.
 - Conventions : fonctions pures et immuables, formats français par défaut (`fr-FR`, `EUR`,
@@ -41,9 +42,10 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [enums](reference.md#enums) : énumérations et helpers associés (`EDurationMs`, `EHttpMethod`, `EHttpStatus`, `EMimeType`, `EMonth`, `ESortDirection`, `EWeekDay`, `getEnumKey`, `getEnumKeys`, `getEnumValues`, `isEnumValue`, `MONTH_LABELS`, `WEEK_DAY_LABELS`)
 - [validation](reference.md#validation) : validation : email, téléphone, SIRET, IBAN, NIR, mot de passe (`EPasswordCriterion`, `getPasswordStrength`, `IIsUrlOptions`, `IPasswordRules`, `IPasswordStrength`, `isEmail`, `isFrenchVatNumber`, `isHexColor`, `isIban`, `isIpv4`, `isLuhnValid`, `isNir`, `isPhoneNumberFr`, `isPostalCodeFr`, `isSiren`, `isSiret`, `isStrongPassword`, `isUrl`, `isUuid`)
 - [url](reference.md#url) : URL et query strings (`buildQueryString`, `buildUrl`, `getUrlParts`, `IBuildQueryStringOptions`, `isAbsoluteUrl`, `IUrlParts`, `joinUrl`, `ParsedQueryString`, `parseQueryString`, `QueryParams`, `QueryParamValue`)
-- [file](reference.md#file) : noms de fichiers et types MIME (`changeFileExtension`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
+- [file](reference.md#file) : noms de fichiers et types MIME (`changeFileExtension`, `getContentDispositionFileName`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](reference.md#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
 - [contract](reference.md#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
+- [permissions](reference.md#permissions) : règles de permission sérialisables et leur évaluation, sous-chemin `/permissions` (`allowsResource`, `applicableRules`, `canPerform`, `IPermissionRequest`, `IPermissionRule`, `IPermissionsDefinition`, `IPermissionSubject`, `PERMISSION_WILDCARDS`, `PermissionConditionValue`, `SUBJECT_REFERENCE_PREFIX`)
 
 ## Retrouver un élément
 

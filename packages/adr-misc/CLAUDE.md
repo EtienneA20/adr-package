@@ -24,8 +24,10 @@ serveur.
 
 - tsup, `platform: "neutral"`, sorties ESM (`dist/index.js`) + CJS (`dist/index.cjs`) + types
   (`.d.ts` / `.d.cts`). Pas de bannière `"use client"`.
-- Points d'entrée : `@etiennea20/adr-misc` (`src/index.ts`) et `@etiennea20/adr-misc/contract`
-  (`src/contract/index.ts`, seule catégorie qui dépend de zod).
+- Points d'entrée : `@etiennea20/adr-misc` (`src/index.ts`), `@etiennea20/adr-misc/contract`
+  (`src/contract/index.ts`, seule catégorie qui dépend de zod) et
+  `@etiennea20/adr-misc/permissions` (`src/permissions/index.ts`, sans dépendance : sous-chemin
+  pour isoler le contrat de permissions partagé avec adr-nest et adr-react).
 - **Règle des sous-chemins** (comme adr-react) : une catégorie qui importe une peerDependency
   **optionnelle** a son propre sous-chemin et n'est **jamais** réexportée par `src/index.ts`.
   Ajouter un sous-chemin = modifier **ensemble** `exports` (package.json), `entry` et
@@ -62,28 +64,29 @@ serveur.
 
 ## Catégories
 
-| Dossier           | Contenu                                                                    |
-| ----------------- | -------------------------------------------------------------------------- |
-| `src/core/`       | Assertions (`invariant`, `assertNever`…) et gestion d'erreurs (`Result`)   |
-| `src/guards/`     | Gardes de type (`isDefined`, `isPlainObject`…)                             |
-| `src/types/`      | Types utilitaires uniquement (`DeepPartial`, `Brand`…)                     |
-| `src/function/`   | Fonctions d'ordre supérieur (`once`, `memoize`, `pipe`…)                   |
-| `src/async/`      | Promesses et minuteries (`retry`, `debounce`, `withTimeout`…)              |
-| `src/array/`      | Tableaux, toujours immuables (`chunk`, `groupBy`, `sortBy`…)               |
-| `src/object/`     | Objets, toujours immuables (`pick`, `deepMerge`, `isEqual`…)               |
-| `src/string/`     | Chaînes : recherche, troncature, échappement, pluriel français             |
-| `src/case/`       | Changement de casse (`toCamelCase`, `toKebabCase`…)                        |
-| `src/math/`       | Calculs numériques (`clamp`, `round`, `median`…)                           |
-| `src/random/`     | Aléatoire à générateur injectable, UUID                                    |
-| `src/parsing/`    | Lecture de saisies : nombres, booléens, dates (dayjs), durées, JSON, CSV   |
-| `src/format/`     | Formatage français : nombres, monnaie, dates, durées, tailles, téléphone   |
-| `src/date/`       | Calculs de dates (dayjs) : jours fériés, jours ouvrés, semaine ISO, âge    |
-| `src/enums/`      | Énumérations `as const` préfixées par `E` + type du même nom (voir racine) |
-| `src/validation/` | Prédicats de validation : email, téléphone, SIRET, IBAN, NIR, mot de passe |
-| `src/url/`        | Query strings et assemblage d'URL (sans `URL`, absent de la lib ES2022)    |
-| `src/file/`       | Noms de fichiers et types MIME (aucune API de système de fichiers)         |
-| `src/color/`      | Couleurs hexadécimales, mélange, contraste WCAG                            |
-| `src/contract/`   | Contrat de liste (zod) et format d'erreur d'API, sous-chemin `./contract`  |
+| Dossier            | Contenu                                                                       |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `src/core/`        | Assertions (`invariant`, `assertNever`…) et gestion d'erreurs (`Result`)      |
+| `src/guards/`      | Gardes de type (`isDefined`, `isPlainObject`…)                                |
+| `src/types/`       | Types utilitaires uniquement (`DeepPartial`, `Brand`…)                        |
+| `src/function/`    | Fonctions d'ordre supérieur (`once`, `memoize`, `pipe`…)                      |
+| `src/async/`       | Promesses et minuteries (`retry`, `debounce`, `withTimeout`…)                 |
+| `src/array/`       | Tableaux, toujours immuables (`chunk`, `groupBy`, `sortBy`…)                  |
+| `src/object/`      | Objets, toujours immuables (`pick`, `deepMerge`, `isEqual`…)                  |
+| `src/string/`      | Chaînes : recherche, troncature, échappement, pluriel français                |
+| `src/case/`        | Changement de casse (`toCamelCase`, `toKebabCase`…)                           |
+| `src/math/`        | Calculs numériques (`clamp`, `round`, `median`…)                              |
+| `src/random/`      | Aléatoire à générateur injectable, UUID                                       |
+| `src/parsing/`     | Lecture de saisies : nombres, booléens, dates (dayjs), durées, JSON, CSV      |
+| `src/format/`      | Formatage français : nombres, monnaie, dates, durées, tailles, téléphone      |
+| `src/date/`        | Calculs de dates (dayjs) : jours fériés, jours ouvrés, semaine ISO, âge       |
+| `src/enums/`       | Énumérations `as const` préfixées par `E` + type du même nom (voir racine)    |
+| `src/validation/`  | Prédicats de validation : email, téléphone, SIRET, IBAN, NIR, mot de passe    |
+| `src/url/`         | Query strings et assemblage d'URL (sans `URL`, absent de la lib ES2022)       |
+| `src/file/`        | Noms de fichiers et types MIME (aucune API de système de fichiers)            |
+| `src/color/`       | Couleurs hexadécimales, mélange, contraste WCAG                               |
+| `src/contract/`    | Contrat de liste (zod) et format d'erreur d'API, sous-chemin `./contract`     |
+| `src/permissions/` | Règles de permission sérialisables et évaluation, sous-chemin `./permissions` |
 
 Une catégorie n'est créée (dossier + `index.ts` + réexport dans `src/index.ts`) qu'avec son
 premier élément. Si une catégorie dépasse une quinzaine d'éléments, proposer de la diviser.
@@ -96,6 +99,14 @@ premier élément. Si une catégorie dépasse une quinzaine d'éléments, propos
   `src/random/crypto/`), lu à chaque appel pour rester compatible avec `vi.useFakeTimers()`.
 - Ce qui dépend de l'heure courante accepte une date de référence ; ce qui est aléatoire
   accepte un générateur `random: () => number` (défaut `Math.random`).
+
+## Permissions (sous-chemin `permissions`)
+
+- L'évaluateur reproduit celui d'adr-nest (`src/permissions/evaluate-permissions`), dont le point
+  d'entrée principal ne peut pas dépendre d'adr-misc (peerDependency optionnelle) : le test
+  `permissions-parity.test.ts` d'adr-nest joue les mêmes cas sur les deux. Modifier les deux
+  ensemble, et tout nouveau cas dans les deux sens (accordé, refusé).
+- Échec fermé : sujet absent, rôles mal typés, référence absente du sujet → pas de droit.
 
 ## Tests
 

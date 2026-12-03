@@ -7,9 +7,10 @@
 Utilitaires sans dépendance d'environnement, utilisables dans le navigateur comme dans Node
 (ESM et CJS). Aucune dépendance React ni NestJS.
 
-- Points d'entrée : `@etiennea20/adr-misc` (tout sauf `contract`) et
+- Points d'entrée : `@etiennea20/adr-misc` (tout sauf `contract` et `permissions`),
   `@etiennea20/adr-misc/contract` (contrat de liste et format d'erreur d'API ; exige `zod` ≥ 4,
-  peerDependency optionnelle).
+  peerDependency optionnelle) et `@etiennea20/adr-misc/permissions` (règles de permission
+  sérialisables et leur évaluation, sans dépendance, identique à celle d'adr-nest).
 - `dayjs` est une peerDependency : le projet consommateur l'installe et configure ses plugins
   (`dayjs.extend`) une seule fois ; les fonctions du package utilisent cette même instance.
 - Conventions : fonctions pures et immuables, formats français par défaut (`fr-FR`, `EUR`,
@@ -35,9 +36,10 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [enums](#enums) : énumérations et helpers associés (`EDurationMs`, `EHttpMethod`, `EHttpStatus`, `EMimeType`, `EMonth`, `ESortDirection`, `EWeekDay`, `getEnumKey`, `getEnumKeys`, `getEnumValues`, `isEnumValue`, `MONTH_LABELS`, `WEEK_DAY_LABELS`)
 - [validation](#validation) : validation : email, téléphone, SIRET, IBAN, NIR, mot de passe (`EPasswordCriterion`, `getPasswordStrength`, `IIsUrlOptions`, `IPasswordRules`, `IPasswordStrength`, `isEmail`, `isFrenchVatNumber`, `isHexColor`, `isIban`, `isIpv4`, `isLuhnValid`, `isNir`, `isPhoneNumberFr`, `isPostalCodeFr`, `isSiren`, `isSiret`, `isStrongPassword`, `isUrl`, `isUuid`)
 - [url](#url) : URL et query strings (`buildQueryString`, `buildUrl`, `getUrlParts`, `IBuildQueryStringOptions`, `isAbsoluteUrl`, `IUrlParts`, `joinUrl`, `ParsedQueryString`, `parseQueryString`, `QueryParams`, `QueryParamValue`)
-- [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
+- [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getContentDispositionFileName`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
 - [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
+- [permissions](#permissions) : règles de permission sérialisables et leur évaluation, sous-chemin `/permissions` (`allowsResource`, `applicableRules`, `canPerform`, `IPermissionRequest`, `IPermissionRule`, `IPermissionsDefinition`, `IPermissionSubject`, `PERMISSION_WILDCARDS`, `PermissionConditionValue`, `SUBJECT_REFERENCE_PREFIX`)
 
 ## core
 
@@ -9625,6 +9627,44 @@ sanitizeFileName("  notes.  "); // "notes"
 sanitizeFileName("CON.txt"); // "_CON.txt"
 ```
 
+### `getContentDispositionFileName`
+
+| Champ          | Valeur                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Catégorie      | `file`                                                                                 |
+| Point d'entrée | `@etiennea20/adr-misc`                                                                 |
+| Statut         | stable                                                                                 |
+| Depuis         | 0.5.0                                                                                  |
+| Source         | `src/file/get-content-disposition-file-name/get-content-disposition-file-name.ts`      |
+| Tests          | `src/file/get-content-disposition-file-name/get-content-disposition-file-name.test.ts` |
+
+**Signature**
+
+```ts
+function getContentDispositionFileName(header: string | null | undefined): string | undefined;
+```
+
+**Description** : nom de fichier de l'en-tête HTTP `Content-Disposition` d'un téléchargement : `filename*` (UTF-8, RFC 6266 et 5987, accents compris) en priorité, sinon `filename`. Les chemins éventuels sont retirés (`../../x.csv` donne `x.csv`). À utiliser côté front pour enregistrer un export sous le nom choisi par le serveur (adr-nest envoie les deux paramètres). Fonctionne aussi dans Node.
+
+**Paramètres**
+
+- `header` : valeur de l'en-tête `Content-Disposition`.
+
+**Retour** : le nom de fichier, ou `undefined` s'il est absent ou vide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { getContentDispositionFileName } from "@etiennea20/adr-misc";
+
+getContentDispositionFileName(
+  `attachment; filename="livres.csv"; filename*=UTF-8''livres%20%C3%A9t%C3%A9.csv`,
+);
+// "livres été.csv"
+```
+
 ## color
 
 ### `darkenColor`
@@ -11462,4 +11502,398 @@ const REQUEST_ID_HEADER: "x-request-id";
 import { REQUEST_ID_HEADER } from "@etiennea20/adr-misc/contract";
 
 const requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
+```
+
+## permissions
+
+Point d'entrée `@etiennea20/adr-misc/permissions` (aucune dépendance) : règles de permission sérialisables (rôle → `{ action, resource, where }`, références `$subject.…`, jokers `manage` et `all`) et leur évaluation, identique à celle d'adr-nest (test de parité). Le front s'en sert pour masquer les actions interdites ; le back reste l'autorité.
+
+### `canPerform`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `permissions`                                     |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                |
+| Statut         | stable                                            |
+| Depuis         | 0.5.0                                             |
+| Source         | `src/permissions/can-perform/can-perform.ts`      |
+| Tests          | `src/permissions/can-perform/can-perform.test.ts` |
+
+**Signature**
+
+```ts
+function canPerform(
+  definition: IPermissionsDefinition,
+  subject: unknown,
+  request: IPermissionRequest,
+): boolean;
+```
+
+**Description** : indique si un sujet peut faire une action sur un type de ressource (sans `target` : sur au moins une ressource) ou sur une ressource précise (`target` : ses champs doivent vérifier les conditions `where`). Refus par défaut : sujet sans rôle, rôle inconnu, référence absente. À utiliser côté front pour **masquer** les actions interdites, avec les règles sérialisables reçues du back (`PermissionsService.definition` d'adr-nest) : même résultat que le back pour les mêmes données. Le back reste la seule autorité et revérifie chaque requête.
+
+**Paramètres**
+
+- `definition` : règles par rôle.
+- `subject` : sujet (utilisateur connecté, avec ses `roles`).
+- `request` : action, type de ressource et ressource éventuelle.
+
+**Retour** : `true` si l'action est permise.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { canPerform } from "@etiennea20/adr-misc/permissions";
+
+canPerform(definition, me, { action: "create", resource: "loan" }); // bouton « Nouveau prêt »
+canPerform(definition, me, { action: "cancel", resource: "loan", target: loan }); // ce prêt
+```
+
+### `IPermissionRequest`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `permissions`                                     |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                |
+| Statut         | stable                                            |
+| Depuis         | 0.5.0                                             |
+| Source         | `src/permissions/can-perform/can-perform.ts`      |
+| Tests          | `src/permissions/can-perform/can-perform.test.ts` |
+
+**Signature**
+
+```ts
+interface IPermissionRequest {
+  readonly action: string;
+  readonly resource: string;
+  readonly target?: object | undefined;
+}
+```
+
+**Description** : action demandée, évaluée par `canPerform`.
+
+**Paramètres** (membres)
+
+- `action` : action (`"cancel"`).
+- `resource` : type de ressource (`"loan"`).
+- `target` (optionnel) : ressource chargée, pour évaluer les conditions `where` ; absente : au moins une ressource.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IPermissionRequest } from "@etiennea20/adr-misc/permissions";
+
+const request: IPermissionRequest = { action: "cancel", resource: "loan", target: loan };
+```
+
+### `applicableRules`
+
+| Champ          | Valeur                                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                       |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                                  |
+| Statut         | stable                                                              |
+| Depuis         | 0.5.0                                                               |
+| Source         | `src/permissions/evaluate-permissions/evaluate-permissions.ts`      |
+| Tests          | `src/permissions/evaluate-permissions/evaluate-permissions.test.ts` |
+
+**Signature**
+
+```ts
+function applicableRules(
+  definition: IPermissionsDefinition,
+  subject: unknown,
+  action: string,
+  resource: string,
+): IPermissionRule[];
+```
+
+**Description** : règles des rôles du sujet qui portent sur l'action et la ressource (jokers `manage` et `all` compris), conditions `where` non évaluées. À utiliser pour savoir si un sujet a un droit sur au moins une ressource d'un type (afficher le bouton « Nouveau prêt »), avant d'évaluer une ressource précise avec `allowsResource`.
+
+**Paramètres**
+
+- `definition` : règles par rôle.
+- `subject` : sujet (rôles lus dans `roles` ; absent : aucun rôle).
+- `action` : action.
+- `resource` : type de ressource.
+
+**Retour** : les règles applicables.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { applicableRules } from "@etiennea20/adr-misc/permissions";
+
+applicableRules(definition, { id: "m-1", roles: ["member"] }, "read", "loan").length > 0;
+```
+
+### `allowsResource`
+
+| Champ          | Valeur                                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                       |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                                  |
+| Statut         | stable                                                              |
+| Depuis         | 0.5.0                                                               |
+| Source         | `src/permissions/evaluate-permissions/evaluate-permissions.ts`      |
+| Tests          | `src/permissions/evaluate-permissions/evaluate-permissions.test.ts` |
+
+**Signature**
+
+```ts
+function allowsResource(
+  rules: readonly IPermissionRule[],
+  subject: unknown,
+  target: object,
+): boolean;
+```
+
+**Description** : indique si l'une des règles autorise l'action sur cette ressource : toutes ses conditions sont vérifiées par les champs de la ressource (égalité stricte, appartenance), références `$subject.…` résolues dans le sujet. À utiliser après `applicableRules` pour une ressource chargée (masquer « Annuler » sur le prêt d'un autre adhérent). Le back reste l'autorité : il revérifie à chaque requête.
+
+**Paramètres**
+
+- `rules` : règles applicables.
+- `subject` : sujet (références `$subject.…`).
+- `target` : ressource chargée.
+
+**Retour** : `true` si une règle s'applique.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { allowsResource } from "@etiennea20/adr-misc/permissions";
+
+allowsResource(rules, { id: "m-1", roles: ["member"] }, { memberId: "m-1" }); // true
+```
+
+### `SUBJECT_REFERENCE_PREFIX`
+
+| Champ          | Valeur                                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                       |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                                  |
+| Statut         | stable                                                              |
+| Depuis         | 0.5.0                                                               |
+| Source         | `src/permissions/evaluate-permissions/evaluate-permissions.ts`      |
+| Tests          | `src/permissions/evaluate-permissions/evaluate-permissions.test.ts` |
+
+**Signature**
+
+```ts
+const SUBJECT_REFERENCE_PREFIX: "$subject.";
+```
+
+**Description** : préfixe d'une référence au sujet dans une condition `where` (`"$subject.id"`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (constante).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { SUBJECT_REFERENCE_PREFIX } from "@etiennea20/adr-misc/permissions";
+
+const owner = `${SUBJECT_REFERENCE_PREFIX}id`; // "$subject.id"
+```
+
+### `PERMISSION_WILDCARDS`
+
+| Champ          | Valeur                                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                       |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                                  |
+| Statut         | stable                                                              |
+| Depuis         | 0.5.0                                                               |
+| Source         | `src/permissions/evaluate-permissions/evaluate-permissions.ts`      |
+| Tests          | `src/permissions/evaluate-permissions/evaluate-permissions.test.ts` |
+
+**Signature**
+
+```ts
+const PERMISSION_WILDCARDS = { action: "manage", resource: "all" } as const;
+```
+
+**Description** : jokers des règles : l'action `manage` vaut toutes les actions, la ressource `all` toutes les ressources.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (constante).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { PERMISSION_WILDCARDS } from "@etiennea20/adr-misc/permissions";
+
+const admin = { action: PERMISSION_WILDCARDS.action, resource: PERMISSION_WILDCARDS.resource };
+```
+
+### `PermissionConditionValue`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `permissions`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                        |
+| Statut         | stable                                                    |
+| Depuis         | 0.5.0                                                     |
+| Source         | `src/permissions/permission-rule/permission-rule.ts`      |
+| Tests          | `src/permissions/permission-rule/permission-rule.test.ts` |
+
+**Signature**
+
+```ts
+type PermissionConditionValue = string | number | boolean | readonly (string | number | boolean)[];
+```
+
+**Description** : valeur d'une condition de règle : texte, nombre ou booléen fixe, référence au sujet (`"$subject.id"`, `"$subject.tenantId"`), ou liste de ces valeurs (appartenance). Une chaîne qui commence par `$` est toujours une référence : `$subject.` suivi d'un chemin pointé dans le sujet. Une référence qui désigne une liste (`"$subject.libraryIds"`) donne une condition d'appartenance.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { PermissionConditionValue } from "@etiennea20/adr-misc/permissions";
+
+const owner: PermissionConditionValue = "$subject.id";
+const statuses: PermissionConditionValue = ["active", "late"];
+```
+
+### `IPermissionRule`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `permissions`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                        |
+| Statut         | stable                                                    |
+| Depuis         | 0.5.0                                                     |
+| Source         | `src/permissions/permission-rule/permission-rule.ts`      |
+| Tests          | `src/permissions/permission-rule/permission-rule.test.ts` |
+
+**Signature**
+
+```ts
+interface IPermissionRule {
+  readonly action: string | readonly string[];
+  readonly resource: string | readonly string[];
+  readonly where?: Readonly<Record<string, PermissionConditionValue>> | undefined;
+}
+```
+
+**Description** : règle de permission **sérialisable** (JSON) : le rôle qui la porte peut faire `action` sur `resource`, éventuellement limité aux ressources qui vérifient `where`. Jokers : l'action `"manage"` vaut toutes les actions, la ressource `"all"` toutes les ressources. Les conditions de `where` (champ de la ressource → valeur) sont combinées en ET : égalité pour une valeur simple, appartenance pour une liste.
+
+**Paramètres** (membres)
+
+- `action` : action ou liste d'actions (`"read"`, `["read", "cancel"]`, `"manage"` pour toutes).
+- `resource` : ressource ou liste de ressources (`"loan"`, `"all"` pour toutes).
+- `where` (optionnel) : conditions sur la ressource, combinées en ET ; absent : toutes les ressources.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IPermissionRule } from "@etiennea20/adr-misc/permissions";
+
+const rule: IPermissionRule = {
+  action: ["read", "cancel"],
+  resource: "loan",
+  where: { memberId: "$subject.id" },
+};
+```
+
+### `IPermissionsDefinition`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `permissions`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                        |
+| Statut         | stable                                                    |
+| Depuis         | 0.5.0                                                     |
+| Source         | `src/permissions/permission-rule/permission-rule.ts`      |
+| Tests          | `src/permissions/permission-rule/permission-rule.test.ts` |
+
+**Signature**
+
+```ts
+interface IPermissionsDefinition {
+  readonly roles: Readonly<Record<string, readonly IPermissionRule[]>>;
+}
+```
+
+**Description** : définition des permissions d'une application : règles par rôle, sérialisables (aucune fonction), refus par défaut. La même définition sert au back (`PermissionsModule` d'adr-nest, autorité) et au front (masquer les actions interdites), qui la reçoit du back (`PermissionsService.definition`).
+
+**Paramètres** (membres)
+
+- `roles` : règles accordées à chaque rôle (nom du rôle → règles).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IPermissionsDefinition } from "@etiennea20/adr-misc/permissions";
+
+const definition: IPermissionsDefinition = {
+  roles: { librarian: [{ action: "manage", resource: "book" }] },
+};
+```
+
+### `IPermissionSubject`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `permissions`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/permissions`                        |
+| Statut         | stable                                                    |
+| Depuis         | 0.5.0                                                     |
+| Source         | `src/permissions/permission-rule/permission-rule.ts`      |
+| Tests          | `src/permissions/permission-rule/permission-rule.test.ts` |
+
+**Signature**
+
+```ts
+interface IPermissionSubject {
+  readonly roles: readonly string[];
+}
+```
+
+**Description** : sujet d'une vérification de droits : l'utilisateur (ou le service) à l'origine de la requête. Seul `roles` est lu par les règles ; les autres propriétés (`id`, plus tard `tenantId`…) sont accessibles aux conditions par référence (`"$subject.id"`). Côté serveur, il est fourni par `PermissionsModule` d'adr-nest ; côté front, c'est l'utilisateur connecté.
+
+**Paramètres** (membres)
+
+- `roles` : rôles du sujet (`["member"]`).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IPermissionSubject } from "@etiennea20/adr-misc/permissions";
+
+interface IMember extends IPermissionSubject {
+  readonly id: string;
+}
 ```

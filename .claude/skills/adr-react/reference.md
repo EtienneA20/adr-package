@@ -16,7 +16,9 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
     `dayjs`) ;
   - `@etiennea20/adr-react/fetch` : erreurs d'API pour Axios et TanStack Query (`axios`,
     `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
-  - `@etiennea20/adr-react/routing` : utilitaires de routing (`@tanstack/react-router`).
+  - `@etiennea20/adr-react/routing` : routes de liste (`@tanstack/react-router`) ;
+  - `@etiennea20/adr-react/permissions` : `PermissionsProvider`, `useCan`, `Can`
+    (`@etiennea20/adr-misc`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
   fetch rejette des `ApiRequestError`, les formulaires posent `errors[].path` sur les champs,
   `ApiErrorAlert` affiche le reste avec le `requestId` copiable.
@@ -25,7 +27,7 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
 ## Table des matières
 
-- [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
+- [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
 - [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `FieldArray`, `Form`, `FormActions`, `FormErrorSummary`, `FormSection`, `IApplyApiErrorOptions`, `IFieldArrayItem`, `IFieldArrayProps`, `IFieldBaseProps`, `IFormActionsProps`, `IFormErrorSummaryProps`, `IFormFieldState`, `IFormProps`, `IFormSectionProps`, `IResetButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `ISubmitButtonProps`, `ResetButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `SubmitButton`, `useFormField`, `useUnsavedChangesWarning`)
@@ -35,7 +37,8 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`) (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`)
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
 - [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`) (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
-- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`) (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
+- [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
+- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`) (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `IDownloadFileOptions`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (`IListSearchOptions`, `listSearchOptions`)
 - `crud` : utilitaires de modèle CRUD (aucun élément pour l'instant)
 - `filters` : méthodes de filtre (aucun élément pour l'instant)
@@ -1009,6 +1012,85 @@ interface ITruncatedTextProps {
 import type { ITruncatedTextProps } from "@etiennea20/adr-react/mui";
 
 const props: ITruncatedTextProps = { text: book.summary, lines: 2 };
+```
+
+### `DownloadButton`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `content-display`                                              |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                    |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/content-display/download-button/download-button.tsx`      |
+| Tests          | `src/content-display/download-button/download-button.test.tsx` |
+
+**Signature**
+
+```ts
+function DownloadButton(props: IDownloadButtonProps): ReactElement;
+```
+
+**Description** : bouton de téléchargement d'un export : indicateur de chargement et désactivation pendant la requête, puis, en cas d'échec, alerte sous le bouton (format d'erreur d'API, référence copiable), avec un message dédié quand l'export dépasse la limite de lignes du back. À utiliser avec `downloadFile` pour exporter une liste avec les filtres courants.
+
+**Paramètres** : `props`, voir [`IDownloadButtonProps`](#idownloadbuttonprops).
+
+**Retour** : le bouton et l'alerte éventuelle.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DownloadButton } from "@etiennea20/adr-react/mui";
+
+<DownloadButton
+  onDownload={() => downloadFile(() => api.get("/books/export", { params, responseType: "blob" }))}
+>
+  Exporter en CSV
+</DownloadButton>;
+```
+
+### `IDownloadButtonProps`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `content-display`                                              |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                    |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/content-display/download-button/download-button.tsx`      |
+| Tests          | `src/content-display/download-button/download-button.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDownloadButtonProps extends Omit<ButtonProps, "onClick"> {
+  onDownload: () => Promise<unknown>;
+  children?: ButtonProps["children"];
+  limitHint?: string | undefined;
+}
+```
+
+**Description** : props de `DownloadButton` : celles du `Button` de MUI, sauf `onClick`.
+
+**Paramètres** (props)
+
+- `onDownload` : lance le téléchargement (souvent `downloadFile` de `/fetch`) ; une promesse rejetée est affichée.
+- `children` (optionnel) : libellé. Par défaut : « Exporter ».
+- `limitHint` (optionnel) : conseil affiché quand l'export dépasse la limite de lignes (`EXPORT_LIMIT_EXCEEDED`). Par défaut : « Affinez les filtres pour exporter moins de lignes. ».
+- et toutes les props du `Button` de MUI, sauf `onClick`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDownloadButtonProps } from "@etiennea20/adr-react/mui";
+
+const props: IDownloadButtonProps = { onDownload: exportBooks, children: "Exporter en CSV" };
 ```
 
 ## data-table
@@ -6758,6 +6840,282 @@ import type { IAdrThemeProviderProps } from "@etiennea20/adr-react/mui";
 const props: IAdrThemeProviderProps = { accent: EAdrAccent.REACT, children: <App /> };
 ```
 
+## permissions
+
+Point d'entrée `@etiennea20/adr-react/permissions` (exige `@etiennea20/adr-misc` ≥ 0.5) : masquer les actions interdites avec les règles sérialisables reçues du back et le même évaluateur que lui (`canPerform` d'adr-misc). Le back reste l'autorité.
+
+### `Can`
+
+| Champ          | Valeur                              |
+| -------------- | ----------------------------------- |
+| Catégorie      | `permissions`                       |
+| Point d'entrée | `@etiennea20/adr-react/permissions` |
+| Statut         | stable                              |
+| Depuis         | 0.3.0                               |
+| Source         | `src/permissions/can/can.tsx`       |
+| Tests          | `src/permissions/can/can.test.tsx`  |
+
+**Signature**
+
+```ts
+function Can(props: ICanProps): ReactElement;
+```
+
+**Description** : affiche son contenu seulement si l'utilisateur connecté peut faire l'action (voir `useCan`), sinon `fallback`. À utiliser autour d'un bouton ou d'un lien d'action. Masquer n'est pas sécuriser : le back reste l'autorité.
+
+**Paramètres** : `props`, voir [`ICanProps`](#icanprops).
+
+**Retour** : le contenu ou le contenu de remplacement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { Can } from "@etiennea20/adr-react/permissions";
+
+<Can action="cancel" resource="loan" target={loan}>
+  <Button onClick={cancel}>Annuler le prêt</Button>
+</Can>;
+```
+
+### `ICanProps`
+
+| Champ          | Valeur                              |
+| -------------- | ----------------------------------- |
+| Catégorie      | `permissions`                       |
+| Point d'entrée | `@etiennea20/adr-react/permissions` |
+| Statut         | stable                              |
+| Depuis         | 0.3.0                               |
+| Source         | `src/permissions/can/can.tsx`       |
+| Tests          | `src/permissions/can/can.test.tsx`  |
+
+**Signature**
+
+```ts
+interface ICanProps {
+  action: string;
+  resource: string;
+  target?: object | undefined;
+  children: ReactNode;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `Can`.
+
+**Paramètres** (props)
+
+- `action` : action (`"cancel"`).
+- `resource` : type de ressource (`"loan"`).
+- `target` (optionnel) : ressource chargée, pour les règles conditionnelles.
+- `children` : contenu affiché si l'action est permise.
+- `fallback` (optionnel) : contenu affiché sinon (message, version en lecture seule). Par défaut : rien.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ICanProps } from "@etiennea20/adr-react/permissions";
+
+const props: ICanProps = { action: "create", resource: "loan", children: null };
+```
+
+### `PermissionsProvider`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/permissions`                                  |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/permissions/permissions-provider/permissions-provider.tsx`      |
+| Tests          | `src/permissions/permissions-provider/permissions-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function PermissionsProvider(props: IPermissionsProviderProps): ReactElement;
+```
+
+**Description** : fournit les règles de permission sérialisables du back et l'utilisateur connecté à `useCan` et `Can`, pour masquer les actions interdites. À placer une fois, sous le chargement de la session (par exemple une route `/me` qui renvoie le sujet et `PermissionsService.definition`). Le front ne fait que masquer : le back reste la seule autorité et refuse toute requête interdite (`403 FORBIDDEN`).
+
+**Paramètres** : `props`, voir [`IPermissionsProviderProps`](#ipermissionsproviderprops).
+
+**Retour** : les enfants, avec les permissions.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { PermissionsProvider } from "@etiennea20/adr-react/permissions";
+
+const { data } = useQuery(sessionQuery); // { subject, permissions }
+<PermissionsProvider definition={data.permissions} subject={data.subject}>
+  <App />
+</PermissionsProvider>;
+```
+
+### `usePermissions`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/permissions`                                  |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/permissions/permissions-provider/permissions-provider.tsx`      |
+| Tests          | `src/permissions/permissions-provider/permissions-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function usePermissions(): IPermissionsContext | null;
+```
+
+**Description** : règles et sujet du `PermissionsProvider` englobant. À utiliser pour une vérification que `useCan` ne couvre pas (lister les actions permises). Hors d'un fournisseur, renvoie `null` : les composants doivent alors tout refuser.
+
+**Paramètres** : aucun.
+
+**Retour** : les règles et le sujet, ou `null` hors d'un fournisseur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { usePermissions } from "@etiennea20/adr-react/permissions";
+
+const permissions = usePermissions();
+const actions = ["read", "cancel"].filter(
+  (action) =>
+    permissions &&
+    canPerform(permissions.definition, permissions.subject, { action, resource: "loan" }),
+);
+```
+
+### `IPermissionsContext`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/permissions`                                  |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/permissions/permissions-provider/permissions-provider.tsx`      |
+| Tests          | `src/permissions/permissions-provider/permissions-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IPermissionsContext {
+  definition: IPermissionsDefinition;
+  subject: unknown;
+}
+```
+
+**Description** : règles et sujet fournis aux composants par `PermissionsProvider`.
+
+**Paramètres** (membres)
+
+- `definition` : règles par rôle reçues du back (`PermissionsService.definition` d'adr-nest).
+- `subject` : utilisateur connecté (avec ses `roles`), ou `null` s'il n'est pas connecté.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IPermissionsContext } from "@etiennea20/adr-react/permissions";
+
+const value: IPermissionsContext = { definition, subject: { id: "m-1", roles: ["member"] } };
+```
+
+### `IPermissionsProviderProps`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `permissions`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/permissions`                                  |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/permissions/permissions-provider/permissions-provider.tsx`      |
+| Tests          | `src/permissions/permissions-provider/permissions-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IPermissionsProviderProps {
+  definition: IPermissionsDefinition;
+  subject: unknown;
+  children: ReactNode;
+}
+```
+
+**Description** : props de `PermissionsProvider`.
+
+**Paramètres** (props)
+
+- `definition` : règles par rôle reçues du back.
+- `subject` : utilisateur connecté, ou `null`.
+- `children` : application ou zone concernée.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IPermissionsProviderProps } from "@etiennea20/adr-react/permissions";
+
+const props: IPermissionsProviderProps = { definition, subject: me, children: <App /> };
+```
+
+### `useCan`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `permissions`                              |
+| Point d'entrée | `@etiennea20/adr-react/permissions`        |
+| Statut         | stable                                     |
+| Depuis         | 0.3.0                                      |
+| Source         | `src/permissions/use-can/use-can.ts`       |
+| Tests          | `src/permissions/use-can/use-can.test.tsx` |
+
+**Signature**
+
+```ts
+function useCan(action: string, resource: string, target?: object): boolean;
+```
+
+**Description** : indique si l'utilisateur connecté peut faire une action, avec les règles du back et le même évaluateur que lui (`canPerform` d'adr-misc) : sur au moins une ressource du type, ou sur la ressource `target` (conditions `where`, références `$subject.…`). À utiliser pour masquer ou désactiver une action interdite. Refus par défaut : hors d'un `PermissionsProvider`, sans utilisateur, ou en cas de doute. Le back revérifie toujours.
+
+**Paramètres**
+
+- `action` : action (`"cancel"`).
+- `resource` : type de ressource (`"loan"`).
+- `target` : ressource chargée, pour les règles conditionnelles.
+
+**Retour** : `true` si l'action est permise.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useCan } from "@etiennea20/adr-react/permissions";
+
+const canCancel = useCan("cancel", "loan", loan);
+<Button disabled={!canCancel}>Annuler le prêt</Button>;
+```
+
 ## fetch
 
 Point d'entrée `@etiennea20/adr-react/fetch` : erreurs d'API typées pour Axios et TanStack Query.
@@ -6941,6 +7299,89 @@ type ApiQueryError = ApiRequestError | Error;
 import type { ApiQueryError } from "@etiennea20/adr-react/fetch";
 
 const { error } = useQuery<IBook[], ApiQueryError>({ queryKey: ["books"], queryFn });
+```
+
+### `downloadFile`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `fetch`                                         |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.3.0                                           |
+| Source         | `src/fetch/download-file/download-file.ts`      |
+| Tests          | `src/fetch/download-file/download-file.test.ts` |
+
+**Signature**
+
+```ts
+function downloadFile(
+  request: () => Promise<AxiosResponse<Blob>>,
+  options?: IDownloadFileOptions,
+): Promise<string>;
+```
+
+**Description** : télécharge un export du back (adr-nest) : exécute la requête (à faire avec `responseType: "blob"`), enregistre le fichier sous le nom de l'en-tête `Content-Disposition` (`filename*` en UTF-8, sinon `filename`) et renvoie ce nom. En cas d'échec, rejette une `ApiRequestError` lue dans le corps de l'erreur (même reçu en `Blob`) : en particulier `400 EXPORT_LIMIT_EXCEEDED` quand l'export dépasse la limite de lignes, à afficher avec `DownloadButton` ou `ApiErrorAlert`.
+
+**Paramètres**
+
+- `request` : requête Axios qui renvoie le fichier.
+- `options` : nom de repli.
+
+**Retour** : le nom sous lequel le fichier a été enregistré.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```ts
+import { downloadFile } from "@etiennea20/adr-react/fetch";
+
+await downloadFile(() =>
+  api.get("/books/export", {
+    params: { ...toListQuerySearchParams(query), format: "csv" },
+    responseType: "blob",
+  }),
+);
+```
+
+### `IDownloadFileOptions`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `fetch`                                         |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.3.0                                           |
+| Source         | `src/fetch/download-file/download-file.ts`      |
+| Tests          | `src/fetch/download-file/download-file.test.ts` |
+
+**Signature**
+
+```ts
+interface IDownloadFileOptions {
+  fallbackFileName?: string | undefined;
+}
+```
+
+**Description** : options de `downloadFile`.
+
+**Paramètres** (membres)
+
+- `fallbackFileName` (optionnel) : nom utilisé si la réponse n'a pas d'en-tête `Content-Disposition`. Par défaut : « export ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IDownloadFileOptions } from "@etiennea20/adr-react/fetch";
+
+const options: IDownloadFileOptions = { fallbackFileName: "livres.csv" };
 ```
 
 ## routing

@@ -2,7 +2,11 @@ import { defineConfig } from "tsup";
 
 // Aucune API spécifique à un environnement : la même sortie sert au navigateur et à Node.
 export default defineConfig({
-  entry: { index: "src/index.ts", "contract/index": "src/contract/index.ts" },
+  entry: {
+    index: "src/index.ts",
+    "contract/index": "src/contract/index.ts",
+    "permissions/index": "src/permissions/index.ts",
+  },
   format: ["esm", "cjs"],
   platform: "neutral",
   target: "es2022",
