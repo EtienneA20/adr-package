@@ -1,21 +1,21 @@
 ---
-title: ToggleButtonField
+title: RHFToggleButtonField
 sidebar_position: 10
 ---
 
-# ToggleButtonField
+# RHFToggleButtonField
 
 Boutons à bascule (contrôle segmenté), choix unique ou multiple parmi quelques options courtes ; chaque bouton annonce son état (`aria-pressed`).
 
 ```tsx
-import { ToggleButtonField } from "@etiennea20/adr-react/form";
+import { RHFToggleButtonField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ format: "paper", languages: [] }}>
-  <ToggleButtonField
+  <RHFToggleButtonField
     name="format"
     label="Format"
     required
@@ -25,7 +25,7 @@ import { ToggleButtonField } from "@etiennea20/adr-react/form";
       { value: "audio", label: "Audio" },
     ]}
   />
-  <ToggleButtonField
+  <RHFToggleButtonField
     name="languages"
     label="Langues"
     multiple
@@ -50,4 +50,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour un choix de saisie classique : `RadioGroupField` ou `CheckboxGroupField`.
+Pour un choix de saisie classique : `RHFRadioGroupField` ou `RHFCheckboxGroupField`.

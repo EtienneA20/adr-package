@@ -1,21 +1,21 @@
 ---
-title: PostalCodeField
+title: RHFPostalCodeField
 sidebar_position: 14
 ---
 
-# PostalCodeField
+# RHFPostalCodeField
 
 Champ de code postal français : clavier numérique, saisie automatique `postal-code`, cinq chiffres au plus (espaces et lettres ignorés).
 
 ```tsx
-import { PostalCodeField } from "@etiennea20/adr-react/form";
+import { RHFPostalCodeField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ postalCode: "" }}>
-  <PostalCodeField name="postalCode" label="Code postal" />
+  <RHFPostalCodeField name="postalCode" label="Code postal" />
 </DemoForm>
 ```
 
@@ -26,4 +26,4 @@ Uniquement les [props communes](../form/use-form-field.mdx) à tous les champs (
 
 ## Quand ne pas l'utiliser
 
-Pour une adresse hors de France : `TextInputField` avec `autoComplete="postal-code"`.
+Pour une adresse hors de France : `RHFTextField` avec `autoComplete="postal-code"`.

@@ -1,26 +1,26 @@
 ---
-title: ResetButton
+title: RHFResetButton
 sidebar_position: 5
 ---
 
-# ResetButton
+# RHFResetButton
 
 Bouton secondaire qui rétablit les valeurs initiales (ou `values`) et efface les erreurs.
 Désactivé tant que rien n'a été modifié, et pendant l'envoi.
 
 ```tsx
-import { ResetButton } from "@etiennea20/adr-react/form";
+import { RHFResetButton } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ title: "Germinal" }}>
-  <TextInputField name="title" label="Titre" />
-  <FormActions align="start">
-    <ResetButton>Annuler les modifications</ResetButton>
-    <ResetButton values={{ title: "" }}>Vider</ResetButton>
-  </FormActions>
+  <RHFTextField name="title" label="Titre" />
+  <RHFFormActions align="start">
+    <RHFResetButton>Annuler les modifications</RHFResetButton>
+    <RHFResetButton values={{ title: "" }}>Vider</RHFResetButton>
+  </RHFFormActions>
 </DemoForm>
 ```
 

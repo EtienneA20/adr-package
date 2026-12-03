@@ -32,8 +32,8 @@ formulaire et les valeurs soumises.
     pages: z.number({ error: "Nombre attendu" }).int().positive("Au moins une page"),
   })}
 >
-  <TextInputField name="title" label="Titre" />
-  <NumberField name="pages" label="Pages" decimals={0} />
+  <RHFTextField name="title" label="Titre" />
+  <RHFNumberField name="pages" label="Pages" decimals={0} />
 </DemoForm>
 ```
 
@@ -42,5 +42,5 @@ formulaire et les valeurs soumises.
 - Chaque problème du schéma est posé sur son champ (le premier par champ) ; un chemin avec un
   index (`authors.1.name`) crée la structure de tableau attendue par react-hook-form.
 - Un problème sans chemin (`.refine` sur l'objet) devient l'erreur globale `errors.root`,
-  affichée par `FormErrorSummary`.
+  affichée par `RHFError`.
 - Validation asynchrone acceptée (schéma qui renvoie une promesse).

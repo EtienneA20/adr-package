@@ -4,7 +4,12 @@ import type { ReactElement, ReactNode } from "react";
 import { type DefaultValues, type FieldValues, useForm, type UseFormReturn } from "react-hook-form";
 import { vi } from "vitest";
 
-import { Form, type IStandardSchema, standardSchemaResolver, SubmitButton } from "../../form-core";
+import {
+  RHFForm,
+  type IStandardSchema,
+  standardSchemaResolver,
+  RHFSubmitButton,
+} from "../../form-core";
 
 /**
  * Options de {@link renderInForm}.
@@ -37,7 +42,7 @@ export interface IRenderInFormResult<TValues extends FieldValues> extends Render
 }
 
 /**
- * Rend des champs dans un vrai `Form` (react-hook-form et thème par défaut), suivis d'un
+ * Rend des champs dans un vrai `RHFForm` (react-hook-form et thème par défaut), suivis d'un
  * bouton « Envoyer ». Réservé aux tests.
  *
  * @typeParam TValues - Valeurs du formulaire.
@@ -60,10 +65,10 @@ export function renderInForm<TValues extends FieldValues>(
     });
     current = form;
     return (
-      <Form form={form} onSubmit={onSubmit} label="Formulaire de test">
+      <RHFForm form={form} onSubmit={onSubmit} label="Formulaire de test">
         {ui}
-        <SubmitButton>Envoyer</SubmitButton>
-      </Form>
+        <RHFSubmitButton>Envoyer</RHFSubmitButton>
+      </RHFForm>
     );
   }
 

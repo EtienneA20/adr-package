@@ -1,17 +1,17 @@
 ---
-title: Form
+title: RHFForm
 sidebar_position: 1
 ---
 
-# Form
+# RHFForm
 
 Formulaire react-hook-form relié au format d'erreur d'API : il fournit le contexte aux champs,
 soumet les valeurs **validées par le schéma**, et reporte les erreurs du serveur sur les champs
-(`errors[].path`) ou dans l'erreur globale (affichée par [`FormErrorSummary`](./form-error-summary.mdx)
+(`errors[].path`) ou dans l'erreur globale (affichée par [`RHFError`](./form-error-summary.mdx)
 avec la référence de l'erreur).
 
 ```tsx
-import { Form, standardSchemaResolver } from "@etiennea20/adr-react/form";
+import { RHFForm, standardSchemaResolver } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo : créer un livre
@@ -48,32 +48,32 @@ function Demo() {
   };
 
   return (
-    <Form
+    <RHFForm
       form={form}
       label="Nouveau livre"
       onSubmit={createBook}
       onSuccess={(book) => setCreated(`Livre ${book.id} créé.`)}
       warnUnsavedChanges
     >
-      <FormErrorSummary
+      <RHFError
         fieldLabels={{ title: "Titre", authorName: "Auteur", publishedAt: "Date de publication" }}
       />
-      <FormSection title="Livre" columns={2}>
-        <TextInputField name="title" label="Titre" required maxLength={200} showCounter />
-        <TextInputField name="authorName" label="Auteur" required autoComplete="off" />
-        <TextInputField
+      <RHFFormSection title="Livre" columns={2}>
+        <RHFTextField name="title" label="Titre" required maxLength={200} showCounter />
+        <RHFTextField name="authorName" label="Auteur" required autoComplete="off" />
+        <RHFTextField
           name="publishedAt"
           label="Date de publication"
           placeholder="1965-08-01"
           required
         />
-      </FormSection>
-      <FormActions>
-        <ResetButton />
-        <SubmitButton>Créer le livre</SubmitButton>
-      </FormActions>
+      </RHFFormSection>
+      <RHFFormActions>
+        <RHFResetButton />
+        <RHFSubmitButton>Créer le livre</RHFSubmitButton>
+      </RHFFormActions>
       {created ? <Alert severity="success">{created}</Alert> : null}
-    </Form>
+    </RHFForm>
   );
 }
 ```

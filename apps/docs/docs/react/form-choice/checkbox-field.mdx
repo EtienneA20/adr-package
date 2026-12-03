@@ -1,14 +1,14 @@
 ---
-title: CheckboxField
+title: RHFCheckboxField
 sidebar_position: 6
 ---
 
-# CheckboxField
+# RHFCheckboxField
 
 Case à cocher unique dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide.
 
 ```tsx
-import { CheckboxField } from "@etiennea20/adr-react/form";
+import { RHFCheckboxField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -18,7 +18,7 @@ import { CheckboxField } from "@etiennea20/adr-react/form";
   defaultValues={{ terms: false }}
   schema={z.object({ terms: z.literal(true, { error: "Vous devez accepter le règlement." }) })}
 >
-  <CheckboxField name="terms" label="J'accepte le règlement de la bibliothèque" required />
+  <RHFCheckboxField name="terms" label="J'accepte le règlement de la bibliothèque" required />
 </DemoForm>
 ```
 
@@ -29,4 +29,4 @@ Uniquement les [props communes](../form/use-form-field.mdx) à tous les champs (
 
 ## Quand ne pas l'utiliser
 
-Pour un réglage appliqué immédiatement : `SwitchField`. Pour plusieurs options : `CheckboxGroupField`.
+Pour un réglage appliqué immédiatement : `RHFSwitchField`. Pour plusieurs options : `RHFCheckboxGroupField`.

@@ -1,21 +1,21 @@
 ---
-title: TimePickerField
+title: RHFTimePickerField
 sidebar_position: 2
 ---
 
-# TimePickerField
+# RHFTimePickerField
 
 Champ d'heure sur 24 heures dont la valeur est le texte `HH:mm`, `null` si vide.
 
 ```tsx
-import { TimePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFTimePickerField } from "@etiennea20/adr-react/form-date";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ opensAt: "09:00" }}>
-  <TimePickerField
+  <RHFTimePickerField
     name="opensAt"
     label="Ouverture"
     minTime="08:00"
@@ -38,4 +38,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour une durée (1 h 30) : un `NumberField` en minutes, plus juste qu'une heure.
+Pour une durée (1 h 30) : un `RHFNumberField` en minutes, plus juste qu'une heure.

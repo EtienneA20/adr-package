@@ -1,21 +1,21 @@
 ---
-title: RangeSliderField
+title: RHFRangeSliderField
 sidebar_position: 12
 ---
 
-# RangeSliderField
+# RHFRangeSliderField
 
 Curseur à deux poignées dont la valeur est un intervalle `[minimum, maximum]` ; les poignées ne se croisent pas et chacune a son nom accessible.
 
 ```tsx
-import { RangeSliderField } from "@etiennea20/adr-react/form";
+import { RHFRangeSliderField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ years: [1850, 1950] }}>
-  <RangeSliderField
+  <RHFRangeSliderField
     name="years"
     label="Années de parution"
     min={1800}
@@ -41,4 +41,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour des bornes précises à saisir : deux `NumberField`.
+Pour des bornes précises à saisir : deux `RHFNumberField`.

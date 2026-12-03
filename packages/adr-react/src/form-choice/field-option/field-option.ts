@@ -1,5 +1,5 @@
 /**
- * Option d'un champ de choix (`SelectField`, `RadioGroupField`, `AutocompleteField`…).
+ * Option d'un champ de choix (`RHFSelectField`, `RHFRadioGroupField`, `RHFAutocompleteField`…).
  *
  * @typeParam TValue - Type de la valeur enregistrée (texte ou nombre).
  * @example

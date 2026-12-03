@@ -1,14 +1,14 @@
 ---
-title: SearchField
+title: RHFSearchField
 sidebar_position: 10
 ---
 
-# SearchField
+# RHFSearchField
 
 Champ de recherche : loupe, bouton pour vider le champ, et `onSearch` appelé une fois la frappe terminée (anti-rebond), pour ne pas lancer une requête par caractère.
 
 ```tsx
-import { SearchField } from "@etiennea20/adr-react/form";
+import { RHFSearchField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -20,7 +20,7 @@ function Demo() {
   const found = books.filter((book) => book.toLowerCase().includes(query.toLowerCase()));
   return (
     <DemoForm defaultValues={{ q: "" }}>
-      <SearchField name="q" label="Rechercher un livre" onSearch={setQuery} />
+      <RHFSearchField name="q" label="Rechercher un livre" onSearch={setQuery} />
       <Typography variant="body2">Résultats : {found.join(", ") || "aucun"}</Typography>
     </DemoForm>
   );

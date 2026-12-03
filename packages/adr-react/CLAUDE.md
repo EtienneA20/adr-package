@@ -32,7 +32,7 @@ adr-react).
   `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`), `src/mui-shared/`
   (helpers MUI communs : `mergeSx`), `src/form-shared/` (logique commune aux champs de
   plusieurs catégories : `textFieldPropsOf`, `useTextBuffer`, `textOf`) et `src/test-utils/`
-  (réservé aux tests : `renderInForm` rend des champs dans un vrai `Form`). Dans `data-table`,
+  (réservé aux tests : `renderInForm` rend des champs dans un vrai `RHFForm`). Dans `data-table`,
   seuls `DataTable` et ses types (`data-table-types`) sont publics ; les autres dossiers sont
   internes (requête, filtre en mémoire aligné sur `matchesCriteria` d'adr-nest, barre d'outils).
 - **Règle des sous-chemins** : une catégorie qui importe une peerDependency **optionnelle** a son
@@ -110,7 +110,7 @@ une quinzaine d'éléments, proposer de la diviser.
 ## Champs de formulaire : règles
 
 - Un champ = `useFormField(props)` + un composant MUI ; ses props étendent `IFieldBaseProps`
-  (chemin `name` typé, `control` facultatif dans un `Form`). Pour un `TextField` :
+  (chemin `name` typé, `control` facultatif dans un `RHFForm`). Pour un `TextField` :
   `textFieldPropsOf(props, state, overrides)` porte le comportement commun.
 - La validation vient du **schéma** (`standardSchemaResolver`) : un champ gère la saisie et la
   présentation (clavier, mise en forme à la sortie du champ), jamais la règle d'acceptation.

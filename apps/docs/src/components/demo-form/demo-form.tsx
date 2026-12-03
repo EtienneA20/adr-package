@@ -1,9 +1,9 @@
 import {
-  Form,
-  FormActions,
-  FormErrorSummary,
+  RHFForm,
+  RHFFormActions,
+  RHFError,
   standardSchemaResolver,
-  SubmitButton,
+  RHFSubmitButton,
 } from "@etiennea20/adr-react/form";
 import { Box, Typography } from "@mui/material";
 import { type ReactElement, type ReactNode, useState } from "react";
@@ -35,7 +35,7 @@ function Values(): ReactElement {
 }
 
 /**
- * Formulaire des démos live : `Form` relié au schéma, résumé des erreurs, bouton « Envoyer »,
+ * Formulaire des démos live : `RHFForm` relié au schéma, résumé des erreurs, bouton « Envoyer »,
  * valeurs courantes et dernières valeurs soumises. Réservé à la documentation.
  *
  * @param props - Valeurs initiales, schéma, soumission et champs.
@@ -53,7 +53,7 @@ export function DemoForm({
   const form = useForm<FieldValues, unknown, FieldValues>({ defaultValues, resolver });
   const [submitted, setSubmitted] = useState<string>("");
   return (
-    <Form
+    <RHFForm
       form={form}
       label="Démo"
       onSubmit={async (values: FieldValues) => {
@@ -61,11 +61,11 @@ export function DemoForm({
         setSubmitted(JSON.stringify(values));
       }}
     >
-      <FormErrorSummary />
+      <RHFError />
       {children}
-      <FormActions>
-        <SubmitButton>Envoyer</SubmitButton>
-      </FormActions>
+      <RHFFormActions>
+        <RHFSubmitButton>Envoyer</RHFSubmitButton>
+      </RHFFormActions>
       <Typography variant="overline" component="p">
         Valeurs du formulaire
       </Typography>
@@ -75,6 +75,6 @@ export function DemoForm({
           Soumis : <code>{submitted}</code>
         </Typography>
       ) : null}
-    </Form>
+    </RHFForm>
   );
 }

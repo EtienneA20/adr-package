@@ -38,13 +38,13 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
-- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `FieldArray`, `Form`, `FormActions`, `FormErrorSummary`, `FormSection`, `IApplyApiErrorOptions`, `IFieldArrayItem`, `IFieldArrayProps`, `IFieldBaseProps`, `IFormActionsProps`, `IFormErrorSummaryProps`, `IFormFieldState`, `IFormProps`, `IFormSectionProps`, `IResetButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `ISubmitButtonProps`, `ResetButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `SubmitButton`, `useFormField`, `useUnsavedChangesWarning`)
-- [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`AsyncAutocompleteField`, `AutocompleteField`, `CheckboxField`, `CheckboxGroupField`, `IAsyncAutocompleteFieldProps`, `IAutocompleteFieldProps`, `ICheckboxFieldProps`, `ICheckboxGroupFieldProps`, `IFieldOption`, `IMultiSelectFieldProps`, `IRadioGroupFieldProps`, `IRangeSliderFieldProps`, `IRatingFieldProps`, `ISelectFieldProps`, `ISliderFieldProps`, `ISwitchFieldProps`, `ITagsFieldProps`, `IToggleButtonFieldProps`, `MultiSelectField`, `OptionsLoader`, `RadioGroupField`, `RangeSliderField`, `RatingField`, `SelectField`, `SliderField`, `SwitchField`, `TagsField`, `ToggleButtonField`) (`AsyncAutocompleteField`, `AutocompleteField`, `CheckboxField`, `CheckboxGroupField`, `IAsyncAutocompleteFieldProps`, `IAutocompleteFieldProps`, `ICheckboxFieldProps`, `ICheckboxGroupFieldProps`, `IFieldOption`, `IMultiSelectFieldProps`, `IRadioGroupFieldProps`, `IRangeSliderFieldProps`, `IRatingFieldProps`, `ISelectFieldProps`, `ISliderFieldProps`, `ISwitchFieldProps`, `ITagsFieldProps`, `IToggleButtonFieldProps`, `MultiSelectField`, `OptionsLoader`, `RadioGroupField`, `RangeSliderField`, `RatingField`, `SelectField`, `SliderField`, `SwitchField`, `TagsField`, `ToggleButtonField`)
-- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `DatePickerField`, `DateRangePickerField`, `DateTimePickerField`, `IDateLocalizationProviderProps`, `IDatePickerFieldProps`, `IDateRange`, `IDateRangePickerFieldProps`, `IDateTimePickerFieldProps`, `ITimePickerFieldProps`, `TimePickerField`) (`DateLocalizationProvider`, `DatePickerField`, `DateRangePickerField`, `DateTimePickerField`, `IDateLocalizationProviderProps`, `IDatePickerFieldProps`, `IDateRange`, `IDateRangePickerFieldProps`, `IDateTimePickerFieldProps`, `ITimePickerFieldProps`, `TimePickerField`)
-- [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`FileDropzoneField`, `FileField`, `IFileDropzoneFieldProps`, `IFileFieldProps`, `IImageFieldProps`, `ImageField`) (`FileDropzoneField`, `FileField`, `IFileDropzoneFieldProps`, `IFileFieldProps`, `IImageFieldProps`, `ImageField`)
-- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`) (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`)
+- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFormActionsProps`, `IRHFFormProps`, `IRHFFormSectionProps`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFError`, `RHFFieldArray`, `RHFForm`, `RHFFormActions`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useUnsavedChangesWarning`)
+- [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`IFieldOption`, `IRHFAsyncAutocompleteFieldProps`, `IRHFAutocompleteFieldProps`, `IRHFCheckboxFieldProps`, `IRHFCheckboxGroupFieldProps`, `IRHFMultiSelectFieldProps`, `IRHFRadioGroupFieldProps`, `IRHFRangeSliderFieldProps`, `IRHFRatingFieldProps`, `IRHFSelectFieldProps`, `IRHFSliderFieldProps`, `IRHFSwitchFieldProps`, `IRHFTagsFieldProps`, `IRHFToggleButtonFieldProps`, `OptionsLoader`, `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFMultiSelectField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSelectField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFToggleButtonField`)
+- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
+- [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
+- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
-- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`) (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
+- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
 - [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`) (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `IDownloadFileOptions`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (`IListSearchOptions`, `listSearchOptions`)
@@ -1979,7 +1979,7 @@ const props: INumberTextProps = { value: null, fallback: "Non renseigné" };
 function PercentText(props: IPercentTextProps): ReactElement;
 ```
 
-**Description** : affiche une proportion en pourcentage au format français (« 12,5 % ») ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour un taux, une progression. Attention : la valeur est une fraction, pas un pourcentage (contrairement à `PercentField`). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+**Description** : affiche une proportion en pourcentage au format français (« 12,5 % ») ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour un taux, une progression. Attention : la valeur est une fraction, pas un pourcentage (contrairement à `RHFPercentField`). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
 
 **Paramètres** : `props`, voir [`IPercentTextProps`](#ipercenttextprops).
 
@@ -2137,7 +2137,7 @@ function applyApiErrorToForm<TValues extends FieldValues>(
 ): boolean;
 ```
 
-**Description** : reporte une erreur d'API sur un formulaire react-hook-form : chaque problème de `errors[]` est posé sur son champ (`setError(path)`, le chemin pointé est celui de react-hook-form), le reste devient l'erreur globale `SERVER_ERROR_KEY`. À appeler dans le `catch` d'une soumission (le composant `Form` le fait automatiquement). L'erreur globale reçoit le détail (ou le titre) de l'erreur et les problèmes sans champ visible ; elle n'est posée que si l'erreur n'a aucun problème de champ ou s'il en reste d'inaffichables. Toute autre erreur qu'une `ApiRequestError` est ignorée : la fonction renvoie alors `false` pour que l'appelant la traite (ou la relance).
+**Description** : reporte une erreur d'API sur un formulaire react-hook-form : chaque problème de `errors[]` est posé sur son champ (`setError(path)`, le chemin pointé est celui de react-hook-form), le reste devient l'erreur globale `SERVER_ERROR_KEY`. À appeler dans le `catch` d'une soumission (le composant `RHFForm` le fait automatiquement). L'erreur globale reçoit le détail (ou le titre) de l'erreur et les problèmes sans champ visible ; elle n'est posée que si l'erreur n'a aucun problème de champ ou s'il en reste d'inaffichables. Toute autre erreur qu'une `ApiRequestError` est ignorée : la fonction renvoie alors `false` pour que l'appelant la traite (ou la relance).
 
 **Paramètres**
 
@@ -2236,22 +2236,22 @@ import { SERVER_ERROR_KEY } from "@etiennea20/adr-react/form";
 setError(SERVER_ERROR_KEY, { type: "server", message: "Service indisponible" });
 ```
 
-### `FieldArray`
+### `RHFFieldArray`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-core`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-core/field-array/field-array.tsx`      |
-| Tests          | `src/form-core/field-array/field-array.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-core`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-core/rhf-field-array/rhf-field-array.tsx`      |
+| Tests          | `src/form-core/rhf-field-array/rhf-field-array.test.tsx` |
 
 **Signature**
 
 ```ts
-function FieldArray<TValues extends FieldValues, TName extends FieldArrayPath<TValues>>(
-  props: IFieldArrayProps<TValues, TName>,
+function RHFFieldArray<TValues extends FieldValues, TName extends FieldArrayPath<TValues>>(
+  props: IRHFFieldArrayProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -2261,7 +2261,7 @@ function FieldArray<TValues extends FieldValues, TName extends FieldArrayPath<TV
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin de la liste.
-- `props` : voir [`IFieldArrayProps`](#ifieldarrayprops).
+- `props` : voir [`IRHFFieldArrayProps`](#irhffieldarrayprops).
 
 **Retour** : la liste et ses boutons.
 
@@ -2270,38 +2270,38 @@ function FieldArray<TValues extends FieldValues, TName extends FieldArrayPath<TV
 **Exemple**
 
 ```tsx
-import { FieldArray, TextInputField } from "@etiennea20/adr-react/form";
+import { RHFFieldArray, RHFTextField } from "@etiennea20/adr-react/form";
 
-<FieldArray
+<RHFFieldArray
   name="authors"
   label="Auteurs"
   createItem={() => ({ name: "" })}
   minItems={1}
-  renderItem={({ index }) => <TextInputField name={`authors.${index}.name`} label="Nom" />}
+  renderItem={({ index }) => <RHFTextField name={`authors.${index}.name`} label="Nom" />}
 />;
 ```
 
-### `IFieldArrayItem`
+### `IRHFFieldArrayItem`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-core`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-core/field-array/field-array.tsx`      |
-| Tests          | `src/form-core/field-array/field-array.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-core`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-core/rhf-field-array/rhf-field-array.tsx`      |
+| Tests          | `src/form-core/rhf-field-array/rhf-field-array.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFieldArrayItem<TValues extends FieldValues, TName extends FieldArrayPath<TValues>> {
+interface IRHFFieldArrayItem<TValues extends FieldValues, TName extends FieldArrayPath<TValues>> {
   index: number;
   item: FieldArrayWithId<TValues, TName>;
 }
 ```
 
-**Description** : ce que reçoit `renderItem` pour afficher un élément de `FieldArray`.
+**Description** : ce que reçoit `renderItem` pour afficher un élément de `RHFFieldArray`.
 
 **Paramètres** (membres)
 
@@ -2315,33 +2315,33 @@ interface IFieldArrayItem<TValues extends FieldValues, TName extends FieldArrayP
 **Exemple**
 
 ```tsx
-import { TextInputField } from "@etiennea20/adr-react/form";
-import type { IFieldArrayItem } from "@etiennea20/adr-react/form";
+import { RHFTextField } from "@etiennea20/adr-react/form";
+import type { IRHFFieldArrayItem } from "@etiennea20/adr-react/form";
 
-const render = ({ index }: IFieldArrayItem<IBookForm, "authors">) => (
-  <TextInputField name={`authors.${index}.name`} label="Nom" />
+const render = ({ index }: IRHFFieldArrayItem<IBookForm, "authors">) => (
+  <RHFTextField name={`authors.${index}.name`} label="Nom" />
 );
 ```
 
-### `IFieldArrayProps`
+### `IRHFFieldArrayProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-core`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-core/field-array/field-array.tsx`      |
-| Tests          | `src/form-core/field-array/field-array.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-core`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-core/rhf-field-array/rhf-field-array.tsx`      |
+| Tests          | `src/form-core/rhf-field-array/rhf-field-array.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFieldArrayProps<TValues extends FieldValues, TName extends FieldArrayPath<TValues>> {
+interface IRHFFieldArrayProps<TValues extends FieldValues, TName extends FieldArrayPath<TValues>> {
   name: TName;
   label: ReactNode;
   createItem: () => FieldArrayItem<TValues, TName>;
-  renderItem: (item: IFieldArrayItem<TValues, TName>) => ReactNode;
+  renderItem: (item: IRHFFieldArrayItem<TValues, TName>) => ReactNode;
   control?: Control<TValues> | undefined;
   addLabel?: string | undefined;
   removeLabel?: ((index: number) => string) | undefined;
@@ -2351,7 +2351,7 @@ interface IFieldArrayProps<TValues extends FieldValues, TName extends FieldArray
 }
 ```
 
-**Description** : props de `FieldArray`.
+**Description** : props de `RHFFieldArray`.
 
 **Paramètres** (props)
 
@@ -2359,7 +2359,7 @@ interface IFieldArrayProps<TValues extends FieldValues, TName extends FieldArray
 - `label` : titre de la liste (légende du groupe).
 - `createItem` : crée la valeur d'un nouvel élément, ajouté par le bouton « Ajouter ».
 - `renderItem` : affiche les champs d'un élément.
-- `control` (optionnel) : contrôle du formulaire ; facultatif dans un `Form`.
+- `control` (optionnel) : contrôle du formulaire ; facultatif dans un `RHFForm`.
 - `addLabel` (optionnel) : libellé du bouton d'ajout. Par défaut : « Ajouter ».
 - `removeLabel` (optionnel) : nom accessible du bouton de suppression d'un élément. Par défaut : « Supprimer l'élément n ».
 - `minItems` (optionnel) : nombre minimal d'éléments : la suppression est bloquée en dessous. Par défaut 0.
@@ -2373,9 +2373,9 @@ interface IFieldArrayProps<TValues extends FieldValues, TName extends FieldArray
 **Exemple**
 
 ```tsx
-import type { IFieldArrayProps } from "@etiennea20/adr-react/form";
+import type { IRHFFieldArrayProps } from "@etiennea20/adr-react/form";
 
-const props: IFieldArrayProps<IBookForm, "authors"> = {
+const props: IRHFFieldArrayProps<IBookForm, "authors"> = {
   name: "authors",
   label: "Auteurs",
   createItem: () => ({ name: "" }),
@@ -2383,32 +2383,32 @@ const props: IFieldArrayProps<IBookForm, "authors"> = {
 };
 ```
 
-### `Form`
+### `RHFForm`
 
-| Champ          | Valeur                             |
-| -------------- | ---------------------------------- |
-| Catégorie      | `form-core`                        |
-| Point d'entrée | `@etiennea20/adr-react/form`       |
-| Statut         | stable                             |
-| Depuis         | 0.3.0                              |
-| Source         | `src/form-core/form/form.tsx`      |
-| Tests          | `src/form-core/form/form.test.tsx` |
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `form-core`                                |
+| Point d'entrée | `@etiennea20/adr-react/form`               |
+| Statut         | stable                                     |
+| Depuis         | 0.3.0                                      |
+| Source         | `src/form-core/rhf-form/rhf-form.tsx`      |
+| Tests          | `src/form-core/rhf-form/rhf-form.test.tsx` |
 
 **Signature**
 
 ```ts
-function Form<TValues extends FieldValues, TOutput = TValues>(
-  props: IFormProps<TValues, TOutput>,
+function RHFForm<TValues extends FieldValues, TOutput = TValues>(
+  props: IRHFFormProps<TValues, TOutput>,
 ): ReactElement;
 ```
 
-**Description** : formulaire react-hook-form relié au format d'erreur d'API : fournit le contexte aux champs du package, soumet les valeurs validées et reporte les erreurs du serveur sur les champs. À utiliser pour tout formulaire qui enregistre des données : `onSubmit` reçoit les valeurs déjà validées par le schéma ; s'il échoue avec une `ApiRequestError`, chaque problème `errors[].path` est posé sur son champ et le reste devient l'erreur globale (affichée par `FormErrorSummary`, avec la référence de l'erreur). Une autre erreur (réseau) donne une erreur globale générique. Les champs n'ont pas besoin de `control` à l'intérieur.
+**Description** : formulaire react-hook-form relié au format d'erreur d'API : fournit le contexte aux champs du package, soumet les valeurs validées et reporte les erreurs du serveur sur les champs. À utiliser pour tout formulaire qui enregistre des données : `onSubmit` reçoit les valeurs déjà validées par le schéma ; s'il échoue avec une `ApiRequestError`, chaque problème `errors[].path` est posé sur son champ et le reste devient l'erreur globale (affichée par `RHFError`, avec la référence de l'erreur). Une autre erreur (réseau) donne une erreur globale générique. Les champs n'ont pas besoin de `control` à l'intérieur.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TOutput` (générique) : valeurs transmises à `onSubmit`.
-- `props` : voir [`IFormProps`](#iformprops).
+- `props` : voir [`IRHFFormProps`](#irhfformprops).
 
 **Retour** : L'élément `<form>` et son contexte.
 
@@ -2418,39 +2418,39 @@ function Form<TValues extends FieldValues, TOutput = TValues>(
 
 ```tsx
 import {
-  Form,
-  FormActions,
-  FormErrorSummary,
-  SubmitButton,
-  TextInputField,
+  RHFForm,
+  RHFFormActions,
+  RHFError,
+  RHFSubmitButton,
+  RHFTextField,
   standardSchemaResolver,
 } from "@etiennea20/adr-react/form";
 
 const form = useForm({ resolver: standardSchemaResolver(createBookSchema), defaultValues });
-<Form form={form} onSubmit={(values) => api.post("/books", values)} warnUnsavedChanges>
-  <FormErrorSummary />
-  <TextInputField name="title" label="Titre" required />
-  <FormActions>
-    <SubmitButton />
-  </FormActions>
-</Form>;
+<RHFForm form={form} onSubmit={(values) => api.post("/books", values)} warnUnsavedChanges>
+  <RHFError />
+  <RHFTextField name="title" label="Titre" required />
+  <RHFFormActions>
+    <RHFSubmitButton />
+  </RHFFormActions>
+</RHFForm>;
 ```
 
-### `IFormProps`
+### `IRHFFormProps`
 
-| Champ          | Valeur                             |
-| -------------- | ---------------------------------- |
-| Catégorie      | `form-core`                        |
-| Point d'entrée | `@etiennea20/adr-react/form`       |
-| Statut         | stable                             |
-| Depuis         | 0.3.0                              |
-| Source         | `src/form-core/form/form.tsx`      |
-| Tests          | `src/form-core/form/form.test.tsx` |
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `form-core`                                |
+| Point d'entrée | `@etiennea20/adr-react/form`               |
+| Statut         | stable                                     |
+| Depuis         | 0.3.0                                      |
+| Source         | `src/form-core/rhf-form/rhf-form.tsx`      |
+| Tests          | `src/form-core/rhf-form/rhf-form.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFormProps<TValues extends FieldValues, TOutput = TValues> {
+interface IRHFFormProps<TValues extends FieldValues, TOutput = TValues> {
   form: UseFormReturn<TValues, unknown, TOutput>;
   onSubmit: (values: TOutput) => unknown;
   onSuccess?: ((result: unknown, values: TOutput) => void) | undefined;
@@ -2464,7 +2464,7 @@ interface IFormProps<TValues extends FieldValues, TOutput = TValues> {
 }
 ```
 
-**Description** : props de `Form`.
+**Description** : props de `RHFForm`.
 
 **Paramètres** (props)
 
@@ -2486,31 +2486,31 @@ interface IFormProps<TValues extends FieldValues, TOutput = TValues> {
 **Exemple**
 
 ```tsx
-import type { IFormProps } from "@etiennea20/adr-react/form";
+import type { IRHFFormProps } from "@etiennea20/adr-react/form";
 
-const props: IFormProps<IBookForm> = { form, onSubmit: createBook, children: null };
+const props: IRHFFormProps<IBookForm> = { form, onSubmit: createBook, children: null };
 ```
 
-### `FormActions`
+### `RHFFormActions`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-core`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-core/form-actions/form-actions.tsx`      |
-| Tests          | `src/form-core/form-actions/form-actions.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-core`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-core/rhf-form-actions/rhf-form-actions.tsx`      |
+| Tests          | `src/form-core/rhf-form-actions/rhf-form-actions.test.tsx` |
 
 **Signature**
 
 ```ts
-function FormActions(props: IFormActionsProps): ReactElement;
+function RHFFormActions(props: IRHFFormActionsProps): ReactElement;
 ```
 
-**Description** : barre d'actions d'un formulaire : boutons alignés en ligne sur grand écran, empilés en pleine largeur sur mobile (≤ 600 px) avec l'action principale en premier, comme le prévoient les conventions d'UI. À placer en fin de `Form`, avec les boutons dans l'ordre de lecture : secondaire puis principal.
+**Description** : barre d'actions d'un formulaire : boutons alignés en ligne sur grand écran, empilés en pleine largeur sur mobile (≤ 600 px) avec l'action principale en premier, comme le prévoient les conventions d'UI. À placer en fin de `RHFForm`, avec les boutons dans l'ordre de lecture : secondaire puis principal.
 
-**Paramètres** : `props`, voir [`IFormActionsProps`](#iformactionsprops).
+**Paramètres** : `props`, voir [`IRHFFormActionsProps`](#irhfformactionsprops).
 
 **Retour** : la barre d'actions.
 
@@ -2519,36 +2519,36 @@ function FormActions(props: IFormActionsProps): ReactElement;
 **Exemple**
 
 ```tsx
-import { FormActions, ResetButton, SubmitButton } from "@etiennea20/adr-react/form";
+import { RHFFormActions, RHFResetButton, RHFSubmitButton } from "@etiennea20/adr-react/form";
 
-<FormActions>
-  <ResetButton />
-  <SubmitButton />
-</FormActions>;
+<RHFFormActions>
+  <RHFResetButton />
+  <RHFSubmitButton />
+</RHFFormActions>;
 ```
 
-### `IFormActionsProps`
+### `IRHFFormActionsProps`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-core`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-core/form-actions/form-actions.tsx`      |
-| Tests          | `src/form-core/form-actions/form-actions.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-core`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-core/rhf-form-actions/rhf-form-actions.tsx`      |
+| Tests          | `src/form-core/rhf-form-actions/rhf-form-actions.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFormActionsProps {
+interface IRHFFormActionsProps {
   children: ReactNode;
   align?: "start" | "end" | "space-between" | undefined;
   sx?: SxProps<Theme> | undefined;
 }
 ```
 
-**Description** : props de `FormActions`.
+**Description** : props de `RHFFormActions`.
 
 **Paramètres** (props)
 
@@ -2563,31 +2563,31 @@ interface IFormActionsProps {
 **Exemple**
 
 ```tsx
-import type { IFormActionsProps } from "@etiennea20/adr-react/form";
+import type { IRHFFormActionsProps } from "@etiennea20/adr-react/form";
 
-const props: IFormActionsProps = { align: "space-between", children: null };
+const props: IRHFFormActionsProps = { align: "space-between", children: null };
 ```
 
-### `FormErrorSummary`
+### `RHFError`
 
-| Champ          | Valeur                                                         |
-| -------------- | -------------------------------------------------------------- |
-| Catégorie      | `form-core`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                   |
-| Statut         | stable                                                         |
-| Depuis         | 0.3.0                                                          |
-| Source         | `src/form-core/form-error-summary/form-error-summary.tsx`      |
-| Tests          | `src/form-core/form-error-summary/form-error-summary.test.tsx` |
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `form-core`                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                 |
+| Statut         | stable                                       |
+| Depuis         | 0.3.0                                        |
+| Source         | `src/form-core/rhf-error/rhf-error.tsx`      |
+| Tests          | `src/form-core/rhf-error/rhf-error.test.tsx` |
 
 **Signature**
 
 ```ts
-function FormErrorSummary(props: IFormErrorSummaryProps): ReactElement | null;
+function RHFError(props: IRHFErrorProps): ReactElement | null;
 ```
 
-**Description** : résumé des erreurs d'un formulaire, en tête de celui-ci : erreur globale renvoyée par le serveur (avec sa référence copiable) et, après une soumission, la liste des champs à corriger avec un lien qui place le focus sur chacun. À placer au début d'un `Form` : sur un long formulaire, l'utilisateur voit d'un coup ce qui bloque l'enregistrement, et un lecteur d'écran l'annonce (rôle `alert`). N'affiche rien tant qu'il n'y a pas d'erreur.
+**Description** : résumé des erreurs d'un formulaire, en tête de celui-ci : erreur globale renvoyée par le serveur (avec sa référence copiable) et, après une soumission, la liste des champs à corriger avec un lien qui place le focus sur chacun. À placer au début d'un `RHFForm` : sur un long formulaire, l'utilisateur voit d'un coup ce qui bloque l'enregistrement, et un lecteur d'écran l'annonce (rôle `alert`). N'affiche rien tant qu'il n'y a pas d'erreur.
 
-**Paramètres** : `props`, voir [`IFormErrorSummaryProps`](#iformerrorsummaryprops).
+**Paramètres** : `props`, voir [`IRHFErrorProps`](#irhferrorprops).
 
 **Retour** : L'alerte, ou rien.
 
@@ -2596,35 +2596,35 @@ function FormErrorSummary(props: IFormErrorSummaryProps): ReactElement | null;
 **Exemple**
 
 ```tsx
-import { Form, FormErrorSummary } from "@etiennea20/adr-react/form";
+import { RHFForm, RHFError } from "@etiennea20/adr-react/form";
 
-<Form form={form} onSubmit={save}>
-  <FormErrorSummary fieldLabels={{ title: "Titre", authorName: "Auteur" }} />…
-</Form>;
+<RHFForm form={form} onSubmit={save}>
+  <RHFError fieldLabels={{ title: "Titre", authorName: "Auteur" }} />…
+</RHFForm>;
 ```
 
-### `IFormErrorSummaryProps`
+### `IRHFErrorProps`
 
-| Champ          | Valeur                                                         |
-| -------------- | -------------------------------------------------------------- |
-| Catégorie      | `form-core`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                   |
-| Statut         | stable                                                         |
-| Depuis         | 0.3.0                                                          |
-| Source         | `src/form-core/form-error-summary/form-error-summary.tsx`      |
-| Tests          | `src/form-core/form-error-summary/form-error-summary.test.tsx` |
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `form-core`                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                 |
+| Statut         | stable                                       |
+| Depuis         | 0.3.0                                        |
+| Source         | `src/form-core/rhf-error/rhf-error.tsx`      |
+| Tests          | `src/form-core/rhf-error/rhf-error.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFormErrorSummaryProps {
+interface IRHFErrorProps {
   title?: string | undefined;
   showFieldErrors?: boolean | undefined;
   fieldLabels?: Readonly<Record<string, string>> | undefined;
 }
 ```
 
-**Description** : props de `FormErrorSummary`.
+**Description** : props de `RHFError`.
 
 **Paramètres** (props)
 
@@ -2639,31 +2639,31 @@ interface IFormErrorSummaryProps {
 **Exemple**
 
 ```tsx
-import type { IFormErrorSummaryProps } from "@etiennea20/adr-react/form";
+import type { IRHFErrorProps } from "@etiennea20/adr-react/form";
 
-const props: IFormErrorSummaryProps = { fieldLabels: { title: "Titre" } };
+const props: IRHFErrorProps = { fieldLabels: { title: "Titre" } };
 ```
 
-### `FormSection`
+### `RHFFormSection`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-core`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-core/form-section/form-section.tsx`      |
-| Tests          | `src/form-core/form-section/form-section.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-core`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-core/rhf-form-section/rhf-form-section.tsx`      |
+| Tests          | `src/form-core/rhf-form-section/rhf-form-section.test.tsx` |
 
 **Signature**
 
 ```ts
-function FormSection(props: IFormSectionProps): ReactElement;
+function RHFFormSection(props: IRHFFormSectionProps): ReactElement;
 ```
 
 **Description** : groupe de champs liés (`<fieldset>` et `<legend>`) avec un titre, une explication et une grille de champs responsive. À utiliser pour structurer un long formulaire en blocs (« Identité », « Adresse ») : les lecteurs d'écran annoncent le titre du groupe en entrant dans un champ.
 
-**Paramètres** : `props`, voir [`IFormSectionProps`](#iformsectionprops).
+**Paramètres** : `props`, voir [`IRHFFormSectionProps`](#irhfformsectionprops).
 
 **Retour** : le groupe de champs.
 
@@ -2672,29 +2672,29 @@ function FormSection(props: IFormSectionProps): ReactElement;
 **Exemple**
 
 ```tsx
-import { FormSection, TextInputField } from "@etiennea20/adr-react/form";
+import { RHFFormSection, RHFTextField } from "@etiennea20/adr-react/form";
 
-<FormSection title="Auteur" description="Tel qu'imprimé sur la couverture." columns={2}>
-  <TextInputField name="firstName" label="Prénom" />
-  <TextInputField name="lastName" label="Nom" />
-</FormSection>;
+<RHFFormSection title="Auteur" description="Tel qu'imprimé sur la couverture." columns={2}>
+  <RHFTextField name="firstName" label="Prénom" />
+  <RHFTextField name="lastName" label="Nom" />
+</RHFFormSection>;
 ```
 
-### `IFormSectionProps`
+### `IRHFFormSectionProps`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-core`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-core/form-section/form-section.tsx`      |
-| Tests          | `src/form-core/form-section/form-section.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-core`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-core/rhf-form-section/rhf-form-section.tsx`      |
+| Tests          | `src/form-core/rhf-form-section/rhf-form-section.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFormSectionProps {
+interface IRHFFormSectionProps {
   title: ReactNode;
   description?: ReactNode;
   columns?: 1 | 2 | 3 | undefined;
@@ -2704,7 +2704,7 @@ interface IFormSectionProps {
 }
 ```
 
-**Description** : props de `FormSection`.
+**Description** : props de `RHFFormSection`.
 
 **Paramètres** (props)
 
@@ -2722,31 +2722,31 @@ interface IFormSectionProps {
 **Exemple**
 
 ```tsx
-import type { IFormSectionProps } from "@etiennea20/adr-react/form";
+import type { IRHFFormSectionProps } from "@etiennea20/adr-react/form";
 
-const props: IFormSectionProps = { title: "Auteur", columns: 2, children: null };
+const props: IRHFFormSectionProps = { title: "Auteur", columns: 2, children: null };
 ```
 
-### `ResetButton`
+### `RHFResetButton`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-core`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-core/reset-button/reset-button.tsx`      |
-| Tests          | `src/form-core/reset-button/reset-button.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-core`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-core/rhf-reset-button/rhf-reset-button.tsx`      |
+| Tests          | `src/form-core/rhf-reset-button/rhf-reset-button.test.tsx` |
 
 **Signature**
 
 ```ts
-function ResetButton(props: IResetButtonProps): ReactElement;
+function RHFResetButton(props: IRHFResetButtonProps): ReactElement;
 ```
 
-**Description** : bouton secondaire qui rétablit les valeurs initiales du formulaire englobant (ou `values`) et efface ses erreurs. Désactivé tant que le formulaire n'a pas été modifié ou pendant l'envoi. À placer dans un `Form`, à côté de `SubmitButton`.
+**Description** : bouton secondaire qui rétablit les valeurs initiales du formulaire englobant (ou `values`) et efface ses erreurs. Désactivé tant que le formulaire n'a pas été modifié ou pendant l'envoi. À placer dans un `RHFForm`, à côté de `RHFSubmitButton`.
 
-**Paramètres** : `props`, voir [`IResetButtonProps`](#iresetbuttonprops).
+**Paramètres** : `props`, voir [`IRHFResetButtonProps`](#irhfresetbuttonprops).
 
 **Retour** : le bouton.
 
@@ -2755,32 +2755,32 @@ function ResetButton(props: IResetButtonProps): ReactElement;
 **Exemple**
 
 ```tsx
-import { ResetButton } from "@etiennea20/adr-react/form";
+import { RHFResetButton } from "@etiennea20/adr-react/form";
 
-<ResetButton>Annuler les modifications</ResetButton>;
+<RHFResetButton>Annuler les modifications</RHFResetButton>;
 ```
 
-### `IResetButtonProps`
+### `IRHFResetButtonProps`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-core`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-core/reset-button/reset-button.tsx`      |
-| Tests          | `src/form-core/reset-button/reset-button.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-core`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-core/rhf-reset-button/rhf-reset-button.tsx`      |
+| Tests          | `src/form-core/rhf-reset-button/rhf-reset-button.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IResetButtonProps extends Omit<ButtonProps, "type" | "onClick"> {
+interface IRHFResetButtonProps extends Omit<ButtonProps, "type" | "onClick"> {
   children?: ButtonProps["children"];
   values?: FieldValues | undefined;
 }
 ```
 
-**Description** : props de `ResetButton` : celles du `Button` de MUI, sauf `type` et `onClick`.
+**Description** : props de `RHFResetButton` : celles du `Button` de MUI, sauf `type` et `onClick`.
 
 **Paramètres** (props)
 
@@ -2795,9 +2795,9 @@ interface IResetButtonProps extends Omit<ButtonProps, "type" | "onClick"> {
 **Exemple**
 
 ```tsx
-import type { IResetButtonProps } from "@etiennea20/adr-react/form";
+import type { IRHFResetButtonProps } from "@etiennea20/adr-react/form";
 
-const props: IResetButtonProps = { children: "Annuler les modifications" };
+const props: IRHFResetButtonProps = { children: "Annuler les modifications" };
 ```
 
 ### `standardSchemaResolver`
@@ -2926,26 +2926,26 @@ import type { IStandardSchema } from "@etiennea20/adr-react/form";
 const schema: IStandardSchema<{ title: string }> = z.object({ title: z.string() });
 ```
 
-### `SubmitButton`
+### `RHFSubmitButton`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-core`                                          |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-core/submit-button/submit-button.tsx`      |
-| Tests          | `src/form-core/submit-button/submit-button.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-core/rhf-submit-button/rhf-submit-button.tsx`      |
+| Tests          | `src/form-core/rhf-submit-button/rhf-submit-button.test.tsx` |
 
 **Signature**
 
 ```ts
-function SubmitButton(props: ISubmitButtonProps): ReactElement;
+function RHFSubmitButton(props: IRHFSubmitButtonProps): ReactElement;
 ```
 
-**Description** : bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de chargement et désactivation pendant l'envoi, pour éviter une double soumission. À placer dans un `Form` (ou un `FormProvider`), en général dans `FormActions`. Un seul bouton principal par formulaire.
+**Description** : bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de chargement et désactivation pendant l'envoi, pour éviter une double soumission. À placer dans un `RHFForm` (ou un `FormProvider`), en général dans `RHFFormActions`. Un seul bouton principal par formulaire.
 
-**Paramètres** : `props`, voir [`ISubmitButtonProps`](#isubmitbuttonprops).
+**Paramètres** : `props`, voir [`IRHFSubmitButtonProps`](#irhfsubmitbuttonprops).
 
 **Retour** : le bouton.
 
@@ -2954,35 +2954,35 @@ function SubmitButton(props: ISubmitButtonProps): ReactElement;
 **Exemple**
 
 ```tsx
-import { FormActions, ResetButton, SubmitButton } from "@etiennea20/adr-react/form";
+import { RHFFormActions, RHFResetButton, RHFSubmitButton } from "@etiennea20/adr-react/form";
 
-<FormActions>
-  <ResetButton />
-  <SubmitButton>Créer le livre</SubmitButton>
-</FormActions>;
+<RHFFormActions>
+  <RHFResetButton />
+  <RHFSubmitButton>Créer le livre</RHFSubmitButton>
+</RHFFormActions>;
 ```
 
-### `ISubmitButtonProps`
+### `IRHFSubmitButtonProps`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-core`                                          |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-core/submit-button/submit-button.tsx`      |
-| Tests          | `src/form-core/submit-button/submit-button.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-core/rhf-submit-button/rhf-submit-button.tsx`      |
+| Tests          | `src/form-core/rhf-submit-button/rhf-submit-button.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ISubmitButtonProps extends Omit<ButtonProps, "type"> {
+interface IRHFSubmitButtonProps extends Omit<ButtonProps, "type"> {
   children?: ButtonProps["children"];
   disableWhenPristine?: boolean | undefined;
 }
 ```
 
-**Description** : props de `SubmitButton` : celles du `Button` de MUI, sauf `type` (toujours `submit`).
+**Description** : props de `RHFSubmitButton` : celles du `Button` de MUI, sauf `type` (toujours `submit`).
 
 **Paramètres** (props)
 
@@ -2997,9 +2997,9 @@ interface ISubmitButtonProps extends Omit<ButtonProps, "type"> {
 **Exemple**
 
 ```tsx
-import type { ISubmitButtonProps } from "@etiennea20/adr-react/form";
+import type { IRHFSubmitButtonProps } from "@etiennea20/adr-react/form";
 
-const props: ISubmitButtonProps = { children: "Créer le livre", disableWhenPristine: true };
+const props: IRHFSubmitButtonProps = { children: "Créer le livre", disableWhenPristine: true };
 ```
 
 ### `useFormField`
@@ -3087,13 +3087,13 @@ interface IFieldBaseProps<
 }
 ```
 
-**Description** : props communes à tous les champs de formulaire du package (`TextInputField`, `SelectField`…).
+**Description** : props communes à tous les champs de formulaire du package (`RHFTextField`, `RHFSelectField`…).
 
 **Paramètres** (props)
 
 - `name` : chemin du champ dans les valeurs du formulaire.
 - `label` : libellé visible, qui est aussi le nom accessible du champ.
-- `control` (optionnel) : contrôle du formulaire (`form.control`). Facultatif dans un `Form` ou un `FormProvider` : celui du contexte est utilisé.
+- `control` (optionnel) : contrôle du formulaire (`form.control`). Facultatif dans un `RHFForm` ou un `FormProvider` : celui du contexte est utilisé.
 - `helperText` (optionnel) : texte d'aide sous le champ, remplacé par le message d'erreur quand il y en a une.
 - `placeholder` (optionnel) : exemple de saisie affiché dans le champ vide (jamais à la place du libellé).
 - `required` (optionnel) : marque le champ comme obligatoire (astérisque et `aria-required`) ; la règle vient du schéma.
@@ -3180,7 +3180,7 @@ const { field, errorMessage }: IFormFieldState<IBookForm, "title"> = useFormFiel
 function useUnsavedChangesWarning(enabled: boolean): void;
 ```
 
-**Description** : demande confirmation avant de quitter la page (fermeture de l'onglet, rechargement, lien externe) tant que `enabled` vaut `true`, avec la boîte de dialogue native du navigateur. À activer quand un formulaire contient des modifications non enregistrées (`formState.isDirty`), ou passer `warnUnsavedChanges` au composant `Form`. Ne couvre pas la navigation interne d'une application monopage : la bloquer avec le routeur (`useBlocker` de TanStack Router).
+**Description** : demande confirmation avant de quitter la page (fermeture de l'onglet, rechargement, lien externe) tant que `enabled` vaut `true`, avec la boîte de dialogue native du navigateur. À activer quand un formulaire contient des modifications non enregistrées (`formState.isDirty`), ou passer `warnUnsavedChanges` au composant `RHFForm`. Ne couvre pas la navigation interne d'une application monopage : la bloquer avec le routeur (`useBlocker` de TanStack Router).
 
 **Paramètres**
 
@@ -3203,25 +3203,25 @@ useUnsavedChangesWarning(isDirty && !isSubmitSuccessful);
 
 Point d'entrée `@etiennea20/adr-react/form` : champs de choix reliés à react-hook-form (liste, cases, boutons radio, curseurs, autocomplétion, étiquettes). Les options suivent [`IFieldOption`](#ifieldoption) ; la valeur enregistrée garde le type de l'option (texte ou nombre).
 
-### `AsyncAutocompleteField`
+### `RHFAsyncAutocompleteField`
 
-| Champ          | Valeur                                                                       |
-| -------------- | ---------------------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                                |
-| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
-| Statut         | stable                                                                       |
-| Depuis         | 0.3.0                                                                        |
-| Source         | `src/form-choice/async-autocomplete-field/async-autocomplete-field.tsx`      |
-| Tests          | `src/form-choice/async-autocomplete-field/async-autocomplete-field.test.tsx` |
+| Champ          | Valeur                                                                               |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                         |
+| Statut         | stable                                                                               |
+| Depuis         | 0.3.0                                                                                |
+| Source         | `src/form-choice/rhf-async-autocomplete-field/rhf-async-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/rhf-async-autocomplete-field/rhf-async-autocomplete-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function AsyncAutocompleteField<
+function RHFAsyncAutocompleteField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: IAsyncAutocompleteFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFAsyncAutocompleteFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
 **Description** : champ de choix dont les options sont cherchées sur le serveur au fil de la frappe (anti-rebond, annulation de la requête précédente, indicateur de chargement, message en cas d'échec). La valeur du formulaire est l'option choisie entière (`{ value, label }`), pour afficher son libellé sans recharger. À utiliser pour choisir une ressource parmi beaucoup (livre, adhérent) avec la recherche `q` du contrat de liste. Indépendant du client HTTP : `loadOptions` reçoit la recherche et un `AbortSignal`.
@@ -3231,7 +3231,7 @@ function AsyncAutocompleteField<
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`IAsyncAutocompleteFieldProps`](#iasyncautocompletefieldprops).
+- `props` : voir [`IRHFAsyncAutocompleteFieldProps`](#irhfasyncautocompletefieldprops).
 
 **Retour** : le champ.
 
@@ -3240,9 +3240,9 @@ function AsyncAutocompleteField<
 **Exemple**
 
 ```tsx
-import { AsyncAutocompleteField } from "@etiennea20/adr-react/form";
+import { RHFAsyncAutocompleteField } from "@etiennea20/adr-react/form";
 
-<AsyncAutocompleteField
+<RHFAsyncAutocompleteField
   name="book"
   label="Livre"
   loadOptions={(q, signal) =>
@@ -3253,14 +3253,14 @@ import { AsyncAutocompleteField } from "@etiennea20/adr-react/form";
 
 ### `OptionsLoader`
 
-| Champ          | Valeur                                                                       |
-| -------------- | ---------------------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                                |
-| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
-| Statut         | stable                                                                       |
-| Depuis         | 0.3.0                                                                        |
-| Source         | `src/form-choice/async-autocomplete-field/async-autocomplete-field.tsx`      |
-| Tests          | `src/form-choice/async-autocomplete-field/async-autocomplete-field.test.tsx` |
+| Champ          | Valeur                                                                               |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                         |
+| Statut         | stable                                                                               |
+| Depuis         | 0.3.0                                                                                |
+| Source         | `src/form-choice/rhf-async-autocomplete-field/rhf-async-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/rhf-async-autocomplete-field/rhf-async-autocomplete-field.test.tsx` |
 
 **Signature**
 
@@ -3290,21 +3290,21 @@ const loadAuthors: OptionsLoader = (query, signal) =>
   api.get("/authors", { params: { q: query }, signal }).then((r) => r.data.items.map(toOption));
 ```
 
-### `IAsyncAutocompleteFieldProps`
+### `IRHFAsyncAutocompleteFieldProps`
 
-| Champ          | Valeur                                                                       |
-| -------------- | ---------------------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                                |
-| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
-| Statut         | stable                                                                       |
-| Depuis         | 0.3.0                                                                        |
-| Source         | `src/form-choice/async-autocomplete-field/async-autocomplete-field.tsx`      |
-| Tests          | `src/form-choice/async-autocomplete-field/async-autocomplete-field.test.tsx` |
+| Champ          | Valeur                                                                               |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                         |
+| Statut         | stable                                                                               |
+| Depuis         | 0.3.0                                                                                |
+| Source         | `src/form-choice/rhf-async-autocomplete-field/rhf-async-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/rhf-async-autocomplete-field/rhf-async-autocomplete-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IAsyncAutocompleteFieldProps<
+interface IRHFAsyncAutocompleteFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -3316,7 +3316,7 @@ interface IAsyncAutocompleteFieldProps<
 }
 ```
 
-**Description** : props de `AsyncAutocompleteField`.
+**Description** : props de `RHFAsyncAutocompleteField`.
 
 **Paramètres** (props)
 
@@ -3333,44 +3333,44 @@ interface IAsyncAutocompleteFieldProps<
 **Exemple**
 
 ```tsx
-import type { IAsyncAutocompleteFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFAsyncAutocompleteFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IAsyncAutocompleteFieldProps<ILoanForm> = {
+const props: IRHFAsyncAutocompleteFieldProps<ILoanForm> = {
   name: "book",
   label: "Livre",
   loadOptions,
 };
 ```
 
-### `AutocompleteField`
+### `RHFAutocompleteField`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-choice/autocomplete-field/autocomplete-field.tsx`      |
-| Tests          | `src/form-choice/autocomplete-field/autocomplete-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-choice/rhf-autocomplete-field/rhf-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/rhf-autocomplete-field/rhf-autocomplete-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function AutocompleteField<
+function RHFAutocompleteField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: IAutocompleteFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFAutocompleteFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
-**Description** : champ de choix avec recherche dans une liste connue d'options : la liste se filtre au fil de la frappe ; la valeur du formulaire est celle de l'option choisie (`null` sans choix). À utiliser pour une longue liste d'options déjà chargées (pays, catégories). Options à chercher sur le serveur : `AsyncAutocompleteField` ; valeurs libres : `TagsField`.
+**Description** : champ de choix avec recherche dans une liste connue d'options : la liste se filtre au fil de la frappe ; la valeur du formulaire est celle de l'option choisie (`null` sans choix). À utiliser pour une longue liste d'options déjà chargées (pays, catégories). Options à chercher sur le serveur : `RHFAsyncAutocompleteField` ; valeurs libres : `RHFTagsField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`IAutocompleteFieldProps`](#iautocompletefieldprops).
+- `props` : voir [`IRHFAutocompleteFieldProps`](#irhfautocompletefieldprops).
 
 **Retour** : le champ.
 
@@ -3379,26 +3379,26 @@ function AutocompleteField<
 **Exemple**
 
 ```tsx
-import { AutocompleteField } from "@etiennea20/adr-react/form";
+import { RHFAutocompleteField } from "@etiennea20/adr-react/form";
 
-<AutocompleteField name="countryCode" label="Pays" options={countryOptions} />;
+<RHFAutocompleteField name="countryCode" label="Pays" options={countryOptions} />;
 ```
 
-### `IAutocompleteFieldProps`
+### `IRHFAutocompleteFieldProps`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-choice/autocomplete-field/autocomplete-field.tsx`      |
-| Tests          | `src/form-choice/autocomplete-field/autocomplete-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-choice/rhf-autocomplete-field/rhf-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/rhf-autocomplete-field/rhf-autocomplete-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IAutocompleteFieldProps<
+interface IRHFAutocompleteFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -3408,7 +3408,7 @@ interface IAutocompleteFieldProps<
 }
 ```
 
-**Description** : props de `AutocompleteField`.
+**Description** : props de `RHFAutocompleteField`.
 
 **Paramètres** (props)
 
@@ -3423,41 +3423,41 @@ interface IAutocompleteFieldProps<
 **Exemple**
 
 ```tsx
-import type { IAutocompleteFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFAutocompleteFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IAutocompleteFieldProps<IBookForm> = {
+const props: IRHFAutocompleteFieldProps<IBookForm> = {
   name: "countryCode",
   label: "Pays",
   options: [],
 };
 ```
 
-### `CheckboxField`
+### `RHFCheckboxField`
 
-| Champ          | Valeur                                                   |
-| -------------- | -------------------------------------------------------- |
-| Catégorie      | `form-choice`                                            |
-| Point d'entrée | `@etiennea20/adr-react/form`                             |
-| Statut         | stable                                                   |
-| Depuis         | 0.3.0                                                    |
-| Source         | `src/form-choice/checkbox-field/checkbox-field.tsx`      |
-| Tests          | `src/form-choice/checkbox-field/checkbox-field.test.tsx` |
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/rhf-checkbox-field/rhf-checkbox-field.tsx`      |
+| Tests          | `src/form-choice/rhf-checkbox-field/rhf-checkbox-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function CheckboxField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ICheckboxFieldProps<TValues, TName>,
+function RHFCheckboxField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFCheckboxFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : case à cocher unique dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide (remplacé par l'erreur). À utiliser pour une acceptation ou une option à cocher, en particulier quand la case doit être cochée pour envoyer (règle `z.literal(true)` dans le schéma). Pour un réglage appliqué immédiatement : `SwitchField`.
+**Description** : case à cocher unique dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide (remplacé par l'erreur). À utiliser pour une acceptation ou une option à cocher, en particulier quand la case doit être cochée pour envoyer (règle `z.literal(true)` dans le schéma). Pour un réglage appliqué immédiatement : `RHFSwitchField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ICheckboxFieldProps`](#icheckboxfieldprops).
+- `props` : voir [`IRHFCheckboxFieldProps`](#irhfcheckboxfieldprops).
 
 **Retour** : le champ.
 
@@ -3466,32 +3466,32 @@ function CheckboxField<TValues extends FieldValues, TName extends FieldPath<TVal
 **Exemple**
 
 ```tsx
-import { CheckboxField } from "@etiennea20/adr-react/form";
+import { RHFCheckboxField } from "@etiennea20/adr-react/form";
 
-<CheckboxField name="terms" label="J'accepte le règlement de la bibliothèque" required />;
+<RHFCheckboxField name="terms" label="J'accepte le règlement de la bibliothèque" required />;
 ```
 
-### `ICheckboxFieldProps`
+### `IRHFCheckboxFieldProps`
 
-| Champ          | Valeur                                                   |
-| -------------- | -------------------------------------------------------- |
-| Catégorie      | `form-choice`                                            |
-| Point d'entrée | `@etiennea20/adr-react/form`                             |
-| Statut         | stable                                                   |
-| Depuis         | 0.3.0                                                    |
-| Source         | `src/form-choice/checkbox-field/checkbox-field.tsx`      |
-| Tests          | `src/form-choice/checkbox-field/checkbox-field.test.tsx` |
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/rhf-checkbox-field/rhf-checkbox-field.tsx`      |
+| Tests          | `src/form-choice/rhf-checkbox-field/rhf-checkbox-field.test.tsx` |
 
 **Signature**
 
 ```ts
-type ICheckboxFieldProps<
+type IRHFCheckboxFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > = IFieldBaseProps<TValues, TName>;
 ```
 
-**Description** : props de `CheckboxField`.
+**Description** : props de `RHFCheckboxField`.
 
 **Paramètres**
 
@@ -3505,40 +3505,43 @@ type ICheckboxFieldProps<
 **Exemple**
 
 ```tsx
-import type { ICheckboxFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFCheckboxFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ICheckboxFieldProps<ISignUpForm> = { name: "terms", label: "J'accepte le règlement" };
+const props: IRHFCheckboxFieldProps<ISignUpForm> = {
+  name: "terms",
+  label: "J'accepte le règlement",
+};
 ```
 
-### `CheckboxGroupField`
+### `RHFCheckboxGroupField`
 
-| Champ          | Valeur                                                               |
-| -------------- | -------------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                                         |
-| Statut         | stable                                                               |
-| Depuis         | 0.3.0                                                                |
-| Source         | `src/form-choice/checkbox-group-field/checkbox-group-field.tsx`      |
-| Tests          | `src/form-choice/checkbox-group-field/checkbox-group-field.test.tsx` |
+| Champ          | Valeur                                                                       |
+| -------------- | ---------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
+| Statut         | stable                                                                       |
+| Depuis         | 0.3.0                                                                        |
+| Source         | `src/form-choice/rhf-checkbox-group-field/rhf-checkbox-group-field.tsx`      |
+| Tests          | `src/form-choice/rhf-checkbox-group-field/rhf-checkbox-group-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function CheckboxGroupField<
+function RHFCheckboxGroupField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: ICheckboxGroupFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFCheckboxGroupFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
-**Description** : groupe de cases à cocher (`fieldset` nommé par le libellé) dont la valeur est le tableau des options cochées, dans l'ordre des options. À utiliser pour plusieurs choix parmi peu d'options (jusqu'à 7 environ), toutes visibles. Plus d'options : `MultiSelectField`.
+**Description** : groupe de cases à cocher (`fieldset` nommé par le libellé) dont la valeur est le tableau des options cochées, dans l'ordre des options. À utiliser pour plusieurs choix parmi peu d'options (jusqu'à 7 environ), toutes visibles. Plus d'options : `RHFMultiSelectField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`ICheckboxGroupFieldProps`](#icheckboxgroupfieldprops).
+- `props` : voir [`IRHFCheckboxGroupFieldProps`](#irhfcheckboxgroupfieldprops).
 
 **Retour** : le champ.
 
@@ -3547,26 +3550,26 @@ function CheckboxGroupField<
 **Exemple**
 
 ```tsx
-import { CheckboxGroupField } from "@etiennea20/adr-react/form";
+import { RHFCheckboxGroupField } from "@etiennea20/adr-react/form";
 
-<CheckboxGroupField name="channels" label="Prévenir par" options={channelOptions} row />;
+<RHFCheckboxGroupField name="channels" label="Prévenir par" options={channelOptions} row />;
 ```
 
-### `ICheckboxGroupFieldProps`
+### `IRHFCheckboxGroupFieldProps`
 
-| Champ          | Valeur                                                               |
-| -------------- | -------------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                                         |
-| Statut         | stable                                                               |
-| Depuis         | 0.3.0                                                                |
-| Source         | `src/form-choice/checkbox-group-field/checkbox-group-field.tsx`      |
-| Tests          | `src/form-choice/checkbox-group-field/checkbox-group-field.test.tsx` |
+| Champ          | Valeur                                                                       |
+| -------------- | ---------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
+| Statut         | stable                                                                       |
+| Depuis         | 0.3.0                                                                        |
+| Source         | `src/form-choice/rhf-checkbox-group-field/rhf-checkbox-group-field.tsx`      |
+| Tests          | `src/form-choice/rhf-checkbox-group-field/rhf-checkbox-group-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ICheckboxGroupFieldProps<
+interface IRHFCheckboxGroupFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -3576,7 +3579,7 @@ interface ICheckboxGroupFieldProps<
 }
 ```
 
-**Description** : props de `CheckboxGroupField`.
+**Description** : props de `RHFCheckboxGroupField`.
 
 **Paramètres** (props)
 
@@ -3591,9 +3594,9 @@ interface ICheckboxGroupFieldProps<
 **Exemple**
 
 ```tsx
-import type { ICheckboxGroupFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFCheckboxGroupFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ICheckboxGroupFieldProps<IMemberForm> = {
+const props: IRHFCheckboxGroupFieldProps<IMemberForm> = {
   name: "channels",
   label: "Canaux",
   options: [],
@@ -3622,7 +3625,7 @@ interface IFieldOption<TValue extends string | number = string> {
 }
 ```
 
-**Description** : option d'un champ de choix (`SelectField`, `RadioGroupField`, `AutocompleteField`…).
+**Description** : option d'un champ de choix (`RHFSelectField`, `RHFRadioGroupField`, `RHFAutocompleteField`…).
 
 **Paramètres** (membres)
 
@@ -3646,35 +3649,35 @@ const options: IFieldOption[] = [
 ];
 ```
 
-### `MultiSelectField`
+### `RHFMultiSelectField`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-choice/multi-select-field/multi-select-field.tsx`      |
-| Tests          | `src/form-choice/multi-select-field/multi-select-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-choice/rhf-multi-select-field/rhf-multi-select-field.tsx`      |
+| Tests          | `src/form-choice/rhf-multi-select-field/rhf-multi-select-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function MultiSelectField<
+function RHFMultiSelectField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: IMultiSelectFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFMultiSelectFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
-**Description** : liste déroulante à choix multiple, valeurs choisies affichées en pastilles ; la valeur du formulaire est un tableau (vide si rien n'est choisi), dans l'ordre des options. À utiliser pour plusieurs valeurs parmi une dizaine d'options connues. Moins : `CheckboxGroupField` (toutes visibles) ; valeurs libres : `TagsField`.
+**Description** : liste déroulante à choix multiple, valeurs choisies affichées en pastilles ; la valeur du formulaire est un tableau (vide si rien n'est choisi), dans l'ordre des options. À utiliser pour plusieurs valeurs parmi une dizaine d'options connues. Moins : `RHFCheckboxGroupField` (toutes visibles) ; valeurs libres : `RHFTagsField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`IMultiSelectFieldProps`](#imultiselectfieldprops).
+- `props` : voir [`IRHFMultiSelectFieldProps`](#irhfmultiselectfieldprops).
 
 **Retour** : le champ.
 
@@ -3683,26 +3686,26 @@ function MultiSelectField<
 **Exemple**
 
 ```tsx
-import { MultiSelectField } from "@etiennea20/adr-react/form";
+import { RHFMultiSelectField } from "@etiennea20/adr-react/form";
 
-<MultiSelectField name="genres" label="Genres" options={genreOptions} />;
+<RHFMultiSelectField name="genres" label="Genres" options={genreOptions} />;
 ```
 
-### `IMultiSelectFieldProps`
+### `IRHFMultiSelectFieldProps`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-choice/multi-select-field/multi-select-field.tsx`      |
-| Tests          | `src/form-choice/multi-select-field/multi-select-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-choice/rhf-multi-select-field/rhf-multi-select-field.tsx`      |
+| Tests          | `src/form-choice/rhf-multi-select-field/rhf-multi-select-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IMultiSelectFieldProps<
+interface IRHFMultiSelectFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -3711,7 +3714,7 @@ interface IMultiSelectFieldProps<
 }
 ```
 
-**Description** : props de `MultiSelectField`.
+**Description** : props de `RHFMultiSelectField`.
 
 **Paramètres** (props)
 
@@ -3725,40 +3728,44 @@ interface IMultiSelectFieldProps<
 **Exemple**
 
 ```tsx
-import type { IMultiSelectFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFMultiSelectFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IMultiSelectFieldProps<IBookForm> = { name: "genres", label: "Genres", options: [] };
+const props: IRHFMultiSelectFieldProps<IBookForm> = {
+  name: "genres",
+  label: "Genres",
+  options: [],
+};
 ```
 
-### `RadioGroupField`
+### `RHFRadioGroupField`
 
-| Champ          | Valeur                                                         |
-| -------------- | -------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                                   |
-| Statut         | stable                                                         |
-| Depuis         | 0.3.0                                                          |
-| Source         | `src/form-choice/radio-group-field/radio-group-field.tsx`      |
-| Tests          | `src/form-choice/radio-group-field/radio-group-field.test.tsx` |
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                                           |
+| Statut         | stable                                                                 |
+| Depuis         | 0.3.0                                                                  |
+| Source         | `src/form-choice/rhf-radio-group-field/rhf-radio-group-field.tsx`      |
+| Tests          | `src/form-choice/rhf-radio-group-field/rhf-radio-group-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function RadioGroupField<
+function RHFRadioGroupField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: IRadioGroupFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFRadioGroupFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
-**Description** : groupe de boutons radio (`fieldset` nommé par le libellé, navigation aux flèches) dont la valeur est celle de l'option choisie (type texte ou nombre conservé), `null` sans choix. À utiliser pour un choix parmi peu d'options (2 à 6) qu'il faut voir toutes, avec une précision éventuelle sous chacune. Plus d'options : `SelectField`.
+**Description** : groupe de boutons radio (`fieldset` nommé par le libellé, navigation aux flèches) dont la valeur est celle de l'option choisie (type texte ou nombre conservé), `null` sans choix. À utiliser pour un choix parmi peu d'options (2 à 6) qu'il faut voir toutes, avec une précision éventuelle sous chacune. Plus d'options : `RHFSelectField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`IRadioGroupFieldProps`](#iradiogroupfieldprops).
+- `props` : voir [`IRHFRadioGroupFieldProps`](#irhfradiogroupfieldprops).
 
 **Retour** : le champ.
 
@@ -3767,9 +3774,9 @@ function RadioGroupField<
 **Exemple**
 
 ```tsx
-import { RadioGroupField } from "@etiennea20/adr-react/form";
+import { RHFRadioGroupField } from "@etiennea20/adr-react/form";
 
-<RadioGroupField
+<RHFRadioGroupField
   name="duration"
   label="Durée du prêt"
   options={[
@@ -3779,21 +3786,21 @@ import { RadioGroupField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `IRadioGroupFieldProps`
+### `IRHFRadioGroupFieldProps`
 
-| Champ          | Valeur                                                         |
-| -------------- | -------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                                   |
-| Statut         | stable                                                         |
-| Depuis         | 0.3.0                                                          |
-| Source         | `src/form-choice/radio-group-field/radio-group-field.tsx`      |
-| Tests          | `src/form-choice/radio-group-field/radio-group-field.test.tsx` |
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                                           |
+| Statut         | stable                                                                 |
+| Depuis         | 0.3.0                                                                  |
+| Source         | `src/form-choice/rhf-radio-group-field/rhf-radio-group-field.tsx`      |
+| Tests          | `src/form-choice/rhf-radio-group-field/rhf-radio-group-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IRadioGroupFieldProps<
+interface IRHFRadioGroupFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -3803,7 +3810,7 @@ interface IRadioGroupFieldProps<
 }
 ```
 
-**Description** : props de `RadioGroupField`.
+**Description** : props de `RHFRadioGroupField`.
 
 **Paramètres** (props)
 
@@ -3818,27 +3825,31 @@ interface IRadioGroupFieldProps<
 **Exemple**
 
 ```tsx
-import type { IRadioGroupFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFRadioGroupFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IRadioGroupFieldProps<ILoanForm> = { name: "duration", label: "Durée", options: [] };
+const props: IRHFRadioGroupFieldProps<ILoanForm> = {
+  name: "duration",
+  label: "Durée",
+  options: [],
+};
 ```
 
-### `RangeSliderField`
+### `RHFRangeSliderField`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-choice/range-slider-field/range-slider-field.tsx`      |
-| Tests          | `src/form-choice/range-slider-field/range-slider-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-choice/rhf-range-slider-field/rhf-range-slider-field.tsx`      |
+| Tests          | `src/form-choice/rhf-range-slider-field/rhf-range-slider-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function RangeSliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IRangeSliderFieldProps<TValues, TName>,
+function RHFRangeSliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFRangeSliderFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -3848,7 +3859,7 @@ function RangeSliderField<TValues extends FieldValues, TName extends FieldPath<T
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IRangeSliderFieldProps`](#irangesliderfieldprops).
+- `props` : voir [`IRHFRangeSliderFieldProps`](#irhfrangesliderfieldprops).
 
 **Retour** : le champ.
 
@@ -3857,26 +3868,32 @@ function RangeSliderField<TValues extends FieldValues, TName extends FieldPath<T
 **Exemple**
 
 ```tsx
-import { RangeSliderField } from "@etiennea20/adr-react/form";
+import { RHFRangeSliderField } from "@etiennea20/adr-react/form";
 
-<RangeSliderField name="years" label="Années de parution" min={1800} max={2026} minDistance={10} />;
+<RHFRangeSliderField
+  name="years"
+  label="Années de parution"
+  min={1800}
+  max={2026}
+  minDistance={10}
+/>;
 ```
 
-### `IRangeSliderFieldProps`
+### `IRHFRangeSliderFieldProps`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-choice`                                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-choice/range-slider-field/range-slider-field.tsx`      |
-| Tests          | `src/form-choice/range-slider-field/range-slider-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-choice/rhf-range-slider-field/rhf-range-slider-field.tsx`      |
+| Tests          | `src/form-choice/rhf-range-slider-field/rhf-range-slider-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IRangeSliderFieldProps<
+interface IRHFRangeSliderFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -3889,7 +3906,7 @@ interface IRangeSliderFieldProps<
 }
 ```
 
-**Description** : props de `RangeSliderField`.
+**Description** : props de `RHFRangeSliderField`.
 
 **Paramètres** (props)
 
@@ -3908,9 +3925,9 @@ interface IRangeSliderFieldProps<
 **Exemple**
 
 ```tsx
-import type { IRangeSliderFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFRangeSliderFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IRangeSliderFieldProps<IFilters> = {
+const props: IRHFRangeSliderFieldProps<IFilters> = {
   name: "years",
   label: "Parution",
   min: 1800,
@@ -3918,22 +3935,22 @@ const props: IRangeSliderFieldProps<IFilters> = {
 };
 ```
 
-### `RatingField`
+### `RHFRatingField`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/rating-field/rating-field.tsx`      |
-| Tests          | `src/form-choice/rating-field/rating-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-rating-field/rhf-rating-field.tsx`      |
+| Tests          | `src/form-choice/rhf-rating-field/rhf-rating-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function RatingField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IRatingFieldProps<TValues, TName>,
+function RHFRatingField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFRatingFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -3943,7 +3960,7 @@ function RatingField<TValues extends FieldValues, TName extends FieldPath<TValue
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IRatingFieldProps`](#iratingfieldprops).
+- `props` : voir [`IRHFRatingFieldProps`](#irhfratingfieldprops).
 
 **Retour** : le champ.
 
@@ -3952,26 +3969,26 @@ function RatingField<TValues extends FieldValues, TName extends FieldPath<TValue
 **Exemple**
 
 ```tsx
-import { RatingField } from "@etiennea20/adr-react/form";
+import { RHFRatingField } from "@etiennea20/adr-react/form";
 
-<RatingField name="stars" label="Votre note" precision={0.5} />;
+<RHFRatingField name="stars" label="Votre note" precision={0.5} />;
 ```
 
-### `IRatingFieldProps`
+### `IRHFRatingFieldProps`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/rating-field/rating-field.tsx`      |
-| Tests          | `src/form-choice/rating-field/rating-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-rating-field/rhf-rating-field.tsx`      |
+| Tests          | `src/form-choice/rhf-rating-field/rhf-rating-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IRatingFieldProps<
+interface IRHFRatingFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -3980,7 +3997,7 @@ interface IRatingFieldProps<
 }
 ```
 
-**Description** : props de `RatingField`.
+**Description** : props de `RHFRatingField`.
 
 **Paramètres** (props)
 
@@ -3995,40 +4012,40 @@ interface IRatingFieldProps<
 **Exemple**
 
 ```tsx
-import type { IRatingFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFRatingFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IRatingFieldProps<IReviewForm> = { name: "stars", label: "Note" };
+const props: IRHFRatingFieldProps<IReviewForm> = { name: "stars", label: "Note" };
 ```
 
-### `SelectField`
+### `RHFSelectField`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/select-field/select-field.tsx`      |
-| Tests          | `src/form-choice/select-field/select-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-select-field/rhf-select-field.tsx`      |
+| Tests          | `src/form-choice/rhf-select-field/rhf-select-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function SelectField<
+function RHFSelectField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: ISelectFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFSelectFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
-**Description** : liste déroulante d'une valeur parmi des options connues (texte ou nombre, type conservé), reliée à react-hook-form ; `null` quand rien n'est choisi. À utiliser pour 5 à 15 options. Moins : `RadioGroupField` (toutes visibles) ; davantage ou avec recherche : `AutocompleteField`.
+**Description** : liste déroulante d'une valeur parmi des options connues (texte ou nombre, type conservé), reliée à react-hook-form ; `null` quand rien n'est choisi. À utiliser pour 5 à 15 options. Moins : `RHFRadioGroupField` (toutes visibles) ; davantage ou avec recherche : `RHFAutocompleteField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`ISelectFieldProps`](#iselectfieldprops).
+- `props` : voir [`IRHFSelectFieldProps`](#irhfselectfieldprops).
 
 **Retour** : le champ.
 
@@ -4037,9 +4054,9 @@ function SelectField<
 **Exemple**
 
 ```tsx
-import { SelectField } from "@etiennea20/adr-react/form";
+import { RHFSelectField } from "@etiennea20/adr-react/form";
 
-<SelectField
+<RHFSelectField
   name="status"
   label="Statut"
   emptyLabel="Tous"
@@ -4050,21 +4067,21 @@ import { SelectField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `ISelectFieldProps`
+### `IRHFSelectFieldProps`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/select-field/select-field.tsx`      |
-| Tests          | `src/form-choice/select-field/select-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-select-field/rhf-select-field.tsx`      |
+| Tests          | `src/form-choice/rhf-select-field/rhf-select-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ISelectFieldProps<
+interface IRHFSelectFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -4074,7 +4091,7 @@ interface ISelectFieldProps<
 }
 ```
 
-**Description** : props de `SelectField`.
+**Description** : props de `RHFSelectField`.
 
 **Paramètres** (props)
 
@@ -4089,37 +4106,37 @@ interface ISelectFieldProps<
 **Exemple**
 
 ```tsx
-import type { ISelectFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFSelectFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ISelectFieldProps<IBookForm> = { name: "status", label: "Statut", options: [] };
+const props: IRHFSelectFieldProps<IBookForm> = { name: "status", label: "Statut", options: [] };
 ```
 
-### `SliderField`
+### `RHFSliderField`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/slider-field/slider-field.tsx`      |
-| Tests          | `src/form-choice/slider-field/slider-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-slider-field/rhf-slider-field.tsx`      |
+| Tests          | `src/form-choice/rhf-slider-field/rhf-slider-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function SliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ISliderFieldProps<TValues, TName>,
+function RHFSliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFSliderFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : curseur d'une valeur numérique entre deux bornes, avec la valeur affichée dans une bulle et annoncée en texte (`aria-valuetext`), relié à react-hook-form. À utiliser quand une valeur approximative suffit et que les bornes sont connues (note, volume, seuil). Pour une valeur précise : `NumberField` ; pour un intervalle : `RangeSliderField`.
+**Description** : curseur d'une valeur numérique entre deux bornes, avec la valeur affichée dans une bulle et annoncée en texte (`aria-valuetext`), relié à react-hook-form. À utiliser quand une valeur approximative suffit et que les bornes sont connues (note, volume, seuil). Pour une valeur précise : `RHFNumberField` ; pour un intervalle : `RHFRangeSliderField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ISliderFieldProps`](#isliderfieldprops).
+- `props` : voir [`IRHFSliderFieldProps`](#irhfsliderfieldprops).
 
 **Retour** : le champ.
 
@@ -4128,9 +4145,9 @@ function SliderField<TValues extends FieldValues, TName extends FieldPath<TValue
 **Exemple**
 
 ```tsx
-import { SliderField } from "@etiennea20/adr-react/form";
+import { RHFSliderField } from "@etiennea20/adr-react/form";
 
-<SliderField
+<RHFSliderField
   name="maxPages"
   label="Pages au plus"
   max={1000}
@@ -4139,21 +4156,21 @@ import { SliderField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `ISliderFieldProps`
+### `IRHFSliderFieldProps`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/slider-field/slider-field.tsx`      |
-| Tests          | `src/form-choice/slider-field/slider-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-slider-field/rhf-slider-field.tsx`      |
+| Tests          | `src/form-choice/rhf-slider-field/rhf-slider-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ISliderFieldProps<
+interface IRHFSliderFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -4165,7 +4182,7 @@ interface ISliderFieldProps<
 }
 ```
 
-**Description** : props de `SliderField`.
+**Description** : props de `RHFSliderField`.
 
 **Paramètres** (props)
 
@@ -4183,9 +4200,9 @@ interface ISliderFieldProps<
 **Exemple**
 
 ```tsx
-import type { ISliderFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFSliderFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ISliderFieldProps<IFilters> = {
+const props: IRHFSliderFieldProps<IFilters> = {
   name: "maxPages",
   label: "Pages au plus",
   min: 0,
@@ -4193,32 +4210,32 @@ const props: ISliderFieldProps<IFilters> = {
 };
 ```
 
-### `SwitchField`
+### `RHFSwitchField`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/switch-field/switch-field.tsx`      |
-| Tests          | `src/form-choice/switch-field/switch-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-switch-field/rhf-switch-field.tsx`      |
+| Tests          | `src/form-choice/rhf-switch-field/rhf-switch-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function SwitchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ISwitchFieldProps<TValues, TName>,
+function RHFSwitchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFSwitchFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : interrupteur dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide. À utiliser pour activer ou désactiver un réglage (« Recevoir les rappels par e-mail »). Pour une acceptation qui conditionne l'envoi : `CheckboxField`.
+**Description** : interrupteur dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide. À utiliser pour activer ou désactiver un réglage (« Recevoir les rappels par e-mail »). Pour une acceptation qui conditionne l'envoi : `RHFCheckboxField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ISwitchFieldProps`](#iswitchfieldprops).
+- `props` : voir [`IRHFSwitchFieldProps`](#irhfswitchfieldprops).
 
 **Retour** : le champ.
 
@@ -4227,32 +4244,32 @@ function SwitchField<TValues extends FieldValues, TName extends FieldPath<TValue
 **Exemple**
 
 ```tsx
-import { SwitchField } from "@etiennea20/adr-react/form";
+import { RHFSwitchField } from "@etiennea20/adr-react/form";
 
-<SwitchField name="reminders" label="Recevoir les rappels par e-mail" />;
+<RHFSwitchField name="reminders" label="Recevoir les rappels par e-mail" />;
 ```
 
-### `ISwitchFieldProps`
+### `IRHFSwitchFieldProps`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-choice`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-choice/switch-field/switch-field.tsx`      |
-| Tests          | `src/form-choice/switch-field/switch-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-choice/rhf-switch-field/rhf-switch-field.tsx`      |
+| Tests          | `src/form-choice/rhf-switch-field/rhf-switch-field.test.tsx` |
 
 **Signature**
 
 ```ts
-type ISwitchFieldProps<
+type IRHFSwitchFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > = IFieldBaseProps<TValues, TName>;
 ```
 
-**Description** : props de `SwitchField`.
+**Description** : props de `RHFSwitchField`.
 
 **Paramètres**
 
@@ -4266,37 +4283,37 @@ type ISwitchFieldProps<
 **Exemple**
 
 ```tsx
-import type { ISwitchFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFSwitchFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ISwitchFieldProps<IMemberForm> = { name: "reminders", label: "Rappels par e-mail" };
+const props: IRHFSwitchFieldProps<IMemberForm> = { name: "reminders", label: "Rappels par e-mail" };
 ```
 
-### `TagsField`
+### `RHFTagsField`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-choice`                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-choice/tags-field/tags-field.tsx`      |
-| Tests          | `src/form-choice/tags-field/tags-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-choice`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-choice/rhf-tags-field/rhf-tags-field.tsx`      |
+| Tests          | `src/form-choice/rhf-tags-field/rhf-tags-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function TagsField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ITagsFieldProps<TValues, TName>,
+function RHFTagsField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFTagsFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : saisie d'étiquettes libres (mots-clés) affichées en pastilles, avec suggestions facultatives : Entrée valide une étiquette, Retour arrière supprime la dernière. La valeur du formulaire est un tableau de textes, sans doublon. À utiliser pour des valeurs libres multiples. Choix parmi une liste fermée : `MultiSelectField` ou `CheckboxGroupField`.
+**Description** : saisie d'étiquettes libres (mots-clés) affichées en pastilles, avec suggestions facultatives : Entrée valide une étiquette, Retour arrière supprime la dernière. La valeur du formulaire est un tableau de textes, sans doublon. À utiliser pour des valeurs libres multiples. Choix parmi une liste fermée : `RHFMultiSelectField` ou `RHFCheckboxGroupField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ITagsFieldProps`](#itagsfieldprops).
+- `props` : voir [`IRHFTagsFieldProps`](#irhftagsfieldprops).
 
 **Retour** : le champ.
 
@@ -4305,9 +4322,9 @@ function TagsField<TValues extends FieldValues, TName extends FieldPath<TValues>
 **Exemple**
 
 ```tsx
-import { TagsField } from "@etiennea20/adr-react/form";
+import { RHFTagsField } from "@etiennea20/adr-react/form";
 
-<TagsField
+<RHFTagsField
   name="keywords"
   label="Mots-clés"
   suggestions={["roman", "science-fiction"]}
@@ -4315,21 +4332,21 @@ import { TagsField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `ITagsFieldProps`
+### `IRHFTagsFieldProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-choice`                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-choice/tags-field/tags-field.tsx`      |
-| Tests          | `src/form-choice/tags-field/tags-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-choice`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-choice/rhf-tags-field/rhf-tags-field.tsx`      |
+| Tests          | `src/form-choice/rhf-tags-field/rhf-tags-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ITagsFieldProps<
+interface IRHFTagsFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -4338,7 +4355,7 @@ interface ITagsFieldProps<
 }
 ```
 
-**Description** : props de `TagsField`.
+**Description** : props de `RHFTagsField`.
 
 **Paramètres** (props)
 
@@ -4353,40 +4370,44 @@ interface ITagsFieldProps<
 **Exemple**
 
 ```tsx
-import type { ITagsFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFTagsFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ITagsFieldProps<IBookForm> = { name: "keywords", label: "Mots-clés", suggestions: [] };
+const props: IRHFTagsFieldProps<IBookForm> = {
+  name: "keywords",
+  label: "Mots-clés",
+  suggestions: [],
+};
 ```
 
-### `ToggleButtonField`
+### `RHFToggleButtonField`
 
-| Champ          | Valeur                                                             |
-| -------------- | ------------------------------------------------------------------ |
-| Catégorie      | `form-choice`                                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                                       |
-| Statut         | stable                                                             |
-| Depuis         | 0.3.0                                                              |
-| Source         | `src/form-choice/toggle-button-field/toggle-button-field.tsx`      |
-| Tests          | `src/form-choice/toggle-button-field/toggle-button-field.test.tsx` |
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                                               |
+| Statut         | stable                                                                     |
+| Depuis         | 0.3.0                                                                      |
+| Source         | `src/form-choice/rhf-toggle-button-field/rhf-toggle-button-field.tsx`      |
+| Tests          | `src/form-choice/rhf-toggle-button-field/rhf-toggle-button-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function ToggleButtonField<
+function RHFToggleButtonField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TValue extends string | number,
->(props: IToggleButtonFieldProps<TValues, TName, TValue>): ReactElement;
+>(props: IRHFToggleButtonFieldProps<TValues, TName, TValue>): ReactElement;
 ```
 
-**Description** : groupe de boutons à bascule (contrôle segmenté) : choix unique ou multiple parmi quelques options courtes, chaque bouton annonçant son état (`aria-pressed`). À utiliser pour un réglage d'affichage ou un filtre rapide (format, période). Pour un choix de saisie classique : `RadioGroupField` ou `CheckboxGroupField`.
+**Description** : groupe de boutons à bascule (contrôle segmenté) : choix unique ou multiple parmi quelques options courtes, chaque bouton annonçant son état (`aria-pressed`). À utiliser pour un réglage d'affichage ou un filtre rapide (format, période). Pour un choix de saisie classique : `RHFRadioGroupField` ou `RHFCheckboxGroupField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
 - `TValue` (générique) : type des valeurs des options.
-- `props` : voir [`IToggleButtonFieldProps`](#itogglebuttonfieldprops).
+- `props` : voir [`IRHFToggleButtonFieldProps`](#irhftogglebuttonfieldprops).
 
 **Retour** : le champ.
 
@@ -4395,9 +4416,9 @@ function ToggleButtonField<
 **Exemple**
 
 ```tsx
-import { ToggleButtonField } from "@etiennea20/adr-react/form";
+import { RHFToggleButtonField } from "@etiennea20/adr-react/form";
 
-<ToggleButtonField
+<RHFToggleButtonField
   name="format"
   label="Format"
   required
@@ -4408,21 +4429,21 @@ import { ToggleButtonField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `IToggleButtonFieldProps`
+### `IRHFToggleButtonFieldProps`
 
-| Champ          | Valeur                                                             |
-| -------------- | ------------------------------------------------------------------ |
-| Catégorie      | `form-choice`                                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                                       |
-| Statut         | stable                                                             |
-| Depuis         | 0.3.0                                                              |
-| Source         | `src/form-choice/toggle-button-field/toggle-button-field.tsx`      |
-| Tests          | `src/form-choice/toggle-button-field/toggle-button-field.test.tsx` |
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                                               |
+| Statut         | stable                                                                     |
+| Depuis         | 0.3.0                                                                      |
+| Source         | `src/form-choice/rhf-toggle-button-field/rhf-toggle-button-field.tsx`      |
+| Tests          | `src/form-choice/rhf-toggle-button-field/rhf-toggle-button-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IToggleButtonFieldProps<
+interface IRHFToggleButtonFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
   TValue extends string | number = string | number,
@@ -4433,7 +4454,7 @@ interface IToggleButtonFieldProps<
 }
 ```
 
-**Description** : props de `ToggleButtonField`.
+**Description** : props de `RHFToggleButtonField`.
 
 **Paramètres** (props)
 
@@ -4450,9 +4471,13 @@ interface IToggleButtonFieldProps<
 **Exemple**
 
 ```tsx
-import type { IToggleButtonFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFToggleButtonFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IToggleButtonFieldProps<IFilters> = { name: "format", label: "Format", options: [] };
+const props: IRHFToggleButtonFieldProps<IFilters> = {
+  name: "format",
+  label: "Format",
+  options: [],
+};
 ```
 
 ## form-date
@@ -4476,7 +4501,7 @@ Point d'entrée `@etiennea20/adr-react/form-date` (en plus : `@mui/x-date-picker
 function DateLocalizationProvider(props: IDateLocalizationProviderProps): ReactElement;
 ```
 
-**Description** : configure les sélecteurs de date de MUI X en français avec dayjs : format JJ/MM/AAAA, semaine commençant le lundi, 24 heures, textes et annonces des lecteurs d'écran en français. Les champs de date du package (`DatePickerField`…) l'incluent déjà : ce fournisseur ne sert qu'à utiliser directement les composants de `@mui/x-date-pickers` (calendrier, horloge) avec les mêmes réglages. À placer une fois, autour de l'application ou de la page.
+**Description** : configure les sélecteurs de date de MUI X en français avec dayjs : format JJ/MM/AAAA, semaine commençant le lundi, 24 heures, textes et annonces des lecteurs d'écran en français. Les champs de date du package (`RHFDatePickerField`…) l'incluent déjà : ce fournisseur ne sert qu'à utiliser directement les composants de `@mui/x-date-pickers` (calendrier, horloge) avec les mêmes réglages. À placer une fois, autour de l'application ou de la page.
 
 **Paramètres** : `props`, voir [`IDateLocalizationProviderProps`](#idatelocalizationproviderprops).
 
@@ -4531,22 +4556,22 @@ import type { IDateLocalizationProviderProps } from "@etiennea20/adr-react/form-
 const props: IDateLocalizationProviderProps = { children: <App /> };
 ```
 
-### `DatePickerField`
+### `RHFDatePickerField`
 
-| Champ          | Valeur                                                       |
-| -------------- | ------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
-| Statut         | stable                                                       |
-| Depuis         | 0.3.0                                                        |
-| Source         | `src/form-date/date-picker-field/date-picker-field.tsx`      |
-| Tests          | `src/form-date/date-picker-field/date-picker-field.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                    |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-date/rhf-date-picker-field/rhf-date-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-picker-field/rhf-date-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function DatePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IDatePickerFieldProps<TValues, TName>,
+function RHFDatePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFDatePickerFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -4556,7 +4581,7 @@ function DatePickerField<TValues extends FieldValues, TName extends FieldPath<TV
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IDatePickerFieldProps`](#idatepickerfieldprops).
+- `props` : voir [`IRHFDatePickerFieldProps`](#irhfdatepickerfieldprops).
 
 **Retour** : le champ.
 
@@ -4565,26 +4590,26 @@ function DatePickerField<TValues extends FieldValues, TName extends FieldPath<TV
 **Exemple**
 
 ```tsx
-import { DatePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFDatePickerField } from "@etiennea20/adr-react/form-date";
 
-<DatePickerField name="publishedAt" label="Date de parution" disableFuture required />;
+<RHFDatePickerField name="publishedAt" label="Date de parution" disableFuture required />;
 ```
 
-### `IDatePickerFieldProps`
+### `IRHFDatePickerFieldProps`
 
-| Champ          | Valeur                                                       |
-| -------------- | ------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
-| Statut         | stable                                                       |
-| Depuis         | 0.3.0                                                        |
-| Source         | `src/form-date/date-picker-field/date-picker-field.tsx`      |
-| Tests          | `src/form-date/date-picker-field/date-picker-field.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                    |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-date/rhf-date-picker-field/rhf-date-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-picker-field/rhf-date-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IDatePickerFieldProps<
+interface IRHFDatePickerFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -4596,7 +4621,7 @@ interface IDatePickerFieldProps<
 }
 ```
 
-**Description** : props de `DatePickerField`.
+**Description** : props de `RHFDatePickerField`.
 
 **Paramètres** (props)
 
@@ -4614,31 +4639,31 @@ interface IDatePickerFieldProps<
 **Exemple**
 
 ```tsx
-import type { IDatePickerFieldProps } from "@etiennea20/adr-react/form-date";
+import type { IRHFDatePickerFieldProps } from "@etiennea20/adr-react/form-date";
 
-const props: IDatePickerFieldProps<IBookForm> = {
+const props: IRHFDatePickerFieldProps<IBookForm> = {
   name: "publishedAt",
   label: "Parution",
   disableFuture: true,
 };
 ```
 
-### `DateRangePickerField`
+### `RHFDateRangePickerField`
 
-| Champ          | Valeur                                                                   |
-| -------------- | ------------------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                              |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                                        |
-| Statut         | stable                                                                   |
-| Depuis         | 0.3.0                                                                    |
-| Source         | `src/form-date/date-range-picker-field/date-range-picker-field.tsx`      |
-| Tests          | `src/form-date/date-range-picker-field/date-range-picker-field.test.tsx` |
+| Champ          | Valeur                                                                           |
+| -------------- | -------------------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                                |
+| Statut         | stable                                                                           |
+| Depuis         | 0.3.0                                                                            |
+| Source         | `src/form-date/rhf-date-range-picker-field/rhf-date-range-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-range-picker-field/rhf-date-range-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function DateRangePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IDateRangePickerFieldProps<TValues, TName>,
+function RHFDateRangePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFDateRangePickerFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -4648,7 +4673,7 @@ function DateRangePickerField<TValues extends FieldValues, TName extends FieldPa
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IDateRangePickerFieldProps`](#idaterangepickerfieldprops).
+- `props` : voir [`IRHFDateRangePickerFieldProps`](#irhfdaterangepickerfieldprops).
 
 **Retour** : le groupe de deux champs.
 
@@ -4657,9 +4682,9 @@ function DateRangePickerField<TValues extends FieldValues, TName extends FieldPa
 **Exemple**
 
 ```tsx
-import { DateRangePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFDateRangePickerField } from "@etiennea20/adr-react/form-date";
 
-<DateRangePickerField
+<RHFDateRangePickerField
   name="period"
   label="Période de prêt"
   startLabel="Emprunté le"
@@ -4669,14 +4694,14 @@ import { DateRangePickerField } from "@etiennea20/adr-react/form-date";
 
 ### `IDateRange`
 
-| Champ          | Valeur                                                                   |
-| -------------- | ------------------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                              |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                                        |
-| Statut         | stable                                                                   |
-| Depuis         | 0.3.0                                                                    |
-| Source         | `src/form-date/date-range-picker-field/date-range-picker-field.tsx`      |
-| Tests          | `src/form-date/date-range-picker-field/date-range-picker-field.test.tsx` |
+| Champ          | Valeur                                                                           |
+| -------------- | -------------------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                                |
+| Statut         | stable                                                                           |
+| Depuis         | 0.3.0                                                                            |
+| Source         | `src/form-date/rhf-date-range-picker-field/rhf-date-range-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-range-picker-field/rhf-date-range-picker-field.test.tsx` |
 
 **Signature**
 
@@ -4687,7 +4712,7 @@ interface IDateRange {
 }
 ```
 
-**Description** : intervalle de dates d'un `DateRangePickerField` (texte `AAAA-MM-JJ` ou `null`).
+**Description** : intervalle de dates d'un `RHFDateRangePickerField` (texte `AAAA-MM-JJ` ou `null`).
 
 **Paramètres** (membres)
 
@@ -4706,21 +4731,21 @@ import type { IDateRange } from "@etiennea20/adr-react/form-date";
 const period: IDateRange = { start: "2026-07-01", end: "2026-08-31" };
 ```
 
-### `IDateRangePickerFieldProps`
+### `IRHFDateRangePickerFieldProps`
 
-| Champ          | Valeur                                                                   |
-| -------------- | ------------------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                              |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                                        |
-| Statut         | stable                                                                   |
-| Depuis         | 0.3.0                                                                    |
-| Source         | `src/form-date/date-range-picker-field/date-range-picker-field.tsx`      |
-| Tests          | `src/form-date/date-range-picker-field/date-range-picker-field.test.tsx` |
+| Champ          | Valeur                                                                           |
+| -------------- | -------------------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                                |
+| Statut         | stable                                                                           |
+| Depuis         | 0.3.0                                                                            |
+| Source         | `src/form-date/rhf-date-range-picker-field/rhf-date-range-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-range-picker-field/rhf-date-range-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IDateRangePickerFieldProps<
+interface IRHFDateRangePickerFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -4731,7 +4756,7 @@ interface IDateRangePickerFieldProps<
 }
 ```
 
-**Description** : props de `DateRangePickerField`.
+**Description** : props de `RHFDateRangePickerField`.
 
 **Paramètres** (props)
 
@@ -4748,37 +4773,37 @@ interface IDateRangePickerFieldProps<
 **Exemple**
 
 ```tsx
-import type { IDateRangePickerFieldProps } from "@etiennea20/adr-react/form-date";
+import type { IRHFDateRangePickerFieldProps } from "@etiennea20/adr-react/form-date";
 
-const props: IDateRangePickerFieldProps<IFilters> = { name: "period", label: "Période" };
+const props: IRHFDateRangePickerFieldProps<IFilters> = { name: "period", label: "Période" };
 ```
 
-### `DateTimePickerField`
+### `RHFDateTimePickerField`
 
-| Champ          | Valeur                                                                 |
-| -------------- | ---------------------------------------------------------------------- |
-| Catégorie      | `form-date`                                                            |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
-| Statut         | stable                                                                 |
-| Depuis         | 0.3.0                                                                  |
-| Source         | `src/form-date/date-time-picker-field/date-time-picker-field.tsx`      |
-| Tests          | `src/form-date/date-time-picker-field/date-time-picker-field.test.tsx` |
+| Champ          | Valeur                                                                         |
+| -------------- | ------------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                              |
+| Statut         | stable                                                                         |
+| Depuis         | 0.3.0                                                                          |
+| Source         | `src/form-date/rhf-date-time-picker-field/rhf-date-time-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-time-picker-field/rhf-date-time-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function DateTimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IDateTimePickerFieldProps<TValues, TName>,
+function RHFDateTimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFDateTimePickerFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ de date et heure (fuseau du navigateur) dont la valeur est le texte ISO 8601 avec décalage horaire (`2026-01-31T10:00:00+01:00`), accepté par le contrat de liste ; `null` si vide ou incomplet. À utiliser pour un instant précis (début d'un évènement, rendez-vous). Pour une date seule : `DatePickerField` (pas de décalage de jour selon le fuseau).
+**Description** : champ de date et heure (fuseau du navigateur) dont la valeur est le texte ISO 8601 avec décalage horaire (`2026-01-31T10:00:00+01:00`), accepté par le contrat de liste ; `null` si vide ou incomplet. À utiliser pour un instant précis (début d'un évènement, rendez-vous). Pour une date seule : `RHFDatePickerField` (pas de décalage de jour selon le fuseau).
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IDateTimePickerFieldProps`](#idatetimepickerfieldprops).
+- `props` : voir [`IRHFDateTimePickerFieldProps`](#irhfdatetimepickerfieldprops).
 
 **Retour** : le champ.
 
@@ -4787,9 +4812,9 @@ function DateTimePickerField<TValues extends FieldValues, TName extends FieldPat
 **Exemple**
 
 ```tsx
-import { DateTimePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFDateTimePickerField } from "@etiennea20/adr-react/form-date";
 
-<DateTimePickerField
+<RHFDateTimePickerField
   name="startsAt"
   label="Début de la lecture publique"
   disablePast
@@ -4797,21 +4822,21 @@ import { DateTimePickerField } from "@etiennea20/adr-react/form-date";
 />;
 ```
 
-### `IDateTimePickerFieldProps`
+### `IRHFDateTimePickerFieldProps`
 
-| Champ          | Valeur                                                                 |
-| -------------- | ---------------------------------------------------------------------- |
-| Catégorie      | `form-date`                                                            |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
-| Statut         | stable                                                                 |
-| Depuis         | 0.3.0                                                                  |
-| Source         | `src/form-date/date-time-picker-field/date-time-picker-field.tsx`      |
-| Tests          | `src/form-date/date-time-picker-field/date-time-picker-field.test.tsx` |
+| Champ          | Valeur                                                                         |
+| -------------- | ------------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                              |
+| Statut         | stable                                                                         |
+| Depuis         | 0.3.0                                                                          |
+| Source         | `src/form-date/rhf-date-time-picker-field/rhf-date-time-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-date-time-picker-field/rhf-date-time-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IDateTimePickerFieldProps<
+interface IRHFDateTimePickerFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -4823,7 +4848,7 @@ interface IDateTimePickerFieldProps<
 }
 ```
 
-**Description** : props de `DateTimePickerField`.
+**Description** : props de `RHFDateTimePickerField`.
 
 **Paramètres** (props)
 
@@ -4841,31 +4866,31 @@ interface IDateTimePickerFieldProps<
 **Exemple**
 
 ```tsx
-import type { IDateTimePickerFieldProps } from "@etiennea20/adr-react/form-date";
+import type { IRHFDateTimePickerFieldProps } from "@etiennea20/adr-react/form-date";
 
-const props: IDateTimePickerFieldProps<IEventForm> = {
+const props: IRHFDateTimePickerFieldProps<IEventForm> = {
   name: "startsAt",
   label: "Début",
   disablePast: true,
 };
 ```
 
-### `TimePickerField`
+### `RHFTimePickerField`
 
-| Champ          | Valeur                                                       |
-| -------------- | ------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
-| Statut         | stable                                                       |
-| Depuis         | 0.3.0                                                        |
-| Source         | `src/form-date/time-picker-field/time-picker-field.tsx`      |
-| Tests          | `src/form-date/time-picker-field/time-picker-field.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                    |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-date/rhf-time-picker-field/rhf-time-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-time-picker-field/rhf-time-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function TimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ITimePickerFieldProps<TValues, TName>,
+function RHFTimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFTimePickerFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -4875,7 +4900,7 @@ function TimePickerField<TValues extends FieldValues, TName extends FieldPath<TV
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ITimePickerFieldProps`](#itimepickerfieldprops).
+- `props` : voir [`IRHFTimePickerFieldProps`](#irhftimepickerfieldprops).
 
 **Retour** : le champ.
 
@@ -4884,9 +4909,9 @@ function TimePickerField<TValues extends FieldValues, TName extends FieldPath<TV
 **Exemple**
 
 ```tsx
-import { TimePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFTimePickerField } from "@etiennea20/adr-react/form-date";
 
-<TimePickerField
+<RHFTimePickerField
   name="opensAt"
   label="Ouverture"
   minTime="08:00"
@@ -4895,21 +4920,21 @@ import { TimePickerField } from "@etiennea20/adr-react/form-date";
 />;
 ```
 
-### `ITimePickerFieldProps`
+### `IRHFTimePickerFieldProps`
 
-| Champ          | Valeur                                                       |
-| -------------- | ------------------------------------------------------------ |
-| Catégorie      | `form-date`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
-| Statut         | stable                                                       |
-| Depuis         | 0.3.0                                                        |
-| Source         | `src/form-date/time-picker-field/time-picker-field.tsx`      |
-| Tests          | `src/form-date/time-picker-field/time-picker-field.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                    |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-date/rhf-time-picker-field/rhf-time-picker-field.tsx`      |
+| Tests          | `src/form-date/rhf-time-picker-field/rhf-time-picker-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ITimePickerFieldProps<
+interface IRHFTimePickerFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -4919,7 +4944,7 @@ interface ITimePickerFieldProps<
 }
 ```
 
-**Description** : props de `TimePickerField`.
+**Description** : props de `RHFTimePickerField`.
 
 **Paramètres** (props)
 
@@ -4935,9 +4960,9 @@ interface ITimePickerFieldProps<
 **Exemple**
 
 ```tsx
-import type { ITimePickerFieldProps } from "@etiennea20/adr-react/form-date";
+import type { IRHFTimePickerFieldProps } from "@etiennea20/adr-react/form-date";
 
-const props: ITimePickerFieldProps<IOpeningForm> = {
+const props: IRHFTimePickerFieldProps<IOpeningForm> = {
   name: "opensAt",
   label: "Ouverture",
   minutesStep: 15,
@@ -4948,32 +4973,32 @@ const props: ITimePickerFieldProps<IOpeningForm> = {
 
 Point d'entrée `@etiennea20/adr-react/form` : champs de fichier (sélection, glisser-déposer, image avec aperçu). Valeurs : `File`, `File | null` ou `File[]` ; type et taille vérifiés au moment du choix, envoi à la soumission (`FormData`).
 
-### `FileDropzoneField`
+### `RHFFileDropzoneField`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-file`                                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-file/file-dropzone-field/file-dropzone-field.tsx`      |
-| Tests          | `src/form-file/file-dropzone-field/file-dropzone-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-file`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-file/rhf-file-dropzone-field/rhf-file-dropzone-field.tsx`      |
+| Tests          | `src/form-file/rhf-file-dropzone-field/rhf-file-dropzone-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function FileDropzoneField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IFileDropzoneFieldProps<TValues, TName>,
+function RHFFileDropzoneField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFFileDropzoneFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : zone de dépôt de fichiers : glisser-déposer, ou clic / Entrée / Espace pour ouvrir le sélecteur du système ; contraintes rappelées dans la zone, refus immédiat des fichiers non acceptés, liste des fichiers retenus avec un bouton pour les retirer. La valeur est `File[]`. À utiliser pour joindre plusieurs fichiers ou importer des données (CSV). Pour une pièce jointe dans un formulaire compact : `FileField`.
+**Description** : zone de dépôt de fichiers : glisser-déposer, ou clic / Entrée / Espace pour ouvrir le sélecteur du système ; contraintes rappelées dans la zone, refus immédiat des fichiers non acceptés, liste des fichiers retenus avec un bouton pour les retirer. La valeur est `File[]`. À utiliser pour joindre plusieurs fichiers ou importer des données (CSV). Pour une pièce jointe dans un formulaire compact : `RHFFileField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IFileDropzoneFieldProps`](#ifiledropzonefieldprops).
+- `props` : voir [`IRHFFileDropzoneFieldProps`](#irhffiledropzonefieldprops).
 
 **Retour** : le champ.
 
@@ -4982,9 +5007,9 @@ function FileDropzoneField<TValues extends FieldValues, TName extends FieldPath<
 **Exemple**
 
 ```tsx
-import { FileDropzoneField } from "@etiennea20/adr-react/form";
+import { RHFFileDropzoneField } from "@etiennea20/adr-react/form";
 
-<FileDropzoneField
+<RHFFileDropzoneField
   name="covers"
   label="Couvertures"
   accept="image/*"
@@ -4993,21 +5018,21 @@ import { FileDropzoneField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `IFileDropzoneFieldProps`
+### `IRHFFileDropzoneFieldProps`
 
-| Champ          | Valeur                                                           |
-| -------------- | ---------------------------------------------------------------- |
-| Catégorie      | `form-file`                                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                                     |
-| Statut         | stable                                                           |
-| Depuis         | 0.3.0                                                            |
-| Source         | `src/form-file/file-dropzone-field/file-dropzone-field.tsx`      |
-| Tests          | `src/form-file/file-dropzone-field/file-dropzone-field.test.tsx` |
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-file`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                                             |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-file/rhf-file-dropzone-field/rhf-file-dropzone-field.tsx`      |
+| Tests          | `src/form-file/rhf-file-dropzone-field/rhf-file-dropzone-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFileDropzoneFieldProps<
+interface IRHFFileDropzoneFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5018,7 +5043,7 @@ interface IFileDropzoneFieldProps<
 }
 ```
 
-**Description** : props de `FileDropzoneField`.
+**Description** : props de `RHFFileDropzoneField`.
 
 **Paramètres** (props)
 
@@ -5035,41 +5060,41 @@ interface IFileDropzoneFieldProps<
 **Exemple**
 
 ```tsx
-import type { IFileDropzoneFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFFileDropzoneFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IFileDropzoneFieldProps<IImportForm> = {
+const props: IRHFFileDropzoneFieldProps<IImportForm> = {
   name: "files",
   label: "Fichiers",
   maxFiles: 5,
 };
 ```
 
-### `FileField`
+### `RHFFileField`
 
-| Champ          | Valeur                                         |
-| -------------- | ---------------------------------------------- |
-| Catégorie      | `form-file`                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                   |
-| Statut         | stable                                         |
-| Depuis         | 0.3.0                                          |
-| Source         | `src/form-file/file-field/file-field.tsx`      |
-| Tests          | `src/form-file/file-field/file-field.test.tsx` |
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `form-file`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                           |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/form-file/rhf-file-field/rhf-file-field.tsx`      |
+| Tests          | `src/form-file/rhf-file-field/rhf-file-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function FileField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IFileFieldProps<TValues, TName>,
+function RHFFileField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFFileFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ de fichier : bouton qui ouvre le sélecteur du système, liste des fichiers choisis (nom, taille, bouton pour retirer) et refus immédiat d'un fichier d'un type non accepté ou trop lourd, avec un message sous le champ. La valeur est `File | null`, ou `File[]` en multiple. À utiliser dans un formulaire compact (pièce jointe, justificatif). Pour une zone de dépôt visible : `FileDropzoneField` ; pour une image avec aperçu : `ImageField`. L'envoi se fait à la soumission (`FormData`).
+**Description** : champ de fichier : bouton qui ouvre le sélecteur du système, liste des fichiers choisis (nom, taille, bouton pour retirer) et refus immédiat d'un fichier d'un type non accepté ou trop lourd, avec un message sous le champ. La valeur est `File | null`, ou `File[]` en multiple. À utiliser dans un formulaire compact (pièce jointe, justificatif). Pour une zone de dépôt visible : `RHFFileDropzoneField` ; pour une image avec aperçu : `RHFImageField`. L'envoi se fait à la soumission (`FormData`).
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IFileFieldProps`](#ifilefieldprops).
+- `props` : voir [`IRHFFileFieldProps`](#irhffilefieldprops).
 
 **Retour** : le champ.
 
@@ -5078,9 +5103,9 @@ function FileField<TValues extends FieldValues, TName extends FieldPath<TValues>
 **Exemple**
 
 ```tsx
-import { FileField } from "@etiennea20/adr-react/form";
+import { RHFFileField } from "@etiennea20/adr-react/form";
 
-<FileField
+<RHFFileField
   name="proof"
   label="Justificatif de domicile"
   accept=".pdf,image/*"
@@ -5088,21 +5113,21 @@ import { FileField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `IFileFieldProps`
+### `IRHFFileFieldProps`
 
-| Champ          | Valeur                                         |
-| -------------- | ---------------------------------------------- |
-| Catégorie      | `form-file`                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                   |
-| Statut         | stable                                         |
-| Depuis         | 0.3.0                                          |
-| Source         | `src/form-file/file-field/file-field.tsx`      |
-| Tests          | `src/form-file/file-field/file-field.test.tsx` |
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `form-file`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                           |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/form-file/rhf-file-field/rhf-file-field.tsx`      |
+| Tests          | `src/form-file/rhf-file-field/rhf-file-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFileFieldProps<
+interface IRHFFileFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5114,7 +5139,7 @@ interface IFileFieldProps<
 }
 ```
 
-**Description** : props de `FileField`.
+**Description** : props de `RHFFileField`.
 
 **Paramètres** (props)
 
@@ -5132,27 +5157,31 @@ interface IFileFieldProps<
 **Exemple**
 
 ```tsx
-import type { IFileFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFFileFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IFileFieldProps<ILoanForm> = { name: "proof", label: "Justificatif", accept: ".pdf" };
+const props: IRHFFileFieldProps<ILoanForm> = {
+  name: "proof",
+  label: "Justificatif",
+  accept: ".pdf",
+};
 ```
 
-### `ImageField`
+### `RHFImageField`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-file`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-file/image-field/image-field.tsx`      |
-| Tests          | `src/form-file/image-field/image-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-file`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-file/rhf-image-field/rhf-image-field.tsx`      |
+| Tests          | `src/form-file/rhf-image-field/rhf-image-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function ImageField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IImageFieldProps<TValues, TName>,
+function RHFImageField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFImageFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -5162,7 +5191,7 @@ function ImageField<TValues extends FieldValues, TName extends FieldPath<TValues
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IImageFieldProps`](#iimagefieldprops).
+- `props` : voir [`IRHFImageFieldProps`](#irhfimagefieldprops).
 
 **Retour** : le champ.
 
@@ -5171,9 +5200,9 @@ function ImageField<TValues extends FieldValues, TName extends FieldPath<TValues
 **Exemple**
 
 ```tsx
-import { ImageField } from "@etiennea20/adr-react/form";
+import { RHFImageField } from "@etiennea20/adr-react/form";
 
-<ImageField
+<RHFImageField
   name="cover"
   label="Couverture"
   alt="Couverture du livre"
@@ -5182,21 +5211,21 @@ import { ImageField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `IImageFieldProps`
+### `IRHFImageFieldProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-file`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-file/image-field/image-field.tsx`      |
-| Tests          | `src/form-file/image-field/image-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-file`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-file/rhf-image-field/rhf-image-field.tsx`      |
+| Tests          | `src/form-file/rhf-image-field/rhf-image-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IImageFieldProps<
+interface IRHFImageFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5208,7 +5237,7 @@ interface IImageFieldProps<
 }
 ```
 
-**Description** : props de `ImageField`.
+**Description** : props de `RHFImageField`.
 
 **Paramètres** (props)
 
@@ -5226,9 +5255,9 @@ interface IImageFieldProps<
 **Exemple**
 
 ```tsx
-import type { IImageFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFImageFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IImageFieldProps<IBookForm> = {
+const props: IRHFImageFieldProps<IBookForm> = {
   name: "cover",
   label: "Couverture",
   alt: "Couverture du livre",
@@ -5239,22 +5268,22 @@ const props: IImageFieldProps<IBookForm> = {
 
 Point d'entrée `@etiennea20/adr-react/form` : champs de saisie de texte et de nombres reliés à react-hook-form. Tous acceptent les props communes de [`IFieldBaseProps`](#ifieldbaseprops) ; la règle de validation vient du schéma (`standardSchemaResolver`), le champ gère la saisie et la présentation.
 
-### `ColorField`
+### `RHFColorField`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/color-field/color-field.tsx`      |
-| Tests          | `src/form-text/color-field/color-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-color-field/rhf-color-field.tsx`      |
+| Tests          | `src/form-text/rhf-color-field/rhf-color-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function ColorField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IColorFieldProps<TValues, TName>,
+function RHFColorField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFColorFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -5264,7 +5293,7 @@ function ColorField<TValues extends FieldValues, TName extends FieldPath<TValues
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IColorFieldProps`](#icolorfieldprops).
+- `props` : voir [`IRHFColorFieldProps`](#irhfcolorfieldprops).
 
 **Retour** : le champ.
 
@@ -5273,26 +5302,26 @@ function ColorField<TValues extends FieldValues, TName extends FieldPath<TValues
 **Exemple**
 
 ```tsx
-import { ColorField } from "@etiennea20/adr-react/form";
+import { RHFColorField } from "@etiennea20/adr-react/form";
 
-<ColorField name="color" label="Couleur de la catégorie" />;
+<RHFColorField name="color" label="Couleur de la catégorie" />;
 ```
 
-### `IColorFieldProps`
+### `IRHFColorFieldProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/color-field/color-field.tsx`      |
-| Tests          | `src/form-text/color-field/color-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-color-field/rhf-color-field.tsx`      |
+| Tests          | `src/form-text/rhf-color-field/rhf-color-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IColorFieldProps<
+interface IRHFColorFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5300,7 +5329,7 @@ interface IColorFieldProps<
 }
 ```
 
-**Description** : props de `ColorField`.
+**Description** : props de `RHFColorField`.
 
 **Paramètres** (props)
 
@@ -5314,37 +5343,37 @@ interface IColorFieldProps<
 **Exemple**
 
 ```tsx
-import type { IColorFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFColorFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IColorFieldProps<ICategoryForm> = { name: "color", label: "Couleur" };
+const props: IRHFColorFieldProps<ICategoryForm> = { name: "color", label: "Couleur" };
 ```
 
-### `CurrencyField`
+### `RHFCurrencyField`
 
-| Champ          | Valeur                                                 |
-| -------------- | ------------------------------------------------------ |
-| Catégorie      | `form-text`                                            |
-| Point d'entrée | `@etiennea20/adr-react/form`                           |
-| Statut         | stable                                                 |
-| Depuis         | 0.3.0                                                  |
-| Source         | `src/form-text/currency-field/currency-field.tsx`      |
-| Tests          | `src/form-text/currency-field/currency-field.test.tsx` |
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/form-text/rhf-currency-field/rhf-currency-field.tsx`      |
+| Tests          | `src/form-text/rhf-currency-field/rhf-currency-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function CurrencyField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ICurrencyFieldProps<TValues, TName>,
+function RHFCurrencyField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFCurrencyFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ de montant : `NumberField` avec le symbole de la monnaie, deux décimales et un minimum de 0 par défaut. La valeur du formulaire est un `number` en unités (12,5 pour 12,50 €). À utiliser pour un prix, une caution, un plafond.
+**Description** : champ de montant : `RHFNumberField` avec le symbole de la monnaie, deux décimales et un minimum de 0 par défaut. La valeur du formulaire est un `number` en unités (12,5 pour 12,50 €). À utiliser pour un prix, une caution, un plafond.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ICurrencyFieldProps`](#icurrencyfieldprops).
+- `props` : voir [`IRHFCurrencyFieldProps`](#irhfcurrencyfieldprops).
 
 **Retour** : le champ.
 
@@ -5353,41 +5382,41 @@ function CurrencyField<TValues extends FieldValues, TName extends FieldPath<TVal
 **Exemple**
 
 ```tsx
-import { CurrencyField } from "@etiennea20/adr-react/form";
+import { RHFCurrencyField } from "@etiennea20/adr-react/form";
 
-<CurrencyField name="deposit" label="Caution" helperText="Rendue au retour du livre" />;
+<RHFCurrencyField name="deposit" label="Caution" helperText="Rendue au retour du livre" />;
 ```
 
-### `ICurrencyFieldProps`
+### `IRHFCurrencyFieldProps`
 
-| Champ          | Valeur                                                 |
-| -------------- | ------------------------------------------------------ |
-| Catégorie      | `form-text`                                            |
-| Point d'entrée | `@etiennea20/adr-react/form`                           |
-| Statut         | stable                                                 |
-| Depuis         | 0.3.0                                                  |
-| Source         | `src/form-text/currency-field/currency-field.tsx`      |
-| Tests          | `src/form-text/currency-field/currency-field.test.tsx` |
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/form-text/rhf-currency-field/rhf-currency-field.tsx`      |
+| Tests          | `src/form-text/rhf-currency-field/rhf-currency-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ICurrencyFieldProps<
+interface IRHFCurrencyFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
-> extends Omit<INumberFieldProps<TValues, TName>, "unit" | "decimals"> {
+> extends Omit<IRHFNumberFieldProps<TValues, TName>, "unit" | "decimals"> {
   symbol?: string | undefined;
   decimals?: number | undefined;
 }
 ```
 
-**Description** : props de `CurrencyField`.
+**Description** : props de `RHFCurrencyField`.
 
 **Paramètres** (props)
 
 - `symbol` (optionnel) : symbole de la monnaie, affiché à la fin du champ. Par défaut : « € ».
 - `decimals` (optionnel) : nombre de décimales (arrondi à la sortie du champ). Par défaut 2.
-- et les props de [`INumberFieldProps`](#inumberfieldprops) (sauf celles redéfinies ou retirées ici).
+- et les props de [`IRHFNumberFieldProps`](#irhfnumberfieldprops) (sauf celles redéfinies ou retirées ici).
 
 **Retour** : sans objet (type).
 
@@ -5396,27 +5425,27 @@ interface ICurrencyFieldProps<
 **Exemple**
 
 ```tsx
-import type { ICurrencyFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFCurrencyFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ICurrencyFieldProps<ILoanForm> = { name: "deposit", label: "Caution" };
+const props: IRHFCurrencyFieldProps<ILoanForm> = { name: "deposit", label: "Caution" };
 ```
 
-### `EmailField`
+### `RHFEmailField`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/email-field/email-field.tsx`      |
-| Tests          | `src/form-text/email-field/email-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-email-field/rhf-email-field.tsx`      |
+| Tests          | `src/form-text/rhf-email-field/rhf-email-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function EmailField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IEmailFieldProps<TValues, TName>,
+function RHFEmailField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFEmailFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -5426,7 +5455,7 @@ function EmailField<TValues extends FieldValues, TName extends FieldPath<TValues
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IEmailFieldProps`](#iemailfieldprops).
+- `props` : voir [`IRHFEmailFieldProps`](#irhfemailfieldprops).
 
 **Retour** : le champ.
 
@@ -5435,26 +5464,26 @@ function EmailField<TValues extends FieldValues, TName extends FieldPath<TValues
 **Exemple**
 
 ```tsx
-import { EmailField } from "@etiennea20/adr-react/form";
+import { RHFEmailField } from "@etiennea20/adr-react/form";
 
-<EmailField name="email" label="Adresse e-mail" required />;
+<RHFEmailField name="email" label="Adresse e-mail" required />;
 ```
 
-### `IEmailFieldProps`
+### `IRHFEmailFieldProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/email-field/email-field.tsx`      |
-| Tests          | `src/form-text/email-field/email-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-email-field/rhf-email-field.tsx`      |
+| Tests          | `src/form-text/rhf-email-field/rhf-email-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IEmailFieldProps<
+interface IRHFEmailFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5462,7 +5491,7 @@ interface IEmailFieldProps<
 }
 ```
 
-**Description** : props de `EmailField`.
+**Description** : props de `RHFEmailField`.
 
 **Paramètres** (props)
 
@@ -5476,37 +5505,37 @@ interface IEmailFieldProps<
 **Exemple**
 
 ```tsx
-import type { IEmailFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFEmailFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IEmailFieldProps<IMemberForm> = { name: "email", label: "Adresse e-mail" };
+const props: IRHFEmailFieldProps<IMemberForm> = { name: "email", label: "Adresse e-mail" };
 ```
 
-### `FormattedTextField`
+### `RHFFormattedTextField`
 
-| Champ          | Valeur                                                             |
-| -------------- | ------------------------------------------------------------------ |
-| Catégorie      | `form-text`                                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                                       |
-| Statut         | stable                                                             |
-| Depuis         | 0.3.0                                                              |
-| Source         | `src/form-text/formatted-text-field/formatted-text-field.tsx`      |
-| Tests          | `src/form-text/formatted-text-field/formatted-text-field.test.tsx` |
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                               |
+| Statut         | stable                                                                     |
+| Depuis         | 0.3.0                                                                      |
+| Source         | `src/form-text/rhf-formatted-text-field/rhf-formatted-text-field.tsx`      |
+| Tests          | `src/form-text/rhf-formatted-text-field/rhf-formatted-text-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function FormattedTextField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IFormattedTextFieldProps<TValues, TName>,
+function RHFFormattedTextField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFFormattedTextFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ dont la valeur enregistrée diffère du texte affiché : la saisie est libre (pas de saut du curseur), la valeur est extraite à chaque frappe par `parse`, et le texte est remis en forme par `format` à la sortie du champ. À utiliser pour un identifiant à présentation fixe (ISBN, numéro de dossier, plaque) ; `SiretField`, `IbanField` et `PostalCodeField` en sont des exemples prêts à l'emploi.
+**Description** : champ dont la valeur enregistrée diffère du texte affiché : la saisie est libre (pas de saut du curseur), la valeur est extraite à chaque frappe par `parse`, et le texte est remis en forme par `format` à la sortie du champ. À utiliser pour un identifiant à présentation fixe (ISBN, numéro de dossier, plaque) ; `RHFSiretField`, `RHFIbanField` et `RHFPostalCodeField` en sont des exemples prêts à l'emploi.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IFormattedTextFieldProps`](#iformattedtextfieldprops).
+- `props` : voir [`IRHFFormattedTextFieldProps`](#irhfformattedtextfieldprops).
 
 **Retour** : le champ.
 
@@ -5515,9 +5544,9 @@ function FormattedTextField<TValues extends FieldValues, TName extends FieldPath
 **Exemple**
 
 ```tsx
-import { FormattedTextField } from "@etiennea20/adr-react/form";
+import { RHFFormattedTextField } from "@etiennea20/adr-react/form";
 
-<FormattedTextField
+<RHFFormattedTextField
   name="reference"
   label="Référence"
   parse={(text) => text.replace(/\W/g, "").toUpperCase()}
@@ -5525,21 +5554,21 @@ import { FormattedTextField } from "@etiennea20/adr-react/form";
 />;
 ```
 
-### `IFormattedTextFieldProps`
+### `IRHFFormattedTextFieldProps`
 
-| Champ          | Valeur                                                             |
-| -------------- | ------------------------------------------------------------------ |
-| Catégorie      | `form-text`                                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                                       |
-| Statut         | stable                                                             |
-| Depuis         | 0.3.0                                                              |
-| Source         | `src/form-text/formatted-text-field/formatted-text-field.tsx`      |
-| Tests          | `src/form-text/formatted-text-field/formatted-text-field.test.tsx` |
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                               |
+| Statut         | stable                                                                     |
+| Depuis         | 0.3.0                                                                      |
+| Source         | `src/form-text/rhf-formatted-text-field/rhf-formatted-text-field.tsx`      |
+| Tests          | `src/form-text/rhf-formatted-text-field/rhf-formatted-text-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IFormattedTextFieldProps<
+interface IRHFFormattedTextFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5551,7 +5580,7 @@ interface IFormattedTextFieldProps<
 }
 ```
 
-**Description** : props de `FormattedTextField`.
+**Description** : props de `RHFFormattedTextField`.
 
 **Paramètres** (props)
 
@@ -5569,9 +5598,9 @@ interface IFormattedTextFieldProps<
 **Exemple**
 
 ```tsx
-import type { IFormattedTextFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFFormattedTextFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IFormattedTextFieldProps<IForm> = {
+const props: IRHFFormattedTextFieldProps<IForm> = {
   name: "isbn",
   label: "ISBN",
   parse: (text) => text.replace(/[^\dX]/gi, ""),
@@ -5579,22 +5608,22 @@ const props: IFormattedTextFieldProps<IForm> = {
 };
 ```
 
-### `IbanField`
+### `RHFIbanField`
 
-| Champ          | Valeur                                         |
-| -------------- | ---------------------------------------------- |
-| Catégorie      | `form-text`                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                   |
-| Statut         | stable                                         |
-| Depuis         | 0.3.0                                          |
-| Source         | `src/form-text/iban-field/iban-field.tsx`      |
-| Tests          | `src/form-text/iban-field/iban-field.test.tsx` |
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `form-text`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                           |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/form-text/rhf-iban-field/rhf-iban-field.tsx`      |
+| Tests          | `src/form-text/rhf-iban-field/rhf-iban-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function IbanField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IIbanFieldProps<TValues, TName>,
+function RHFIbanField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFIbanFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -5604,7 +5633,7 @@ function IbanField<TValues extends FieldValues, TName extends FieldPath<TValues>
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IIbanFieldProps`](#iibanfieldprops).
+- `props` : voir [`IRHFIbanFieldProps`](#irhfibanfieldprops).
 
 **Retour** : le champ.
 
@@ -5613,32 +5642,32 @@ function IbanField<TValues extends FieldValues, TName extends FieldPath<TValues>
 **Exemple**
 
 ```tsx
-import { IbanField } from "@etiennea20/adr-react/form";
+import { RHFIbanField } from "@etiennea20/adr-react/form";
 
-<IbanField name="iban" label="IBAN" required />;
+<RHFIbanField name="iban" label="IBAN" required />;
 ```
 
-### `IIbanFieldProps`
+### `IRHFIbanFieldProps`
 
-| Champ          | Valeur                                         |
-| -------------- | ---------------------------------------------- |
-| Catégorie      | `form-text`                                    |
-| Point d'entrée | `@etiennea20/adr-react/form`                   |
-| Statut         | stable                                         |
-| Depuis         | 0.3.0                                          |
-| Source         | `src/form-text/iban-field/iban-field.tsx`      |
-| Tests          | `src/form-text/iban-field/iban-field.test.tsx` |
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `form-text`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                           |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/form-text/rhf-iban-field/rhf-iban-field.tsx`      |
+| Tests          | `src/form-text/rhf-iban-field/rhf-iban-field.test.tsx` |
 
 **Signature**
 
 ```ts
-type IIbanFieldProps<
+type IRHFIbanFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > = IFieldBaseProps<TValues, TName>;
 ```
 
-**Description** : props de `IbanField`.
+**Description** : props de `RHFIbanField`.
 
 **Paramètres**
 
@@ -5652,37 +5681,37 @@ type IIbanFieldProps<
 **Exemple**
 
 ```tsx
-import type { IIbanFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFIbanFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IIbanFieldProps<IPaymentForm> = { name: "iban", label: "IBAN" };
+const props: IRHFIbanFieldProps<IPaymentForm> = { name: "iban", label: "IBAN" };
 ```
 
-### `NumberField`
+### `RHFNumberField`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-text`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-text/number-field/number-field.tsx`      |
-| Tests          | `src/form-text/number-field/number-field.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-text`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-text/rhf-number-field/rhf-number-field.tsx`      |
+| Tests          | `src/form-text/rhf-number-field/rhf-number-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function NumberField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: INumberFieldProps<TValues, TName>,
+function RHFNumberField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFNumberFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ numérique dont la valeur de formulaire est un `number` (ou `null` si vide) : saisie à la française (virgule ou point, espaces ignorés), clavier décimal sur mobile, bornes et arrondi appliqués à la sortie du champ, unité affichée. À utiliser pour une quantité, une mesure ou un montant (voir aussi `CurrencyField`, `PercentField`). Le champ n'utilise pas `type="number"` : il accepte la virgule et ne change pas la valeur à la molette de la souris.
+**Description** : champ numérique dont la valeur de formulaire est un `number` (ou `null` si vide) : saisie à la française (virgule ou point, espaces ignorés), clavier décimal sur mobile, bornes et arrondi appliqués à la sortie du champ, unité affichée. À utiliser pour une quantité, une mesure ou un montant (voir aussi `RHFCurrencyField`, `RHFPercentField`). Le champ n'utilise pas `type="number"` : il accepte la virgule et ne change pas la valeur à la molette de la souris.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`INumberFieldProps`](#inumberfieldprops).
+- `props` : voir [`IRHFNumberFieldProps`](#irhfnumberfieldprops).
 
 **Retour** : le champ.
 
@@ -5691,26 +5720,26 @@ function NumberField<TValues extends FieldValues, TName extends FieldPath<TValue
 **Exemple**
 
 ```tsx
-import { NumberField } from "@etiennea20/adr-react/form";
+import { RHFNumberField } from "@etiennea20/adr-react/form";
 
-<NumberField name="weight" label="Poids" unit="kg" min={0} decimals={2} />;
+<RHFNumberField name="weight" label="Poids" unit="kg" min={0} decimals={2} />;
 ```
 
-### `INumberFieldProps`
+### `IRHFNumberFieldProps`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-text`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-text/number-field/number-field.tsx`      |
-| Tests          | `src/form-text/number-field/number-field.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-text`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-text/rhf-number-field/rhf-number-field.tsx`      |
+| Tests          | `src/form-text/rhf-number-field/rhf-number-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface INumberFieldProps<
+interface IRHFNumberFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5721,7 +5750,7 @@ interface INumberFieldProps<
 }
 ```
 
-**Description** : props de `NumberField`.
+**Description** : props de `RHFNumberField`.
 
 **Paramètres** (props)
 
@@ -5738,9 +5767,9 @@ interface INumberFieldProps<
 **Exemple**
 
 ```tsx
-import type { INumberFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFNumberFieldProps } from "@etiennea20/adr-react/form";
 
-const props: INumberFieldProps<IBookForm> = {
+const props: IRHFNumberFieldProps<IBookForm> = {
   name: "pageCount",
   label: "Pages",
   min: 1,
@@ -5748,22 +5777,22 @@ const props: INumberFieldProps<IBookForm> = {
 };
 ```
 
-### `OtpField`
+### `RHFOtpField`
 
-| Champ          | Valeur                                       |
-| -------------- | -------------------------------------------- |
-| Catégorie      | `form-text`                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                 |
-| Statut         | stable                                       |
-| Depuis         | 0.3.0                                        |
-| Source         | `src/form-text/otp-field/otp-field.tsx`      |
-| Tests          | `src/form-text/otp-field/otp-field.test.tsx` |
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-text`                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-text/rhf-otp-field/rhf-otp-field.tsx`      |
+| Tests          | `src/form-text/rhf-otp-field/rhf-otp-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function OtpField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IOtpFieldProps<TValues, TName>,
+function RHFOtpField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFOtpFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -5773,7 +5802,7 @@ function OtpField<TValues extends FieldValues, TName extends FieldPath<TValues>>
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IOtpFieldProps`](#iotpfieldprops).
+- `props` : voir [`IRHFOtpFieldProps`](#irhfotpfieldprops).
 
 **Retour** : le groupe de cases.
 
@@ -5782,26 +5811,26 @@ function OtpField<TValues extends FieldValues, TName extends FieldPath<TValues>>
 **Exemple**
 
 ```tsx
-import { OtpField } from "@etiennea20/adr-react/form";
+import { RHFOtpField } from "@etiennea20/adr-react/form";
 
-<OtpField name="code" label="Code reçu par SMS" length={6} required />;
+<RHFOtpField name="code" label="Code reçu par SMS" length={6} required />;
 ```
 
-### `IOtpFieldProps`
+### `IRHFOtpFieldProps`
 
-| Champ          | Valeur                                       |
-| -------------- | -------------------------------------------- |
-| Catégorie      | `form-text`                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                 |
-| Statut         | stable                                       |
-| Depuis         | 0.3.0                                        |
-| Source         | `src/form-text/otp-field/otp-field.tsx`      |
-| Tests          | `src/form-text/otp-field/otp-field.test.tsx` |
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-text`                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-text/rhf-otp-field/rhf-otp-field.tsx`      |
+| Tests          | `src/form-text/rhf-otp-field/rhf-otp-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IOtpFieldProps<
+interface IRHFOtpFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5810,7 +5839,7 @@ interface IOtpFieldProps<
 }
 ```
 
-**Description** : props de `OtpField`.
+**Description** : props de `RHFOtpField`.
 
 **Paramètres** (props)
 
@@ -5825,27 +5854,31 @@ interface IOtpFieldProps<
 **Exemple**
 
 ```tsx
-import type { IOtpFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFOtpFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IOtpFieldProps<IVerifyForm> = { name: "code", label: "Code reçu par SMS", length: 6 };
+const props: IRHFOtpFieldProps<IVerifyForm> = {
+  name: "code",
+  label: "Code reçu par SMS",
+  length: 6,
+};
 ```
 
-### `PasswordField`
+### `RHFPasswordField`
 
-| Champ          | Valeur                                                 |
-| -------------- | ------------------------------------------------------ |
-| Catégorie      | `form-text`                                            |
-| Point d'entrée | `@etiennea20/adr-react/form`                           |
-| Statut         | stable                                                 |
-| Depuis         | 0.3.0                                                  |
-| Source         | `src/form-text/password-field/password-field.tsx`      |
-| Tests          | `src/form-text/password-field/password-field.test.tsx` |
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/form-text/rhf-password-field/rhf-password-field.tsx`      |
+| Tests          | `src/form-text/rhf-password-field/rhf-password-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function PasswordField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IPasswordFieldProps<TValues, TName>,
+function RHFPasswordField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFPasswordFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -5855,7 +5888,7 @@ function PasswordField<TValues extends FieldValues, TName extends FieldPath<TVal
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IPasswordFieldProps`](#ipasswordfieldprops).
+- `props` : voir [`IRHFPasswordFieldProps`](#irhfpasswordfieldprops).
 
 **Retour** : le champ.
 
@@ -5864,26 +5897,26 @@ function PasswordField<TValues extends FieldValues, TName extends FieldPath<TVal
 **Exemple**
 
 ```tsx
-import { PasswordField } from "@etiennea20/adr-react/form";
+import { RHFPasswordField } from "@etiennea20/adr-react/form";
 
-<PasswordField name="password" label="Mot de passe" autoComplete="new-password" showStrength />;
+<RHFPasswordField name="password" label="Mot de passe" autoComplete="new-password" showStrength />;
 ```
 
-### `IPasswordFieldProps`
+### `IRHFPasswordFieldProps`
 
-| Champ          | Valeur                                                 |
-| -------------- | ------------------------------------------------------ |
-| Catégorie      | `form-text`                                            |
-| Point d'entrée | `@etiennea20/adr-react/form`                           |
-| Statut         | stable                                                 |
-| Depuis         | 0.3.0                                                  |
-| Source         | `src/form-text/password-field/password-field.tsx`      |
-| Tests          | `src/form-text/password-field/password-field.test.tsx` |
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/form-text/rhf-password-field/rhf-password-field.tsx`      |
+| Tests          | `src/form-text/rhf-password-field/rhf-password-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IPasswordFieldProps<
+interface IRHFPasswordFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -5892,7 +5925,7 @@ interface IPasswordFieldProps<
 }
 ```
 
-**Description** : props de `PasswordField`.
+**Description** : props de `RHFPasswordField`.
 
 **Paramètres** (props)
 
@@ -5907,41 +5940,41 @@ interface IPasswordFieldProps<
 **Exemple**
 
 ```tsx
-import type { IPasswordFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFPasswordFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IPasswordFieldProps<ISignUpForm> = {
+const props: IRHFPasswordFieldProps<ISignUpForm> = {
   name: "password",
   label: "Mot de passe",
   showStrength: true,
 };
 ```
 
-### `PercentField`
+### `RHFPercentField`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-text`                                          |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-text/percent-field/percent-field.tsx`      |
-| Tests          | `src/form-text/percent-field/percent-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-text`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-text/rhf-percent-field/rhf-percent-field.tsx`      |
+| Tests          | `src/form-text/rhf-percent-field/rhf-percent-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function PercentField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IPercentFieldProps<TValues, TName>,
+function RHFPercentField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFPercentFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ de pourcentage : `NumberField` avec l'unité « % », borné entre 0 et 100 par défaut. La valeur du formulaire est le pourcentage lui-même (12,5 pour 12,5 %), pas une fraction. À utiliser pour un taux, une remise, une part.
+**Description** : champ de pourcentage : `RHFNumberField` avec l'unité « % », borné entre 0 et 100 par défaut. La valeur du formulaire est le pourcentage lui-même (12,5 pour 12,5 %), pas une fraction. À utiliser pour un taux, une remise, une part.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IPercentFieldProps`](#ipercentfieldprops).
+- `props` : voir [`IRHFPercentFieldProps`](#irhfpercentfieldprops).
 
 **Retour** : le champ.
 
@@ -5950,32 +5983,32 @@ function PercentField<TValues extends FieldValues, TName extends FieldPath<TValu
 **Exemple**
 
 ```tsx
-import { PercentField } from "@etiennea20/adr-react/form";
+import { RHFPercentField } from "@etiennea20/adr-react/form";
 
-<PercentField name="rate" label="Remise" decimals={1} />;
+<RHFPercentField name="rate" label="Remise" decimals={1} />;
 ```
 
-### `IPercentFieldProps`
+### `IRHFPercentFieldProps`
 
-| Champ          | Valeur                                               |
-| -------------- | ---------------------------------------------------- |
-| Catégorie      | `form-text`                                          |
-| Point d'entrée | `@etiennea20/adr-react/form`                         |
-| Statut         | stable                                               |
-| Depuis         | 0.3.0                                                |
-| Source         | `src/form-text/percent-field/percent-field.tsx`      |
-| Tests          | `src/form-text/percent-field/percent-field.test.tsx` |
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-text`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-text/rhf-percent-field/rhf-percent-field.tsx`      |
+| Tests          | `src/form-text/rhf-percent-field/rhf-percent-field.test.tsx` |
 
 **Signature**
 
 ```ts
-type IPercentFieldProps<
+type IRHFPercentFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
-> = Omit<INumberFieldProps<TValues, TName>, "unit">;
+> = Omit<IRHFNumberFieldProps<TValues, TName>, "unit">;
 ```
 
-**Description** : props de `PercentField`.
+**Description** : props de `RHFPercentField`.
 
 **Paramètres**
 
@@ -5989,27 +6022,27 @@ type IPercentFieldProps<
 **Exemple**
 
 ```tsx
-import type { IPercentFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFPercentFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IPercentFieldProps<IDiscountForm> = { name: "rate", label: "Remise" };
+const props: IRHFPercentFieldProps<IDiscountForm> = { name: "rate", label: "Remise" };
 ```
 
-### `PhoneField`
+### `RHFPhoneField`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/phone-field/phone-field.tsx`      |
-| Tests          | `src/form-text/phone-field/phone-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-phone-field/rhf-phone-field.tsx`      |
+| Tests          | `src/form-text/rhf-phone-field/rhf-phone-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function PhoneField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IPhoneFieldProps<TValues, TName>,
+function RHFPhoneField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFPhoneFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -6019,7 +6052,7 @@ function PhoneField<TValues extends FieldValues, TName extends FieldPath<TValues
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IPhoneFieldProps`](#iphonefieldprops).
+- `props` : voir [`IRHFPhoneFieldProps`](#irhfphonefieldprops).
 
 **Retour** : le champ.
 
@@ -6028,26 +6061,26 @@ function PhoneField<TValues extends FieldValues, TName extends FieldPath<TValues
 **Exemple**
 
 ```tsx
-import { PhoneField } from "@etiennea20/adr-react/form";
+import { RHFPhoneField } from "@etiennea20/adr-react/form";
 
-<PhoneField name="phone" label="Téléphone" helperText="Portable ou fixe" />;
+<RHFPhoneField name="phone" label="Téléphone" helperText="Portable ou fixe" />;
 ```
 
-### `IPhoneFieldProps`
+### `IRHFPhoneFieldProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/phone-field/phone-field.tsx`      |
-| Tests          | `src/form-text/phone-field/phone-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-phone-field/rhf-phone-field.tsx`      |
+| Tests          | `src/form-text/rhf-phone-field/rhf-phone-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IPhoneFieldProps<
+interface IRHFPhoneFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -6055,7 +6088,7 @@ interface IPhoneFieldProps<
 }
 ```
 
-**Description** : props de `PhoneField`.
+**Description** : props de `RHFPhoneField`.
 
 **Paramètres** (props)
 
@@ -6069,27 +6102,27 @@ interface IPhoneFieldProps<
 **Exemple**
 
 ```tsx
-import type { IPhoneFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFPhoneFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IPhoneFieldProps<IMemberForm> = { name: "phone", label: "Téléphone" };
+const props: IRHFPhoneFieldProps<IMemberForm> = { name: "phone", label: "Téléphone" };
 ```
 
-### `PostalCodeField`
+### `RHFPostalCodeField`
 
-| Champ          | Valeur                                                       |
-| -------------- | ------------------------------------------------------------ |
-| Catégorie      | `form-text`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                                 |
-| Statut         | stable                                                       |
-| Depuis         | 0.3.0                                                        |
-| Source         | `src/form-text/postal-code-field/postal-code-field.tsx`      |
-| Tests          | `src/form-text/postal-code-field/postal-code-field.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                                         |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-text/rhf-postal-code-field/rhf-postal-code-field.tsx`      |
+| Tests          | `src/form-text/rhf-postal-code-field/rhf-postal-code-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function PostalCodeField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IPostalCodeFieldProps<TValues, TName>,
+function RHFPostalCodeField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFPostalCodeFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -6099,7 +6132,7 @@ function PostalCodeField<TValues extends FieldValues, TName extends FieldPath<TV
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IPostalCodeFieldProps`](#ipostalcodefieldprops).
+- `props` : voir [`IRHFPostalCodeFieldProps`](#irhfpostalcodefieldprops).
 
 **Retour** : le champ.
 
@@ -6108,32 +6141,32 @@ function PostalCodeField<TValues extends FieldValues, TName extends FieldPath<TV
 **Exemple**
 
 ```tsx
-import { PostalCodeField } from "@etiennea20/adr-react/form";
+import { RHFPostalCodeField } from "@etiennea20/adr-react/form";
 
-<PostalCodeField name="postalCode" label="Code postal" required />;
+<RHFPostalCodeField name="postalCode" label="Code postal" required />;
 ```
 
-### `IPostalCodeFieldProps`
+### `IRHFPostalCodeFieldProps`
 
-| Champ          | Valeur                                                       |
-| -------------- | ------------------------------------------------------------ |
-| Catégorie      | `form-text`                                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                                 |
-| Statut         | stable                                                       |
-| Depuis         | 0.3.0                                                        |
-| Source         | `src/form-text/postal-code-field/postal-code-field.tsx`      |
-| Tests          | `src/form-text/postal-code-field/postal-code-field.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                                         |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-text/rhf-postal-code-field/rhf-postal-code-field.tsx`      |
+| Tests          | `src/form-text/rhf-postal-code-field/rhf-postal-code-field.test.tsx` |
 
 **Signature**
 
 ```ts
-type IPostalCodeFieldProps<
+type IRHFPostalCodeFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > = IFieldBaseProps<TValues, TName>;
 ```
 
-**Description** : props de `PostalCodeField`.
+**Description** : props de `RHFPostalCodeField`.
 
 **Paramètres**
 
@@ -6147,27 +6180,27 @@ type IPostalCodeFieldProps<
 **Exemple**
 
 ```tsx
-import type { IPostalCodeFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFPostalCodeFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IPostalCodeFieldProps<IAddressForm> = { name: "postalCode", label: "Code postal" };
+const props: IRHFPostalCodeFieldProps<IAddressForm> = { name: "postalCode", label: "Code postal" };
 ```
 
-### `SearchField`
+### `RHFSearchField`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-text`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-text/search-field/search-field.tsx`      |
-| Tests          | `src/form-text/search-field/search-field.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-text`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-text/rhf-search-field/rhf-search-field.tsx`      |
+| Tests          | `src/form-text/rhf-search-field/rhf-search-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function SearchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ISearchFieldProps<TValues, TName>,
+function RHFSearchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFSearchFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -6177,7 +6210,7 @@ function SearchField<TValues extends FieldValues, TName extends FieldPath<TValue
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ISearchFieldProps`](#isearchfieldprops).
+- `props` : voir [`IRHFSearchFieldProps`](#irhfsearchfieldprops).
 
 **Retour** : le champ.
 
@@ -6186,26 +6219,30 @@ function SearchField<TValues extends FieldValues, TName extends FieldPath<TValue
 **Exemple**
 
 ```tsx
-import { SearchField } from "@etiennea20/adr-react/form";
+import { RHFSearchField } from "@etiennea20/adr-react/form";
 
-<SearchField name="q" label="Rechercher un livre" onSearch={(q) => navigate({ search: { q } })} />;
+<RHFSearchField
+  name="q"
+  label="Rechercher un livre"
+  onSearch={(q) => navigate({ search: { q } })}
+/>;
 ```
 
-### `ISearchFieldProps`
+### `IRHFSearchFieldProps`
 
-| Champ          | Valeur                                             |
-| -------------- | -------------------------------------------------- |
-| Catégorie      | `form-text`                                        |
-| Point d'entrée | `@etiennea20/adr-react/form`                       |
-| Statut         | stable                                             |
-| Depuis         | 0.3.0                                              |
-| Source         | `src/form-text/search-field/search-field.tsx`      |
-| Tests          | `src/form-text/search-field/search-field.test.tsx` |
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `form-text`                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                               |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/form-text/rhf-search-field/rhf-search-field.tsx`      |
+| Tests          | `src/form-text/rhf-search-field/rhf-search-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ISearchFieldProps<
+interface IRHFSearchFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -6215,7 +6252,7 @@ interface ISearchFieldProps<
 }
 ```
 
-**Description** : props de `SearchField`.
+**Description** : props de `RHFSearchField`.
 
 **Paramètres** (props)
 
@@ -6231,27 +6268,31 @@ interface ISearchFieldProps<
 **Exemple**
 
 ```tsx
-import type { ISearchFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFSearchFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ISearchFieldProps<IFilters> = { name: "q", label: "Rechercher", onSearch: setQuery };
+const props: IRHFSearchFieldProps<IFilters> = {
+  name: "q",
+  label: "Rechercher",
+  onSearch: setQuery,
+};
 ```
 
-### `SiretField`
+### `RHFSiretField`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/siret-field/siret-field.tsx`      |
-| Tests          | `src/form-text/siret-field/siret-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-siret-field/rhf-siret-field.tsx`      |
+| Tests          | `src/form-text/rhf-siret-field/rhf-siret-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function SiretField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ISiretFieldProps<TValues, TName>,
+function RHFSiretField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFSiretFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -6261,7 +6302,7 @@ function SiretField<TValues extends FieldValues, TName extends FieldPath<TValues
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ISiretFieldProps`](#isiretfieldprops).
+- `props` : voir [`IRHFSiretFieldProps`](#irhfsiretfieldprops).
 
 **Retour** : le champ.
 
@@ -6270,32 +6311,32 @@ function SiretField<TValues extends FieldValues, TName extends FieldPath<TValues
 **Exemple**
 
 ```tsx
-import { SiretField } from "@etiennea20/adr-react/form";
+import { RHFSiretField } from "@etiennea20/adr-react/form";
 
-<SiretField name="siret" label="SIRET" required />;
+<RHFSiretField name="siret" label="SIRET" required />;
 ```
 
-### `ISiretFieldProps`
+### `IRHFSiretFieldProps`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `form-text`                                      |
-| Point d'entrée | `@etiennea20/adr-react/form`                     |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/form-text/siret-field/siret-field.tsx`      |
-| Tests          | `src/form-text/siret-field/siret-field.test.tsx` |
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-text`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-text/rhf-siret-field/rhf-siret-field.tsx`      |
+| Tests          | `src/form-text/rhf-siret-field/rhf-siret-field.test.tsx` |
 
 **Signature**
 
 ```ts
-type ISiretFieldProps<
+type IRHFSiretFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > = IFieldBaseProps<TValues, TName>;
 ```
 
-**Description** : props de `SiretField`.
+**Description** : props de `RHFSiretField`.
 
 **Paramètres**
 
@@ -6309,37 +6350,37 @@ type ISiretFieldProps<
 **Exemple**
 
 ```tsx
-import type { ISiretFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFSiretFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ISiretFieldProps<IPublisherForm> = { name: "siret", label: "SIRET" };
+const props: IRHFSiretFieldProps<IPublisherForm> = { name: "siret", label: "SIRET" };
 ```
 
-### `TextAreaField`
+### `RHFTextAreaField`
 
-| Champ          | Valeur                                                   |
-| -------------- | -------------------------------------------------------- |
-| Catégorie      | `form-text`                                              |
-| Point d'entrée | `@etiennea20/adr-react/form`                             |
-| Statut         | stable                                                   |
-| Depuis         | 0.3.0                                                    |
-| Source         | `src/form-text/text-area-field/text-area-field.tsx`      |
-| Tests          | `src/form-text/text-area-field/text-area-field.test.tsx` |
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-text/rhf-text-area-field/rhf-text-area-field.tsx`      |
+| Tests          | `src/form-text/rhf-text-area-field/rhf-text-area-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function TextAreaField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ITextAreaFieldProps<TValues, TName>,
+function RHFTextAreaField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFTextAreaFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : zone de texte sur plusieurs lignes, qui grandit avec son contenu, reliée à react-hook-form, avec un compteur de caractères quand une longueur maximale est fixée. À utiliser pour un texte long (résumé, commentaire, motif). Pour une ligne : `TextInputField`.
+**Description** : zone de texte sur plusieurs lignes, qui grandit avec son contenu, reliée à react-hook-form, avec un compteur de caractères quand une longueur maximale est fixée. À utiliser pour un texte long (résumé, commentaire, motif). Pour une ligne : `RHFTextField`.
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ITextAreaFieldProps`](#itextareafieldprops).
+- `props` : voir [`IRHFTextAreaFieldProps`](#irhftextareafieldprops).
 
 **Retour** : le champ.
 
@@ -6348,26 +6389,26 @@ function TextAreaField<TValues extends FieldValues, TName extends FieldPath<TVal
 **Exemple**
 
 ```tsx
-import { TextAreaField } from "@etiennea20/adr-react/form";
+import { RHFTextAreaField } from "@etiennea20/adr-react/form";
 
-<TextAreaField name="summary" label="Résumé" maxLength={2000} minRows={4} maxRows={12} />;
+<RHFTextAreaField name="summary" label="Résumé" maxLength={2000} minRows={4} maxRows={12} />;
 ```
 
-### `ITextAreaFieldProps`
+### `IRHFTextAreaFieldProps`
 
-| Champ          | Valeur                                                   |
-| -------------- | -------------------------------------------------------- |
-| Catégorie      | `form-text`                                              |
-| Point d'entrée | `@etiennea20/adr-react/form`                             |
-| Statut         | stable                                                   |
-| Depuis         | 0.3.0                                                    |
-| Source         | `src/form-text/text-area-field/text-area-field.tsx`      |
-| Tests          | `src/form-text/text-area-field/text-area-field.test.tsx` |
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-text/rhf-text-area-field/rhf-text-area-field.tsx`      |
+| Tests          | `src/form-text/rhf-text-area-field/rhf-text-area-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ITextAreaFieldProps<
+interface IRHFTextAreaFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -6378,7 +6419,7 @@ interface ITextAreaFieldProps<
 }
 ```
 
-**Description** : props de `TextAreaField`.
+**Description** : props de `RHFTextAreaField`.
 
 **Paramètres** (props)
 
@@ -6395,37 +6436,37 @@ interface ITextAreaFieldProps<
 **Exemple**
 
 ```tsx
-import type { ITextAreaFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFTextAreaFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ITextAreaFieldProps<IBookForm> = { name: "summary", label: "Résumé", minRows: 4 };
+const props: IRHFTextAreaFieldProps<IBookForm> = { name: "summary", label: "Résumé", minRows: 4 };
 ```
 
-### `TextInputField`
+### `RHFTextField`
 
-| Champ          | Valeur                                                     |
-| -------------- | ---------------------------------------------------------- |
-| Catégorie      | `form-text`                                                |
-| Point d'entrée | `@etiennea20/adr-react/form`                               |
-| Statut         | stable                                                     |
-| Depuis         | 0.3.0                                                      |
-| Source         | `src/form-text/text-input-field/text-input-field.tsx`      |
-| Tests          | `src/form-text/text-input-field/text-input-field.test.tsx` |
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `form-text`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                           |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/form-text/rhf-text-field/rhf-text-field.tsx`      |
+| Tests          | `src/form-text/rhf-text-field/rhf-text-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function TextInputField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: ITextInputFieldProps<TValues, TName>,
+function RHFTextField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFTextFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
-**Description** : champ de texte sur une ligne relié à react-hook-form : libellé, texte d'aide remplacé par l'erreur (du schéma ou du serveur), obligatoire, lecture seule, compteur de caractères. À utiliser pour toute saisie libre courte (titre, nom, référence). Pour un texte long : `TextAreaField` ; pour un format précis : `EmailField`, `PhoneField`, `FormattedTextField`….
+**Description** : champ de texte sur une ligne relié à react-hook-form : libellé, texte d'aide remplacé par l'erreur (du schéma ou du serveur), obligatoire, lecture seule, compteur de caractères. À utiliser pour toute saisie libre courte (titre, nom, référence). Pour un texte long : `RHFTextAreaField` ; pour un format précis : `RHFEmailField`, `RHFPhoneField`, `RHFFormattedTextField`….
 
 **Paramètres**
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`ITextInputFieldProps`](#itextinputfieldprops).
+- `props` : voir [`IRHFTextFieldProps`](#irhftextfieldprops).
 
 **Retour** : le champ.
 
@@ -6434,26 +6475,26 @@ function TextInputField<TValues extends FieldValues, TName extends FieldPath<TVa
 **Exemple**
 
 ```tsx
-import { TextInputField } from "@etiennea20/adr-react/form";
+import { RHFTextField } from "@etiennea20/adr-react/form";
 
-<TextInputField name="title" label="Titre" required maxLength={200} showCounter />;
+<RHFTextField name="title" label="Titre" required maxLength={200} showCounter />;
 ```
 
-### `ITextInputFieldProps`
+### `IRHFTextFieldProps`
 
-| Champ          | Valeur                                                     |
-| -------------- | ---------------------------------------------------------- |
-| Catégorie      | `form-text`                                                |
-| Point d'entrée | `@etiennea20/adr-react/form`                               |
-| Statut         | stable                                                     |
-| Depuis         | 0.3.0                                                      |
-| Source         | `src/form-text/text-input-field/text-input-field.tsx`      |
-| Tests          | `src/form-text/text-input-field/text-input-field.test.tsx` |
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `form-text`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                           |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/form-text/rhf-text-field/rhf-text-field.tsx`      |
+| Tests          | `src/form-text/rhf-text-field/rhf-text-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface ITextInputFieldProps<
+interface IRHFTextFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -6466,7 +6507,7 @@ interface ITextInputFieldProps<
 }
 ```
 
-**Description** : props de `TextInputField`.
+**Description** : props de `RHFTextField`.
 
 **Paramètres** (props)
 
@@ -6485,27 +6526,27 @@ interface ITextInputFieldProps<
 **Exemple**
 
 ```tsx
-import type { ITextInputFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFTextFieldProps } from "@etiennea20/adr-react/form";
 
-const props: ITextInputFieldProps<IBookForm> = { name: "title", label: "Titre", maxLength: 200 };
+const props: IRHFTextFieldProps<IBookForm> = { name: "title", label: "Titre", maxLength: 200 };
 ```
 
-### `UrlField`
+### `RHFUrlField`
 
-| Champ          | Valeur                                       |
-| -------------- | -------------------------------------------- |
-| Catégorie      | `form-text`                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                 |
-| Statut         | stable                                       |
-| Depuis         | 0.3.0                                        |
-| Source         | `src/form-text/url-field/url-field.tsx`      |
-| Tests          | `src/form-text/url-field/url-field.test.tsx` |
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-text`                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-text/rhf-url-field/rhf-url-field.tsx`      |
+| Tests          | `src/form-text/rhf-url-field/rhf-url-field.test.tsx` |
 
 **Signature**
 
 ```ts
-function UrlField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
-  props: IUrlFieldProps<TValues, TName>,
+function RHFUrlField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRHFUrlFieldProps<TValues, TName>,
 ): ReactElement;
 ```
 
@@ -6515,7 +6556,7 @@ function UrlField<TValues extends FieldValues, TName extends FieldPath<TValues>>
 
 - `TValues` (générique) : valeurs du formulaire.
 - `TName` (générique) : chemin du champ.
-- `props` : voir [`IUrlFieldProps`](#iurlfieldprops).
+- `props` : voir [`IRHFUrlFieldProps`](#irhfurlfieldprops).
 
 **Retour** : le champ.
 
@@ -6524,26 +6565,26 @@ function UrlField<TValues extends FieldValues, TName extends FieldPath<TValues>>
 **Exemple**
 
 ```tsx
-import { UrlField } from "@etiennea20/adr-react/form";
+import { RHFUrlField } from "@etiennea20/adr-react/form";
 
-<UrlField name="website" label="Site web" placeholder="https://exemple.fr" />;
+<RHFUrlField name="website" label="Site web" placeholder="https://exemple.fr" />;
 ```
 
-### `IUrlFieldProps`
+### `IRHFUrlFieldProps`
 
-| Champ          | Valeur                                       |
-| -------------- | -------------------------------------------- |
-| Catégorie      | `form-text`                                  |
-| Point d'entrée | `@etiennea20/adr-react/form`                 |
-| Statut         | stable                                       |
-| Depuis         | 0.3.0                                        |
-| Source         | `src/form-text/url-field/url-field.tsx`      |
-| Tests          | `src/form-text/url-field/url-field.test.tsx` |
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-text`                                          |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-text/rhf-url-field/rhf-url-field.tsx`      |
+| Tests          | `src/form-text/rhf-url-field/rhf-url-field.test.tsx` |
 
 **Signature**
 
 ```ts
-interface IUrlFieldProps<
+interface IRHFUrlFieldProps<
   TValues extends FieldValues,
   TName extends FieldPath<TValues> = FieldPath<TValues>,
 > extends IFieldBaseProps<TValues, TName> {
@@ -6551,7 +6592,7 @@ interface IUrlFieldProps<
 }
 ```
 
-**Description** : props de `UrlField`.
+**Description** : props de `RHFUrlField`.
 
 **Paramètres** (props)
 
@@ -6565,9 +6606,9 @@ interface IUrlFieldProps<
 **Exemple**
 
 ```tsx
-import type { IUrlFieldProps } from "@etiennea20/adr-react/form";
+import type { IRHFUrlFieldProps } from "@etiennea20/adr-react/form";
 
-const props: IUrlFieldProps<IPublisherForm> = { name: "website", label: "Site web" };
+const props: IRHFUrlFieldProps<IPublisherForm> = { name: "website", label: "Site web" };
 ```
 
 ## ui

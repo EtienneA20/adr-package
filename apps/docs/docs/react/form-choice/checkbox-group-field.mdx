@@ -1,21 +1,21 @@
 ---
-title: CheckboxGroupField
+title: RHFCheckboxGroupField
 sidebar_position: 8
 ---
 
-# CheckboxGroupField
+# RHFCheckboxGroupField
 
 Groupe de cases à cocher (`fieldset` nommé par le libellé), précision facultative sous chaque option. La valeur est le tableau des options cochées.
 
 ```tsx
-import { CheckboxGroupField } from "@etiennea20/adr-react/form";
+import { RHFCheckboxGroupField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ channels: ["email"] }}>
-  <CheckboxGroupField
+  <RHFCheckboxGroupField
     name="channels"
     label="Prévenir par"
     options={[
@@ -39,4 +39,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Plus de 7 options environ : `MultiSelectField`.
+Plus de 7 options environ : `RHFMultiSelectField`.

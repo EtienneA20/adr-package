@@ -1,21 +1,26 @@
 ---
-title: ImageField
+title: RHFImageField
 sidebar_position: 3
 ---
 
-# ImageField
+# RHFImageField
 
 Champ d'image avec aperçu immédiat, boutons pour remplacer ou retirer l'image ; l'image déjà enregistrée (`currentUrl`) est affichée tant qu'aucun fichier n'est choisi. La valeur est `File | null`.
 
 ```tsx
-import { ImageField } from "@etiennea20/adr-react/form";
+import { RHFImageField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ cover: null }}>
-  <ImageField name="cover" label="Couverture" alt="Aperçu de la couverture" maxSize={2_000_000} />
+  <RHFImageField
+    name="cover"
+    label="Couverture"
+    alt="Aperçu de la couverture"
+    maxSize={2_000_000}
+  />
 </DemoForm>
 ```
 
@@ -34,4 +39,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour plusieurs images : `FileDropzoneField` avec `accept="image/*"`.
+Pour plusieurs images : `RHFFileDropzoneField` avec `accept="image/*"`.

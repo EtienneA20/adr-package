@@ -1,14 +1,14 @@
 ---
-title: EmailField
+title: RHFEmailField
 sidebar_position: 4
 ---
 
-# EmailField
+# RHFEmailField
 
 Champ d'adresse e-mail : clavier adapté sur mobile, saisie automatique, sans correction orthographique, espaces retirés à la sortie du champ.
 
 ```tsx
-import { EmailField } from "@etiennea20/adr-react/form";
+import { RHFEmailField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -18,7 +18,7 @@ import { EmailField } from "@etiennea20/adr-react/form";
   defaultValues={{ email: "" }}
   schema={z.object({ email: z.email("Adresse e-mail invalide") })}
 >
-  <EmailField name="email" label="Adresse e-mail" required />
+  <RHFEmailField name="email" label="Adresse e-mail" required />
 </DemoForm>
 ```
 
@@ -33,4 +33,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour plusieurs adresses : une liste de champs (`FieldArray`) plutôt qu'un champ à séparateurs.
+Pour plusieurs adresses : une liste de champs (`RHFFieldArray`) plutôt qu'un champ à séparateurs.

@@ -1,21 +1,21 @@
 ---
-title: SelectField
+title: RHFSelectField
 sidebar_position: 1
 ---
 
-# SelectField
+# RHFSelectField
 
 Liste déroulante d'une valeur parmi des options connues : le type de la valeur (texte ou nombre) est conservé, `null` quand rien n'est choisi.
 
 ```tsx
-import { SelectField } from "@etiennea20/adr-react/form";
+import { RHFSelectField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ days: 14, status: null }}>
-  <SelectField
+  <RHFSelectField
     name="days"
     label="Durée du prêt"
     options={[
@@ -24,7 +24,7 @@ import { SelectField } from "@etiennea20/adr-react/form";
       { value: 56, label: "8 semaines (adhérents premium)", disabled: true },
     ]}
   />
-  <SelectField
+  <RHFSelectField
     name="status"
     label="Statut"
     emptyLabel="Tous"
@@ -48,4 +48,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Moins de 5 options : `RadioGroupField` (toutes visibles). Plus d'une quinzaine, ou besoin de chercher : `AutocompleteField`.
+Moins de 5 options : `RHFRadioGroupField` (toutes visibles). Plus d'une quinzaine, ou besoin de chercher : `RHFAutocompleteField`.

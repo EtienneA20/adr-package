@@ -26,7 +26,7 @@ const FRENCH_TEXTS = frFR.components.MuiLocalizationProvider.defaultProps.locale
  * Configure les sélecteurs de date de MUI X en français avec dayjs : format JJ/MM/AAAA, semaine
  * commençant le lundi, 24 heures, textes et annonces des lecteurs d'écran en français.
  *
- * Les champs de date du package (`DatePickerField`…) l'incluent déjà : ce fournisseur ne sert
+ * Les champs de date du package (`RHFDatePickerField`…) l'incluent déjà : ce fournisseur ne sert
  * qu'à utiliser directement les composants de `@mui/x-date-pickers` (calendrier, horloge) avec
  * les mêmes réglages. À placer une fois, autour de l'application ou de la page.
  *

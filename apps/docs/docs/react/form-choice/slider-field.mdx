@@ -1,21 +1,21 @@
 ---
-title: SliderField
+title: RHFSliderField
 sidebar_position: 11
 ---
 
-# SliderField
+# RHFSliderField
 
 Curseur d'une valeur numérique entre deux bornes, valeur affichée dans une bulle et annoncée en texte (`aria-valuetext`).
 
 ```tsx
-import { SliderField } from "@etiennea20/adr-react/form";
+import { RHFSliderField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ maxPages: 400 }}>
-  <SliderField
+  <RHFSliderField
     name="maxPages"
     label="Pages au plus"
     min={100}
@@ -45,4 +45,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour une valeur précise : `NumberField`.
+Pour une valeur précise : `RHFNumberField`.

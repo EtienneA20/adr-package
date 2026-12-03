@@ -1,21 +1,21 @@
 ---
-title: IbanField
+title: RHFIbanField
 sidebar_position: 13
 ---
 
-# IbanField
+# RHFIbanField
 
 Champ d'IBAN : valeur compacte en majuscules, présentation par groupes de quatre caractères à la sortie du champ (`formatIban` d'adr-misc).
 
 ```tsx
-import { IbanField } from "@etiennea20/adr-react/form";
+import { RHFIbanField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ iban: "" }}>
-  <IbanField name="iban" label="IBAN" helperText="Essayez fr7630006000011234567890189" />
+  <RHFIbanField name="iban" label="IBAN" helperText="Essayez fr7630006000011234567890189" />
 </DemoForm>
 ```
 

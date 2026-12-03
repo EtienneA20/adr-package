@@ -5,7 +5,7 @@ import { useEffect } from "react";
  * externe) tant que `enabled` vaut `true`, avec la boîte de dialogue native du navigateur.
  *
  * À activer quand un formulaire contient des modifications non enregistrées
- * (`formState.isDirty`), ou passer `warnUnsavedChanges` au composant `Form`. Ne couvre pas la
+ * (`formState.isDirty`), ou passer `warnUnsavedChanges` au composant `RHFForm`. Ne couvre pas la
  * navigation interne d'une application monopage : la bloquer avec le routeur (`useBlocker` de
  * TanStack Router).
  *

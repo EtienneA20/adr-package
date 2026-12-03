@@ -11,8 +11,8 @@ import {
 } from "react-hook-form";
 
 /**
- * Props communes à tous les champs de formulaire du package (`TextInputField`,
- * `SelectField`…).
+ * Props communes à tous les champs de formulaire du package (`RHFTextField`,
+ * `RHFSelectField`…).
  *
  * @typeParam TValues - Valeurs du formulaire.
  * @typeParam TName - Chemin du champ dans les valeurs (`"title"`, `"items.0.label"`).
@@ -31,7 +31,7 @@ export interface IFieldBaseProps<
   /** Libellé visible, qui est aussi le nom accessible du champ. */
   label: ReactNode;
   /**
-   * Contrôle du formulaire (`form.control`). Facultatif dans un `Form` ou un `FormProvider` :
+   * Contrôle du formulaire (`form.control`). Facultatif dans un `RHFForm` ou un `FormProvider` :
    * celui du contexte est utilisé.
    */
   control?: Control<TValues> | undefined;

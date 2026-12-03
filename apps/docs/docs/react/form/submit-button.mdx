@@ -1,15 +1,15 @@
 ---
-title: SubmitButton
+title: RHFSubmitButton
 sidebar_position: 4
 ---
 
-# SubmitButton
+# RHFSubmitButton
 
 Bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de
 chargement et désactivation **pendant l'envoi** pour éviter une double soumission.
 
 ```tsx
-import { SubmitButton } from "@etiennea20/adr-react/form";
+import { RHFSubmitButton } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -19,10 +19,10 @@ import { SubmitButton } from "@etiennea20/adr-react/form";
   defaultValues={{ title: "" }}
   onSubmit={() => new Promise((resolve) => setTimeout(resolve, 1500))}
 >
-  <TextInputField name="title" label="Titre" />
-  <SubmitButton disableWhenPristine variant="outlined">
+  <RHFTextField name="title" label="Titre" />
+  <RHFSubmitButton disableWhenPristine variant="outlined">
     Enregistrer (actif après modification)
-  </SubmitButton>
+  </RHFSubmitButton>
 </DemoForm>
 ```
 
@@ -38,4 +38,4 @@ Toutes celles du `Button` de MUI (sauf `type`), et :
 
 ## Quand ne pas l'utiliser
 
-Hors d'un `Form` (ou d'un `FormProvider`) : il lit l'état du formulaire englobant.
+Hors d'un `RHFForm` (ou d'un `FormProvider`) : il lit l'état du formulaire englobant.

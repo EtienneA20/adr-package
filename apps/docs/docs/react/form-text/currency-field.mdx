@@ -1,21 +1,21 @@
 ---
-title: CurrencyField
+title: RHFCurrencyField
 sidebar_position: 8
 ---
 
-# CurrencyField
+# RHFCurrencyField
 
-Champ de montant : `NumberField` avec le symbole de la monnaie, deux décimales et un minimum de 0. La valeur est en unités (12,5 pour 12,50 €).
+Champ de montant : `RHFNumberField` avec le symbole de la monnaie, deux décimales et un minimum de 0. La valeur est en unités (12,5 pour 12,50 €).
 
 ```tsx
-import { CurrencyField } from "@etiennea20/adr-react/form";
+import { RHFCurrencyField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ deposit: 15 }}>
-  <CurrencyField name="deposit" label="Caution" helperText="Rendue au retour du livre" />
+  <RHFCurrencyField name="deposit" label="Caution" helperText="Rendue au retour du livre" />
 </DemoForm>
 ```
 

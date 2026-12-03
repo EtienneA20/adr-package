@@ -1,21 +1,21 @@
 ---
-title: TextAreaField
+title: RHFTextAreaField
 sidebar_position: 2
 ---
 
-# TextAreaField
+# RHFTextAreaField
 
 Zone de texte sur plusieurs lignes qui grandit avec son contenu, avec un compteur de caractères quand une longueur maximale est fixée.
 
 ```tsx
-import { TextAreaField } from "@etiennea20/adr-react/form";
+import { RHFTextAreaField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ summary: "" }}>
-  <TextAreaField name="summary" label="Résumé" maxLength={300} minRows={3} maxRows={8} />
+  <RHFTextAreaField name="summary" label="Résumé" maxLength={300} minRows={3} maxRows={8} />
 </DemoForm>
 ```
 
