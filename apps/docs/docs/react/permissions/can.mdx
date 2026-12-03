@@ -1,0 +1,148 @@
+---
+title: PermissionsProvider, useCan et Can
+sidebar_position: 1
+---
+
+# PermissionsProvider, useCan et Can
+
+Masquer les actions interdites avec **les mêmes règles que le back** : `PermissionsProvider`
+reçoit les règles sérialisables d'adr-nest (`PermissionsService.definition`) et l'utilisateur
+connecté ; `useCan` et `Can` les évaluent avec `canPerform` d'`@etiennea20/adr-misc/permissions`,
+dont un test de parité garantit qu'il décide comme le back.
+
+```tsx
+import { Can, PermissionsProvider, useCan } from "@etiennea20/adr-react/permissions";
+```
+
+À installer en plus : `@etiennea20/adr-misc` (≥ 0.5).
+
+:::warning Le back reste l'autorité
+
+Masquer un bouton n'est pas sécuriser : le back revérifie chaque requête et répond
+`403 FORBIDDEN`. Le front évite seulement de proposer une action vouée à l'échec.
+
+:::
+
+## Démo
+
+Changez d'utilisateur : les actions affichées suivent les règles (refus par défaut, conditions
+`where` avec références `$subject.id`, jokers `manage` et `all`).
+
+```jsx live
+function Demo() {
+  const definition = {
+    roles: {
+      librarian: [{ action: "manage", resource: "loan" }],
+      member: [
+        { action: "create", resource: "loan" },
+        { action: "cancel", resource: "loan", where: { memberId: "$subject.id" } },
+      ],
+    },
+  };
+  const users = {
+    alice: { id: "m-1", name: "Alice (adhérente)", roles: ["member"] },
+    bruno: { id: "b-1", name: "Bruno (bibliothécaire)", roles: ["librarian"] },
+    visitor: null,
+  };
+  const loans = [
+    { id: "p-1", title: "Germinal", memberId: "m-1" },
+    { id: "p-2", title: "Dune", memberId: "m-2" },
+  ];
+  const [user, setUser] = useState("alice");
+  return (
+    <PermissionsProvider definition={definition} subject={users[user]}>
+      <Stack spacing={2}>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={user}
+          onChange={(_, next) => next && setUser(next)}
+          aria-label="Utilisateur"
+        >
+          <ToggleButton value="alice">Alice</ToggleButton>
+          <ToggleButton value="bruno">Bruno</ToggleButton>
+          <ToggleButton value="visitor">Visiteur</ToggleButton>
+        </ToggleButtonGroup>
+        <Can
+          action="create"
+          resource="loan"
+          fallback={<Typography color="text.secondary">Connectez-vous pour emprunter.</Typography>}
+        >
+          <Box>
+            <Button variant="contained">Nouveau prêt</Button>
+          </Box>
+        </Can>
+        {loans.map((loan) => (
+          <Stack key={loan.id} direction="row" spacing={2} sx={{ alignItems: "center" }}>
+            <Typography sx={{ minWidth: 120 }}>{loan.title}</Typography>
+            <Can
+              action="cancel"
+              resource="loan"
+              target={loan}
+              fallback={
+                <Typography variant="body2" color="text.secondary">
+                  Non annulable
+                </Typography>
+              }
+            >
+              <Button size="small" color="secondary">
+                Annuler le prêt
+              </Button>
+            </Can>
+          </Stack>
+        ))}
+      </Stack>
+    </PermissionsProvider>
+  );
+}
+```
+
+## Mise en place
+
+Le back expose la session (sujet et règles), par exemple :
+
+```ts title="adr-nest : me.controller.ts"
+@Get("me")
+@Authenticated()
+me(@CurrentSubject() member: IMember) {
+  return { subject: member, permissions: this.permissions.definition };
+}
+```
+
+```tsx title="Front : racine de l'application"
+const { data } = useQuery({ queryKey: ["me"], queryFn: () => api.get("/me").then((r) => r.data) });
+<PermissionsProvider
+  definition={data?.permissions ?? { roles: {} }}
+  subject={data?.subject ?? null}
+>
+  <App />
+</PermissionsProvider>;
+```
+
+## useCan
+
+```tsx
+const canCancel = useCan("cancel", "loan", loan);
+<Button disabled={!canCancel}>Annuler le prêt</Button>;
+```
+
+Sans `target` : permis s'il existe une règle applicable (au moins une ressource). Avec `target` :
+les conditions `where` sont évaluées sur ses champs. Hors d'un `PermissionsProvider` ou sans
+utilisateur : `false`.
+
+## Props de Can
+
+| Prop       | Type        | Défaut | Description                                 |
+| ---------- | ----------- | ------ | ------------------------------------------- |
+| `action`   | `string`    |        | Action (`"cancel"`).                        |
+| `resource` | `string`    |        | Type de ressource (`"loan"`).               |
+| `target`   | `object`    |        | Ressource chargée (règles conditionnelles). |
+| `children` | `ReactNode` |        | Contenu affiché si permis.                  |
+| `fallback` | `ReactNode` | rien   | Contenu affiché sinon.                      |
+
+## Quand ne pas l'utiliser
+
+- Pour protéger une donnée : elle ne doit pas être envoyée au front si l'utilisateur ne peut pas
+  la lire (périmètre `PermissionsService.scope` côté back).
+- Pour une route entière : vérifier dans le `beforeLoad` du routeur avec `canPerform` et
+  rediriger, plutôt que d'afficher une page vide.

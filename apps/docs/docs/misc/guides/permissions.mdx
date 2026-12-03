@@ -1,0 +1,65 @@
+---
+title: Permissions partagées front et back
+sidebar_label: Permissions
+sidebar_position: 21
+---
+
+# Permissions partagées front et back
+
+Le sous-chemin `@etiennea20/adr-misc/permissions` contient le **contrat des permissions** de
+l'application « Bibliothèque » : des règles **sérialisables** (rôle → `{ action, resource, where }`)
+et leur évaluation. Le back (`PermissionsModule` d'adr-nest) les applique et reste l'autorité ;
+le front (adr-react `useCan`, `Can`) les reçoit du back pour masquer les actions interdites.
+
+```ts
+import { canPerform, type IPermissionsDefinition } from "@etiennea20/adr-misc/permissions";
+```
+
+Aucune dépendance : le sous-chemin fonctionne dans le navigateur comme dans Node.
+
+## Les règles
+
+```ts title="src/auth/permissions.ts"
+export const permissions: IPermissionsDefinition = {
+  roles: {
+    librarian: [{ action: "manage", resource: "all" }],
+    member: [
+      { action: "read", resource: "book" },
+      { action: "create", resource: "loan" },
+      { action: ["read", "cancel"], resource: "loan", where: { memberId: "$subject.id" } },
+    ],
+  },
+};
+```
+
+- **Refus par défaut** : une action non citée, un rôle inconnu ou un sujet sans rôle n'ont aucun
+  droit.
+- **Jokers** : l'action `manage` vaut toutes les actions, la ressource `all` toutes les
+  ressources.
+- **Conditions `where`** : égalité (valeur simple) ou appartenance (liste), sur les champs de la
+  ressource ; une valeur `"$subject.<chemin>"` se lit dans le sujet. Une référence absente
+  refuse (échec fermé).
+
+## Évaluer
+
+```ts
+const me = { id: "m-1", roles: ["member"] };
+
+canPerform(permissions, me, { action: "create", resource: "loan" }); // true
+canPerform(permissions, me, { action: "cancel", resource: "loan", target: { memberId: "m-1" } }); // true
+canPerform(permissions, me, { action: "cancel", resource: "loan", target: { memberId: "m-2" } }); // false
+canPerform(permissions, null, { action: "read", resource: "book" }); // false
+```
+
+Sans `target`, la réponse est « au moins une ressource » (afficher le bouton « Nouveau prêt ») ;
+avec `target`, les conditions sont évaluées sur la ressource chargée (« Annuler » sur ce prêt).
+
+`applicableRules` et `allowsResource` donnent les deux étapes séparément, par exemple pour
+évaluer une liste de ressources avec les mêmes règles.
+
+## Même décision que le back
+
+L'évaluateur d'adr-nest et celui-ci sont deux copies : l'entrée principale d'adr-nest ne peut
+pas dépendre d'adr-misc (dépendance facultative). Le test `permissions-parity.test.ts` d'adr-nest
+joue des centaines de combinaisons (sujets, actions, ressources) sur les deux et exige des
+décisions identiques : toute évolution du format se fait dans les deux à la fois.

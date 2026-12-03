@@ -77,7 +77,7 @@ const config: Config = {
   themes: ["@docusaurus/theme-live-codeblock"],
   plugins: [
     typedocPlugin("nest", ["filtering", "prisma", "export", "excel"]),
-    typedocPlugin("misc", ["contract"]),
+    typedocPlugin("misc", ["contract", "permissions"]),
   ],
 
   themeConfig: {

@@ -1,0 +1,51 @@
+---
+title: Télécharger un export (downloadFile)
+---
+
+# Télécharger un export
+
+`downloadFile` télécharge un export du back (`createExportFile` d'adr-nest) avec Axios :
+
+1. exécute la requête (`responseType: "blob"`) ;
+2. lit le nom dans l'en-tête `Content-Disposition` (`getContentDispositionFileName` d'adr-misc :
+   `filename*` en UTF-8 en priorité, sinon `filename`, chemins retirés) ;
+3. enregistre le fichier sur le poste de l'utilisateur et renvoie son nom.
+
+```ts
+import { downloadFile } from "@etiennea20/adr-react/fetch";
+
+const fileName = await downloadFile(
+  () =>
+    api.get("/books/export", {
+      params: { ...toListQuerySearchParams(query), format: "xlsx" },
+      responseType: "blob",
+    }),
+  { fallbackFileName: "livres.xlsx" },
+);
+```
+
+## Erreurs
+
+Avec `responseType: "blob"`, le corps d'une réponse d'erreur arrive lui aussi en `Blob` :
+`downloadFile` le décode et rejette une `ApiRequestError` (voir
+[Erreurs d'API](./api-errors.mdx)). Le cas courant est `400 EXPORT_LIMIT_EXCEEDED` (export
+au-delà du nombre de lignes autorisé par `limitExportRows` côté back) :
+
+```ts
+try {
+  await downloadFile(request);
+} catch (error) {
+  if (isApiRequestError(error) && error.code === EApiErrorCode.EXPORT_LIMIT_EXCEEDED) {
+    // proposer d'affiner les filtres
+  }
+}
+```
+
+[`DownloadButton`](../content-display/download-button.mdx) fait tout cela : chargement, erreur
+et message dédié au dépassement de limite.
+
+## Options
+
+| Option             | Type     | Défaut   | Description                                     |
+| ------------------ | -------- | -------- | ----------------------------------------------- |
+| `fallbackFileName` | `string` | `export` | Nom utilisé sans en-tête `Content-Disposition`. |

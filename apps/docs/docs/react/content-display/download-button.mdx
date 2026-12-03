@@ -1,0 +1,92 @@
+---
+title: DownloadButton
+sidebar_position: 20
+---
+
+# DownloadButton
+
+Bouton de téléchargement d'un export : chargement et désactivation pendant la requête, puis, en
+cas d'échec, alerte sous le bouton (format d'erreur d'API, référence copiable) avec un message
+dédié quand l'export dépasse la limite de lignes du back (`400 EXPORT_LIMIT_EXCEEDED`).
+
+```tsx
+import { DownloadButton } from "@etiennea20/adr-react/mui";
+import { downloadFile } from "@etiennea20/adr-react/fetch";
+```
+
+## Démo
+
+Le faux serveur refuse l'export complet (plus de 50 000 lignes) et accepte l'export filtré.
+
+```jsx live
+function Demo() {
+  const [last, setLast] = useState("");
+  const fakeExport = (filtered) =>
+    new Promise((resolve, reject) =>
+      setTimeout(() => {
+        if (!filtered) {
+          reject(
+            new ApiRequestError({
+              type: "about:blank",
+              title: "Requête invalide",
+              status: 400,
+              detail: "L'export compte 61 240 lignes, la limite est de 50 000.",
+              code: "EXPORT_LIMIT_EXCEEDED",
+              requestId: "req-e41",
+            }),
+          );
+        } else {
+          setLast("livres-1965.csv");
+          resolve();
+        }
+      }, 600),
+    );
+  return (
+    <Stack spacing={2}>
+      <DownloadButton onDownload={() => fakeExport(false)}>
+        Exporter tout le catalogue
+      </DownloadButton>
+      <DownloadButton onDownload={() => fakeExport(true)} limitHint="Filtrez par année.">
+        Exporter les livres de 1965
+      </DownloadButton>
+      {last ? <Typography role="status">Fichier enregistré : {last}</Typography> : null}
+    </Stack>
+  );
+}
+```
+
+## Avec un export d'adr-nest
+
+```tsx
+<DownloadButton
+  onDownload={() =>
+    downloadFile(() =>
+      api.get("/books/export", {
+        params: { ...toListQuerySearchParams(query), format: "csv" },
+        responseType: "blob",
+      }),
+    )
+  }
+>
+  Exporter en CSV
+</DownloadButton>
+```
+
+`downloadFile` enregistre le fichier sous le nom de l'en-tête `Content-Disposition` (`filename*`
+en UTF-8, accents compris) et transforme l'erreur, même reçue en `Blob`, en `ApiRequestError`.
+
+## Props
+
+Toutes celles du `Button` de MUI (sauf `onClick`), et :
+
+| Prop         | Type                     | Défaut                                                 | Description                                     |
+| ------------ | ------------------------ | ------------------------------------------------------ | ----------------------------------------------- |
+| `onDownload` | `() => Promise<unknown>` |                                                        | Lance le téléchargement ; un rejet est affiché. |
+| `children`   | `ReactNode`              | « Exporter »                                           | Libellé.                                        |
+| `limitHint`  | `string`                 | « Affinez les filtres pour exporter moins de lignes. » | Conseil en cas d'export trop volumineux.        |
+| `variant`    | `string`                 | `outlined`                                             | Variante MUI.                                   |
+
+## Quand ne pas l'utiliser
+
+Pour un export de quelques lignes déjà affichées : l'export CSV du `DataTable` suffit, sans
+requête.
