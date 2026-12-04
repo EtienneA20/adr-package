@@ -1,0 +1,73 @@
+---
+title: useHttpGet et useHttpGetList
+sidebar_position: 3
+---
+
+# useHttpGet et useHttpGetList
+
+Lecture d'une ressource et d'une liste paginée d'adr-nest, avec l'instance du
+[`HttpProvider`](./http-provider.mdx) : chargement, erreur au format d'API (`ApiRequestError`),
+cache, et rafraîchissement automatique après une écriture sur la même ressource.
+
+```tsx
+import { useHttpGet, useHttpGetList } from "@etiennea20/adr-react/fetch";
+```
+
+## useHttpGet : une fiche
+
+```tsx
+function BookPage({ bookId }: { bookId: string | undefined }) {
+  // URL null : la requête attend (identifiant pas encore connu).
+  const book = useHttpGet<IBook>(bookId ? `/livres/${bookId}` : null, { parse: bookSchema.parse });
+  return (
+    <AsyncContent isLoading={book.isPending} error={book.error} onRetry={() => void book.refetch()}>
+      {book.data && <BookSheet book={book.data} />}
+    </AsyncContent>
+  );
+}
+```
+
+| Option   | Type                      | Description                                                       |
+| -------- | ------------------------- | ----------------------------------------------------------------- |
+| `params` | `Record<string, unknown>` | Paramètres d'URL.                                                 |
+| `parse`  | `(data: unknown) => T`    | Valide le corps (`schema.parse`).                                 |
+| …        | options de `useQuery`     | `staleTime`, `enabled`, `select`… (sauf `queryKey` et `queryFn`). |
+
+## useHttpGetList : une page d'une liste
+
+La requête de liste du contrat (`filter`, `sort`, `page`, `pageSize`, `q`…) part dans l'URL, un
+paramètre par clé (`toListQuerySearchParams`), comme l'attend `@ListQuery` d'adr-nest. La page
+précédente reste affichée pendant le chargement de la suivante (`isPlaceholderData`).
+
+```tsx
+function Books() {
+  const [query, setQuery] = useListQuery<BookListQuery>();
+  const books = useHttpGetList<IBook>("/livres", query);
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      query={query}
+      onQueryChange={setQuery}
+      page={books.data}
+      loading={books.isFetching}
+      error={books.error}
+    />
+  );
+}
+```
+
+| Option       | Type                          | Défaut    | Description                                            |
+| ------------ | ----------------------------- | --------- | ------------------------------------------------------ |
+| `method`     | `"get" \| "post"`             | `get`     | `post` : requête dans le corps de `POST <url>/search`. |
+| `searchPath` | `string`                      | `/search` | Chemin ajouté pour `method: "post"`.                   |
+| `parse`      | `(data: unknown) => IPage<T>` |           | Valide la page (`pageSchema(bookSchema).parse`).       |
+| …            | options de `useQuery`         |           | Sauf `queryKey` et `queryFn`.                          |
+
+Une requête `null` met le chargement en attente.
+
+## Quand ne pas les utiliser
+
+- Plusieurs requêtes combinées, client généré : [`useApiQuery`](./use-api-query.mdx).
+- Liste en mémoire (pas de serveur) : [`useCrudList`](../crud/use-crud-list.mdx).

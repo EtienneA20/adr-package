@@ -1,0 +1,80 @@
+---
+title: useCrudDetail
+sidebar_position: 3
+---
+
+# useCrudDetail
+
+Brouillon d'une entité hors formulaire : la référence chargée, la version modifiée et leur
+comparaison (`isDirty`). « Annuler » appelle `reset`, et `commit` fait du brouillon la nouvelle
+référence une fois l'enregistrement réussi.
+
+```tsx
+import { useCrudDetail } from "@etiennea20/adr-react";
+```
+
+## Démo : réglages des rappels
+
+```jsx live
+function Demo() {
+  const settings = useCrudDetail({ notifyByEmail: true, reminderDays: 3 });
+  const [saving, setSaving] = useState(false);
+  const save = () => {
+    setSaving(true);
+    setTimeout(() => {
+      settings.commit();
+      setSaving(false);
+    }, 400);
+  };
+  return (
+    <Stack spacing={2}>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={settings.draft.notifyByEmail}
+            onChange={(_, on) => settings.patch({ notifyByEmail: on })}
+          />
+        }
+        label="Rappels par e-mail"
+      />
+      <Box sx={{ maxWidth: 320 }}>
+        <Typography id="jours">
+          Rappel {settings.draft.reminderDays} jour(s) avant l'échéance
+        </Typography>
+        <Slider
+          aria-labelledby="jours"
+          min={1}
+          max={10}
+          value={settings.draft.reminderDays}
+          onChange={(_, days) => settings.patch({ reminderDays: days })}
+        />
+      </Box>
+      <Stack direction="row" spacing={1}>
+        <Button color="secondary" disabled={!settings.isDirty} onClick={() => settings.reset()}>
+          Annuler
+        </Button>
+        <Button variant="contained" disabled={!settings.isDirty} loading={saving} onClick={save}>
+          Enregistrer
+        </Button>
+      </Stack>
+    </Stack>
+  );
+}
+```
+
+## Retour
+
+| Champ               | Description                                                          |
+| ------------------- | -------------------------------------------------------------------- |
+| `original`, `draft` | Référence et brouillon.                                              |
+| `isDirty`           | Le brouillon diffère de la référence (comparaison des valeurs JSON). |
+| `setDraft`, `patch` | Remplace le brouillon, ou fusionne des champs.                       |
+| `reset(valeur?)`    | Abandonne ; avec une valeur, remplace aussi la référence.            |
+| `commit()`          | Le brouillon devient la référence.                                   |
+
+L'argument `initial` n'est lu qu'au premier rendu : après un rechargement, `reset(nouvelle)`.
+
+## Quand ne pas l'utiliser
+
+Dans un formulaire react-hook-form : [`RHFForm`](../form/form.mdx) suit déjà les modifications
+(`isDirty`, `RHFResetButton`).

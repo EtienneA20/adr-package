@@ -1,0 +1,54 @@
+---
+title: useDisclosure
+sidebar_position: 1
+---
+
+# useDisclosure
+
+État ouvert / fermé d'une fenêtre, d'un menu, d'un tiroir ou d'un panneau, avec des fonctions
+stables à brancher directement sur `onClick` et `onClose`.
+
+```tsx
+import { useDisclosure } from "@etiennea20/adr-react";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const filters = useDisclosure();
+  return (
+    <>
+      <Button variant="outlined" onClick={filters.open}>
+        Filtres
+      </Button>
+      <Drawer anchor="right" open={filters.isOpen} onClose={filters.close}>
+        <Stack spacing={2} sx={{ p: 3, width: 280 }}>
+          <Typography variant="h6">Filtres</Typography>
+          <FormControlLabel control={<Checkbox />} label="Disponibles seulement" />
+          <Button variant="contained" onClick={filters.close}>
+            Appliquer
+          </Button>
+        </Stack>
+      </Drawer>
+    </>
+  );
+}
+```
+
+## Retour
+
+| Champ     | Type                        | Description                       |
+| --------- | --------------------------- | --------------------------------- |
+| `isOpen`  | `boolean`                   | L'élément est-il ouvert.          |
+| `open`    | `() => void`                | Ouvre.                            |
+| `close`   | `() => void`                | Ferme.                            |
+| `toggle`  | `() => void`                | Inverse.                          |
+| `setOpen` | `(isOpen: boolean) => void` | Fixe l'état (panneau repliable…). |
+
+Paramètre : `initialOpen` (`false` par défaut).
+
+## Quand ne pas l'utiliser
+
+Pour une fenêtre de création ou de modification d'une entité : [`useCrudDisclosure`](../crud/use-crud-disclosure.mdx)
+garde aussi l'opération et l'entité.

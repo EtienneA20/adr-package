@@ -1,5 +1,6 @@
 ---
-title: Télécharger un export (downloadFile)
+title: Télécharger un export (downloadFile, useHttpDownload)
+sidebar_position: 7
 ---
 
 # Télécharger un export
@@ -49,3 +50,19 @@ et message dédié au dépassement de limite.
 | Option             | Type     | Défaut   | Description                                     |
 | ------------------ | -------- | -------- | ----------------------------------------------- |
 | `fallbackFileName` | `string` | `export` | Nom utilisé sans en-tête `Content-Disposition`. |
+
+## useHttpDownload
+
+Avec le [`HttpProvider`](./http-provider.mdx), `useHttpDownload` fait la même chose en hook :
+`mutateAsync(params)` télécharge et renvoie le nom du fichier, `isPending` et `error` suivent
+l'état.
+
+```tsx
+const exportBooks = useHttpDownload("/livres/export", { fallbackFileName: "livres.csv" });
+
+<DownloadButton
+  onDownload={() => exportBooks.mutateAsync({ ...toListQuerySearchParams(query), format: "csv" })}
+>
+  Exporter en CSV
+</DownloadButton>;
+```

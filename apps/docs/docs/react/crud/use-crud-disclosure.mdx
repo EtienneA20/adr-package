@@ -1,0 +1,133 @@
+---
+title: useCrudDisclosure
+sidebar_position: 1
+---
+
+# useCrudDisclosure
+
+Gère l'**opération en cours** sur une entité d'une liste (création, consultation, modification,
+suppression) et l'entité concernée, pour piloter **une seule fenêtre** par liste. L'opération et
+l'entité restent connues après `close`, le temps de l'animation de fermeture.
+
+```tsx
+import { ECrudAction, useCrudDisclosure } from "@etiennea20/adr-react";
+```
+
+## Démo : gérer le catalogue
+
+La liste est gardée en mémoire avec [`useCrudList`](./use-crud-list.mdx) ; avec l'API, on
+utilise [`useHttpCrud`](../fetch/use-http-crud.mdx). La consultation ouvre le formulaire en mode
+`view` (`formMode`), et « Modifier » passe en édition sans fermer la fenêtre.
+
+```jsx live
+function Demo() {
+  const books = useCrudList([
+    { id: "b-1", title: "Germinal", authorName: "Émile Zola" },
+    { id: "b-2", title: "Dune", authorName: "Frank Herbert" },
+  ]);
+  const crud = useCrudDisclosure();
+  const schema = z.object({
+    title: z.string().trim().min(1, "Le titre est obligatoire."),
+    authorName: z.string().trim().min(1, "L'auteur est obligatoire."),
+  });
+
+  function BookForm() {
+    const form = useForm({
+      resolver: standardSchemaResolver(schema),
+      defaultValues: crud.item ?? { title: "", authorName: "" },
+    });
+    const save = (values) => {
+      if (crud.action === ECrudAction.CREATE) books.add({ id: `b-${Date.now()}`, ...values });
+      else books.update(crud.item.id, values);
+      crud.close();
+    };
+    return (
+      <RHFForm form={form} onSubmit={save} mode={crud.formMode} label="Livre">
+        <DialogContent sx={{ display: "grid", gap: 2 }}>
+          <RHFTextField name="title" label="Titre" required />
+          <RHFTextField name="authorName" label="Auteur" required />
+        </DialogContent>
+        <DialogActions>
+          <Button color="secondary" onClick={crud.close}>
+            Fermer
+          </Button>
+          {crud.isViewing ? <Button onClick={crud.switchToEdit}>Modifier</Button> : null}
+          <RHFSubmitButton />
+        </DialogActions>
+      </RHFForm>
+    );
+  }
+
+  const titles = { create: "Nouveau livre", view: "Livre", edit: "Modifier le livre" };
+  return (
+    <Stack spacing={2}>
+      <Box>
+        <Button variant="contained" onClick={() => crud.openCreate()}>
+          Nouveau livre
+        </Button>
+      </Box>
+      {books.items.map((book) => (
+        <Stack key={book.id} direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <Typography sx={{ flex: 1 }}>
+            {book.title} — {book.authorName}
+          </Typography>
+          <Button size="small" onClick={() => crud.openView(book)}>
+            Voir
+          </Button>
+          <Button size="small" onClick={() => crud.openEdit(book)}>
+            Modifier
+          </Button>
+          <Button size="small" color="error" onClick={() => crud.openDelete(book)}>
+            Supprimer
+          </Button>
+        </Stack>
+      ))}
+      <Dialog {...crud.dialogProps} fullWidth maxWidth="sm">
+        {crud.action === ECrudAction.DELETE ? (
+          <>
+            <DialogTitle>Supprimer « {crud.item?.title} » ?</DialogTitle>
+            <DialogActions>
+              <Button color="secondary" onClick={crud.close}>
+                Annuler
+              </Button>
+              <Button
+                color="error"
+                variant="contained"
+                onClick={() => {
+                  books.remove(crud.item.id);
+                  crud.close();
+                }}
+              >
+                Supprimer
+              </Button>
+            </DialogActions>
+          </>
+        ) : (
+          <>
+            <DialogTitle>{titles[crud.action] ?? ""}</DialogTitle>
+            <BookForm key={`${crud.action}-${crud.item?.id ?? "nouveau"}`} />
+          </>
+        )}
+      </Dialog>
+    </Stack>
+  );
+}
+```
+
+## Retour
+
+| Champ                                                       | Description                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------ |
+| `isOpen`                                                    | Une opération est ouverte.                                   |
+| `action`, `item`                                            | Dernière opération (`ECrudAction`) et son entité.            |
+| `isCreating`, `isViewing`, `isEditing`, `isDeleting`        | Opération ouverte.                                           |
+| `formMode`                                                  | `view` en consultation, `edit` sinon : pour `RHFForm`.       |
+| `openCreate(modèle?)`, `openView`, `openEdit`, `openDelete` | Ouvrent une opération.                                       |
+| `switchToEdit()`                                            | Passe de la consultation à la modification.                  |
+| `close()`                                                   | Ferme (l'opération reste connue pour l'animation).           |
+| `dialogProps`                                               | `{ open, onClose }` pour une `Dialog` ou un `Drawer` de MUI. |
+
+## Quand ne pas l'utiliser
+
+- Fenêtre sans entité (aide, filtres) : [`useDisclosure`](../hooks/use-disclosure.mdx).
+- Pages séparées par opération (`/livres/42/modifier`) : l'URL porte déjà l'opération.

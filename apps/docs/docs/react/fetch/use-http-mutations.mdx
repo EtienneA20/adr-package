@@ -1,0 +1,66 @@
+---
+title: useHttpPost, Put, Patch et Delete
+sidebar_position: 4
+---
+
+# useHttpPost, useHttpPut, useHttpPatch et useHttpDelete
+
+Écritures avec l'instance du [`HttpProvider`](./http-provider.mdx) et `useMutation` de TanStack
+Query : état d'envoi (`isPending`), erreur au format d'API, puis **rafraîchissement du cache**
+de la collection touchée.
+
+```tsx
+import { useHttpDelete, useHttpPatch, useHttpPost, useHttpPut } from "@etiennea20/adr-react/fetch";
+```
+
+## Avec un formulaire
+
+`mutateAsync` sert directement d'`onSubmit` à [`RHFForm`](../form/form.mdx) : une
+`ApiRequestError` de validation (`400 VALIDATION_FAILED`) est posée sur les champs.
+
+```tsx
+const createBook = useHttpPost<IBook, ICreateBook>("/livres");
+<RHFForm form={form} onSubmit={(values) => createBook.mutateAsync(values)}>
+  …
+</RHFForm>;
+
+const updateBook = useHttpPatch<IBook, IUpdateBook>(`/livres/${book.id}`);
+```
+
+## URL calculée et suppression
+
+```tsx
+const deleteBook = useHttpDelete((id: string) => `/livres/${id}`);
+<Button color="error" loading={deleteBook.isPending} onClick={() => deleteBook.mutate(book.id)}>
+  Supprimer
+</Button>;
+
+const cancelLoan = useHttpPost((loan: ILoan) => `/prets/${loan.id}/annulation`, {
+  body: () => undefined,
+  invalidate: ["/prets", "/livres"],
+});
+```
+
+## Cache rafraîchi
+
+| Écriture                   | Rafraîchi par défaut        |
+| -------------------------- | --------------------------- |
+| `POST /livres`             | `/livres` (liste et fiches) |
+| `PATCH /livres/42`         | `/livres` (liste et fiches) |
+| `PUT`, `DELETE /livres/42` | `/livres`                   |
+
+`invalidate: ["/prets", "/livres"]` remplace cette règle, `invalidate: false` la désactive.
+
+## Options
+
+| Option       | Type                         | Description                                                     |
+| ------------ | ---------------------------- | --------------------------------------------------------------- |
+| `body`       | `(variables) => unknown`     | Corps envoyé. Par défaut : les variables (aucun pour `DELETE`). |
+| `invalidate` | `readonly string[] \| false` | URLs à rafraîchir après une réussite.                           |
+| `parse`      | `(data: unknown) => TResult` | Valide la réponse.                                              |
+| …            | options de `useMutation`     | `onSuccess` (après le rafraîchissement), `onError`…             |
+
+## Quand ne pas les utiliser
+
+Pour une ressource complète (liste, fiche, création, modification, suppression) :
+[`useHttpCrud`](./use-http-crud.mdx) les regroupe.

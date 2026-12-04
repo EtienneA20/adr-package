@@ -1,0 +1,32 @@
+---
+title: useApiQuery et useApiMutation
+sidebar_position: 6
+---
+
+# useApiQuery et useApiMutation
+
+`useQuery` et `useMutation` de TanStack Query dont l'erreur est une **`ApiRequestError`** : une
+réponse d'erreur d'Axios levée par `queryFn` (ou `mutationFn`) est convertie au format d'API.
+
+```tsx
+import { useApiMutation, useApiQuery } from "@etiennea20/adr-react/fetch";
+```
+
+```tsx
+const stats = useApiQuery({
+  queryKey: ["statistiques", year],
+  queryFn: ({ signal }) => api.get(`/stats/${year}`, { signal }).then((r) => r.data),
+});
+
+const borrow = useApiMutation({
+  mutationFn: (bookId: string) => api.post("/prets", { bookId }).then((r) => r.data),
+});
+```
+
+Mêmes options et même résultat que `useQuery` / `useMutation`, erreur typée `ApiQueryError`.
+
+## Quand ne pas les utiliser
+
+Pour une requête simple sur une URL : [`useHttpGet`](./use-http-get.mdx) et
+[`useHttpPost`](./use-http-mutations.mdx) sont plus courts (clé de cache et rafraîchissement
+automatiques).

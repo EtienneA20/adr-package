@@ -1,0 +1,58 @@
+---
+title: useLocalStorage
+sidebar_position: 3
+---
+
+# useLocalStorage
+
+Un `useState` qui survit au rechargement : la valeur est gardée en JSON dans le `localStorage`.
+Tous les composants qui lisent la même clé sont mis à jour ensemble, ainsi que les autres
+onglets. Côté serveur et pendant l'hydratation, la valeur par défaut est renvoyée.
+
+```tsx
+import { useLocalStorage } from "@etiennea20/adr-react";
+```
+
+## Démo
+
+Changez la vue puis rechargez la page : elle est conservée.
+
+```jsx live
+function Demo() {
+  const [view, setView, reset] = useLocalStorage("demo:livres:vue", "list", {
+    parse: (value) => (value === "grid" ? "grid" : "list"),
+  });
+  return (
+    <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={view}
+        onChange={(_, next) => next && setView(next)}
+        aria-label="Affichage"
+      >
+        <ToggleButton value="list">Liste</ToggleButton>
+        <ToggleButton value="grid">Cartes</ToggleButton>
+      </ToggleButtonGroup>
+      <Button onClick={reset}>Revenir au défaut</Button>
+    </Stack>
+  );
+}
+```
+
+## Paramètres
+
+| Paramètre         | Type                    | Défaut         | Description                                         |
+| ----------------- | ----------------------- | -------------- | --------------------------------------------------- |
+| `key`             | `string`                |                | Clé dans le stockage.                               |
+| `defaultValue`    | `T`                     |                | Valeur quand rien n'est enregistré (ou illisible).  |
+| `options.storage` | `Storage`               | `localStorage` | `sessionStorage` pour un onglet.                    |
+| `options.parse`   | `(value: unknown) => T` |                | Valide la valeur lue ; une erreur ramène au défaut. |
+
+Retour : `[valeur, setValeur, supprimer]`. `setValeur` accepte une valeur ou une fonction de la
+valeur courante. Un stockage plein ou refusé laisse la valeur inchangée.
+
+## Quand ne pas l'utiliser
+
+- Donnée sensible (jeton, données personnelles) : lisible par tout script de la page.
+- État d'une liste à partager par lien (page, filtres) : [`useListQuery`](../routing/use-list-query.mdx).

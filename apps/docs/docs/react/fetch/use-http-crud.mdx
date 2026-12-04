@@ -1,0 +1,78 @@
+---
+title: useHttpCrud
+sidebar_position: 5
+---
+
+# useHttpCrud
+
+Toutes les opérations d'une ressource REST d'adr-nest à partir de son URL : `list` (page),
+`detail` (fiche), `create` (`POST`), `update` (`PATCH`, ou `PUT`) et `remove` (`DELETE`), avec
+les conventions des hooks `useHttp*`.
+
+```tsx
+import { useHttpCrud } from "@etiennea20/adr-react/fetch";
+```
+
+## Exemple complet : la page « Livres »
+
+Avec [`useListQuery`](../routing/use-list-query.mdx) (requête dans l'URL),
+[`useCrudDisclosure`](../crud/use-crud-disclosure.mdx) (fenêtre de l'opération) et
+[`RHFForm`](../form/form.mdx) (erreurs du back sur les champs) :
+
+```tsx
+function Books() {
+  const [query, setQuery] = useListQuery<BookListQuery>();
+  const crud = useCrudDisclosure<IBook>();
+  const books = useHttpCrud<IBook, ICreateBook, IUpdateBook>("/livres", { listQuery: query });
+
+  const save = (values: ICreateBook) =>
+    crud.isEditing && crud.item
+      ? books.update.mutateAsync({ id: crud.item.id, data: values })
+      : books.create.mutateAsync(values);
+
+  return (
+    <>
+      <PageHeader
+        title="Livres"
+        actions={
+          <Button variant="contained" onClick={() => crud.openCreate()}>
+            Nouveau livre
+          </Button>
+        }
+      />
+      <DataTable
+        label="Livres"
+        columns={columns}
+        definition={bookListQuery}
+        query={query}
+        onQueryChange={setQuery}
+        page={books.list.data}
+        loading={books.list.isFetching}
+        error={books.list.error}
+        onRowClick={(book) => crud.openView(book)}
+      />
+      <Dialog {...crud.dialogProps}>
+        <BookForm book={crud.item} mode={crud.formMode} onSubmit={save} onSuccess={crud.close} />
+      </Dialog>
+    </>
+  );
+}
+```
+
+## Options
+
+| Option         | Type               | Défaut  | Description                                    |
+| -------------- | ------------------ | ------- | ---------------------------------------------- |
+| `listQuery`    | `object \| null`   |         | Requête de la liste ; sans elle, pas de liste. |
+| `id`           | `string \| number` |         | Fiche à charger ; sans lui, pas de fiche.      |
+| `updateMethod` | `"patch" \| "put"` | `patch` | Méthode de `update`.                           |
+| `parseItem`    | `(data) => TItem`  |         | Valide une entité reçue.                       |
+| `parsePage`    | `(data) => IPage`  |         | Valide une page reçue.                         |
+
+`update.mutate({ id, data })` envoie `data` à `<ressource>/<id>` ; `remove.mutate(id)` supprime.
+Chaque écriture rafraîchit la liste et les fiches de la ressource.
+
+## Quand ne pas l'utiliser
+
+Ressource qui ne suit pas les conventions REST (actions comme `/prets/42/annulation`) : les
+hooks d'écriture séparés ([`useHttpPost`](./use-http-mutations.mdx)…).
