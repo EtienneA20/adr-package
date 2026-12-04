@@ -41,6 +41,9 @@ export function TruncatedText({ text, lines = 1 }: ITruncatedTextProps): ReactEl
         sx={{
           display: "-webkit-box",
           overflow: "hidden",
+          // Marqué déprécié par csstype, mais requis par -webkit-line-clamp tant que la
+          // propriété standard line-clamp n'est pas prise en charge par les navigateurs.
+          // eslint-disable-next-line @typescript-eslint/no-deprecated
           WebkitBoxOrient: "vertical",
           WebkitLineClamp: lines,
           overflowWrap: "anywhere",
