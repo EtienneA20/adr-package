@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFEmailField } from "./rhf-email-field";
 import { renderInForm } from "../../test-utils";
+import { RHFEmailField } from "./rhf-email-field";
 
 describe("RHFEmailField", () => {
   it("propose le clavier e-mail et retire les espaces à la sortie du champ", async () => {

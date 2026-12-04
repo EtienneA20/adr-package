@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { RHFFileField } from "./rhf-file-field";
 import { renderInForm } from "../../test-utils";
+import { RHFFileField } from "./rhf-file-field";
 
 const pdf = new File(["%PDF"], "justificatif.pdf", { type: "application/pdf" });
 const photo = new File(["x".repeat(2048)], "photo.png", { type: "image/png" });

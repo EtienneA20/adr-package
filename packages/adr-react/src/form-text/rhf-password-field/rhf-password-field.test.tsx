@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFPasswordField } from "./rhf-password-field";
 import { renderInForm } from "../../test-utils";
+import { RHFPasswordField } from "./rhf-password-field";
 
 describe("RHFPasswordField", () => {
   it("masque la saisie et permet de l'afficher", async () => {

@@ -58,6 +58,8 @@ function query(params: Record<string, unknown>): string {
 describe("application Bibliothèque sur HTTP", () => {
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    // Nest type ses options par une `class` vide de logique : l'objet littéral est la seule forme prévue.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     app = moduleRef.createNestApplication({ logger: false });
     app.use(fakeAuthentication);
     await app.listen(0, "127.0.0.1");

@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFToggleButtonField } from "./rhf-toggle-button-field";
 import { renderInForm } from "../../test-utils";
+import { RHFToggleButtonField } from "./rhf-toggle-button-field";
 
 const formats = [
   { value: "paper", label: "Papier" },

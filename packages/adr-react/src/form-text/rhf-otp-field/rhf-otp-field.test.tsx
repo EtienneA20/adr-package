@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFOtpField } from "./rhf-otp-field";
 import { renderInForm } from "../../test-utils";
+import { RHFOtpField } from "./rhf-otp-field";
 
 describe("RHFOtpField", () => {
   it("affiche une case nommée par caractère dans un groupe", () => {

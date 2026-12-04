@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFUrlField } from "./rhf-url-field";
 import { renderInForm } from "../../test-utils";
+import { RHFUrlField } from "./rhf-url-field";
 
 describe("RHFUrlField", () => {
   it("ajoute https:// à une adresse sans protocole", async () => {

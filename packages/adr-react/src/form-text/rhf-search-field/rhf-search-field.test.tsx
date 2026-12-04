@@ -1,8 +1,8 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RHFSearchField } from "./rhf-search-field";
 import { renderInForm } from "../../test-utils";
+import { RHFSearchField } from "./rhf-search-field";
 
 describe("RHFSearchField", () => {
   afterEach(() => {

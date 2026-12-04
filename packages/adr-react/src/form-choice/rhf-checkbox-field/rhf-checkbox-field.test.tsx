@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { RHFCheckboxField } from "./rhf-checkbox-field";
 import { renderInForm } from "../../test-utils";
+import { RHFCheckboxField } from "./rhf-checkbox-field";
 
 describe("RHFCheckboxField", () => {
   it("enregistre un booléen et affiche l'erreur du schéma", async () => {

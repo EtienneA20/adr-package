@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 
-import { RHFDateTimePickerField } from "./rhf-date-time-picker-field";
 import { renderInForm } from "../../test-utils";
+import { RHFDateTimePickerField } from "./rhf-date-time-picker-field";
 
 describe("RHFDateTimePickerField", () => {
   it("enregistre un texte ISO 8601 avec décalage horaire", async () => {

@@ -1,8 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFDateRangePickerField } from "./rhf-date-range-picker-field";
 import { renderInForm } from "../../test-utils";
+import { RHFDateRangePickerField } from "./rhf-date-range-picker-field";
 
 describe("RHFDateRangePickerField", () => {
   it("regroupe les deux dates et enregistre l'intervalle", async () => {

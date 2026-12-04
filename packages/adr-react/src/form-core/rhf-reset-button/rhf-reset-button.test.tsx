@@ -1,9 +1,9 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFResetButton } from "./rhf-reset-button";
 import { RHFTextField } from "../../form-text";
 import { renderInForm } from "../../test-utils";
+import { RHFResetButton } from "./rhf-reset-button";
 
 describe("RHFResetButton", () => {
   it("rétablit les valeurs initiales, et n'est actif qu'après une modification", async () => {
