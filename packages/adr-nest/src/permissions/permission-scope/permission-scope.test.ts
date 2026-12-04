@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { IPermissionCondition, PermissionScope } from "./permission-scope";
 import type { CriteriaNode, ICriteriaCondition } from "../../filtering";
+import type { IPermissionCondition, PermissionScope } from "./permission-scope";
 
 describe("types du périmètre", () => {
   it("décrivent un arbre de conditions eq / in", () => {
