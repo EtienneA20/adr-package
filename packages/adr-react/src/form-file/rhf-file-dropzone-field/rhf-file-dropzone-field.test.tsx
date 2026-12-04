@@ -1,8 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFFileDropzoneField } from "./rhf-file-dropzone-field";
 import { renderInForm } from "../../test-utils";
+import { RHFFileDropzoneField } from "./rhf-file-dropzone-field";
 
 const csv = (name: string): File => new File(["a;b"], name, { type: "text/csv" });
 

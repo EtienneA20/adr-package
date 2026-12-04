@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFSwitchField } from "./rhf-switch-field";
 import { renderInForm } from "../../test-utils";
+import { RHFSwitchField } from "./rhf-switch-field";
 
 describe("RHFSwitchField", () => {
   it("bascule un booléen", async () => {

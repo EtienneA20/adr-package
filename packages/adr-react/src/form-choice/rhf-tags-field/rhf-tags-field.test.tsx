@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFTagsField } from "./rhf-tags-field";
 import { renderInForm } from "../../test-utils";
+import { RHFTagsField } from "./rhf-tags-field";
 
 describe("RHFTagsField", () => {
   it("ajoute des étiquettes libres sans doublon et les retire au clavier", async () => {

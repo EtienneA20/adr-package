@@ -1,8 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFColorField } from "./rhf-color-field";
 import { renderInForm } from "../../test-utils";
+import { RHFColorField } from "./rhf-color-field";
 
 describe("RHFColorField", () => {
   it("normalise la saisie à la sortie du champ", async () => {

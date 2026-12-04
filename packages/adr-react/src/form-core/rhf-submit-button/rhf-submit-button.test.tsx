@@ -1,9 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFSubmitButton } from "./rhf-submit-button";
 import { RHFTextField } from "../../form-text";
 import { renderInForm } from "../../test-utils";
+import { RHFSubmitButton } from "./rhf-submit-button";
 
 describe("RHFSubmitButton", () => {
   it("soumet le formulaire et se désactive pendant l'envoi", async () => {

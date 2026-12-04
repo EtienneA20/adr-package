@@ -3,13 +3,13 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { RHFError } from "./rhf-error";
 import { RHFTextField } from "../../form-text";
 import { renderInForm } from "../../test-utils";
+import { RHFError } from "./rhf-error";
 
 const schema = z
   .object({ title: z.string().min(1, "Titre requis"), author: z.string().min(1, "Auteur requis") })
-  .refine((value) => value.title !== value.author, { message: "Titre et auteur identiques." });
+  .refine((value) => value.title !== value.author, { error: "Titre et auteur identiques." });
 
 const fields = (
   <>

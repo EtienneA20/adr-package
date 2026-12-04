@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFTextAreaField } from "./rhf-text-area-field";
 import { renderInForm } from "../../test-utils";
+import { RHFTextAreaField } from "./rhf-text-area-field";
 
 describe("RHFTextAreaField", () => {
   it("saisit un texte sur plusieurs lignes avec un compteur", async () => {

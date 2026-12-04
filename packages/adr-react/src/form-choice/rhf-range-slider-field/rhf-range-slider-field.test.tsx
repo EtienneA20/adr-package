@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFRangeSliderField } from "./rhf-range-slider-field";
 import { renderInForm } from "../../test-utils";
+import { RHFRangeSliderField } from "./rhf-range-slider-field";
 
 describe("RHFRangeSliderField", () => {
   it("nomme chaque poignée et enregistre l'intervalle", async () => {

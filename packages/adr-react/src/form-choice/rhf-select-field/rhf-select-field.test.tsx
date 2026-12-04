@@ -1,8 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFSelectField } from "./rhf-select-field";
 import { renderInForm } from "../../test-utils";
+import { RHFSelectField } from "./rhf-select-field";
 
 const durations = [
   { value: 14, label: "2 semaines" },

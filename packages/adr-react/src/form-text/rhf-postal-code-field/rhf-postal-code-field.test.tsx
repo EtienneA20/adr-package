@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFPostalCodeField } from "./rhf-postal-code-field";
 import { renderInForm } from "../../test-utils";
+import { RHFPostalCodeField } from "./rhf-postal-code-field";
 
 describe("RHFPostalCodeField", () => {
   it("n'enregistre que cinq chiffres", async () => {

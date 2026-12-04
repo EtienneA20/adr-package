@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RHFMultiSelectField } from "./rhf-multi-select-field";
 import { renderInForm } from "../../test-utils";
+import { RHFMultiSelectField } from "./rhf-multi-select-field";
 
 const genres = [
   { value: "novel", label: "Roman" },

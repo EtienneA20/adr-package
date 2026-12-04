@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { RHFAsyncAutocompleteField } from "./rhf-async-autocomplete-field";
 import { renderInForm } from "../../test-utils";
+import { RHFAsyncAutocompleteField } from "./rhf-async-autocomplete-field";
 
 const books = [
   { value: "b1", label: "Dune" },
