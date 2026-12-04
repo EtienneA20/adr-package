@@ -1,9 +1,9 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ResetButton } from "./reset-button";
 import { TextInputField } from "../../form-text";
 import { renderInForm } from "../../test-utils";
+import { ResetButton } from "./reset-button";
 
 describe("ResetButton", () => {
   it("rétablit les valeurs initiales, et n'est actif qu'après une modification", async () => {

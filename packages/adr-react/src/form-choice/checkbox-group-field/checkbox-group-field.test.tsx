@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CheckboxGroupField } from "./checkbox-group-field";
 import { renderInForm } from "../../test-utils";
+import { CheckboxGroupField } from "./checkbox-group-field";
 
 const channels = [
   { value: "email", label: "E-mail" },

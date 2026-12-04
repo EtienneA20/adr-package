@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SwitchField } from "./switch-field";
 import { renderInForm } from "../../test-utils";
+import { SwitchField } from "./switch-field";
 
 describe("SwitchField", () => {
   it("bascule un booléen", async () => {

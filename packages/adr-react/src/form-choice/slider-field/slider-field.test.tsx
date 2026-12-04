@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SliderField } from "./slider-field";
 import { renderInForm } from "../../test-utils";
+import { SliderField } from "./slider-field";
 
 describe("SliderField", () => {
   it("nomme le curseur, annonce la valeur en texte et la modifie au clavier", async () => {

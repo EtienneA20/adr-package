@@ -1,8 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { DateRangePickerField } from "./date-range-picker-field";
 import { renderInForm } from "../../test-utils";
+import { DateRangePickerField } from "./date-range-picker-field";
 
 describe("DateRangePickerField", () => {
   it("regroupe les deux dates et enregistre l'intervalle", async () => {

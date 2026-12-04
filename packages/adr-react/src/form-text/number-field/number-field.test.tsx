@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { NumberField } from "./number-field";
 import { renderInForm } from "../../test-utils";
+import { NumberField } from "./number-field";
 
 describe("NumberField", () => {
   it("enregistre un nombre et accepte la virgule décimale", async () => {

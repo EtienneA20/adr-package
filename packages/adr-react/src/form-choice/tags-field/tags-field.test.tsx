@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TagsField } from "./tags-field";
 import { renderInForm } from "../../test-utils";
+import { TagsField } from "./tags-field";
 
 describe("TagsField", () => {
   it("ajoute des étiquettes libres sans doublon et les retire au clavier", async () => {

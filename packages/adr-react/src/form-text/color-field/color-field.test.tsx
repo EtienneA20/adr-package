@@ -1,8 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ColorField } from "./color-field";
 import { renderInForm } from "../../test-utils";
+import { ColorField } from "./color-field";
 
 describe("ColorField", () => {
   it("normalise la saisie à la sortie du champ", async () => {

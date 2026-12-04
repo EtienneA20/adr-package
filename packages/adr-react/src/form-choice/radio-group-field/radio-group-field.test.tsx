@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RadioGroupField } from "./radio-group-field";
 import { renderInForm } from "../../test-utils";
+import { RadioGroupField } from "./radio-group-field";
 
 const durations = [
   { value: 14, label: "2 semaines" },
