@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { RatingField } from "./rating-field";
 import { renderInForm } from "../../test-utils";
+import { RatingField } from "./rating-field";
 
 describe("RatingField", () => {
   it("nomme chaque étoile et enregistre la note", async () => {

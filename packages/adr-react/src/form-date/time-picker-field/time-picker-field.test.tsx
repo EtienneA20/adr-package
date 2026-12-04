@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TimePickerField } from "./time-picker-field";
 import { renderInForm } from "../../test-utils";
+import { TimePickerField } from "./time-picker-field";
 
 describe("TimePickerField", () => {
   it("enregistre l'heure HH:mm sur 24 heures", async () => {

@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { TextInputField } from "./text-input-field";
 import { renderInForm } from "../../test-utils";
+import { TextInputField } from "./text-input-field";
 
 describe("TextInputField", () => {
   it("affiche le libellé, la valeur initiale et le texte d'aide, et met à jour la valeur", async () => {

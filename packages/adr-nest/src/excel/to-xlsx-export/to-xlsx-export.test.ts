@@ -1,8 +1,8 @@
 import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
-import { toXlsxExport } from "./to-xlsx-export";
 import { ExportLimitExceededException, defineExportColumns } from "../../export";
+import { toXlsxExport } from "./to-xlsx-export";
 
 interface IBook {
   title: string;

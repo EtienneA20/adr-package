@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ImageField } from "./image-field";
 import { renderInForm } from "../../test-utils";
+import { ImageField } from "./image-field";
 
 const cover = new File(["img"], "couverture.png", { type: "image/png" });
 

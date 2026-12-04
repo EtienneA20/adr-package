@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SiretField } from "./siret-field";
 import { renderInForm } from "../../test-utils";
+import { SiretField } from "./siret-field";
 
 describe("SiretField", () => {
   it("enregistre 14 chiffres et présente le SIRET par groupes", async () => {
