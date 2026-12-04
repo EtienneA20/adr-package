@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { PhoneField } from "./phone-field";
 import { renderInForm } from "../../test-utils";
+import { PhoneField } from "./phone-field";
 
 describe("PhoneField", () => {
   it("met en forme un numéro français à la sortie du champ", async () => {

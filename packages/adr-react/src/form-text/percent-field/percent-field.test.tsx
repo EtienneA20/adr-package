@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { PercentField } from "./percent-field";
 import { renderInForm } from "../../test-utils";
+import { PercentField } from "./percent-field";
 
 describe("PercentField", () => {
   it("borne la valeur entre 0 et 100 par défaut", async () => {

@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TextAreaField } from "./text-area-field";
 import { renderInForm } from "../../test-utils";
+import { TextAreaField } from "./text-area-field";
 
 describe("TextAreaField", () => {
   it("saisit un texte sur plusieurs lignes avec un compteur", async () => {

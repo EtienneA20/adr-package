@@ -2,9 +2,9 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { FieldArray } from "./field-array";
 import { TextInputField } from "../../form-text";
 import { renderInForm } from "../../test-utils";
+import { FieldArray } from "./field-array";
 
 interface IForm {
   authors: { name: string }[];
