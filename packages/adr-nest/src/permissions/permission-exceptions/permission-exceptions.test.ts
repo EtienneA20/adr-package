@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { PermissionDeniedException, UnauthenticatedException } from "./permission-exceptions";
 import { ApiException } from "../../common";
+import { PermissionDeniedException, UnauthenticatedException } from "./permission-exceptions";
 
 describe("UnauthenticatedException", () => {
   it("produit une 401 UNAUTHENTICATED au format d'erreur d'API", () => {

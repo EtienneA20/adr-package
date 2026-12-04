@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { ApiException } from "../../common";
 import {
   DEFAULT_EXPORT_MAX_ROWS,
   ExportLimitExceededException,
   assertExportSize,
   limitExportRows,
 } from "./export-limit";
-import { ApiException } from "../../common";
 
 async function collect<T>(rows: AsyncIterable<T>): Promise<T[]> {
   const result: T[] = [];

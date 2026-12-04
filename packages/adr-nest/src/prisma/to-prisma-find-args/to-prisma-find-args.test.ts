@@ -1,8 +1,8 @@
 import { defineListQuery } from "@etiennea20/adr-misc/contract";
 import { describe, expect, it } from "vitest";
 
-import { toPrismaFindArgs, toPrismaWhere } from "./to-prisma-find-args";
 import { type CriteriaValue, type ICriteriaCondition, parseListQuery } from "../../filtering";
+import { toPrismaFindArgs, toPrismaWhere } from "./to-prisma-find-args";
 
 const bookListQuery = defineListQuery({
   fields: {
