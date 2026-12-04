@@ -60,13 +60,13 @@ describe("AdrThemeProvider", () => {
         <p>Sans base</p>
       </AdrThemeProvider>,
     );
-    const withoutBaseline = getComputedStyle(document.body).margin;
+    const withoutBaseline = getComputedStyle(document.body).backgroundColor;
     unmount();
     render(
       <AdrThemeProvider>
         <p>Avec base</p>
       </AdrThemeProvider>,
     );
-    expect(getComputedStyle(document.body).margin).not.toBe(withoutBaseline);
+    expect(getComputedStyle(document.body).backgroundColor).not.toBe(withoutBaseline);
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -47,8 +47,9 @@ describe("CopyableText", () => {
     render(<CopyableText text="req-42" copiedLabel="Référence copiée" />);
     await user.click(screen.getByRole("button", { name: "Copier" }));
     expect(screen.getByRole("status")).toHaveTextContent("Référence copiée");
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(screen.getByRole("status")).toHaveTextContent("");
+    // Dans `act`, pour que React rende la remise à zéro déclenchée par la minuterie.
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("n'impose pas la police à chasse fixe si monospace vaut false", () => {

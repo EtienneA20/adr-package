@@ -1,8 +1,8 @@
 import { defineListQuery, toListQuerySearchParams } from "@etiennea20/adr-misc/contract";
 import { describe, expect, it } from "vitest";
 
-import { parseListQuery } from "./parse-list-query";
 import { ValidationException } from "../../common";
+import { parseListQuery } from "./parse-list-query";
 
 const bookListQuery = defineListQuery({
   fields: { title: { type: "string", filter: true, sort: true }, internal: { type: "string" } },
