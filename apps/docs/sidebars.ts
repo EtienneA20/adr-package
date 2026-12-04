@@ -11,7 +11,7 @@ type SidebarCategory = Extract<Extract<Sidebar, readonly unknown[]>[number], { t
 
 /**
  * Barre latérale d'un package backend ou utilitaire : présentation, guides, puis référence API
- * générée par typedoc dans docs/<section>/api.
+ * générée par typedoc dans docs/<section>/api  .
  */
 function librarySidebar(section: "nest" | "misc"): Sidebar {
   const apiCategory: SidebarCategory = {
