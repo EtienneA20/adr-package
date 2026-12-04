@@ -3,7 +3,7 @@ import { TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf } from "../../form-shared";
 
 /**
@@ -48,16 +48,17 @@ export interface IRHFPhoneFieldProps<
 export function RHFPhoneField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFPhoneFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const format = (): void => {
-    if (props.formatOnBlur === false || typeof field.value !== "string") return;
+    if (fieldProps.formatOnBlur === false || typeof field.value !== "string") return;
     const formatted = formatPhoneNumber(field.value);
     if (formatted !== field.value) field.onChange(formatted);
   };
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         htmlInput: { autoComplete: "tel", inputMode: "tel" },
         onBlur: format,
       })}

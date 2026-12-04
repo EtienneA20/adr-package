@@ -2,7 +2,7 @@ import { Rating } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 
 /**
@@ -55,18 +55,19 @@ function starsLabel(value: number): string {
 export function RHFRatingField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFRatingFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   // Référence isolée : la règle react-hooks/refs traiterait sinon tout `field` comme une ref.
   const { ref: fieldRef } = field;
   return (
-    <FieldControl base={props} state={state} variant="fieldset">
+    <FieldControl base={fieldProps} state={state} variant="fieldset">
       <Rating
         name={field.name}
         value={typeof field.value === "number" ? field.value : null}
-        max={props.max ?? 5}
-        precision={props.precision ?? 1}
-        readOnly={props.readOnly}
+        max={fieldProps.max ?? 5}
+        precision={fieldProps.precision ?? 1}
+        readOnly={fieldProps.readOnly}
         disabled={field.disabled}
         getLabelText={starsLabel}
         emptyLabelText="Aucune note"

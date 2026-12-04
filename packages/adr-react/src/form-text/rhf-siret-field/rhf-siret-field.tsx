@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps } from "../../form-core";
+import { type IFieldBaseProps, useRHFFieldProps } from "../../form-core";
 import { RHFFormattedTextField } from "../rhf-formatted-text-field";
 
 /**
@@ -60,9 +60,10 @@ function formatSiret(value: string): string {
 export function RHFSiretField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFSiretFieldProps<TValues, TName>,
 ): ReactElement {
+  const fieldProps = useRHFFieldProps(props);
   return (
     <RHFFormattedTextField
-      {...props}
+      {...fieldProps}
       parse={parseSiret}
       format={formatSiret}
       inputMode="numeric"

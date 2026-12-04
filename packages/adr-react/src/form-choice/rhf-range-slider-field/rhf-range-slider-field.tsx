@@ -2,7 +2,7 @@ import { Box, Slider } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 
 /**
@@ -93,23 +93,24 @@ function keepDistance(
 export function RHFRangeSliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFRangeSliderFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   // Référence isolée : la règle react-hooks/refs traiterait sinon tout `field` comme une ref.
   const { ref: fieldRef } = field;
-  const min = props.min ?? 0;
-  const max = props.max ?? 100;
-  const format = props.formatValue ?? String;
-  const [startLabel, endLabel] = props.thumbLabels ?? ["Minimum", "Maximum"];
+  const min = fieldProps.min ?? 0;
+  const max = fieldProps.max ?? 100;
+  const format = fieldProps.formatValue ?? String;
+  const [startLabel, endLabel] = fieldProps.thumbLabels ?? ["Minimum", "Maximum"];
   return (
-    <FieldControl base={props} state={state} variant="label">
+    <FieldControl base={fieldProps} state={state} variant="label">
       <Box sx={{ px: 1 }}>
         <Slider
           name={field.name}
           value={rangeOf(field.value, min, max)}
           min={min}
           max={max}
-          step={props.step ?? 1}
+          step={fieldProps.step ?? 1}
           disableSwap
           valueLabelDisplay="auto"
           valueLabelFormat={format}
@@ -117,8 +118,10 @@ export function RHFRangeSliderField<TValues extends FieldValues, TName extends F
           getAriaLabel={(index) => (index === 0 ? startLabel : endLabel)}
           disabled={field.disabled}
           onChange={(_, value, activeThumb) => {
-            if (props.readOnly !== true) {
-              field.onChange(keepDistance(value, activeThumb, props.minDistance ?? 0, [min, max]));
+            if (fieldProps.readOnly !== true) {
+              field.onChange(
+                keepDistance(value, activeThumb, fieldProps.minDistance ?? 0, [min, max]),
+              );
             }
           }}
           onBlur={field.onBlur}

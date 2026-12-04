@@ -2,7 +2,7 @@ import { TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { helperWithCounter, textFieldPropsOf, textOf } from "../../form-shared";
 
 /**
@@ -49,19 +49,20 @@ export interface IRHFTextAreaFieldProps<
 export function RHFTextAreaField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFTextAreaFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
-  const { maxLength } = props;
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
+  const { maxLength } = fieldProps;
   const length = textOf(state.field.value).length;
-  const counter = props.showCounter !== false && maxLength !== undefined;
+  const counter = fieldProps.showCounter !== false && maxLength !== undefined;
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         htmlInput: { maxLength },
         helperText: counter ? helperWithCounter(state.helperText, length, maxLength) : undefined,
       })}
       multiline
-      minRows={props.minRows ?? 3}
-      maxRows={props.maxRows}
+      minRows={fieldProps.minRows ?? 3}
+      maxRows={fieldProps.maxRows}
     />
   );
 }

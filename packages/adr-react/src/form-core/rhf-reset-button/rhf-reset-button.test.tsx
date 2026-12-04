@@ -49,4 +49,9 @@ describe("RHFResetButton", () => {
     await user.type(screen.getByRole("textbox", { name: "Titre" }), "x");
     expect(screen.getByRole("button", { name: "Réinitialiser" })).toBeDisabled();
   });
+
+  it("disparaît en mode consultation", () => {
+    renderInForm(<RHFResetButton />, { defaultValues: {}, formProps: { mode: "view" } });
+    expect(screen.queryByRole("button", { name: "Réinitialiser" })).not.toBeInTheDocument();
+  });
 });

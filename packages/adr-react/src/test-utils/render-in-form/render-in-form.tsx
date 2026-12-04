@@ -6,6 +6,7 @@ import { vi } from "vitest";
 
 import {
   RHFForm,
+  type IRHFFormProps,
   type IStandardSchema,
   standardSchemaResolver,
   RHFSubmitButton,
@@ -24,6 +25,8 @@ export interface IRenderInFormOptions<TValues extends FieldValues> {
   schema?: IStandardSchema<TValues, unknown> | undefined;
   /** Soumission ; par défaut une fonction espionne qui réussit. */
   onSubmit?: ((values: unknown) => unknown) | undefined;
+  /** Autres props du formulaire (`mode`, `fieldDefaults`, `draft`, `onSuccess`…). */
+  formProps?: Partial<Omit<IRHFFormProps<TValues, unknown>, "form" | "onSubmit" | "children">>;
 }
 
 /**
@@ -65,7 +68,7 @@ export function renderInForm<TValues extends FieldValues>(
     });
     current = form;
     return (
-      <RHFForm form={form} onSubmit={onSubmit} label="Formulaire de test">
+      <RHFForm form={form} onSubmit={onSubmit} label="Formulaire de test" {...options.formProps}>
         {ui}
         <RHFSubmitButton>Envoyer</RHFSubmitButton>
       </RHFForm>

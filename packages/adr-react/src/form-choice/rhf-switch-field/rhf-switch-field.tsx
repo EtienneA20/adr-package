@@ -2,7 +2,7 @@ import { Switch, FormControl, FormControlLabel, FormHelperText } from "@mui/mate
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 
 /**
  * Props de {@link RHFSwitchField}.
@@ -39,12 +39,13 @@ export type IRHFSwitchFieldProps<
 export function RHFSwitchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFSwitchFieldProps<TValues, TName>,
 ): ReactElement {
-  const { field, fieldState, helperText, inputId } = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const { field, fieldState, helperText, inputId } = useFormField(fieldProps);
   return (
-    <FormControl error={fieldState.invalid} required={props.required} sx={props.sx}>
+    <FormControl error={fieldState.invalid} required={fieldProps.required} sx={fieldProps.sx}>
       <FormControlLabel
-        label={props.label}
-        required={props.required}
+        label={fieldProps.label}
+        required={fieldProps.required}
         disabled={field.disabled}
         control={
           <Switch
@@ -55,7 +56,7 @@ export function RHFSwitchField<TValues extends FieldValues, TName extends FieldP
               field.onChange(checked);
             }}
             onBlur={field.onBlur}
-            readOnly={props.readOnly}
+            readOnly={fieldProps.readOnly}
             slotProps={{
               input: {
                 ref: field.ref,

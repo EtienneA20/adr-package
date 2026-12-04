@@ -2,7 +2,7 @@ import { TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf } from "../../form-shared";
 
 /**
@@ -44,17 +44,18 @@ export interface IRHFUrlFieldProps<
 export function RHFUrlField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFUrlFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const complete = (): void => {
     const value = textOf(field.value).trim();
-    if (props.addProtocol !== false && value !== "" && !/^[a-z][a-z\d+.-]*:/i.test(value)) {
+    if (fieldProps.addProtocol !== false && value !== "" && !/^[a-z][a-z\d+.-]*:/i.test(value)) {
       field.onChange(`https://${value}`);
     }
   };
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         htmlInput: { autoComplete: "url", spellCheck: false },
         onBlur: complete,
       })}

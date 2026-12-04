@@ -2,7 +2,7 @@ import { TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf } from "../../form-shared";
 
 /**
@@ -44,12 +44,13 @@ export interface IRHFEmailFieldProps<
 export function RHFEmailField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFEmailFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
-        htmlInput: { autoComplete: props.autoComplete ?? "email", spellCheck: false },
+      {...textFieldPropsOf(fieldProps, state, {
+        htmlInput: { autoComplete: fieldProps.autoComplete ?? "email", spellCheck: false },
         onBlur: () => {
           const value = textOf(field.value);
           if (value.trim() !== value) field.onChange(value.trim());

@@ -3,7 +3,7 @@ import { Box, IconButton, InputAdornment, LinearProgress, TextField } from "@mui
 import { type ReactElement, type ReactNode, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf } from "../../form-shared";
 import { VisibilityIcon, VisibilityOffIcon } from "../../icons";
 
@@ -87,9 +87,10 @@ function StrengthMeter(props: {
 export function RHFPasswordField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFPasswordFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const [visible, setVisible] = useState(false);
-  const { showStrength } = props;
+  const { showStrength } = fieldProps;
   const password = textOf(state.field.value);
   const toggle = (
     <InputAdornment position="end">
@@ -107,8 +108,11 @@ export function RHFPasswordField<TValues extends FieldValues, TName extends Fiel
   );
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
-        htmlInput: { autoComplete: props.autoComplete ?? "current-password", spellCheck: false },
+      {...textFieldPropsOf(fieldProps, state, {
+        htmlInput: {
+          autoComplete: fieldProps.autoComplete ?? "current-password",
+          spellCheck: false,
+        },
         input: { endAdornment: toggle },
         helperText: showStrength ? (
           <StrengthMeter

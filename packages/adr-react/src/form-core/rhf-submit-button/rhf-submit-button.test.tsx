@@ -46,4 +46,12 @@ describe("RHFSubmitButton", () => {
     renderInForm(<RHFSubmitButton disabled>Valider</RHFSubmitButton>, { defaultValues: {} });
     expect(screen.getByRole("button", { name: "Valider" })).toBeDisabled();
   });
+
+  it("disparaît en mode consultation", () => {
+    renderInForm(<RHFSubmitButton>Valider</RHFSubmitButton>, {
+      defaultValues: {},
+      formProps: { mode: "view" },
+    });
+    expect(screen.queryByRole("button", { name: "Valider" })).not.toBeInTheDocument();
+  });
 });

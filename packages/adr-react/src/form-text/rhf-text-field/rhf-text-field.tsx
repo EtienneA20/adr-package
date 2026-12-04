@@ -2,7 +2,7 @@ import { InputAdornment, TextField } from "@mui/material";
 import type { ReactElement, ReactNode } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { helperWithCounter, textFieldPropsOf, textOf } from "../../form-shared";
 
 /**
@@ -71,14 +71,15 @@ function adornments(start: ReactNode, end: ReactNode): Record<string, ReactNode>
 export function RHFTextField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFTextFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
-  const { maxLength, showCounter, autoComplete, inputMode } = props;
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
+  const { maxLength, showCounter, autoComplete, inputMode } = fieldProps;
   const length = textOf(state.field.value).length;
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         htmlInput: { maxLength, autoComplete, inputMode },
-        input: adornments(props.startAdornment, props.endAdornment),
+        input: adornments(fieldProps.startAdornment, fieldProps.endAdornment),
         helperText:
           showCounter && maxLength !== undefined
             ? helperWithCounter(state.helperText, length, maxLength)

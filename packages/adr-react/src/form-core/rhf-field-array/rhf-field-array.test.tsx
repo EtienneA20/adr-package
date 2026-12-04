@@ -60,4 +60,23 @@ describe("RHFFieldArray", () => {
     await user.click(screen.getByRole("button", { name: "Envoyer" }));
     expect(await screen.findByText("Au moins un auteur.")).toBeInTheDocument();
   });
+
+  it("masque l'ajout et la suppression en mode consultation", () => {
+    renderInForm(<Authors />, {
+      defaultValues: { authors: [{ name: "Hugo" }] },
+      formProps: { mode: "view" },
+    });
+    expect(screen.queryByRole("button", { name: "Ajouter" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Supprimer l'élément 1" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Auteur 1" })).toHaveAttribute("readonly");
+  });
+
+  it("désactive l'ajout et la suppression quand les champs sont désactivés", () => {
+    renderInForm(<Authors />, {
+      defaultValues: { authors: [{ name: "Hugo" }] },
+      formProps: { fieldDefaults: { disabled: true } },
+    });
+    expect(screen.getByRole("button", { name: "Ajouter" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Supprimer l'élément 1" })).toBeDisabled();
+  });
 });

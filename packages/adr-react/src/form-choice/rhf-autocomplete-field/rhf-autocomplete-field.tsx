@@ -2,7 +2,7 @@ import { Autocomplete, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { AUTOCOMPLETE_TEXTS } from "../autocomplete-texts";
 import type { IFieldOption } from "../field-option";
 import { findOption } from "../find-option";
@@ -53,13 +53,14 @@ export function RHFAutocompleteField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFAutocompleteFieldProps<TValues, TName, TValue>): ReactElement {
-  const { field, fieldState, helperText, inputId } = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const { field, fieldState, helperText, inputId } = useFormField(fieldProps);
   return (
     <Autocomplete
       {...AUTOCOMPLETE_TEXTS}
       id={inputId}
-      options={props.options}
-      value={findOption(props.options, field.value) ?? null}
+      options={fieldProps.options}
+      value={findOption(fieldProps.options, field.value) ?? null}
       onChange={(_, option) => {
         field.onChange(option?.value ?? null);
       }}
@@ -67,20 +68,21 @@ export function RHFAutocompleteField<
       getOptionLabel={(option) => option.label}
       getOptionDisabled={(option) => option.disabled === true}
       isOptionEqualToValue={(option, value) => option.value === value.value}
-      noOptionsText={props.noOptionsText ?? "Aucun résultat"}
+      noOptionsText={fieldProps.noOptionsText ?? "Aucun résultat"}
       disabled={field.disabled}
-      readOnly={props.readOnly}
-      fullWidth={props.fullWidth ?? true}
-      size={props.size}
-      sx={props.sx}
+      readOnly={fieldProps.readOnly}
+      fullWidth={fieldProps.fullWidth ?? true}
+      size={fieldProps.size}
+      sx={fieldProps.sx}
       renderInput={(params) => (
         <TextField
           {...params}
           name={field.name}
           inputRef={field.ref}
-          label={props.label}
-          placeholder={props.placeholder}
-          required={props.required}
+          label={fieldProps.label}
+          variant={fieldProps.variant}
+          placeholder={fieldProps.placeholder}
+          required={fieldProps.required}
           error={fieldState.invalid}
           helperText={helperText}
         />

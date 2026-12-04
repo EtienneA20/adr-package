@@ -2,7 +2,7 @@ import { IconButton, InputAdornment, TextField } from "@mui/material";
 import { type ReactElement, useEffect, useRef } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf } from "../../form-shared";
 import { CloseIcon, SearchIcon } from "../../icons";
 
@@ -49,10 +49,11 @@ export interface IRHFSearchFieldProps<
 export function RHFSearchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFSearchFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const value = textOf(field.value);
-  const { onSearch, debounceMs = 300 } = props;
+  const { onSearch, debounceMs = 300 } = fieldProps;
   const lastSearch = useRef(value);
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export function RHFSearchField<TValues extends FieldValues, TName extends FieldP
     value === "" ? undefined : (
       <InputAdornment position="end">
         <IconButton
-          aria-label={props.clearLabel ?? "Effacer la recherche"}
+          aria-label={fieldProps.clearLabel ?? "Effacer la recherche"}
           edge="end"
           onClick={() => {
             field.onChange("");
@@ -82,7 +83,7 @@ export function RHFSearchField<TValues extends FieldValues, TName extends FieldP
     );
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         htmlInput: { spellCheck: false, enterKeyHint: "search" },
         input: {
           startAdornment: (

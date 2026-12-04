@@ -2,7 +2,7 @@ import { Box, InputAdornment, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf } from "../../form-shared";
 
 /**
@@ -59,7 +59,8 @@ function normalize(value: string): string {
 export function RHFColorField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFColorFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const value = textOf(field.value);
   const picker = (
@@ -67,9 +68,9 @@ export function RHFColorField<TValues extends FieldValues, TName extends FieldPa
       <Box
         component="input"
         type="color"
-        aria-label={props.pickerLabel ?? "Choisir la couleur"}
+        aria-label={fieldProps.pickerLabel ?? "Choisir la couleur"}
         value={HEX_6.test(value) ? value : "#000000"}
-        disabled={field.disabled === true || props.readOnly === true}
+        disabled={field.disabled === true || fieldProps.readOnly === true}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
           field.onChange(event.target.value);
         }}
@@ -79,7 +80,7 @@ export function RHFColorField<TValues extends FieldValues, TName extends FieldPa
   );
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         input: { startAdornment: picker },
         htmlInput: { spellCheck: false, maxLength: 7 },
         onBlur: () => {

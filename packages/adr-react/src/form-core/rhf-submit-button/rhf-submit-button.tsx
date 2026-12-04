@@ -2,6 +2,8 @@ import { Button, type ButtonProps } from "@mui/material";
 import type { ReactElement } from "react";
 import { useFormState } from "react-hook-form";
 
+import { useRHFFormContext } from "../use-rhf-form-context";
+
 /**
  * Props de {@link RHFSubmitButton} : celles du `Button` de MUI, sauf `type` (toujours `submit`).
  *
@@ -26,7 +28,7 @@ export interface IRHFSubmitButtonProps extends Omit<ButtonProps, "type"> {
  * principal par formulaire.
  *
  * @param props - Voir {@link IRHFSubmitButtonProps}.
- * @returns Le bouton.
+ * @returns Le bouton, ou rien en mode consultation (`mode="view"`).
  * @example
  * ```tsx
  * <RHFFormActions>
@@ -42,8 +44,10 @@ export function RHFSubmitButton({
   disabled,
   variant = "contained",
   ...buttonProps
-}: IRHFSubmitButtonProps): ReactElement {
+}: IRHFSubmitButtonProps): ReactElement | null {
   const { isSubmitting, isDirty } = useFormState();
+  const { mode } = useRHFFormContext();
+  if (mode === "view") return null;
   return (
     <Button
       {...buttonProps}

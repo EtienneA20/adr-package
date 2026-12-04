@@ -38,7 +38,7 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
-- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFormActionsProps`, `IRHFFormProps`, `IRHFFormSectionProps`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFError`, `RHFFieldArray`, `RHFForm`, `RHFFormActions`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useUnsavedChangesWarning`)
+- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, provider, brouillon, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFDraftAlertProps`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFieldDefaults`, `IRHFFormActionsProps`, `IRHFFormContext`, `IRHFFormDraftOptions`, `IRHFFormProps`, `IRHFFormProviderProps`, `IRHFFormSectionProps`, `IRHFPendingDraft`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFDraftAlert`, `RHFError`, `RHFFieldArray`, `RHFForm`, `RHFFormActions`, `RHFFormMode`, `RHFFormProvider`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useRHFFieldProps`, `useRHFFormContext`, `useUnsavedChangesWarning`)
 - [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`IFieldOption`, `IRHFAsyncAutocompleteFieldProps`, `IRHFAutocompleteFieldProps`, `IRHFCheckboxFieldProps`, `IRHFCheckboxGroupFieldProps`, `IRHFMultiSelectFieldProps`, `IRHFRadioGroupFieldProps`, `IRHFRangeSliderFieldProps`, `IRHFRatingFieldProps`, `IRHFSelectFieldProps`, `IRHFSliderFieldProps`, `IRHFSwitchFieldProps`, `IRHFTagsFieldProps`, `IRHFToggleButtonFieldProps`, `OptionsLoader`, `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFMultiSelectField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSelectField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFToggleButtonField`)
 - [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
 - [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
@@ -2255,7 +2255,7 @@ function RHFFieldArray<TValues extends FieldValues, TName extends FieldArrayPath
 ): ReactElement;
 ```
 
-**Description** : liste de groupes de champs répétés (auteurs d'un livre, lignes d'une commande) : ajout, suppression et message d'erreur de la liste, reliés à `useFieldArray` de react-hook-form. À utiliser pour une liste de longueur variable. Chaque élément est rendu par `renderItem`, avec son index pour composer les chemins des champs ; le bouton de suppression a un nom accessible propre à l'élément.
+**Description** : liste de groupes de champs répétés (auteurs d'un livre, lignes d'une commande) : ajout, suppression et message d'erreur de la liste, reliés à `useFieldArray` de react-hook-form. À utiliser pour une liste de longueur variable. Chaque élément est rendu par `renderItem`, avec son index pour composer les chemins des champs ; le bouton de suppression a un nom accessible propre à l'élément. En mode consultation, les boutons d'ajout et de suppression sont masqués.
 
 **Paramètres**
 
@@ -2402,7 +2402,7 @@ function RHFForm<TValues extends FieldValues, TOutput = TValues>(
 ): ReactElement;
 ```
 
-**Description** : formulaire react-hook-form relié au format d'erreur d'API : fournit le contexte aux champs du package, soumet les valeurs validées et reporte les erreurs du serveur sur les champs. À utiliser pour tout formulaire qui enregistre des données : `onSubmit` reçoit les valeurs déjà validées par le schéma ; s'il échoue avec une `ApiRequestError`, chaque problème `errors[].path` est posé sur son champ et le reste devient l'erreur globale (affichée par `RHFError`, avec la référence de l'erreur). Une autre erreur (réseau) donne une erreur globale générique. Les champs n'ont pas besoin de `control` à l'intérieur.
+**Description** : formulaire react-hook-form relié au format d'erreur d'API : `RHFFormProvider` (contexte des champs, mode, valeurs par défaut, brouillon) et l'élément `<form>` qui le soumet. À utiliser pour tout formulaire qui enregistre des données : `onSubmit` reçoit les valeurs déjà validées par le schéma ; s'il échoue avec une `ApiRequestError`, chaque problème `errors[].path` est posé sur son champ et le reste devient l'erreur globale (affichée par `RHFError`, avec la référence de l'erreur). Une autre erreur (réseau) donne une erreur globale générique. Les champs n'ont pas besoin de `control` à l'intérieur.
 
 **Paramètres**
 
@@ -2418,9 +2418,9 @@ function RHFForm<TValues extends FieldValues, TOutput = TValues>(
 
 ```tsx
 import {
+  RHFError,
   RHFForm,
   RHFFormActions,
-  RHFError,
   RHFSubmitButton,
   RHFTextField,
   standardSchemaResolver,
@@ -2450,33 +2450,22 @@ const form = useForm({ resolver: standardSchemaResolver(createBookSchema), defau
 **Signature**
 
 ```ts
-interface IRHFFormProps<TValues extends FieldValues, TOutput = TValues> {
-  form: UseFormReturn<TValues, unknown, TOutput>;
-  onSubmit: (values: TOutput) => unknown;
-  onSuccess?: ((result: unknown, values: TOutput) => void) | undefined;
-  onError?: ((error: unknown) => void) | undefined;
-  apiErrorFields?: readonly string[] | undefined;
-  warnUnsavedChanges?: boolean | undefined;
+interface IRHFFormProps<
+  TValues extends FieldValues,
+  TOutput = TValues,
+> extends IRHFFormProviderProps<TValues, TOutput> {
   label?: string | undefined;
   id?: string | undefined;
-  children: ReactNode;
   sx?: SxProps<Theme> | undefined;
 }
 ```
 
-**Description** : props de `RHFForm`.
+**Description** : props de `RHFForm` : celles de `RHFFormProvider`, et celles de l'élément `<form>`.
 
 **Paramètres** (props)
 
-- `form` : formulaire créé par `useForm` (avec `standardSchemaResolver` le plus souvent).
-- `onSubmit` : appelé avec les valeurs validées. Une promesse rejetée par une `ApiRequestError` est reportée sur les champs (voir `applyApiErrorToForm`).
-- `onSuccess` (optionnel) : appelé après une soumission réussie, avec le résultat de `onSubmit` et les valeurs.
-- `onError` (optionnel) : appelé avec toute erreur de `onSubmit` (après son report sur le formulaire).
-- `apiErrorFields` (optionnel) : chemins des champs affichés, pour que les problèmes d'API sur d'autres chemins rejoignent l'erreur globale. Par défaut : tout chemin est posé sur son champ.
-- `warnUnsavedChanges` (optionnel) : demande confirmation avant de quitter la page tant qu'il reste des modifications.
 - `label` (optionnel) : nom accessible du formulaire (`aria-label`), quand aucun titre visible ne le nomme.
 - `id` (optionnel) : identifiant HTML du formulaire (pour un bouton de soumission placé ailleurs : `form="…"`).
-- `children` : champs, sections et boutons du formulaire.
 - `sx` (optionnel) : styles MUI de l'élément `<form>`.
 
 **Retour** : sans objet (type).
@@ -2585,7 +2574,7 @@ const props: IRHFFormActionsProps = { align: "space-between", children: null };
 function RHFError(props: IRHFErrorProps): ReactElement | null;
 ```
 
-**Description** : résumé des erreurs d'un formulaire, en tête de celui-ci : erreur globale renvoyée par le serveur (avec sa référence copiable) et, après une soumission, la liste des champs à corriger avec un lien qui place le focus sur chacun. À placer au début d'un `RHFForm` : sur un long formulaire, l'utilisateur voit d'un coup ce qui bloque l'enregistrement, et un lecteur d'écran l'annonce (rôle `alert`). N'affiche rien tant qu'il n'y a pas d'erreur.
+**Description** : résumé des erreurs d'un formulaire, en tête de celui-ci : erreur globale renvoyée par le serveur (avec sa référence copiable) et, après une soumission, la liste des champs à corriger avec un lien qui place le focus sur chacun. Chaque champ est nommé par son libellé (enregistré par les champs du package dans un `RHFForm` ou un `RHFFormProvider`), sinon par son chemin. À placer au début d'un `RHFForm` : sur un long formulaire, l'utilisateur voit d'un coup ce qui bloque l'enregistrement, et un lecteur d'écran l'annonce (rôle `alert`). N'affiche rien tant qu'il n'y a pas d'erreur.
 
 **Paramètres** : `props`, voir [`IRHFErrorProps`](#irhferrorprops).
 
@@ -2596,10 +2585,10 @@ function RHFError(props: IRHFErrorProps): ReactElement | null;
 **Exemple**
 
 ```tsx
-import { RHFForm, RHFError } from "@etiennea20/adr-react/form";
+import { RHFError, RHFForm } from "@etiennea20/adr-react/form";
 
 <RHFForm form={form} onSubmit={save}>
-  <RHFError fieldLabels={{ title: "Titre", authorName: "Auteur" }} />…
+  <RHFError />…
 </RHFForm>;
 ```
 
@@ -2630,7 +2619,7 @@ interface IRHFErrorProps {
 
 - `title` (optionnel) : titre de l'alerte. Par défaut : « Le formulaire contient des erreurs ».
 - `showFieldErrors` (optionnel) : liste les champs en erreur (après une soumission), chacun avec un lien qui le cible. Par défaut `true`.
-- `fieldLabels` (optionnel) : libellés des champs dans la liste, par chemin (`{ title: "Titre" }`). Par défaut : le chemin.
+- `fieldLabels` (optionnel) : libellés des champs dans la liste, par chemin (`{ "authors.0.name": "Premier auteur" }`). Par défaut : le libellé enregistré par le champ, sinon le chemin.
 
 **Retour** : sans objet (type).
 
@@ -2741,14 +2730,14 @@ const props: IRHFFormSectionProps = { title: "Auteur", columns: 2, children: nul
 **Signature**
 
 ```ts
-function RHFResetButton(props: IRHFResetButtonProps): ReactElement;
+function RHFResetButton(props: IRHFResetButtonProps): ReactElement | null;
 ```
 
 **Description** : bouton secondaire qui rétablit les valeurs initiales du formulaire englobant (ou `values`) et efface ses erreurs. Désactivé tant que le formulaire n'a pas été modifié ou pendant l'envoi. À placer dans un `RHFForm`, à côté de `RHFSubmitButton`.
 
 **Paramètres** : `props`, voir [`IRHFResetButtonProps`](#irhfresetbuttonprops).
 
-**Retour** : le bouton.
+**Retour** : le bouton, ou rien en mode consultation (`mode="view"`).
 
 **Erreurs** : aucune.
 
@@ -2940,14 +2929,14 @@ const schema: IStandardSchema<{ title: string }> = z.object({ title: z.string() 
 **Signature**
 
 ```ts
-function RHFSubmitButton(props: IRHFSubmitButtonProps): ReactElement;
+function RHFSubmitButton(props: IRHFSubmitButtonProps): ReactElement | null;
 ```
 
 **Description** : bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de chargement et désactivation pendant l'envoi, pour éviter une double soumission. À placer dans un `RHFForm` (ou un `FormProvider`), en général dans `RHFFormActions`. Un seul bouton principal par formulaire.
 
 **Paramètres** : `props`, voir [`IRHFSubmitButtonProps`](#irhfsubmitbuttonprops).
 
-**Retour** : le bouton.
+**Retour** : le bouton, ou rien en mode consultation (`mode="view"`).
 
 **Erreurs** : aucune.
 
@@ -3021,7 +3010,7 @@ function useFormField<TValues extends FieldValues, TName extends FieldPath<TValu
 ): IFormFieldState<TValues, TName>;
 ```
 
-**Description** : relie un contrôle personnalisé à react-hook-form avec les conventions des champs du package : erreur à la place du texte d'aide, identifiant stable, désactivation propagée. À utiliser pour écrire un champ qui n'existe pas dans le package (sélecteur métier, éditeur) en gardant le même comportement que les autres : il suffit de brancher `field` sur le contrôle et `helperText` sous lui.
+**Description** : relie un contrôle personnalisé à react-hook-form avec les conventions des champs du package : erreur à la place du texte d'aide, identifiant stable, désactivation propagée (prop ou `fieldDefaults` du formulaire), libellé enregistré pour le résumé `RHFError`. À utiliser pour écrire un champ qui n'existe pas dans le package (sélecteur métier, éditeur) en gardant le même comportement que les autres : il suffit de brancher `field` sur le contrôle et `helperText` sous lui. Appeler d'abord `useRHFFieldProps` pour suivre aussi les autres valeurs par défaut et le mode du formulaire.
 
 **Paramètres**
 
@@ -3083,6 +3072,7 @@ interface IFieldBaseProps<
   id?: string | undefined;
   fullWidth?: boolean | undefined;
   size?: "small" | "medium" | undefined;
+  variant?: "outlined" | "filled" | "standard" | undefined;
   sx?: SxProps<Theme> | undefined;
 }
 ```
@@ -3103,6 +3093,7 @@ interface IFieldBaseProps<
 - `id` (optionnel) : identifiant HTML du contrôle. Par défaut : généré.
 - `fullWidth` (optionnel) : occupe toute la largeur disponible. Par défaut `true`.
 - `size` (optionnel) : taille MUI du champ.
+- `variant` (optionnel) : variante MUI des champs de saisie (texte, listes, dates).
 - `sx` (optionnel) : styles MUI du champ.
 
 **Retour** : sans objet (type).
@@ -3197,6 +3188,494 @@ import { useUnsavedChangesWarning } from "@etiennea20/adr-react/form";
 
 const { isDirty, isSubmitSuccessful } = form.formState;
 useUnsavedChangesWarning(isDirty && !isSubmitSuccessful);
+```
+
+### `RHFDraftAlert`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-core`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-core/rhf-draft-alert/rhf-draft-alert.tsx`      |
+| Tests          | `src/form-core/rhf-draft-alert/rhf-draft-alert.test.tsx` |
+
+**Signature**
+
+```ts
+function RHFDraftAlert(props: IRHFDraftAlertProps): ReactElement | null;
+```
+
+**Description** : propose de restaurer le brouillon retrouvé d'un formulaire (option `draft` de `RHFForm` ou de `RHFFormProvider`) : message avec la date d'enregistrement, boutons « Restaurer » et « Ignorer ». N'affiche rien quand aucun brouillon n'attend. À placer en haut d'un formulaire long ou saisi en plusieurs fois (fiche d'inscription, description d'un livre), pour qu'un onglet fermé par erreur ne fasse pas perdre la saisie.
+
+**Paramètres** : `props`, voir [`IRHFDraftAlertProps`](#irhfdraftalertprops).
+
+**Retour** : L'alerte, ou rien.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RHFDraftAlert, RHFForm, RHFTextField } from "@etiennea20/adr-react/form";
+
+<RHFForm form={form} onSubmit={save} draft={{ key: "nouveau-livre" }}>
+  <RHFDraftAlert />
+  <RHFTextField name="title" label="Titre" />
+</RHFForm>;
+```
+
+### `IRHFDraftAlertProps`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-core`                                              |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-core/rhf-draft-alert/rhf-draft-alert.tsx`      |
+| Tests          | `src/form-core/rhf-draft-alert/rhf-draft-alert.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRHFDraftAlertProps {
+  message?: ReactNode;
+  restoreLabel?: string | undefined;
+  discardLabel?: string | undefined;
+}
+```
+
+**Description** : props de `RHFDraftAlert`.
+
+**Paramètres** (props)
+
+- `message` (optionnel) : message. Par défaut : « Un brouillon enregistré le … a été retrouvé. ».
+- `restoreLabel` (optionnel) : libellé du bouton de restauration. Par défaut : « Restaurer ».
+- `discardLabel` (optionnel) : libellé du bouton qui supprime le brouillon. Par défaut : « Ignorer ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRHFDraftAlertProps } from "@etiennea20/adr-react/form";
+
+const props: IRHFDraftAlertProps = { restoreLabel: "Reprendre ma saisie" };
+```
+
+### `RHFFormProvider`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-core/rhf-form-provider/rhf-form-provider.tsx`      |
+| Tests          | `src/form-core/rhf-form-provider/rhf-form-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function RHFFormProvider<TValues extends FieldValues, TOutput = TValues>(
+  props: IRHFFormProviderProps<TValues, TOutput>,
+): ReactElement;
+```
+
+**Description** : fournit un formulaire react-hook-form à ses champs (`FormProvider`) avec les fonctionnalités du package : soumission reliée au format d'erreur d'API, mode consultation / édition, valeurs par défaut des champs, brouillon auto-sauvegardé, libellés pour le résumé `RHFError` et alerte avant de quitter la page. À utiliser quand le formulaire n'est pas un simple `<form>` : bouton d'envoi dans les actions d'une fenêtre (`useRHFFormContext().submit`), fiche affichée en consultation puis en édition. Pour un formulaire classique, `RHFForm` l'inclut déjà avec l'élément `<form>`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TOutput` (générique) : valeurs transmises à `onSubmit`.
+- `props` : voir [`IRHFFormProviderProps`](#irhfformproviderprops).
+
+**Retour** : le contexte du formulaire autour de `children`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RHFFormProvider, RHFTextField } from "@etiennea20/adr-react/form";
+
+<RHFFormProvider form={form} onSubmit={save} mode={isEditing ? "edit" : "view"}>
+  <DialogContent>
+    <RHFTextField name="title" label="Titre" />
+  </DialogContent>
+  <DialogActions>
+    <SaveButton />
+  </DialogActions>
+</RHFFormProvider>;
+```
+
+### `IRHFFormProviderProps`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-core/rhf-form-provider/rhf-form-provider.tsx`      |
+| Tests          | `src/form-core/rhf-form-provider/rhf-form-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRHFFormProviderProps<TValues extends FieldValues, TOutput = TValues> {
+  form: UseFormReturn<TValues, unknown, TOutput>;
+  onSubmit?: ((values: TOutput) => unknown) | undefined;
+  onSuccess?: ((result: unknown, values: TOutput) => void) | undefined;
+  onError?: ((error: unknown) => void) | undefined;
+  apiErrorFields?: readonly string[] | undefined;
+  warnUnsavedChanges?: boolean | undefined;
+  mode?: RHFFormMode | undefined;
+  fieldDefaults?: IRHFFieldDefaults | undefined;
+  draft?: IRHFFormDraftOptions | undefined;
+  children: ReactNode;
+}
+```
+
+**Description** : props de `RHFFormProvider`.
+
+**Paramètres** (props)
+
+- `form` : formulaire créé par `useForm` (avec `standardSchemaResolver` le plus souvent).
+- `onSubmit` (optionnel) : appelé avec les valeurs validées. Une promesse rejetée par une `ApiRequestError` est reportée sur les champs (voir `applyApiErrorToForm`).
+- `onSuccess` (optionnel) : appelé après une soumission réussie, avec le résultat de `onSubmit` et les valeurs.
+- `onError` (optionnel) : appelé avec toute erreur de `onSubmit` (après son report sur le formulaire).
+- `apiErrorFields` (optionnel) : chemins des champs affichés, pour que les problèmes d'API sur d'autres chemins rejoignent l'erreur globale. Par défaut : tout chemin est posé sur son champ.
+- `warnUnsavedChanges` (optionnel) : demande confirmation avant de quitter la page tant qu'il reste des modifications.
+- `mode` (optionnel) : `edit` (par défaut) ou `view` : en consultation, les champs sont en lecture seule, les boutons d'envoi et de réinitialisation sont masqués et rien n'est soumis.
+- `fieldDefaults` (optionnel) : valeurs par défaut des champs (taille, variante, largeur, désactivation, lecture seule).
+- `draft` (optionnel) : brouillon auto-sauvegardé dans le stockage du navigateur (voir `RHFDraftAlert`).
+- `children` : champs, sections et boutons du formulaire.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRHFFormProviderProps } from "@etiennea20/adr-react/form";
+
+const props: IRHFFormProviderProps<IBookForm> = { form, onSubmit: createBook, children: null };
+```
+
+### `RHFFormMode`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `form-core`                                           |
+| Point d'entrée | `@etiennea20/adr-react/form`                          |
+| Statut         | stable                                                |
+| Depuis         | 0.3.0                                                 |
+| Source         | `src/form-core/rhf-form-types/rhf-form-types.ts`      |
+| Tests          | `src/form-core/rhf-form-types/rhf-form-types.test.ts` |
+
+**Signature**
+
+```ts
+type RHFFormMode = "edit" | "view";
+```
+
+**Description** : mode d'un formulaire : `edit` (saisie) ou `view` (consultation : tous les champs en lecture seule, boutons d'envoi et de réinitialisation masqués).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RHFForm } from "@etiennea20/adr-react/form";
+import type { RHFFormMode } from "@etiennea20/adr-react/form";
+
+const mode: RHFFormMode = canEdit ? "edit" : "view";
+<RHFForm form={form} onSubmit={save} mode={mode}>
+  …
+</RHFForm>;
+```
+
+### `IRHFFieldDefaults`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `form-core`                                           |
+| Point d'entrée | `@etiennea20/adr-react/form`                          |
+| Statut         | stable                                                |
+| Depuis         | 0.3.0                                                 |
+| Source         | `src/form-core/rhf-form-types/rhf-form-types.ts`      |
+| Tests          | `src/form-core/rhf-form-types/rhf-form-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IRHFFieldDefaults {
+  size?: "small" | "medium" | undefined;
+  variant?: "outlined" | "filled" | "standard" | undefined;
+  fullWidth?: boolean | undefined;
+  disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
+}
+```
+
+**Description** : valeurs par défaut appliquées à tous les champs d'un `RHFFormProvider` ou d'un `RHFForm`. Une prop passée à un champ l'emporte toujours sur la valeur par défaut.
+
+**Paramètres** (membres)
+
+- `size` (optionnel) : taille MUI des champs.
+- `variant` (optionnel) : variante MUI des champs de saisie (texte, listes, dates).
+- `fullWidth` (optionnel) : occupe toute la largeur disponible. Par défaut `true`.
+- `disabled` (optionnel) : désactive tous les champs (leurs valeurs ne sont plus soumises).
+- `readOnly` (optionnel) : rend tous les champs non modifiables (le mode `view` le fait aussi).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RHFForm } from "@etiennea20/adr-react/form";
+import type { IRHFFieldDefaults } from "@etiennea20/adr-react/form";
+
+<RHFForm form={form} onSubmit={save} fieldDefaults={{ size: "small", variant: "filled" }}>
+  …
+</RHFForm>;
+```
+
+### `IRHFFormDraftOptions`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `form-core`                                           |
+| Point d'entrée | `@etiennea20/adr-react/form`                          |
+| Statut         | stable                                                |
+| Depuis         | 0.3.0                                                 |
+| Source         | `src/form-core/rhf-form-types/rhf-form-types.ts`      |
+| Tests          | `src/form-core/rhf-form-types/rhf-form-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IRHFFormDraftOptions {
+  key: string;
+  restore?: "prompt" | "auto" | undefined;
+  debounceMs?: number | undefined;
+  storage?: Storage | undefined;
+}
+```
+
+**Description** : options du brouillon auto-sauvegardé d'un formulaire : les valeurs saisies sont gardées dans le stockage du navigateur pendant la saisie, proposées à la restauration au retour sur la page (`RHFDraftAlert`) et effacées après un envoi réussi.
+
+**Paramètres** (membres)
+
+- `key` : clé du brouillon, unique dans l'application (`"livre-42"`). Préfixée par `adr-draft:`.
+- `restore` (optionnel) : `prompt` (par défaut) : le brouillon retrouvé attend que l'utilisateur choisisse de le restaurer ; `auto` : il est restauré dès l'affichage du formulaire.
+- `debounceMs` (optionnel) : délai d'attente après la dernière saisie avant l'enregistrement, en millisecondes. Par défaut 500.
+- `storage` (optionnel) : stockage utilisé. Par défaut `window.localStorage` (`sessionStorage` pour un onglet).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RHFDraftAlert, RHFForm } from "@etiennea20/adr-react/form";
+import type { IRHFFormDraftOptions } from "@etiennea20/adr-react/form";
+
+<RHFForm form={form} onSubmit={save} draft={{ key: "nouveau-livre" }}>
+  <RHFDraftAlert />…
+</RHFForm>;
+```
+
+### `IRHFPendingDraft`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `form-core`                                           |
+| Point d'entrée | `@etiennea20/adr-react/form`                          |
+| Statut         | stable                                                |
+| Depuis         | 0.3.0                                                 |
+| Source         | `src/form-core/rhf-form-types/rhf-form-types.ts`      |
+| Tests          | `src/form-core/rhf-form-types/rhf-form-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IRHFPendingDraft {
+  savedAt: string;
+  restore: () => void;
+  discard: () => void;
+}
+```
+
+**Description** : brouillon retrouvé dans le stockage, en attente d'une décision de l'utilisateur.
+
+**Paramètres** (membres)
+
+- `savedAt` : date de l'enregistrement du brouillon (ISO 8601).
+- `restore` : remplace les valeurs du formulaire par celles du brouillon.
+- `discard` : supprime le brouillon sans le restaurer.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useRHFFormContext } from "@etiennea20/adr-react/form";
+import type { IRHFPendingDraft } from "@etiennea20/adr-react/form";
+
+const { pendingDraft } = useRHFFormContext();
+pendingDraft?.restore();
+```
+
+### `IRHFFormContext`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `form-core`                                           |
+| Point d'entrée | `@etiennea20/adr-react/form`                          |
+| Statut         | stable                                                |
+| Depuis         | 0.3.0                                                 |
+| Source         | `src/form-core/rhf-form-types/rhf-form-types.ts`      |
+| Tests          | `src/form-core/rhf-form-types/rhf-form-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IRHFFormContext {
+  mode: RHFFormMode;
+  fieldDefaults: IRHFFieldDefaults;
+  pendingDraft: IRHFPendingDraft | undefined;
+  submit: (event?: BaseSyntheticEvent) => Promise<void>;
+  registerField: (name: string, label: string) => () => void;
+  fieldLabel: (name: string) => string | undefined;
+}
+```
+
+**Description** : contexte d'un `RHFFormProvider`, lu par les champs, les boutons, `RHFError` et `RHFDraftAlert` avec `useRHFFormContext`.
+
+**Paramètres** (membres)
+
+- `mode` : mode du formulaire. `edit` hors d'un `RHFFormProvider`.
+- `fieldDefaults` : valeurs par défaut des champs.
+- `pendingDraft` : brouillon retrouvé, en attente de restauration ; `undefined` sinon.
+- `submit` : valide puis soumet le formulaire (comme le bouton d'envoi), par exemple depuis un bouton placé hors de l'élément `<form>`. Sans effet hors d'un `RHFFormProvider`.
+- `registerField` : enregistre le libellé d'un champ (utilisé par `RHFError`). Appelé par `useFormField`.
+- `fieldLabel` : libellé enregistré pour un chemin de champ, s'il y en a un.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useRHFFormContext } from "@etiennea20/adr-react/form";
+import type { IRHFFormContext } from "@etiennea20/adr-react/form";
+
+const { mode, submit } = useRHFFormContext();
+<Button onClick={() => void submit()} disabled={mode === "view"}>
+  Enregistrer
+</Button>;
+```
+
+### `useRHFFieldProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-core`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-core/use-rhf-field-props/use-rhf-field-props.ts`       |
+| Tests          | `src/form-core/use-rhf-field-props/use-rhf-field-props.test.tsx` |
+
+**Signature**
+
+```ts
+function useRHFFieldProps<TProps extends IRHFFieldDefaults>(props: TProps): TProps;
+```
+
+**Description** : applique aux props d'un champ les valeurs par défaut et le mode du formulaire englobant : une prop passée au champ l'emporte sur la valeur par défaut, et le mode `view` rend le champ non modifiable quelles que soient ses props. À appeler en premier dans un champ personnalisé, avant `useFormField`, pour qu'il suive `fieldDefaults` et le mode comme les champs du package.
+
+**Paramètres**
+
+- `TProps` (générique) : props du champ.
+- `props` : voir [`IuseRHFFieldPropsProps`](#iuserhffieldpropsprops).
+
+**Retour** : une copie des props, complétée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useFormField, useRHFFieldProps } from "@etiennea20/adr-react/form";
+import type { IFieldBaseProps } from "@etiennea20/adr-react/form";
+
+function IsbnField(rawProps: IFieldBaseProps<IBookForm, "isbn">) {
+  const props = useRHFFieldProps(rawProps);
+  const state = useFormField(props);
+  return (
+    <TextField
+      {...state.field}
+      label={props.label}
+      size={props.size}
+      slotProps={{ htmlInput: { readOnly: props.readOnly } }}
+    />
+  );
+}
+```
+
+### `useRHFFormContext`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                                       |
+| Statut         | stable                                                             |
+| Depuis         | 0.3.0                                                              |
+| Source         | `src/form-core/use-rhf-form-context/use-rhf-form-context.ts`       |
+| Tests          | `src/form-core/use-rhf-form-context/use-rhf-form-context.test.tsx` |
+
+**Signature**
+
+```ts
+function useRHFFormContext(): IRHFFormContext;
+```
+
+**Description** : lit le contexte du `RHFFormProvider` (ou du `RHFForm`) englobant : mode, valeurs par défaut des champs, brouillon en attente et soumission. À utiliser dans un composant personnalisé placé dans le formulaire (bouton d'envoi d'une fenêtre, bascule consultation / édition). Hors d'un provider, renvoie un contexte neutre (mode `edit`, aucun défaut, `submit` sans effet) : aucun champ ne casse.
+
+**Paramètres** : aucun.
+
+**Retour** : le contexte du formulaire.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useRHFFormContext } from "@etiennea20/adr-react/form";
+
+function SaveButton() {
+  const { mode, submit } = useRHFFormContext();
+  if (mode === "view") return null;
+  return <Button onClick={() => void submit()}>Enregistrer</Button>;
+}
 ```
 
 ## form-choice

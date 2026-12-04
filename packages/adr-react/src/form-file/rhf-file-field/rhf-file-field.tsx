@@ -2,7 +2,7 @@ import { Button } from "@mui/material";
 import { type ReactElement, useRef } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 import { FileList } from "../file-list";
 import { HiddenFileInput } from "../hidden-file-input";
@@ -57,23 +57,24 @@ export interface IRHFFileFieldProps<
 export function RHFFileField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFFileFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const { ref: fieldRef } = field;
-  const multiple = props.multiple === true;
-  const selection = useFileSelection(field, props, multiple);
+  const multiple = fieldProps.multiple === true;
+  const selection = useFileSelection(field, fieldProps, multiple);
   const input = useRef<HTMLInputElement>(null);
   const defaultLabel = multiple ? "Ajouter des fichiers" : "Choisir un fichier";
-  const locked = field.disabled === true || props.readOnly === true;
+  const locked = field.disabled === true || fieldProps.readOnly === true;
   return (
     <FieldControl
-      base={props}
+      base={fieldProps}
       state={withRejections(state, selection.rejections)}
       variant="fieldset"
     >
       <HiddenFileInput
         inputRef={input}
-        accept={props.accept}
+        accept={fieldProps.accept}
         multiple={multiple}
         name={field.name}
         onFiles={selection.add}
@@ -88,7 +89,7 @@ export function RHFFileField<TValues extends FieldValues, TName extends FieldPat
           onClick={() => input.current?.click()}
           onBlur={field.onBlur}
         >
-          {props.buttonLabel ?? defaultLabel}
+          {fieldProps.buttonLabel ?? defaultLabel}
         </Button>
       </div>
     </FieldControl>

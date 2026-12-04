@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
+import { useRHFFieldProps } from "../../form-core";
 import { type IRHFNumberFieldProps, RHFNumberField } from "../rhf-number-field";
 
 /**
@@ -43,6 +44,7 @@ export interface IRHFCurrencyFieldProps<
 export function RHFCurrencyField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFCurrencyFieldProps<TValues, TName>,
 ): ReactElement {
-  const { symbol = "€", decimals = 2, min = 0, ...numberProps } = props;
+  const fieldProps = useRHFFieldProps(props);
+  const { symbol = "€", decimals = 2, min = 0, ...numberProps } = fieldProps;
   return <RHFNumberField {...numberProps} unit={symbol} decimals={decimals} min={min} />;
 }

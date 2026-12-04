@@ -109,8 +109,11 @@ une quinzaine d'éléments, proposer de la diviser.
 
 ## Champs de formulaire : règles
 
-- Un champ = `useFormField(props)` + un composant MUI ; ses props étendent `IFieldBaseProps`
-  (chemin `name` typé, `control` facultatif dans un `RHFForm`). Pour un `TextField` :
+- Composants de formulaire préfixés `RHF` (`RHFPercentField`, props `IRHFPercentFieldProps`).
+- Un champ = `const fieldProps = useRHFFieldProps(props)` (valeurs par défaut et mode du
+  `RHFFormProvider`), puis `useFormField(fieldProps)` + un composant MUI ; ses props étendent
+  `IFieldBaseProps` (chemin `name` typé, `control` facultatif dans un `RHFForm`). Lire
+  `fieldProps`, jamais `props`, dans le reste du composant. Pour un `TextField` :
   `textFieldPropsOf(props, state, overrides)` porte le comportement commun.
 - La validation vient du **schéma** (`standardSchemaResolver`) : un champ gère la saisie et la
   présentation (clavier, mise en forme à la sortie du champ), jamais la règle d'acceptation.

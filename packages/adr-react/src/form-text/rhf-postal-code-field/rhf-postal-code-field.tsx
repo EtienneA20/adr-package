@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps } from "../../form-core";
+import { type IFieldBaseProps, useRHFFieldProps } from "../../form-core";
 import { RHFFormattedTextField } from "../rhf-formatted-text-field";
 
 /**
@@ -50,9 +50,10 @@ function parsePostalCode(text: string): string {
 export function RHFPostalCodeField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFPostalCodeFieldProps<TValues, TName>,
 ): ReactElement {
+  const fieldProps = useRHFFieldProps(props);
   return (
     <RHFFormattedTextField
-      {...props}
+      {...fieldProps}
       parse={parsePostalCode}
       format={(value) => value}
       inputMode="numeric"

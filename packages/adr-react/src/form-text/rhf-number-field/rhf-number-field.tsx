@@ -3,7 +3,7 @@ import { InputAdornment, TextField } from "@mui/material";
 import type { ReactElement, ReactNode } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, useTextBuffer } from "../../form-shared";
 
 /**
@@ -91,27 +91,29 @@ function adjust(
 export function RHFNumberField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFNumberFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const buffer = useTextBuffer<number | null>(field.value ?? null, toText, toValue, field.onChange);
   const commit = (): void => {
     const value = field.value as number | null;
-    if (value !== null && adjust(value, props) !== value) field.onChange(adjust(value, props));
+    if (value !== null && adjust(value, fieldProps) !== value)
+      field.onChange(adjust(value, fieldProps));
     buffer.commit();
   };
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         value: buffer.text,
         onChange: (event) => {
           buffer.change(event.target.value);
         },
         onBlur: commit,
-        htmlInput: { inputMode: props.decimals === 0 ? "numeric" : "decimal" },
+        htmlInput: { inputMode: fieldProps.decimals === 0 ? "numeric" : "decimal" },
         input:
-          props.unit === undefined
+          fieldProps.unit === undefined
             ? undefined
-            : { endAdornment: <InputAdornment position="end">{props.unit}</InputAdornment> },
+            : { endAdornment: <InputAdornment position="end">{fieldProps.unit}</InputAdornment> },
       })}
     />
   );

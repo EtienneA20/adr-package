@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
+import { useRHFFieldProps } from "../../form-core";
 import { type IRHFNumberFieldProps, RHFNumberField } from "../rhf-number-field";
 
 /**
@@ -38,6 +39,7 @@ export type IRHFPercentFieldProps<
 export function RHFPercentField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFPercentFieldProps<TValues, TName>,
 ): ReactElement {
-  const { min = 0, max = 100, ...numberProps } = props;
+  const fieldProps = useRHFFieldProps(props);
+  const { min = 0, max = 100, ...numberProps } = fieldProps;
   return <RHFNumberField {...numberProps} unit="%" min={min} max={max} />;
 }

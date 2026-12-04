@@ -57,6 +57,7 @@ export function textFieldPropsOf<TValues extends FieldValues, TName extends Fiel
     disabled: field.disabled,
     fullWidth: props.fullWidth ?? true,
     size: props.size,
+    variant: props.variant,
     placeholder: props.placeholder,
     sx: props.sx,
     slotProps: {

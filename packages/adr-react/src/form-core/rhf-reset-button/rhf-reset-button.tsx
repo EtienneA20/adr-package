@@ -2,6 +2,8 @@ import { Button, type ButtonProps } from "@mui/material";
 import type { ReactElement } from "react";
 import { type FieldValues, useFormContext, useFormState } from "react-hook-form";
 
+import { useRHFFormContext } from "../use-rhf-form-context";
+
 /**
  * Props de {@link RHFResetButton} : celles du `Button` de MUI, sauf `type` et `onClick`.
  *
@@ -25,7 +27,7 @@ export interface IRHFResetButtonProps extends Omit<ButtonProps, "type" | "onClic
  * À placer dans un `RHFForm`, à côté de `RHFSubmitButton`.
  *
  * @param props - Voir {@link IRHFResetButtonProps}.
- * @returns Le bouton.
+ * @returns Le bouton, ou rien en mode consultation (`mode="view"`).
  * @example
  * ```tsx
  * <RHFResetButton>Annuler les modifications</RHFResetButton>
@@ -39,9 +41,11 @@ export function RHFResetButton({
   variant = "outlined",
   color = "secondary",
   ...buttonProps
-}: IRHFResetButtonProps): ReactElement {
+}: IRHFResetButtonProps): ReactElement | null {
   const { reset } = useFormContext();
   const { isDirty, isSubmitting } = useFormState();
+  const { mode } = useRHFFormContext();
+  if (mode === "view") return null;
   return (
     <Button
       {...buttonProps}

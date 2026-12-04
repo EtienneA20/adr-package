@@ -2,7 +2,7 @@ import { formatIban } from "@etiennea20/adr-misc";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps } from "../../form-core";
+import { type IFieldBaseProps, useRHFFieldProps } from "../../form-core";
 import { RHFFormattedTextField } from "../rhf-formatted-text-field";
 
 /**
@@ -54,9 +54,10 @@ function parseIban(text: string): string {
 export function RHFIbanField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFIbanFieldProps<TValues, TName>,
 ): ReactElement {
+  const fieldProps = useRHFFieldProps(props);
   return (
     <RHFFormattedTextField
-      {...props}
+      {...fieldProps}
       parse={parseIban}
       format={(value) => formatIban(value)}
       maxLength={42}

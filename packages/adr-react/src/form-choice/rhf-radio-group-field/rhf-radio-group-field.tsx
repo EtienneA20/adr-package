@@ -2,7 +2,7 @@ import { FormControlLabel, Radio, RadioGroup } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 import type { IFieldOption } from "../field-option";
 import { findOption } from "../find-option";
@@ -58,22 +58,23 @@ export function RHFRadioGroupField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFRadioGroupFieldProps<TValues, TName, TValue>): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
-  const current = findOption(props.options, field.value);
+  const current = findOption(fieldProps.options, field.value);
   return (
-    <FieldControl base={props} state={state} variant="fieldset">
+    <FieldControl base={fieldProps} state={state} variant="fieldset">
       <RadioGroup
         name={field.name}
-        row={props.row}
+        row={fieldProps.row}
         value={current === undefined ? "" : String(current.value)}
         onChange={(event) => {
-          if (props.readOnly !== true)
-            field.onChange(findOption(props.options, event.target.value)?.value ?? null);
+          if (fieldProps.readOnly !== true)
+            field.onChange(findOption(fieldProps.options, event.target.value)?.value ?? null);
         }}
         onBlur={field.onBlur}
       >
-        {props.options.map((option, index) => (
+        {fieldProps.options.map((option, index) => (
           <FormControlLabel
             key={option.value}
             value={String(option.value)}

@@ -2,7 +2,7 @@ import { Box, Chip, MenuItem, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf } from "../../form-shared";
 import type { IFieldOption } from "../field-option";
 import { findOption } from "../find-option";
@@ -68,9 +68,10 @@ export function RHFMultiSelectField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFMultiSelectFieldProps<TValues, TName, TValue>): ReactElement {
-  const state = useFormField(props);
-  const { options } = props;
-  const base = textFieldPropsOf(props, state, {
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
+  const { options } = fieldProps;
+  const base = textFieldPropsOf(fieldProps, state, {
     value: selectedValues(options, state.field.value),
     onChange: (event) => {
       state.field.onChange(selectedValues(options, event.target.value));

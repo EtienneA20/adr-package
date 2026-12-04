@@ -2,7 +2,7 @@ import { MenuItem, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf } from "../../form-shared";
 import type { IFieldOption } from "../field-option";
 import { findOption } from "../find-option";
@@ -58,12 +58,13 @@ export function RHFSelectField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFSelectFieldProps<TValues, TName, TValue>): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
-  const { options, emptyLabel } = props;
+  const { options, emptyLabel } = fieldProps;
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         value: findOption(options, field.value)?.value ?? "",
         onChange: (event) => {
           field.onChange(findOption(options, event.target.value)?.value ?? null);

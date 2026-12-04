@@ -2,7 +2,7 @@ import { Autocomplete, Chip, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { AUTOCOMPLETE_TEXTS } from "../autocomplete-texts";
 
 /**
@@ -66,27 +66,28 @@ function cleanTags(values: readonly string[]): string[] {
 export function RHFTagsField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFTagsFieldProps<TValues, TName>,
 ): ReactElement {
-  const { field, fieldState, helperText, inputId } = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const { field, fieldState, helperText, inputId } = useFormField(fieldProps);
   const tags = Array.isArray(field.value) ? (field.value as string[]) : [];
-  const full = props.maxTags !== undefined && tags.length >= props.maxTags;
+  const full = fieldProps.maxTags !== undefined && tags.length >= fieldProps.maxTags;
   return (
     <Autocomplete
       {...AUTOCOMPLETE_TEXTS}
       multiple
       freeSolo
       id={inputId}
-      options={props.suggestions ?? []}
+      options={fieldProps.suggestions ?? []}
       value={tags}
       onChange={(_, values) => {
-        field.onChange(cleanTags(values).slice(0, props.maxTags));
+        field.onChange(cleanTags(values).slice(0, fieldProps.maxTags));
       }}
       onBlur={field.onBlur}
       getOptionDisabled={() => full}
       disabled={field.disabled}
-      readOnly={props.readOnly}
-      fullWidth={props.fullWidth ?? true}
-      size={props.size}
-      sx={props.sx}
+      readOnly={fieldProps.readOnly}
+      fullWidth={fieldProps.fullWidth ?? true}
+      size={fieldProps.size}
+      sx={fieldProps.sx}
       renderValue={(values, getItemProps) =>
         values.map((value, index) => {
           const { key, ...itemProps } = getItemProps({ index });
@@ -98,14 +99,15 @@ export function RHFTagsField<TValues extends FieldValues, TName extends FieldPat
           {...params}
           name={field.name}
           inputRef={field.ref}
-          label={props.label}
-          placeholder={full ? undefined : props.placeholder}
-          required={props.required}
+          label={fieldProps.label}
+          variant={fieldProps.variant}
+          placeholder={full ? undefined : fieldProps.placeholder}
+          required={fieldProps.required}
           error={fieldState.invalid}
           helperText={helperText}
           slotProps={{
             ...params.slotProps,
-            htmlInput: { ...params.slotProps.htmlInput, readOnly: full || props.readOnly },
+            htmlInput: { ...params.slotProps.htmlInput, readOnly: full || fieldProps.readOnly },
           }}
         />
       )}

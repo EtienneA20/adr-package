@@ -2,7 +2,7 @@ import { Box, Slider } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 
 /**
@@ -56,29 +56,30 @@ export interface IRHFSliderFieldProps<
 export function RHFSliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFSliderFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   // Référence isolée : la règle react-hooks/refs traiterait sinon tout `field` comme une ref.
   const { ref: fieldRef } = field;
-  const min = props.min ?? 0;
-  const format = props.formatValue ?? String;
+  const min = fieldProps.min ?? 0;
+  const format = fieldProps.formatValue ?? String;
   return (
-    <FieldControl base={props} state={state} variant="label">
+    <FieldControl base={fieldProps} state={state} variant="label">
       <Box sx={{ px: 1 }}>
         <Slider
           name={field.name}
           value={typeof field.value === "number" ? field.value : min}
           min={min}
-          max={props.max ?? 100}
-          step={props.step ?? 1}
-          marks={props.marks}
+          max={fieldProps.max ?? 100}
+          step={fieldProps.step ?? 1}
+          marks={fieldProps.marks}
           valueLabelDisplay="auto"
           valueLabelFormat={format}
           getAriaValueText={format}
           aria-labelledby={`${state.inputId}-label`}
           disabled={field.disabled}
           onChange={(_, value) => {
-            if (props.readOnly !== true) field.onChange(value);
+            if (fieldProps.readOnly !== true) field.onChange(value);
           }}
           onBlur={field.onBlur}
           ref={fieldRef}

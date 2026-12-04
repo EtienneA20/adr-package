@@ -2,7 +2,7 @@ import { TextField } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf, useTextBuffer } from "../../form-shared";
 
 /**
@@ -64,26 +64,27 @@ export function RHFFormattedTextField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
 >(props: IRHFFormattedTextFieldProps<TValues, TName>): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const buffer = useTextBuffer<string>(
     textOf(field.value),
-    props.format,
-    props.parse,
+    fieldProps.format,
+    fieldProps.parse,
     field.onChange,
   );
   return (
     <TextField
-      {...textFieldPropsOf(props, state, {
+      {...textFieldPropsOf(fieldProps, state, {
         value: buffer.text,
         onChange: (event) => {
           buffer.change(event.target.value);
         },
         onBlur: buffer.commit,
         htmlInput: {
-          inputMode: props.inputMode,
-          autoComplete: props.autoComplete,
-          maxLength: props.maxLength,
+          inputMode: fieldProps.inputMode,
+          autoComplete: fieldProps.autoComplete,
+          maxLength: fieldProps.maxLength,
           spellCheck: false,
         },
       })}

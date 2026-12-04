@@ -3,7 +3,7 @@ import { type AutocompleteRenderInputParams } from "@mui/material";
 import { type ReactElement, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { AUTOCOMPLETE_TEXTS } from "../autocomplete-texts";
 import type { IFieldOption } from "../field-option";
 
@@ -149,7 +149,7 @@ const OPTION_PROPS = {
 function AsyncInput(props: {
   params: AutocompleteRenderInputParams;
   loading: boolean;
-  base: Pick<IFieldBaseProps<FieldValues>, "label" | "placeholder" | "required">;
+  base: Pick<IFieldBaseProps<FieldValues>, "label" | "placeholder" | "required" | "variant">;
   state: { name: string; inputRef: Ref<HTMLInputElement>; invalid: boolean; helperText: ReactNode };
 }): ReactElement {
   const { params, base, state } = props;
@@ -159,6 +159,7 @@ function AsyncInput(props: {
       name={state.name}
       inputRef={state.inputRef}
       label={base.label}
+      variant={base.variant}
       placeholder={base.placeholder}
       required={base.required}
       error={state.invalid}
@@ -211,15 +212,16 @@ export function RHFAsyncAutocompleteField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFAsyncAutocompleteFieldProps<TValues, TName, TValue>): ReactElement {
-  const formField = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const formField = useFormField(fieldProps);
   const { field, inputId } = formField;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const tooShort = query.trim().length < (props.minQueryLength ?? 1);
+  const tooShort = query.trim().length < (fieldProps.minQueryLength ?? 1);
   const state = useAsyncOptions(
-    props.loadOptions,
+    fieldProps.loadOptions,
     open && !tooShort ? query.trim() : null,
-    props.debounceMs ?? 300,
+    fieldProps.debounceMs ?? 300,
   );
   const toggle = (next: boolean) => () => {
     setOpen(next);
@@ -243,17 +245,17 @@ export function RHFAsyncAutocompleteField<
       {...OPTION_PROPS}
       filterOptions={keepOptions}
       loading={state.loading}
-      noOptionsText={emptyText(state, tooShort, props)}
+      noOptionsText={emptyText(state, tooShort, fieldProps)}
       disabled={field.disabled}
-      readOnly={props.readOnly}
-      fullWidth={props.fullWidth ?? true}
-      size={props.size}
-      sx={props.sx}
+      readOnly={fieldProps.readOnly}
+      fullWidth={fieldProps.fullWidth ?? true}
+      size={fieldProps.size}
+      sx={fieldProps.sx}
       renderInput={(params) => (
         <AsyncInput
           params={params}
           loading={state.loading}
-          base={props}
+          base={fieldProps}
           state={{
             name: field.name,
             inputRef: field.ref,

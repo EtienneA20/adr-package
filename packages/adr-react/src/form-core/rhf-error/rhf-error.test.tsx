@@ -13,7 +13,7 @@ const schema = z
 
 const fields = (
   <>
-    <RHFError fieldLabels={{ title: "Titre" }} />
+    <RHFError fieldLabels={{ title: "Titre du livre" }} />
     <RHFTextField name="title" label="Titre" />
     <RHFTextField name="author" label="Auteur" />
   </>
@@ -30,10 +30,25 @@ describe("RHFError", () => {
     await user.click(screen.getByRole("button", { name: "Envoyer" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Le formulaire contient des erreurs");
-    expect(alert).toHaveTextContent("Titre : Titre requis");
-    expect(alert).toHaveTextContent("author : Auteur requis");
-    await user.click(screen.getByRole("button", { name: "author" }));
+    expect(alert).toHaveTextContent("Titre du livre : Titre requis");
+    expect(alert).toHaveTextContent("Auteur : Auteur requis");
+    await user.click(screen.getByRole("button", { name: "Auteur" }));
     expect(screen.getByRole("textbox", { name: "Auteur" })).toHaveFocus();
+  });
+
+  it("nomme par son chemin un champ dont le libellé n'est pas un texte", async () => {
+    const { user } = renderInForm(
+      <>
+        <RHFError />
+        <RHFTextField name="title" label={<span>Titre</span>} />
+      </>,
+      {
+        defaultValues: { title: "" },
+        schema: z.object({ title: z.string().min(1, "Titre requis") }),
+      },
+    );
+    await user.click(screen.getByRole("button", { name: "Envoyer" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("title : Titre requis");
   });
 
   it("affiche l'erreur globale du schéma", async () => {

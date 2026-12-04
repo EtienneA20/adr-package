@@ -2,7 +2,7 @@ import { FormControl, FormHelperText, FormLabel, OutlinedInput, Stack } from "@m
 import { type ReactElement, type Ref, useRef } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textOf } from "../../form-shared";
 
 /**
@@ -130,9 +130,10 @@ function OtpBox(props: IOtpBoxProps): ReactElement {
 export function RHFOtpField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFOtpFieldProps<TValues, TName>,
 ): ReactElement {
-  const { field, fieldState, helperText, inputId } = useFormField(props);
-  const length = props.length ?? 6;
-  const numeric = props.numeric !== false;
+  const fieldProps = useRHFFieldProps(props);
+  const { field, fieldState, helperText, inputId } = useFormField(fieldProps);
+  const length = fieldProps.length ?? 6;
+  const numeric = fieldProps.numeric !== false;
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const value = textOf(field.value);
   const chars = Array.from({ length }, (_, index) => value.charAt(index));
@@ -151,11 +152,11 @@ export function RHFOtpField<TValues extends FieldValues, TName extends FieldPath
       component="fieldset"
       error={fieldState.invalid}
       disabled={field.disabled}
-      required={props.required}
-      sx={props.sx}
+      required={fieldProps.required}
+      sx={fieldProps.sx}
     >
       <FormLabel component="legend" sx={{ mb: 1 }}>
-        {props.label}
+        {fieldProps.label}
       </FormLabel>
       <Stack direction="row" spacing={1}>
         {chars.map((char, index) => (
@@ -169,8 +170,8 @@ export function RHFOtpField<TValues extends FieldValues, TName extends FieldPath
               if (index === 0) field.ref(element);
             }}
             onBlur={field.onBlur}
-            readOnly={props.readOnly}
-            size={props.size}
+            readOnly={fieldProps.readOnly}
+            size={fieldProps.size}
           />
         ))}
       </Stack>

@@ -25,6 +25,7 @@ export function pickerTextField<TValues extends FieldValues, TName extends Field
     required: props.required,
     fullWidth: props.fullWidth ?? true,
     size: props.size,
+    variant: props.variant,
     sx: props.sx,
     onBlur: state.field.onBlur,
     error: state.fieldState.invalid || message !== undefined,

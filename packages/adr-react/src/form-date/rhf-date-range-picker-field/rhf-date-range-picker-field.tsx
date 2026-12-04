@@ -4,7 +4,7 @@ import type { Dayjs } from "dayjs";
 import { type ReactElement, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 import { DateLocalizationProvider } from "../date-localization-provider";
 import { DATE_VALUE_FORMATS, fromDayjs, toDayjs } from "../date-value";
@@ -118,24 +118,25 @@ export function RHFDateRangePickerField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
 >(props: IRHFDateRangePickerFieldProps<TValues, TName>): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const range = rangeOf(field.value);
-  const view = rangeView(props, range);
+  const view = rangeView(fieldProps, range);
   const [errors, setErrors] = useState<[string | null, string | null]>([null, null]);
   const message = pickerErrorMessage(errors[0] ?? errors[1]);
   const helperText = message ?? state.helperText;
   const update = (key: keyof IDateRange) => (date: Parameters<typeof fromDayjs>[0]) => {
     field.onChange({ ...range, [key]: fromDayjs(date, DATE_VALUE_FORMATS.date) });
   };
-  const common = { disabled: field.disabled, readOnly: props.readOnly, onClose: field.onBlur };
+  const common = { disabled: field.disabled, readOnly: fieldProps.readOnly, onClose: field.onBlur };
   const textField = {
-    size: props.size,
+    size: fieldProps.size,
     fullWidth: true,
     error: state.fieldState.invalid || message !== undefined,
   };
   return (
-    <FieldControl base={props} state={{ ...state, helperText }} variant="fieldset">
+    <FieldControl base={fieldProps} state={{ ...state, helperText }} variant="fieldset">
       <DateLocalizationProvider>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 1 }}>
           <DatePicker

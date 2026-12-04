@@ -2,7 +2,7 @@ import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 import type { IFieldOption } from "../field-option";
 import { OptionLabel } from "../option-label";
@@ -53,19 +53,20 @@ export function RHFCheckboxGroupField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFCheckboxGroupFieldProps<TValues, TName, TValue>): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const selected = Array.isArray(field.value) ? (field.value as unknown[]) : [];
   const toggle = (value: TValue, checked: boolean): void => {
-    const next = props.options
+    const next = fieldProps.options
       .map((option) => option.value)
       .filter((item) => (item === value ? checked : selected.includes(item)));
     field.onChange(next);
   };
   return (
-    <FieldControl base={props} state={state} variant="fieldset">
-      <FormGroup row={props.row}>
-        {props.options.map((option, index) => (
+    <FieldControl base={fieldProps} state={state} variant="fieldset">
+      <FormGroup row={fieldProps.row}>
+        {fieldProps.options.map((option, index) => (
           <FormControlLabel
             key={option.value}
             label={<OptionLabel option={option} />}
@@ -79,7 +80,7 @@ export function RHFCheckboxGroupField<
                 }}
                 onBlur={field.onBlur}
                 slotProps={{ input: { ref: index === 0 ? field.ref : undefined } }}
-                readOnly={props.readOnly}
+                readOnly={fieldProps.readOnly}
               />
             }
           />

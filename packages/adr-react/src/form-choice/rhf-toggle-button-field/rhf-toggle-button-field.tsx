@@ -2,7 +2,7 @@ import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import type { ReactElement } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 import type { IFieldOption } from "../field-option";
 import { findOption } from "../find-option";
@@ -75,27 +75,28 @@ export function RHFToggleButtonField<
   TName extends FieldPath<TValues>,
   TValue extends string | number,
 >(props: IRHFToggleButtonFieldProps<TValues, TName, TValue>): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   // Référence isolée : la règle react-hooks/refs traiterait sinon tout `field` comme une ref.
   const { ref: fieldRef } = field;
-  const multiple = props.multiple === true;
+  const multiple = fieldProps.multiple === true;
   return (
-    <FieldControl base={props} state={state} variant="fieldset">
+    <FieldControl base={fieldProps} state={state} variant="fieldset">
       <ToggleButtonGroup
         value={field.value}
         exclusive={!multiple}
-        size={props.size}
+        size={fieldProps.size}
         aria-labelledby={`${state.inputId}-label`}
         onChange={(_, next: unknown) => {
-          const blocked = props.required === true && !multiple && next === null;
-          if (!blocked && props.readOnly !== true)
-            field.onChange(valueOf(props.options, next, multiple));
+          const blocked = fieldProps.required === true && !multiple && next === null;
+          if (!blocked && fieldProps.readOnly !== true)
+            field.onChange(valueOf(fieldProps.options, next, multiple));
         }}
         onBlur={field.onBlur}
         ref={fieldRef}
       >
-        {props.options.map((option) => (
+        {fieldProps.options.map((option) => (
           <ToggleButton key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </ToggleButton>

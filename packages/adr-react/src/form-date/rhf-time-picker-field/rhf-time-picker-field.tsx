@@ -2,7 +2,7 @@ import { TimePicker } from "@mui/x-date-pickers";
 import { type ReactElement, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { DateLocalizationProvider } from "../date-localization-provider";
 import { DATE_VALUE_FORMATS, fromDayjs, toDayjs } from "../date-value";
 import { pickerTextField } from "../picker-text-field";
@@ -49,25 +49,26 @@ export interface IRHFTimePickerFieldProps<
 export function RHFTimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFTimePickerFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const [pickerError, setPickerError] = useState<string | null>(null);
   return (
     <DateLocalizationProvider>
       <TimePicker
-        label={props.label}
+        label={fieldProps.label}
         value={toDayjs(state.field.value, DATE_VALUE_FORMATS.time)}
         onChange={(time) => {
           state.field.onChange(fromDayjs(time, DATE_VALUE_FORMATS.time));
         }}
         onError={setPickerError}
-        minTime={toDayjs(props.minTime, DATE_VALUE_FORMATS.time) ?? undefined}
-        maxTime={toDayjs(props.maxTime, DATE_VALUE_FORMATS.time) ?? undefined}
-        minutesStep={props.minutesStep}
+        minTime={toDayjs(fieldProps.minTime, DATE_VALUE_FORMATS.time) ?? undefined}
+        maxTime={toDayjs(fieldProps.maxTime, DATE_VALUE_FORMATS.time) ?? undefined}
+        minutesStep={fieldProps.minutesStep}
         ampm={false}
         disabled={state.field.disabled}
-        readOnly={props.readOnly}
+        readOnly={fieldProps.readOnly}
         inputRef={state.field.ref}
-        slotProps={{ textField: pickerTextField(props, state, pickerError) }}
+        slotProps={{ textField: pickerTextField(fieldProps, state, pickerError) }}
       />
     </DateLocalizationProvider>
   );

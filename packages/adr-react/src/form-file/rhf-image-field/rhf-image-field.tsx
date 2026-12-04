@@ -2,7 +2,7 @@ import { Box, Button, Stack } from "@mui/material";
 import { type ReactElement, useEffect, useMemo, useRef } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { FieldControl } from "../../form-shared";
 import { HiddenFileInput } from "../hidden-file-input";
 import { useFileSelection, withRejections } from "../use-file-selection";
@@ -109,17 +109,18 @@ function ImageActions(props: {
 export function RHFImageField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFImageFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const { field } = state;
   const { ref: fieldRef } = field;
-  const constraints = { accept: props.accept ?? "image/*", maxSize: props.maxSize };
+  const constraints = { accept: fieldProps.accept ?? "image/*", maxSize: fieldProps.maxSize };
   const selection = useFileSelection(field, constraints, false);
   const input = useRef<HTMLInputElement>(null);
-  const preview = useObjectUrl(selection.files[0]) ?? props.currentUrl;
-  const locked = field.disabled === true || props.readOnly === true;
+  const preview = useObjectUrl(selection.files[0]) ?? fieldProps.currentUrl;
+  const locked = field.disabled === true || fieldProps.readOnly === true;
   return (
     <FieldControl
-      base={props}
+      base={fieldProps}
       state={withRejections(state, selection.rejections)}
       variant="fieldset"
     >
@@ -134,9 +135,9 @@ export function RHFImageField<TValues extends FieldValues, TName extends FieldPa
         <Box
           component="img"
           src={preview}
-          alt={props.alt}
+          alt={fieldProps.alt}
           sx={{
-            height: props.previewHeight ?? 160,
+            height: fieldProps.previewHeight ?? 160,
             maxWidth: "100%",
             objectFit: "contain",
             alignSelf: "flex-start",

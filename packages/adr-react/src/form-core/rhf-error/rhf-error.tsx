@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { type FieldErrors, type FieldValues, useFormContext, useFormState } from "react-hook-form";
 
 import { CopyableText } from "../../content-display";
+import { useRHFFormContext } from "../use-rhf-form-context";
 
 /**
  * Props de {@link RHFError}.
@@ -18,7 +19,10 @@ export interface IRHFErrorProps {
   title?: string | undefined;
   /** Liste les champs en erreur (après une soumission), chacun avec un lien qui le cible. Par défaut `true`. */
   showFieldErrors?: boolean | undefined;
-  /** Libellés des champs dans la liste, par chemin (`{ title: "Titre" }`). Par défaut : le chemin. */
+  /**
+   * Libellés des champs dans la liste, par chemin (`{ "authors.0.name": "Premier auteur" }`).
+   * Par défaut : le libellé enregistré par le champ, sinon le chemin.
+   */
   fieldLabels?: Readonly<Record<string, string>> | undefined;
 }
 
@@ -108,6 +112,7 @@ function FieldErrorList(props: {
   labels: Readonly<Record<string, string>>;
 }): ReactElement | null {
   const { setFocus } = useFormContext<FieldValues>();
+  const { fieldLabel } = useRHFFormContext();
   if (props.errors.length === 0) return null;
   return (
     <Box component="ul" sx={{ my: 0.5, pl: 2.5 }}>
@@ -120,7 +125,7 @@ function FieldErrorList(props: {
               setFocus(path);
             }}
           >
-            {props.labels[path] ?? path}
+            {props.labels[path] ?? fieldLabel(path) ?? path}
           </Link>{" "}
           : {message}
         </li>
@@ -132,7 +137,8 @@ function FieldErrorList(props: {
 /**
  * Résumé des erreurs d'un formulaire, en tête de celui-ci : erreur globale renvoyée par le
  * serveur (avec sa référence copiable) et, après une soumission, la liste des champs à corriger
- * avec un lien qui place le focus sur chacun.
+ * avec un lien qui place le focus sur chacun. Chaque champ est nommé par son libellé (enregistré
+ * par les champs du package dans un `RHFForm` ou un `RHFFormProvider`), sinon par son chemin.
  *
  * À placer au début d'un `RHFForm` : sur un long formulaire, l'utilisateur voit d'un coup ce qui
  * bloque l'enregistrement, et un lecteur d'écran l'annonce (rôle `alert`). N'affiche rien tant
@@ -143,7 +149,7 @@ function FieldErrorList(props: {
  * @example
  * ```tsx
  * <RHFForm form={form} onSubmit={save}>
- *   <RHFError fieldLabels={{ title: "Titre", authorName: "Auteur" }} />
+ *   <RHFError />
  *   …
  * </RHFForm>
  * ```

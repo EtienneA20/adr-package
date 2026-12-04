@@ -2,7 +2,7 @@ import { DatePicker } from "@mui/x-date-pickers";
 import { type ReactElement, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 
-import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { DateLocalizationProvider } from "../date-localization-provider";
 import { DATE_VALUE_FORMATS, fromDayjs, toDayjs } from "../date-value";
 import { pickerTextField } from "../picker-text-field";
@@ -55,26 +55,27 @@ export interface IRHFDatePickerFieldProps<
 export function RHFDatePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IRHFDatePickerFieldProps<TValues, TName>,
 ): ReactElement {
-  const state = useFormField(props);
+  const fieldProps = useRHFFieldProps(props);
+  const state = useFormField(fieldProps);
   const [pickerError, setPickerError] = useState<string | null>(null);
   return (
     <DateLocalizationProvider>
       <DatePicker
-        label={props.label}
+        label={fieldProps.label}
         value={toDayjs(state.field.value)}
         onChange={(date) => {
           state.field.onChange(fromDayjs(date, DATE_VALUE_FORMATS.date));
         }}
         onError={setPickerError}
-        minDate={toDayjs(props.minDate) ?? undefined}
-        maxDate={toDayjs(props.maxDate) ?? undefined}
-        disablePast={props.disablePast}
-        disableFuture={props.disableFuture}
-        views={props.views}
+        minDate={toDayjs(fieldProps.minDate) ?? undefined}
+        maxDate={toDayjs(fieldProps.maxDate) ?? undefined}
+        disablePast={fieldProps.disablePast}
+        disableFuture={fieldProps.disableFuture}
+        views={fieldProps.views}
         disabled={state.field.disabled}
-        readOnly={props.readOnly}
+        readOnly={fieldProps.readOnly}
         inputRef={state.field.ref}
-        slotProps={{ textField: pickerTextField(props, state, pickerError) }}
+        slotProps={{ textField: pickerTextField(fieldProps, state, pickerError) }}
       />
     </DateLocalizationProvider>
   );

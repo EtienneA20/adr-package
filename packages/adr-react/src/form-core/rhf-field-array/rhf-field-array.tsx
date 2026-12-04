@@ -12,6 +12,7 @@ import {
 } from "react-hook-form";
 
 import { CloseIcon } from "../../icons";
+import { useRHFFormContext } from "../use-rhf-form-context";
 
 /**
  * Ce que reçoit `renderItem` pour afficher un élément de {@link RHFFieldArray}.
@@ -131,12 +132,27 @@ function defaultRemoveLabel(index: number): string {
 }
 
 /**
+ * Ajout et suppression permis par le formulaire : masqués en consultation ou en lecture seule,
+ * désactivés quand les champs le sont.
+ *
+ * @returns Les boutons sont-ils affichés, et désactivés.
+ */
+function useListEditing(): { editable: boolean; disabled: boolean | undefined } {
+  const { mode, fieldDefaults } = useRHFFormContext();
+  return {
+    editable: mode === "edit" && fieldDefaults.readOnly !== true,
+    disabled: fieldDefaults.disabled,
+  };
+}
+
+/**
  * Liste de groupes de champs répétés (auteurs d'un livre, lignes d'une commande) : ajout,
  * suppression et message d'erreur de la liste, reliés à `useFieldArray` de react-hook-form.
  *
  * À utiliser pour une liste de longueur variable. Chaque élément est rendu par `renderItem`,
  * avec son index pour composer les chemins des champs ; le bouton de suppression a un nom
- * accessible propre à l'élément.
+ * accessible propre à l'élément. En mode consultation, les boutons d'ajout et de suppression
+ * sont masqués.
  *
  * @typeParam TValues - Valeurs du formulaire.
  * @typeParam TName - Chemin de la liste.
@@ -163,6 +179,7 @@ export function RHFFieldArray<TValues extends FieldValues, TName extends FieldAr
   const { errors } = useFormState({ control });
   const errorMessage = listErrorMessage(get(errors, name));
   const removeLabel = props.removeLabel ?? defaultRemoveLabel;
+  const { editable, disabled } = useListEditing();
 
   return (
     <Box component="fieldset" sx={{ border: 0, m: 0, p: 0, minWidth: 0 }}>
@@ -173,30 +190,34 @@ export function RHFFieldArray<TValues extends FieldValues, TName extends FieldAr
             <Box sx={{ flex: 1, minWidth: 0, display: "grid", gap: 2 }}>
               {renderItem({ index, item })}
             </Box>
-            <IconButton
-              aria-label={removeLabel(index)}
-              disabled={fields.length <= minItems}
-              onClick={() => {
-                remove(index);
-              }}
-            >
-              <CloseIcon />
-            </IconButton>
+            {editable ? (
+              <IconButton
+                aria-label={removeLabel(index)}
+                disabled={disabled === true || fields.length <= minItems}
+                onClick={() => {
+                  remove(index);
+                }}
+              >
+                <CloseIcon />
+              </IconButton>
+            ) : null}
           </Stack>
         ))}
         {errorMessage ? <FormHelperText error>{errorMessage}</FormHelperText> : null}
-        <Box>
-          <Button
-            variant="outlined"
-            color="secondary"
-            disabled={maxItems !== undefined && fields.length >= maxItems}
-            onClick={() => {
-              append(createItem());
-            }}
-          >
-            {props.addLabel ?? "Ajouter"}
-          </Button>
-        </Box>
+        {editable ? (
+          <Box>
+            <Button
+              variant="outlined"
+              color="secondary"
+              disabled={disabled === true || (maxItems !== undefined && fields.length >= maxItems)}
+              onClick={() => {
+                append(createItem());
+              }}
+            >
+              {props.addLabel ?? "Ajouter"}
+            </Button>
+          </Box>
+        ) : null}
       </Stack>
     </Box>
   );
