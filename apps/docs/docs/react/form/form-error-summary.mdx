@@ -32,8 +32,10 @@ Envoyez le formulaire vide, puis cliquez sur un champ de la liste.
 </DemoForm>
 ```
 
-`DemoForm` (propre à cette documentation) place déjà un `RHFError` sans `fieldLabels` :
-la liste affiche alors les chemins des champs.
+`DemoForm` (propre à cette documentation) place déjà un `RHFError` sans `fieldLabels` : chaque
+champ du package enregistre son libellé dans le `RHFForm`, et la liste l'affiche. `fieldLabels`
+sert à préciser un libellé (« Premier auteur » pour `authors.0.name`) ; sans libellé textuel, le
+chemin est affiché.
 
 ## Erreur du serveur
 
@@ -61,7 +63,7 @@ la liste affiche alors les chemins des champs.
 | ----------------- | ------------------------ | -------------------------------------- | -------------------------------------------- |
 | `title`           | `string`                 | « Le formulaire contient des erreurs » | Titre de l'alerte.                           |
 | `showFieldErrors` | `boolean`                | `true`                                 | Liste les champs en erreur après soumission. |
-| `fieldLabels`     | `Record<string, string>` |                                        | Libellés des champs dans la liste.           |
+| `fieldLabels`     | `Record<string, string>` | libellés des champs                    | Libellés des champs dans la liste.           |
 
 ## Quand ne pas l'utiliser
 

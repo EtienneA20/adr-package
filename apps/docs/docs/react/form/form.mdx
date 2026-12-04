@@ -5,8 +5,9 @@ sidebar_position: 1
 
 # RHFForm
 
-Formulaire react-hook-form relié au format d'erreur d'API : il fournit le contexte aux champs,
-soumet les valeurs **validées par le schéma**, et reporte les erreurs du serveur sur les champs
+Formulaire react-hook-form relié au format d'erreur d'API : [`RHFFormProvider`](./rhf-form-provider.mdx)
+(contexte des champs, mode consultation, valeurs par défaut, brouillon) et l'élément `<form>`. Il
+soumet les valeurs **validées par le schéma** et reporte les erreurs du serveur sur les champs
 (`errors[].path`) ou dans l'erreur globale (affichée par [`RHFError`](./form-error-summary.mdx)
 avec la référence de l'erreur).
 
@@ -55,9 +56,7 @@ function Demo() {
       onSuccess={(book) => setCreated(`Livre ${book.id} créé.`)}
       warnUnsavedChanges
     >
-      <RHFError
-        fieldLabels={{ title: "Titre", authorName: "Auteur", publishedAt: "Date de publication" }}
-      />
+      <RHFError />
       <RHFFormSection title="Livre" columns={2}>
         <RHFTextField name="title" label="Titre" required maxLength={200} showCounter />
         <RHFTextField name="authorName" label="Auteur" required autoComplete="off" />
@@ -80,22 +79,27 @@ function Demo() {
 
 ## Props
 
-| Prop                 | Type                       | Défaut  | Description                                                                  |
-| -------------------- | -------------------------- | ------- | ---------------------------------------------------------------------------- |
-| `form`               | `UseFormReturn`            |         | Formulaire créé par `useForm` (avec `standardSchemaResolver`).               |
-| `onSubmit`           | `(values) => unknown`      |         | Reçoit les valeurs validées ; une promesse rejetée est reportée.             |
-| `onSuccess`          | `(result, values) => void` |         | Après une soumission réussie.                                                |
-| `onError`            | `(error) => void`          |         | Toute erreur de `onSubmit`, après son report (notification, journal).        |
-| `apiErrorFields`     | `readonly string[]`        |         | Champs affichés : les problèmes d'autres chemins vont dans l'erreur globale. |
-| `warnUnsavedChanges` | `boolean`                  | `false` | Confirmation avant de quitter la page avec des modifications.                |
-| `label`              | `string`                   |         | Nom accessible du formulaire.                                                |
-| `id`                 | `string`                   |         | Identifiant, pour un bouton placé hors du formulaire (`form="…"`).           |
-| `sx`                 | `SxProps`                  |         | Styles de l'élément `<form>` (grille avec un espacement de 16 px).           |
+| Prop                 | Type                       | Défaut  | Description                                                                   |
+| -------------------- | -------------------------- | ------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `form`               | `UseFormReturn`            |         | Formulaire créé par `useForm` (avec `standardSchemaResolver`).                |
+| `onSubmit`           | `(values) => unknown`      |         | Reçoit les valeurs validées ; une promesse rejetée est reportée.              |
+| `onSuccess`          | `(result, values) => void` |         | Après une soumission réussie.                                                 |
+| `onError`            | `(error) => void`          |         | Toute erreur de `onSubmit`, après son report (notification, journal).         |
+| `apiErrorFields`     | `readonly string[]`        |         | Champs affichés : les problèmes d'autres chemins vont dans l'erreur globale.  |
+| `warnUnsavedChanges` | `boolean`                  | `false` | Confirmation avant de quitter la page avec des modifications.                 |
+| `mode`               | `"edit"                    | "view"` | `edit`                                                                        | Consultation : champs en lecture seule, boutons d'envoi masqués. |
+| `fieldDefaults`      | `IRHFFieldDefaults`        |         | Taille, variante, largeur, désactivation ou lecture seule de tous les champs. |
+| `draft`              | `IRHFFormDraftOptions`     |         | Brouillon auto-sauvegardé (voir [`RHFDraftAlert`](./draft-alert.mdx)).        |
+| `label`              | `string`                   |         | Nom accessible du formulaire.                                                 |
+| `id`                 | `string`                   |         | Identifiant, pour un bouton placé hors du formulaire (`form="…"`).            |
+| `sx`                 | `SxProps`                  |         | Styles de l'élément `<form>` (grille avec un espacement de 16 px).            |
 
 ## Quand ne pas l'utiliser
 
 - Formulaire sans enregistrement (filtres d'une liste appliqués à la volée) : `FormProvider` de
   react-hook-form suffit, les champs du package fonctionnent aussi dedans.
+- Bouton d'envoi hors de l'élément `<form>` (actions d'une fenêtre) : `RHFFormProvider` et
+  `useRHFFormContext().submit`.
 - Navigation interne d'une application monopage avec modifications non enregistrées :
   `warnUnsavedChanges` ne couvre que la fermeture et le rechargement de la page ; bloquer la
   navigation avec le routeur (`useBlocker` de TanStack Router).
