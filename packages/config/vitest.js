@@ -13,6 +13,9 @@ export const COVERAGE_THRESHOLD = 90;
 export const baseTestConfig = {
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    // Les tests d'interaction sur les composants MUI (DataTable, menus) et l'export Excel
+    // dépassent les 5 s par défaut sur les runners GitHub, plus lents qu'un poste local.
+    testTimeout: 20_000,
     restoreMocks: true,
     unstubGlobals: true,
     unstubEnvs: true,
