@@ -13,16 +13,19 @@ metadata:
 Bibliothèque de composants et de hooks React (≥ 18) publiée sur GitHub Packages, construite sur
 MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
-- Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React).
+- Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React) : hooks
+  génériques (`useDisclosure`, `useLocalStorage`…) et état CRUD (`useCrudDisclosure`…).
 - Les catégories qui dépendent d'une peerDependency optionnelle ont leur propre sous-chemin :
   - `@etiennea20/adr-react/mui` : thème (`AdrThemeProvider`) et affichage de contenu
     (`@mui/material`, emotion, `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/form` : formulaires et champs (en plus : `react-hook-form`) ;
   - `@etiennea20/adr-react/form-date` : champs de date (en plus : `@mui/x-date-pickers`,
     `dayjs`) ;
-  - `@etiennea20/adr-react/fetch` : erreurs d'API pour Axios et TanStack Query (`axios`,
-    `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
-  - `@etiennea20/adr-react/routing` : routes de liste (`@tanstack/react-router`) ;
+  - `@etiennea20/adr-react/fetch` : hooks de requête (`HttpProvider`, `useHttpGet`,
+    `useHttpGetList`, `useHttpPost`, `useHttpCrud`…) et erreurs d'API pour Axios et TanStack
+    Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
+  - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
+    (`@tanstack/react-router`) ;
   - `@etiennea20/adr-react/permissions` : `PermissionsProvider`, `useCan`, `Can`
     (`@etiennea20/adr-misc`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
@@ -44,8 +47,10 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [ui](reference.md#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
 - [theme](reference.md#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
 - [permissions](reference.md#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
-- [fetch](reference.md#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`) (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `IDownloadFileOptions`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
-- [routing](reference.md#routing) (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (`IListSearchOptions`, `listSearchOptions`)
+- [fetch](reference.md#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
+- [routing](reference.md#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
+- [hooks](reference.md#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
+- [crud](reference.md#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
 - `crud` : utilitaires de modèle CRUD (aucun élément pour l'instant)
 - `filters` : méthodes de filtre (aucun élément pour l'instant)
 

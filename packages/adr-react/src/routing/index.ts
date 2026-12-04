@@ -6,3 +6,4 @@
  */
 
 export * from "./list-search-options";
+export * from "./use-list-query";

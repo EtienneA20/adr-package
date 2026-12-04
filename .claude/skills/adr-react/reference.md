@@ -7,16 +7,19 @@
 Bibliothèque de composants et de hooks React (≥ 18) publiée sur GitHub Packages, construite sur
 MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
-- Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React).
+- Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React) : hooks
+  génériques (`useDisclosure`, `useLocalStorage`…) et état CRUD (`useCrudDisclosure`…).
 - Les catégories qui dépendent d'une peerDependency optionnelle ont leur propre sous-chemin :
   - `@etiennea20/adr-react/mui` : thème (`AdrThemeProvider`) et affichage de contenu
     (`@mui/material`, emotion, `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/form` : formulaires et champs (en plus : `react-hook-form`) ;
   - `@etiennea20/adr-react/form-date` : champs de date (en plus : `@mui/x-date-pickers`,
     `dayjs`) ;
-  - `@etiennea20/adr-react/fetch` : erreurs d'API pour Axios et TanStack Query (`axios`,
-    `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
-  - `@etiennea20/adr-react/routing` : routes de liste (`@tanstack/react-router`) ;
+  - `@etiennea20/adr-react/fetch` : hooks de requête (`HttpProvider`, `useHttpGet`,
+    `useHttpGetList`, `useHttpPost`, `useHttpCrud`…) et erreurs d'API pour Axios et TanStack
+    Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
+  - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
+    (`@tanstack/react-router`) ;
   - `@etiennea20/adr-react/permissions` : `PermissionsProvider`, `useCan`, `Can`
     (`@etiennea20/adr-misc`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
@@ -38,8 +41,10 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
 - [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
-- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`) (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `IDownloadFileOptions`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
-- [routing](#routing) (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (`IListSearchOptions`, `listSearchOptions`)
+- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
+- [routing](#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
+- [hooks](#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
+- [crud](#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
 - `crud` : utilitaires de modèle CRUD (aucun élément pour l'instant)
 - `filters` : méthodes de filtre (aucun élément pour l'instant)
 
@@ -7904,6 +7909,937 @@ import type { IDownloadFileOptions } from "@etiennea20/adr-react/fetch";
 const options: IDownloadFileOptions = { fallbackFileName: "livres.csv" };
 ```
 
+### `HttpMutationUrl`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `fetch`                                                     |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                               |
+| Statut         | stable                                                      |
+| Depuis         | 0.3.0                                                       |
+| Source         | `src/fetch/http-mutation-types/http-mutation-types.ts`      |
+| Tests          | `src/fetch/http-mutation-types/http-mutation-types.test.ts` |
+
+**Signature**
+
+```ts
+type HttpMutationUrl<TVariables> = string | ((variables: TVariables) => string);
+```
+
+**Description** : URL d'une écriture : fixe, ou calculée à partir des variables de `mutate` (identifiant).
+
+**Paramètres**
+
+- `TVariables` (générique) : variables passées à `mutate`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { HttpMutationUrl } from "@etiennea20/adr-react/fetch";
+
+const url: HttpMutationUrl<{ id: string }> = ({ id }) => `/livres/${id}`;
+```
+
+### `IUseHttpMutationOptions`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `fetch`                                                     |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                               |
+| Statut         | stable                                                      |
+| Depuis         | 0.3.0                                                       |
+| Source         | `src/fetch/http-mutation-types/http-mutation-types.ts`      |
+| Tests          | `src/fetch/http-mutation-types/http-mutation-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IUseHttpMutationOptions<TResult, TVariables> extends Omit<
+  UseMutationOptions<TResult, ApiQueryError, TVariables>,
+  "mutationFn"
+> {
+  body?: ((variables: TVariables) => unknown) | undefined;
+  invalidate?: readonly string[] | false | undefined;
+  parse?: ((data: unknown) => TResult) | undefined;
+}
+```
+
+**Description** : options de `useHttpPost`, `useHttpPut`, `useHttpPatch` et `useHttpDelete` : celles de `useMutation` (sauf la fonction), et la requête.
+
+**Paramètres** (membres)
+
+- `body` (optionnel) : corps envoyé, calculé à partir des variables (par exemple sans l'identifiant déjà dans l'URL). Par défaut : les variables (`POST`, `PUT`, `PATCH`), aucun corps (`DELETE`).
+- `invalidate` (optionnel) : URLs dont le cache est rafraîchi après une réussite (toutes les requêtes `useHttp*` sous chacune, voir `httpQueryKey`), ou `false`. Par défaut : la collection écrite, c'est-à-dire l'URL d'un `POST`, et l'URL sans son dernier segment pour `PUT`, `PATCH` et `DELETE` (`/livres/42` rafraîchit `/livres` et ses fiches).
+- `parse` (optionnel) : valide le corps de la réponse. Par défaut : accepté tel quel.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseHttpMutationOptions } from "@etiennea20/adr-react/fetch";
+
+const options: IUseHttpMutationOptions<ILoan, { bookId: string }> = {
+  invalidate: ["/prets", "/livres"],
+  onSuccess: (loan) => notify(`Prêt ${loan.id} enregistré`),
+};
+```
+
+### `HttpProvider`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/http-provider/http-provider.tsx`      |
+| Tests          | `src/fetch/http-provider/http-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function HttpProvider(props: IHttpProviderProps): ReactElement;
+```
+
+**Description** : fournit l'instance Axios aux hooks `useHttp*` (`useHttpGet`, `useHttpGetList`, `useHttpPost`, `useHttpCrud`…). À poser une fois à la racine, sous le `QueryClientProvider` de TanStack Query (créé avec `createApiQueryClient`). Les hooks convertissent eux-mêmes les erreurs en `ApiRequestError` : aucun intercepteur n'est nécessaire. Deux API différentes : deux providers imbriqués, le plus proche l'emporte.
+
+**Paramètres** : `props`, voir [`IHttpProviderProps`](#ihttpproviderprops).
+
+**Retour** : le contexte autour de `children`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { HttpProvider, createApiQueryClient } from "@etiennea20/adr-react/fetch";
+
+const api = axios.create({ baseURL: "/api" });
+const queryClient = createApiQueryClient();
+
+<QueryClientProvider client={queryClient}>
+  <HttpProvider client={api}>
+    <App />
+  </HttpProvider>
+</QueryClientProvider>;
+```
+
+### `IHttpProviderProps`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/http-provider/http-provider.tsx`      |
+| Tests          | `src/fetch/http-provider/http-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IHttpProviderProps {
+  client: AxiosInstance;
+  children: ReactNode;
+}
+```
+
+**Description** : props de `HttpProvider`.
+
+**Paramètres** (props)
+
+- `client` : instance Axios de l'application (`baseURL`, jeton, intercepteurs).
+- `children` : application, ou partie de l'application, qui appelle l'API.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IHttpProviderProps } from "@etiennea20/adr-react/fetch";
+
+const props: IHttpProviderProps = { client: api, children: <App /> };
+```
+
+### `httpQueryKey`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `fetch`                                           |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.3.0                                             |
+| Source         | `src/fetch/http-query-key/http-query-key.ts`      |
+| Tests          | `src/fetch/http-query-key/http-query-key.test.ts` |
+
+**Signature**
+
+```ts
+function httpQueryKey(url: string, params?: object): QueryKey;
+```
+
+**Description** : clé TanStack Query des hooks `useHttp*` : `["http", ...segments de l'URL, paramètres]`. Les segments séparés rendent l'invalidation hiérarchique : la clé de `"/livres"` (sans paramètres) couvre la liste (`"/livres"` avec sa requête) et chaque fiche (`"/livres/42"`). À utiliser pour invalider ou précharger à la main (`queryClient.invalidateQueries`).
+
+**Paramètres**
+
+- `url` : URL de la ressource (la partie après `?` est ignorée).
+- `params` : paramètres de la requête, s'il y en a.
+
+**Retour** : la clé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { httpQueryKey } from "@etiennea20/adr-react/fetch";
+
+httpQueryKey("/livres/42"); // ["http", "livres", "42"]
+httpQueryKey("/livres", { page: 2 }); // ["http", "livres", { page: 2 }]
+await queryClient.invalidateQueries({ queryKey: httpQueryKey("/livres") });
+```
+
+### `useApiMutation`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `fetch`                                                |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/fetch/use-api-mutation/use-api-mutation.ts`       |
+| Tests          | `src/fetch/use-api-mutation/use-api-mutation.test.tsx` |
+
+**Signature**
+
+```ts
+function useApiMutation<TData, TVariables = void, TContext = unknown>(
+  options: UseMutationOptions<TData, ApiQueryError, TVariables, TContext>,
+): UseMutationResult<TData, ApiQueryError, TVariables, TContext>;
+```
+
+**Description** : `useMutation` de TanStack Query dont l'erreur est une `ApiRequestError` : une réponse d'erreur d'Axios levée par `mutationFn` est convertie au format d'erreur d'API, prête pour `RHFForm` (problèmes posés sur les champs) ou `ApiErrorAlert`. À utiliser pour une écriture qui ne passe pas par `useHttpPost` et ses variantes (client généré, plusieurs requêtes enchaînées).
+
+**Paramètres**
+
+- `TData` (générique) : donnée renvoyée.
+- `TVariables` (générique) : variables passées à `mutate`.
+- `TContext` (générique) : contexte de `onMutate`.
+- `options` : options de `useMutation`.
+
+**Retour** : le résultat de `useMutation`, erreur typée.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useApiMutation } from "@etiennea20/adr-react/fetch";
+
+const borrow = useApiMutation({
+  mutationFn: (bookId: string) => api.post("/prets", { bookId }).then((r) => r.data),
+});
+<Button loading={borrow.isPending} onClick={() => borrow.mutate(book.id)}>
+  Emprunter
+</Button>;
+```
+
+### `useApiQuery`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/use-api-query/use-api-query.ts`       |
+| Tests          | `src/fetch/use-api-query/use-api-query.test.tsx` |
+
+**Signature**
+
+```ts
+function useApiQuery<TData, TQueryKey extends QueryKey = QueryKey>(
+  options: UseQueryOptions<TData, ApiQueryError, TData, TQueryKey>,
+): UseQueryResult<TData, ApiQueryError>;
+```
+
+**Description** : `useQuery` de TanStack Query dont l'erreur est une `ApiRequestError` : une réponse d'erreur d'Axios levée par `queryFn` est convertie au format d'erreur d'API (titre, problèmes par champ, `requestId`), prête pour `ApiErrorAlert` ou `AsyncContent`. À utiliser pour une requête qui ne passe pas par les hooks `useHttp*` (client généré, autre instance, appel combinant plusieurs requêtes). Pour un simple `GET`, `useHttpGet` est plus court.
+
+**Paramètres**
+
+- `TData` (générique) : donnée renvoyée.
+- `TQueryKey` (générique) : clé de la requête.
+- `options` : options de `useQuery`.
+
+**Retour** : le résultat de `useQuery`, erreur typée.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useApiQuery } from "@etiennea20/adr-react/fetch";
+
+const stats = useApiQuery({
+  queryKey: ["statistiques", year],
+  queryFn: ({ signal }) => api.get(`/stats/${year}`, { signal }).then((r) => r.data),
+});
+<AsyncContent isLoading={stats.isPending} error={stats.error}>
+  …
+</AsyncContent>;
+```
+
+### `useHttpClient`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `fetch`                                              |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                        |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/fetch/use-http-client/use-http-client.ts`       |
+| Tests          | `src/fetch/use-http-client/use-http-client.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpClient(): AxiosInstance;
+```
+
+**Description** : renvoie l'instance Axios du `HttpProvider` englobant. À utiliser pour une requête que les hooks `useHttp*` ne couvrent pas (envoi de fichier avec progression, flux) en gardant la même configuration (`baseURL`, jeton).
+
+**Paramètres** : aucun.
+
+**Retour** : L'instance Axios.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpClient } from "@etiennea20/adr-react/fetch";
+
+const api = useHttpClient();
+await api.post("/livres/42/couverture", formData, { onUploadProgress });
+```
+
+### `useHttpCrud`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/use-http-crud/use-http-crud.ts`       |
+| Tests          | `src/fetch/use-http-crud/use-http-crud.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpCrud<TItem, TCreate = Partial<TItem>, TUpdate = Partial<TItem>>(
+  resourceUrl: string,
+  options?: IUseHttpCrudOptions<TItem>,
+): IHttpCrud<TItem, TCreate, TUpdate>;
+```
+
+**Description** : toutes les opérations d'une ressource REST d'adr-nest à partir de son URL : liste paginée, fiche, création, modification et suppression, avec les conventions des hooks `useHttp*` (erreurs au format d'API, cache rafraîchi après chaque écriture). À utiliser dans une page de gestion d'une entité, avec `useCrudDisclosure` pour la fenêtre de création ou de modification et `RHFForm` pour le formulaire (`create.mutateAsync` comme `onSubmit` : les erreurs de validation du back vont sur les champs).
+
+**Paramètres**
+
+- `TItem` (générique) : entité de la ressource.
+- `TCreate` (générique) : corps de la création.
+- `TUpdate` (générique) : corps de la modification.
+- `resourceUrl` : URL de la collection (`/livres`).
+- `options` : voir `IUseHttpCrudOptions`.
+
+**Retour** : les requêtes et écritures.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpCrud } from "@etiennea20/adr-react/fetch";
+
+const [query, setQuery] = useListQuery<BookListQuery>();
+const crud = useCrudDisclosure<IBook>();
+const books = useHttpCrud<IBook, ICreateBook, IUpdateBook>("/livres", { listQuery: query });
+
+const save = (values: ICreateBook) =>
+  crud.item
+    ? books.update.mutateAsync({ id: crud.item.id, data: values })
+    : books.create.mutateAsync(values);
+<DataTable
+  label="Livres"
+  columns={columns}
+  page={books.list.data}
+  query={query}
+  onQueryChange={setQuery}
+/>;
+```
+
+### `IUseHttpCrudOptions`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/use-http-crud/use-http-crud.ts`       |
+| Tests          | `src/fetch/use-http-crud/use-http-crud.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseHttpCrudOptions<TItem> {
+  listQuery?: object | null | undefined;
+  id?: CrudId | null | undefined;
+  updateMethod?: "patch" | "put" | undefined;
+  parseItem?: ((data: unknown) => TItem) | undefined;
+  parsePage?: ((data: unknown) => IPage<TItem>) | undefined;
+}
+```
+
+**Description** : options de `useHttpCrud`.
+
+**Paramètres** (membres)
+
+- `listQuery` (optionnel) : requête de la liste ; sans elle (ou `null`), la liste n'est pas chargée.
+- `id` (optionnel) : identifiant de la fiche à charger ; sans lui (ou `null`), la fiche n'est pas chargée.
+- `updateMethod` (optionnel) : méthode de modification. Par défaut `patch` (convention d'adr-nest).
+- `parseItem` (optionnel) : valide une entité reçue (fiche, création, modification).
+- `parsePage` (optionnel) : valide une page reçue.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseHttpCrudOptions } from "@etiennea20/adr-react/fetch";
+
+const options: IUseHttpCrudOptions<IBook> = { listQuery: query, id: selectedId };
+```
+
+### `ICrudUpdateVariables`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/use-http-crud/use-http-crud.ts`       |
+| Tests          | `src/fetch/use-http-crud/use-http-crud.test.tsx` |
+
+**Signature**
+
+```ts
+interface ICrudUpdateVariables<TUpdate> {
+  id: CrudId;
+  data: TUpdate;
+}
+```
+
+**Description** : variables de la modification de `useHttpCrud` : l'identifiant (dans l'URL) et les champs envoyés.
+
+**Paramètres** (membres)
+
+- `id` : identifiant de l'entité.
+- `data` : champs envoyés.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { ICrudUpdateVariables } from "@etiennea20/adr-react/fetch";
+
+const variables: ICrudUpdateVariables<IUpdateBook> = { id: "b-42", data: { title: "Dune" } };
+```
+
+### `IHttpCrud`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/use-http-crud/use-http-crud.ts`       |
+| Tests          | `src/fetch/use-http-crud/use-http-crud.test.tsx` |
+
+**Signature**
+
+```ts
+interface IHttpCrud<TItem, TCreate, TUpdate> {
+  list: UseQueryResult<IPage<TItem>, ApiQueryError>;
+  detail: UseQueryResult<TItem, ApiQueryError>;
+  create: UseMutationResult<TItem, ApiQueryError, TCreate>;
+  update: UseMutationResult<TItem, ApiQueryError, ICrudUpdateVariables<TUpdate>>;
+  remove: UseMutationResult<unknown, ApiQueryError, CrudId>;
+}
+```
+
+**Description** : requêtes et écritures renvoyées par `useHttpCrud`.
+
+**Paramètres** (membres)
+
+- `list` : page de la liste (`GET <ressource>`), si `listQuery` est fourni.
+- `detail` : fiche (`GET <ressource>/<id>`), si `id` est fourni.
+- `create` : création (`POST <ressource>`).
+- `update` : modification (`PATCH` ou `PUT <ressource>/<id>`), avec `{ id, data }`.
+- `remove` : suppression (`DELETE <ressource>/<id>`), avec l'identifiant.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useHttpCrud } from "@etiennea20/adr-react/fetch";
+import type { IHttpCrud } from "@etiennea20/adr-react/fetch";
+
+const books: IHttpCrud<IBook, ICreateBook, IUpdateBook> = useHttpCrud("/livres");
+```
+
+### `useHttpDelete`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `fetch`                                              |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                        |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/fetch/use-http-delete/use-http-delete.ts`       |
+| Tests          | `src/fetch/use-http-delete/use-http-delete.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpDelete<TResult = unknown, TVariables = void>(
+  url: HttpMutationUrl<TVariables>,
+  options?: IUseHttpMutationOptions<TResult, TVariables>,
+): UseMutationResult<TResult, ApiQueryError, TVariables>;
+```
+
+**Description** : supprime une ressource (`DELETE`) avec l'instance Axios du `HttpProvider` et TanStack Query : état d'envoi, erreur au format d'API (`409 CONFLICT` d'un livre encore emprunté, par exemple), rafraîchissement de la collection. À utiliser derrière une confirmation (`useCrudDisclosure().openDelete`). L'URL est le plus souvent une fonction de l'identifiant passé à `mutate`.
+
+**Paramètres**
+
+- `TResult` (générique) : corps de la réponse (souvent vide).
+- `TVariables` (générique) : variables passées à `mutate` (l'identifiant, le plus souvent).
+- `url` : URL de la ressource, ou fonction des variables.
+- `options` : voir `IUseHttpMutationOptions`.
+
+**Retour** : le résultat de `useMutation`.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpDelete } from "@etiennea20/adr-react/fetch";
+
+const deleteBook = useHttpDelete((id: string) => `/livres/${id}`);
+<Button color="error" loading={deleteBook.isPending} onClick={() => deleteBook.mutate(book.id)}>
+  Supprimer
+</Button>;
+```
+
+### `useHttpDownload`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `fetch`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                            |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/fetch/use-http-download/use-http-download.ts`       |
+| Tests          | `src/fetch/use-http-download/use-http-download.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpDownload(
+  url: string,
+  options?: IDownloadFileOptions,
+): UseMutationResult<string, ApiQueryError, Record<string, unknown> | undefined>;
+```
+
+**Description** : télécharge un export du back (`createExportFile` d'adr-nest) avec l'instance Axios du `HttpProvider` : `mutate(params)` lance la requête, enregistre le fichier sous le nom de l'en-tête `Content-Disposition` et renvoie ce nom ; `isPending` et `error` (au format d'API, `400 EXPORT_LIMIT_EXCEEDED` compris) suivent l'état. À utiliser avec `DownloadButton` (`onDownload={() => exportBooks.mutateAsync(params)}`), ou un bouton maison. Les paramètres d'une liste : `toListQuerySearchParams(query)` et le format.
+
+**Paramètres**
+
+- `url` : URL de l'export.
+- `options` : nom de repli sans en-tête `Content-Disposition`.
+
+**Retour** : le résultat de `useMutation`, avec le nom du fichier enregistré.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpDownload } from "@etiennea20/adr-react/fetch";
+
+const exportBooks = useHttpDownload("/livres/export", { fallbackFileName: "livres.csv" });
+<DownloadButton
+  onDownload={() => exportBooks.mutateAsync({ ...toListQuerySearchParams(query), format: "csv" })}
+>
+  Exporter en CSV
+</DownloadButton>;
+```
+
+### `useHttpGet`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `fetch`                                        |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/fetch/use-http-get/use-http-get.ts`       |
+| Tests          | `src/fetch/use-http-get/use-http-get.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpGet<T>(
+  url: string | null | undefined,
+  options?: IUseHttpGetOptions<T>,
+): UseQueryResult<T, ApiQueryError>;
+```
+
+**Description** : lit une ressource (`GET`) avec l'instance Axios du `HttpProvider` et le cache de TanStack Query : chargement, erreur au format d'API, nouvelles tentatives, rafraîchissement après une écriture faite par `useHttpPost` et ses variantes sur la même ressource. À utiliser pour la fiche d'une entité ou une donnée de référence. Une URL `null` ou `undefined` met la requête en attente (identifiant pas encore connu). Pour une liste paginée, `useHttpGetList`.
+
+**Paramètres**
+
+- `T` (générique) : donnée renvoyée.
+- `url` : URL relative à la `baseURL` de l'instance, ou `null` pour attendre.
+- `options` : voir `IUseHttpGetOptions`.
+
+**Retour** : le résultat de `useQuery`, erreur typée.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpGet } from "@etiennea20/adr-react/fetch";
+
+const book = useHttpGet<IBook>(`/livres/${bookId}`);
+<AsyncContent isLoading={book.isPending} error={book.error}>
+  {book.data && <BookSheet book={book.data} />}
+</AsyncContent>;
+```
+
+### `IUseHttpGetOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `fetch`                                        |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/fetch/use-http-get/use-http-get.ts`       |
+| Tests          | `src/fetch/use-http-get/use-http-get.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseHttpGetOptions<T> extends Omit<
+  UseQueryOptions<T, ApiQueryError, T>,
+  "queryKey" | "queryFn"
+> {
+  params?: Record<string, unknown> | undefined;
+  parse?: ((data: unknown) => T) | undefined;
+}
+```
+
+**Description** : options de `useHttpGet` : celles de `useQuery` (sauf la clé et la fonction), et la requête.
+
+**Paramètres** (membres)
+
+- `params` (optionnel) : paramètres d'URL.
+- `parse` (optionnel) : valide le corps de la réponse (par exemple `bookSchema.parse`). Par défaut : accepté tel quel.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseHttpGetOptions } from "@etiennea20/adr-react/fetch";
+
+const options: IUseHttpGetOptions<IBook> = { params: { expand: "auteur" }, staleTime: 60_000 };
+```
+
+### `useHttpGetList`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `fetch`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                            |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/fetch/use-http-get-list/use-http-get-list.ts`       |
+| Tests          | `src/fetch/use-http-get-list/use-http-get-list.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpGetList<TItem>(
+  url: string,
+  query: object | null | undefined,
+  options?: IUseHttpGetListOptions<TItem>,
+): UseQueryResult<IPage<TItem>, ApiQueryError>;
+```
+
+**Description** : charge une page d'une liste d'adr-nest (`@ListQuery`) : la requête de liste du contrat (`filter`, `sort`, `page`, `pageSize`, `q`…) part dans l'URL, un paramètre par clé (`toListQuerySearchParams`), et la réponse est une `IPage`. Pendant le chargement d'une nouvelle page ou d'un nouveau filtre, la page précédente reste affichée (`isPlaceholderData`), sans saut du tableau. Une requête `null` met le chargement en attente. À brancher sur `DataTable` (`page={books.data}`) et `useListQuery` (`@etiennea20/adr-react/routing`).
+
+**Paramètres**
+
+- `TItem` (générique) : élément de la liste.
+- `url` : URL de la liste.
+- `query` : requête de liste (complète ou partielle), ou `null` pour attendre.
+- `options` : voir `IUseHttpGetListOptions`.
+
+**Retour** : le résultat de `useQuery`, avec la page.
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpGetList } from "@etiennea20/adr-react/fetch";
+
+const [query, setQuery] = useListQuery<BookListQuery>();
+const books = useHttpGetList<IBook>("/livres", query);
+<DataTable
+  label="Livres"
+  columns={columns}
+  definition={bookListQuery}
+  query={query}
+  onQueryChange={setQuery}
+  page={books.data}
+  loading={books.isFetching}
+  error={books.error}
+/>;
+```
+
+### `IUseHttpGetListOptions`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `fetch`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                            |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/fetch/use-http-get-list/use-http-get-list.ts`       |
+| Tests          | `src/fetch/use-http-get-list/use-http-get-list.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseHttpGetListOptions<TItem> extends Omit<
+  UseQueryOptions<IPage<TItem>, ApiQueryError, IPage<TItem>>,
+  "queryKey" | "queryFn"
+> {
+  method?: "get" | "post" | undefined;
+  searchPath?: string | undefined;
+  parse?: ((data: unknown) => IPage<TItem>) | undefined;
+}
+```
+
+**Description** : options de `useHttpGetList`.
+
+**Paramètres** (membres)
+
+- `method` (optionnel) : `get` (par défaut) : la requête de liste part dans l'URL ; `post` : dans le corps de `POST <url>/search`, pour des filtres trop longs pour une URL.
+- `searchPath` (optionnel) : chemin ajouté à l'URL pour `method: "post"`. Par défaut `/search`.
+- `parse` (optionnel) : valide la page reçue (par exemple `pageSchema(bookSchema).parse`). Par défaut : acceptée telle quelle.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseHttpGetListOptions } from "@etiennea20/adr-react/fetch";
+
+const options: IUseHttpGetListOptions<IBook> = { method: "post" };
+```
+
+### `useHttpPatch`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `fetch`                                            |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                      |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/fetch/use-http-patch/use-http-patch.ts`       |
+| Tests          | `src/fetch/use-http-patch/use-http-patch.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpPatch<TResult = unknown, TBody = unknown>(
+  url: HttpMutationUrl<TBody>,
+  options?: IUseHttpMutationOptions<TResult, TBody>,
+): UseMutationResult<TResult, ApiQueryError, TBody>;
+```
+
+**Description** : modifie une partie d'une ressource (`PATCH`, convention d'adr-nest) avec l'instance Axios du `HttpProvider` et TanStack Query : état d'envoi, erreur au format d'API, rafraîchissement du cache. À utiliser comme `onSubmit` d'un formulaire de modification. Après une réussite, la collection et ses fiches sont rafraîchies (`/livres/42` rafraîchit `/livres`).
+
+**Paramètres**
+
+- `TResult` (générique) : corps de la réponse.
+- `TBody` (générique) : corps envoyé (variables de `mutate`).
+- `url` : URL de la ressource (`/livres/42`), ou fonction des variables.
+- `options` : voir `IUseHttpMutationOptions`.
+
+**Retour** : le résultat de `useMutation` (`mutate`, `mutateAsync`, `isPending`, `error`).
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpPatch } from "@etiennea20/adr-react/fetch";
+
+const updateBook = useHttpPatch<IBook, IUpdateBook>(`/livres/${book.id}`);
+<RHFForm form={form} onSubmit={(values) => updateBook.mutateAsync(values)}>
+  …
+</RHFForm>;
+```
+
+### `useHttpPost`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `fetch`                                          |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/fetch/use-http-post/use-http-post.ts`       |
+| Tests          | `src/fetch/use-http-post/use-http-post.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpPost<TResult = unknown, TBody = unknown>(
+  url: HttpMutationUrl<TBody>,
+  options?: IUseHttpMutationOptions<TResult, TBody>,
+): UseMutationResult<TResult, ApiQueryError, TBody>;
+```
+
+**Description** : crée une ressource (`POST`) avec l'instance Axios du `HttpProvider` et TanStack Query : état d'envoi, erreur au format d'API, rafraîchissement du cache. À utiliser comme `onSubmit` d'un `RHFForm` (`mutateAsync`) : une `ApiRequestError` de validation est posée sur les champs. Après une réussite, la liste de la collection est rafraîchie.
+
+**Paramètres**
+
+- `TResult` (générique) : corps de la réponse.
+- `TBody` (générique) : corps envoyé (variables de `mutate`).
+- `url` : URL de la collection (`/livres`), ou fonction des variables.
+- `options` : voir `IUseHttpMutationOptions`.
+
+**Retour** : le résultat de `useMutation` (`mutate`, `mutateAsync`, `isPending`, `error`).
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpPost } from "@etiennea20/adr-react/fetch";
+
+const createBook = useHttpPost<IBook, ICreateBook>("/livres");
+<RHFForm form={form} onSubmit={(values) => createBook.mutateAsync(values)}>
+  …
+</RHFForm>;
+```
+
+### `useHttpPut`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `fetch`                                        |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/fetch/use-http-put/use-http-put.ts`       |
+| Tests          | `src/fetch/use-http-put/use-http-put.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpPut<TResult = unknown, TBody = unknown>(
+  url: HttpMutationUrl<TBody>,
+  options?: IUseHttpMutationOptions<TResult, TBody>,
+): UseMutationResult<TResult, ApiQueryError, TBody>;
+```
+
+**Description** : remplace une ressource (`PUT`) avec l'instance Axios du `HttpProvider` et TanStack Query : état d'envoi, erreur au format d'API, rafraîchissement du cache. À utiliser quand l'API attend la ressource complète ; pour une modification partielle, `useHttpPatch`. Après une réussite, la collection et ses fiches sont rafraîchies.
+
+**Paramètres**
+
+- `TResult` (générique) : corps de la réponse.
+- `TBody` (générique) : corps envoyé (variables de `mutate`).
+- `url` : URL de la ressource (`/livres/42`), ou fonction des variables.
+- `options` : voir `IUseHttpMutationOptions`.
+
+**Retour** : le résultat de `useMutation` (`mutate`, `mutateAsync`, `isPending`, `error`).
+
+**Erreurs**
+
+- {.
+
+**Exemple**
+
+```tsx
+import { useHttpPut } from "@etiennea20/adr-react/fetch";
+
+const replaceBook = useHttpPut<IBook, IBook>((book) => `/livres/${book.id}`);
+replaceBook.mutate(book);
+```
+
 ## routing
 
 Point d'entrée `@etiennea20/adr-react/routing` : routes de liste TanStack Router reliées au contrat de liste.
@@ -7987,4 +8923,864 @@ import { listSearchOptions } from "@etiennea20/adr-react/routing";
 import type { IListSearchOptions } from "@etiennea20/adr-react/routing";
 
 const options: IListSearchOptions<typeof bookFields> = listSearchOptions(bookListQuery);
+```
+
+### `useListQuery`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `routing`                                            |
+| Point d'entrée | `@etiennea20/adr-react/routing`                      |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/routing/use-list-query/use-list-query.ts`       |
+| Tests          | `src/routing/use-list-query/use-list-query.test.tsx` |
+
+**Signature**
+
+```ts
+function useListQuery<TQuery extends object>(
+  options?: IUseListQueryOptions,
+): readonly [TQuery, (next: TQuery) => void];
+```
+
+**Description** : lit et modifie la requête de liste dans l'URL de la route courante (TanStack Router), comme un `useState` partageable : un lien copié, un rechargement ou le bouton « Précédent » retrouvent la même page, le même tri et les mêmes filtres. À utiliser dans le composant d'une route déclarée avec `listSearchOptions(definition)`, qui valide les paramètres (valeurs par défaut appliquées) et retire de l'URL ceux qui valent leur défaut. Se branche directement sur `DataTable` (`query` et `onQueryChange`) et `useHttpGetList` (`@etiennea20/adr-react/fetch`).
+
+**Paramètres**
+
+- `TQuery` (générique) : requête de liste de la route (sortie du contrat).
+- `options` : voir `IUseListQueryOptions`.
+
+**Retour** : la requête courante et la fonction qui la remplace.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useListQuery } from "@etiennea20/adr-react/routing";
+
+export const Route = createFileRoute("/livres")({
+  ...listSearchOptions(bookListQuery),
+  component: Books,
+});
+
+function Books() {
+  const [query, setQuery] = useListQuery<BookListQuery>();
+  const books = useHttpGetList<IBook>("/livres", query);
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      query={query}
+      onQueryChange={setQuery}
+      page={books.data}
+      loading={books.isFetching}
+    />
+  );
+}
+```
+
+### `IUseListQueryOptions`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `routing`                                            |
+| Point d'entrée | `@etiennea20/adr-react/routing`                      |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/routing/use-list-query/use-list-query.ts`       |
+| Tests          | `src/routing/use-list-query/use-list-query.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseListQueryOptions {
+  replace?: boolean | undefined;
+}
+```
+
+**Description** : options de `useListQuery`.
+
+**Paramètres** (membres)
+
+- `replace` (optionnel) : remplace l'entrée de l'historique au lieu d'en ajouter une. Par défaut `false` : le bouton « Précédent » du navigateur revient à la page ou au filtre d'avant.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseListQueryOptions } from "@etiennea20/adr-react/routing";
+
+const options: IUseListQueryOptions = { replace: true };
+```
+
+## hooks
+
+Hooks génériques sans dépendance, exportés par le point d'entrée principal `@etiennea20/adr-react`.
+
+### `useCopyToClipboard`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `hooks`                                                         |
+| Point d'entrée | `@etiennea20/adr-react`                                         |
+| Statut         | stable                                                          |
+| Depuis         | 0.3.0                                                           |
+| Source         | `src/hooks/use-copy-to-clipboard/use-copy-to-clipboard.ts`      |
+| Tests          | `src/hooks/use-copy-to-clipboard/use-copy-to-clipboard.test.ts` |
+
+**Signature**
+
+```ts
+function useCopyToClipboard(resetMs?: unknown): ICopyToClipboard;
+```
+
+**Description** : copie un texte dans le presse-papiers et garde l'état de la copie quelques secondes, pour afficher une confirmation (« Copié ») ou un échec. À utiliser pour un bouton de copie maison ; `CopyableText` (`@etiennea20/adr-react/mui`) en est la version prête à l'emploi. Ne lève jamais : un presse-papiers indisponible (contexte non sécurisé, refus du navigateur) donne l'état `failed`.
+
+**Paramètres**
+
+- `resetMs` : durée de l'état `copied` ou `failed`, en millisecondes. Par défaut 2000.
+
+**Retour** : la fonction de copie et l'état.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useCopyToClipboard } from "@etiennea20/adr-react";
+
+const { copy, status } = useCopyToClipboard();
+<Button onClick={() => void copy(book.isbn)}>
+  {status === "copied" ? "Copié" : "Copier l'ISBN"}
+</Button>;
+```
+
+### `CopyStatus`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `hooks`                                                         |
+| Point d'entrée | `@etiennea20/adr-react`                                         |
+| Statut         | stable                                                          |
+| Depuis         | 0.3.0                                                           |
+| Source         | `src/hooks/use-copy-to-clipboard/use-copy-to-clipboard.ts`      |
+| Tests          | `src/hooks/use-copy-to-clipboard/use-copy-to-clipboard.test.ts` |
+
+**Signature**
+
+```ts
+type CopyStatus = "idle" | "copied" | "failed";
+```
+
+**Description** : état d'une copie : `idle` (rien à signaler), `copied` ou `failed` (presse-papiers indisponible ou refusé).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { CopyStatus } from "@etiennea20/adr-react";
+
+const status: CopyStatus = "copied";
+```
+
+### `ICopyToClipboard`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `hooks`                                                         |
+| Point d'entrée | `@etiennea20/adr-react`                                         |
+| Statut         | stable                                                          |
+| Depuis         | 0.3.0                                                           |
+| Source         | `src/hooks/use-copy-to-clipboard/use-copy-to-clipboard.ts`      |
+| Tests          | `src/hooks/use-copy-to-clipboard/use-copy-to-clipboard.test.ts` |
+
+**Signature**
+
+```ts
+interface ICopyToClipboard {
+  copy: (text: string) => Promise<boolean>;
+  status: CopyStatus;
+}
+```
+
+**Description** : résultat de `useCopyToClipboard`.
+
+**Paramètres** (membres)
+
+- `copy` : copie un texte.
+- `status` : état de la dernière copie, revenu à `idle` après le délai.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useCopyToClipboard } from "@etiennea20/adr-react";
+import type { ICopyToClipboard } from "@etiennea20/adr-react";
+
+const { copy, status }: ICopyToClipboard = useCopyToClipboard();
+```
+
+### `useDebouncedValue`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `hooks`                                                     |
+| Point d'entrée | `@etiennea20/adr-react`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.3.0                                                       |
+| Source         | `src/hooks/use-debounced-value/use-debounced-value.ts`      |
+| Tests          | `src/hooks/use-debounced-value/use-debounced-value.test.ts` |
+
+**Signature**
+
+```ts
+function useDebouncedValue<T>(value: T, delayMs?: unknown): T;
+```
+
+**Description** : renvoie une valeur qui ne suit la valeur reçue qu'après un temps sans changement. À utiliser pour ne lancer une requête qu'une fois la saisie terminée (recherche au fil de la frappe, filtre d'une liste) : la valeur affichée dans le champ reste immédiate, seule la valeur retardée part au serveur.
+
+**Paramètres**
+
+- `T` (générique) : type de la valeur.
+- `value` : valeur courante.
+- `delayMs` : temps sans changement avant de suivre la valeur, en millisecondes. Par défaut 300.
+
+**Retour** : la dernière valeur stable.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useDebouncedValue } from "@etiennea20/adr-react";
+
+const [search, setSearch] = useState("");
+const q = useDebouncedValue(search);
+const books = useHttpGetList("/livres", { q, page: 1 });
+```
+
+### `useDisclosure`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `hooks`                                           |
+| Point d'entrée | `@etiennea20/adr-react`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.3.0                                             |
+| Source         | `src/hooks/use-disclosure/use-disclosure.ts`      |
+| Tests          | `src/hooks/use-disclosure/use-disclosure.test.ts` |
+
+**Signature**
+
+```ts
+function useDisclosure(initialOpen?: unknown): IDisclosure;
+```
+
+**Description** : gère l'état ouvert / fermé d'une fenêtre, d'un menu, d'un tiroir ou d'un panneau, avec des fonctions stables (utilisables directement dans `onClick` et `onClose`). À utiliser pour tout élément qui s'ouvre et se ferme sans autre donnée. Pour une fenêtre de création ou de modification d'une entité, préférer `useCrudDisclosure`.
+
+**Paramètres**
+
+- `initialOpen` : état initial. Par défaut `false`.
+
+**Retour** : L'état et ses fonctions.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useDisclosure } from "@etiennea20/adr-react";
+
+const filters = useDisclosure();
+<Button onClick={filters.open}>Filtres</Button>
+<Drawer open={filters.isOpen} onClose={filters.close}>…</Drawer>;
+```
+
+### `IDisclosure`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `hooks`                                           |
+| Point d'entrée | `@etiennea20/adr-react`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.3.0                                             |
+| Source         | `src/hooks/use-disclosure/use-disclosure.ts`      |
+| Tests          | `src/hooks/use-disclosure/use-disclosure.test.ts` |
+
+**Signature**
+
+```ts
+interface IDisclosure {
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+  toggle: () => void;
+  setOpen: (isOpen: boolean) => void;
+}
+```
+
+**Description** : état d'ouverture renvoyé par `useDisclosure`.
+
+**Paramètres** (membres)
+
+- `isOpen` : L'élément est-il ouvert.
+- `open` : ouvre l'élément.
+- `close` : ferme l'élément.
+- `toggle` : inverse l'état.
+- `setOpen` : fixe l'état (par exemple depuis `onChange` d'un panneau repliable).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useDisclosure } from "@etiennea20/adr-react";
+import type { IDisclosure } from "@etiennea20/adr-react";
+
+const { isOpen, open, close }: IDisclosure = useDisclosure();
+```
+
+### `useLocalStorage`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `hooks`                                                 |
+| Point d'entrée | `@etiennea20/adr-react`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.3.0                                                   |
+| Source         | `src/hooks/use-local-storage/use-local-storage.ts`      |
+| Tests          | `src/hooks/use-local-storage/use-local-storage.test.ts` |
+
+**Signature**
+
+```ts
+function useLocalStorage<T>(
+  key: string,
+  defaultValue: T,
+  options?: IUseLocalStorageOptions<T>,
+): readonly [T, LocalStorageSetter<T>, () => void];
+```
+
+**Description** : valeur gardée dans le stockage du navigateur (JSON), comme un `useState` qui survit au rechargement : préférences d'affichage, colonnes visibles d'un tableau, dernier onglet ouvert. Tous les composants qui lisent la même clé sont mis à jour ensemble, ainsi que les autres onglets. Côté serveur et pendant l'hydratation, la valeur par défaut est renvoyée. Un stockage plein ou refusé laisse la valeur inchangée sans erreur. Pas pour une donnée sensible (lisible par tout script de la page).
+
+**Paramètres**
+
+- `T` (générique) : type de la valeur (sérialisable en JSON).
+- `key` : clé dans le stockage.
+- `defaultValue` : valeur quand rien n'est enregistré.
+- `options` : voir `IUseLocalStorageOptions`.
+
+**Retour** : la valeur, la fonction d'écriture et la fonction de suppression.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useLocalStorage } from "@etiennea20/adr-react";
+
+const [view, setView] = useLocalStorage<"list" | "grid">("livres:vue", "list");
+<ToggleButtonGroup exclusive value={view} onChange={(_, next) => next && setView(next)} />;
+```
+
+### `IUseLocalStorageOptions`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `hooks`                                                 |
+| Point d'entrée | `@etiennea20/adr-react`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.3.0                                                   |
+| Source         | `src/hooks/use-local-storage/use-local-storage.ts`      |
+| Tests          | `src/hooks/use-local-storage/use-local-storage.test.ts` |
+
+**Signature**
+
+```ts
+interface IUseLocalStorageOptions<T> {
+  storage?: Storage | undefined;
+  parse?: ((value: unknown) => T) | undefined;
+}
+```
+
+**Description** : options de `useLocalStorage`.
+
+**Paramètres** (membres)
+
+- `storage` (optionnel) : stockage utilisé. Par défaut `window.localStorage` (`sessionStorage` pour un onglet).
+- `parse` (optionnel) : valide la valeur lue (écrite par une autre version de l'application, ou à la main). Lever une erreur fait revenir à la valeur par défaut. Par défaut : la valeur est acceptée telle quelle.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseLocalStorageOptions } from "@etiennea20/adr-react";
+
+const options: IUseLocalStorageOptions<"list" | "grid"> = {
+  parse: (value) => (value === "grid" ? "grid" : "list"),
+};
+```
+
+### `LocalStorageSetter`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `hooks`                                                 |
+| Point d'entrée | `@etiennea20/adr-react`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.3.0                                                   |
+| Source         | `src/hooks/use-local-storage/use-local-storage.ts`      |
+| Tests          | `src/hooks/use-local-storage/use-local-storage.test.ts` |
+
+**Signature**
+
+```ts
+type LocalStorageSetter<T> = (value: T | ((current: T) => T)) => void;
+```
+
+**Description** : fonction d'écriture renvoyée par `useLocalStorage` : une valeur, ou une fonction de la valeur courante.
+
+**Paramètres**
+
+- `T` (générique) : type de la valeur.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { LocalStorageSetter } from "@etiennea20/adr-react";
+
+const toggle = (set: LocalStorageSetter<boolean>) => set((current) => !current);
+```
+
+## crud
+
+Hooks d'état des opérations CRUD (sans requête), exportés par le point d'entrée principal `@etiennea20/adr-react`.
+
+### `useCrudDetail`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `crud`                                             |
+| Point d'entrée | `@etiennea20/adr-react`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/crud/use-crud-detail/use-crud-detail.ts`      |
+| Tests          | `src/crud/use-crud-detail/use-crud-detail.test.ts` |
+
+**Signature**
+
+```ts
+function useCrudDetail<TItem>(initial: TItem): ICrudDetail<TItem>;
+```
+
+**Description** : brouillon d'une entité : la référence chargée, la version modifiée, et la comparaison des deux, sans requête. À utiliser pour une fiche modifiée hors d'un formulaire react-hook-form (réglages à interrupteurs, éditeur riche, glisser-déposer) : bouton « Enregistrer » actif seulement si `isDirty`, « Annuler » avec `reset`, puis `commit` une fois la réponse du serveur reçue. Pour un formulaire, `RHFForm` gère déjà ces états. Les valeurs doivent être sérialisables en JSON.
+
+**Paramètres**
+
+- `TItem` (générique) : entité éditée.
+- `initial` : référence au premier rendu. Les changements ultérieurs de cet argument sont ignorés : appeler `reset(nouvelleValeur)` après un rechargement.
+
+**Retour** : L'état et les commandes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useCrudDetail } from "@etiennea20/adr-react";
+
+const settings = useCrudDetail(loadedSettings);
+<Switch checked={settings.draft.notifyByEmail} onChange={(_, on) => settings.patch({ notifyByEmail: on })} />
+<Button disabled={!settings.isDirty} onClick={() => save(settings.draft).then(settings.commit)}>Enregistrer</Button>;
+```
+
+### `ICrudDetail`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `crud`                                             |
+| Point d'entrée | `@etiennea20/adr-react`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/crud/use-crud-detail/use-crud-detail.ts`      |
+| Tests          | `src/crud/use-crud-detail/use-crud-detail.test.ts` |
+
+**Signature**
+
+```ts
+interface ICrudDetail<TItem> {
+  original: TItem;
+  draft: TItem;
+  isDirty: boolean;
+  setDraft: (next: TItem | ((draft: TItem) => TItem)) => void;
+  patch: (changes: Partial<TItem>) => void;
+  reset: (next?: TItem) => void;
+  commit: () => void;
+}
+```
+
+**Description** : état et commandes renvoyés par `useCrudDetail`.
+
+**Paramètres** (membres)
+
+- `original` : version de référence (chargée ou enregistrée).
+- `draft` : version en cours de modification.
+- `isDirty` : le brouillon diffère-t-il de la référence (comparaison des valeurs JSON).
+- `setDraft` : remplace le brouillon : valeur, ou fonction du brouillon courant.
+- `patch` : fusionne des champs dans le brouillon (entité objet).
+- `reset` : abandonne les modifications ; avec une valeur, remplace aussi la référence (après rechargement).
+- `commit` : fait du brouillon la nouvelle référence (après un enregistrement réussi).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useCrudDetail } from "@etiennea20/adr-react";
+import type { ICrudDetail } from "@etiennea20/adr-react";
+
+const detail: ICrudDetail<IBook> = useCrudDetail(book);
+```
+
+### `useCrudDisclosure`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `crud`                                                     |
+| Point d'entrée | `@etiennea20/adr-react`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/crud/use-crud-disclosure/use-crud-disclosure.ts`      |
+| Tests          | `src/crud/use-crud-disclosure/use-crud-disclosure.test.ts` |
+
+**Signature**
+
+```ts
+function useCrudDisclosure<TItem>(): ICrudDisclosure<TItem>;
+```
+
+**Description** : gère l'opération en cours sur une entité d'une liste : création, consultation, modification ou suppression, avec l'entité concernée, pour piloter une seule fenêtre (ou un tiroir) par liste. À utiliser dans une page de liste : chaque ligne ouvre `openView`, `openEdit` ou `openDelete`, le bouton « Nouveau » ouvre `openCreate`, et la fenêtre affiche le formulaire (`formMode` pour `RHFForm`) ou la confirmation selon `action`. Se combine avec `useHttpCrud` (`@etiennea20/adr-react/fetch`) pour l'enregistrement.
+
+**Paramètres**
+
+- `TItem` (générique) : entité manipulée.
+
+**Retour** : L'état et les commandes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { ECrudAction, useCrudDisclosure } from "@etiennea20/adr-react";
+
+const crud = useCrudDisclosure<IBook>();
+<Button onClick={() => crud.openCreate()}>Nouveau livre</Button>
+<Dialog {...crud.dialogProps}>
+  {crud.action === ECrudAction.DELETE
+    ? <ConfirmDeletion book={crud.item} onDone={crud.close} />
+    : <BookForm book={crud.item} mode={crud.formMode} onDone={crud.close} />}
+</Dialog>;
+```
+
+### `ECrudAction`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `crud`                                                     |
+| Point d'entrée | `@etiennea20/adr-react`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/crud/use-crud-disclosure/use-crud-disclosure.ts`      |
+| Tests          | `src/crud/use-crud-disclosure/use-crud-disclosure.test.ts` |
+
+**Signature**
+
+```ts
+const ECrudAction = {
+  CREATE: "create",
+  VIEW: "view",
+  EDIT: "edit",
+  DELETE: "delete",
+} as const;
+type ECrudAction = (typeof ECrudAction)[keyof typeof ECrudAction];
+```
+
+**Description** : opérations CRUD sur une entité, ouvertes par `useCrudDisclosure`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (constante).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { ECrudAction } from "@etiennea20/adr-react";
+
+if (crud.action === ECrudAction.DELETE) confirmDeletion(crud.item);
+```
+
+### `ICrudDisclosure`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `crud`                                                     |
+| Point d'entrée | `@etiennea20/adr-react`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/crud/use-crud-disclosure/use-crud-disclosure.ts`      |
+| Tests          | `src/crud/use-crud-disclosure/use-crud-disclosure.test.ts` |
+
+**Signature**
+
+```ts
+interface ICrudDisclosure<TItem> {
+  isOpen: boolean;
+  action: ECrudAction | undefined;
+  item: TItem | undefined;
+  isCreating: boolean;
+  isViewing: boolean;
+  isEditing: boolean;
+  isDeleting: boolean;
+  formMode: "edit" | "view";
+  openCreate: (template?: TItem) => void;
+  openView: (item: TItem) => void;
+  openEdit: (item: TItem) => void;
+  openDelete: (item: TItem) => void;
+  switchToEdit: () => void;
+  close: () => void;
+  dialogProps: { open: boolean; onClose: () => void };
+}
+```
+
+**Description** : état et commandes renvoyés par `useCrudDisclosure`.
+
+**Paramètres** (membres)
+
+- `isOpen` : une opération est-elle ouverte (fenêtre, tiroir visible).
+- `action` : dernière opération ouverte. Gardée après `close` pour que le contenu ne change pas pendant l'animation de fermeture.
+- `item` : entité de la dernière opération (`undefined` pour une création sans modèle). Gardée après `close`.
+- `isCreating` : création ouverte.
+- `isViewing` : consultation ouverte.
+- `isEditing` : modification ouverte.
+- `isDeleting` : confirmation de suppression ouverte.
+- `formMode` : mode du formulaire de l'opération (`view` en consultation), pour `RHFForm`.
+- `openCreate` : ouvre une création, avec un modèle facultatif (duplication).
+- `openView` : ouvre la consultation d'une entité.
+- `openEdit` : ouvre la modification d'une entité.
+- `openDelete` : ouvre la confirmation de suppression d'une entité.
+- `switchToEdit` : passe de la consultation à la modification de la même entité.
+- `close` : ferme l'opération.
+- `dialogProps` : props d'une `Dialog` ou d'un `Drawer` de MUI (`open`, `onClose`).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useCrudDisclosure } from "@etiennea20/adr-react";
+import type { ICrudDisclosure } from "@etiennea20/adr-react";
+
+const crud: ICrudDisclosure<IBook> = useCrudDisclosure<IBook>();
+```
+
+### `useCrudList`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `crud`                                         |
+| Point d'entrée | `@etiennea20/adr-react`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/crud/use-crud-list/use-crud-list.ts`      |
+| Tests          | `src/crud/use-crud-list/use-crud-list.test.ts` |
+
+**Signature**
+
+```ts
+function useCrudList<TItem>(
+  initialItems?: readonly TItem[],
+  options?: IUseCrudListOptions<TItem>,
+): ICrudList<TItem>;
+```
+
+**Description** : collection d'entités gardée en mémoire, avec ajout, modification, suppression et sélection par identifiant, sans requête. À utiliser pour une liste éditée côté client avant d'être enregistrée d'un bloc (lignes d'une commande, exemplaires d'un livre à créer) ou pour garder la sélection d'une liste affichée. Pour les données du serveur, préférer `useHttpGetList` ou `useHttpCrud`.
+
+**Paramètres**
+
+- `TItem` (générique) : entité de la liste.
+- `initialItems` : entités au premier rendu.
+- `options` : voir `IUseCrudListOptions`.
+
+**Retour** : la liste et ses commandes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useCrudList } from "@etiennea20/adr-react";
+
+const lines = useCrudList<IOrderLine>([], { getId: (line) => line.sku });
+lines.add({ sku: "GER-1885", title: "Germinal", quantity: 1 });
+lines.update("GER-1885", { quantity: 2 });
+```
+
+### `CrudId`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `crud`                                         |
+| Point d'entrée | `@etiennea20/adr-react`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/crud/use-crud-list/use-crud-list.ts`      |
+| Tests          | `src/crud/use-crud-list/use-crud-list.test.ts` |
+
+**Signature**
+
+```ts
+type CrudId = string | number;
+```
+
+**Description** : identifiant d'une entité.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { CrudId } from "@etiennea20/adr-react";
+
+const id: CrudId = "b-42";
+```
+
+### `IUseCrudListOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `crud`                                         |
+| Point d'entrée | `@etiennea20/adr-react`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/crud/use-crud-list/use-crud-list.ts`      |
+| Tests          | `src/crud/use-crud-list/use-crud-list.test.ts` |
+
+**Signature**
+
+```ts
+interface IUseCrudListOptions<TItem> {
+  getId?: ((item: TItem) => CrudId) | undefined;
+}
+```
+
+**Description** : options de `useCrudList`.
+
+**Paramètres** (membres)
+
+- `getId` (optionnel) : identifiant d'une entité. Par défaut : sa propriété `id`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseCrudListOptions } from "@etiennea20/adr-react";
+
+const options: IUseCrudListOptions<IOrderLine> = { getId: (line) => line.sku };
+```
+
+### `ICrudList`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `crud`                                         |
+| Point d'entrée | `@etiennea20/adr-react`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/crud/use-crud-list/use-crud-list.ts`      |
+| Tests          | `src/crud/use-crud-list/use-crud-list.test.ts` |
+
+**Signature**
+
+```ts
+interface ICrudList<TItem> {
+  items: readonly TItem[];
+  add: (item: TItem) => void;
+  update: (id: CrudId, change: Partial<TItem> | ((item: TItem) => TItem)) => void;
+  remove: (id: CrudId) => void;
+  replace: (items: readonly TItem[]) => void;
+  find: (id: CrudId) => TItem | undefined;
+  selectedIds: readonly CrudId[];
+  selectedItems: readonly TItem[];
+  isSelected: (id: CrudId) => boolean;
+  toggleSelected: (id: CrudId) => void;
+  setSelectedIds: (ids: readonly CrudId[]) => void;
+  clearSelection: () => void;
+}
+```
+
+**Description** : liste et commandes renvoyées par `useCrudList`.
+
+**Paramètres** (membres)
+
+- `items` : entités, dans l'ordre.
+- `add` : ajoute une entité à la fin (ou la remplace si son identifiant existe déjà).
+- `update` : modifie une entité : champs à fusionner, ou fonction de l'entité. Sans effet si l'identifiant est inconnu.
+- `remove` : retire une entité (et de la sélection).
+- `replace` : remplace toute la liste (et retire de la sélection les identifiants disparus).
+- `find` : entité d'un identifiant.
+- `selectedIds` : identifiants sélectionnés.
+- `selectedItems` : entités sélectionnées, dans l'ordre de la liste.
+- `isSelected` : une entité est-elle sélectionnée.
+- `toggleSelected` : ajoute ou retire une entité de la sélection.
+- `setSelectedIds` : remplace la sélection (par exemple depuis un `DataTable`).
+- `clearSelection` : vide la sélection.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useCrudList } from "@etiennea20/adr-react";
+import type { ICrudList } from "@etiennea20/adr-react";
+
+const lines: ICrudList<IOrderLine> = useCrudList<IOrderLine>([]);
 ```

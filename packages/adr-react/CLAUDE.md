@@ -17,7 +17,7 @@ adr-react).
 
 | Spécificateur                       | Source                     | Catégories                                        |
 | ----------------------------------- | -------------------------- | ------------------------------------------------- |
-| `@etiennea20/adr-react`             | `src/index.ts`             | ui, crud, filters (aucune peerDependency)         |
+| `@etiennea20/adr-react`             | `src/index.ts`             | ui, hooks, crud (aucune peerDependency)           |
 | `@etiennea20/adr-react/mui`         | `src/mui/index.ts`         | theme, content-display, value-display, data-table |
 | `@etiennea20/adr-react/form`        | `src/form/index.ts`        | form-core, form-text, form-choice, form-file      |
 | `@etiennea20/adr-react/form-date`   | `src/form-date/index.ts`   | form-date (@mui/x-date-pickers, dayjs)            |
@@ -71,10 +71,11 @@ adr-react).
 | `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                                 |
 | `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                                  |
 | `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)                           |
-| `src/crud/`            | Utilitaires de modèle CRUD (types, hooks de liste/détail sans fetch)                  |
+| `src/hooks/`           | Hooks génériques sans dépendance (ouverture, délai, stockage, presse-papiers)         |
+| `src/crud/`            | État des opérations CRUD sans requête (`useCrudDisclosure`, liste, détail)            |
 | `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks                         |
-| `src/fetch/`           | Surcharge de fetch : hooks, Axios, TanStack Query (sous-chemin)                       |
-| `src/routing/`         | Utilitaires de routing basés sur TanStack Router (sous-chemin)                        |
+| `src/fetch/`           | Hooks `useHttp*` (Axios + TanStack Query), erreurs d'API (sous-chemin)                |
+| `src/routing/`         | Listes reliées à l'URL avec TanStack Router (`useListQuery`) (sous-chemin)            |
 | `src/permissions/`     | `PermissionsProvider`, `useCan`, `Can` : masquer les actions interdites (sous-chemin) |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
@@ -105,7 +106,9 @@ une quinzaine d'éléments, proposer de la diviser.
 - Interactions avec `userEvent.setup()` puis `await user.click(...)`, jamais `fireEvent`.
 - Requêtes par rôle et nom accessible (`getByRole("button", { name: "…" })`) en priorité.
 - Hooks : `renderHook` de `@testing-library/react`. Réseau : mocker axios / `fetch` avec `vi`
-  (pour Axios, un `adapter` de test suffit).
+  (pour Axios, un `adapter` de test suffit). Hooks `useHttp*` : `createTestHttp(handler)` de
+  `src/fetch/test-http/` (interne) fournit l'enveloppe TanStack Query + `HttpProvider` et la
+  liste des requêtes reçues.
 
 ## Champs de formulaire : règles
 
