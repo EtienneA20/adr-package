@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { DatePickerField } from "./date-picker-field";
 import { renderInForm } from "../../test-utils";
+import { DatePickerField } from "./date-picker-field";
 
 describe("DatePickerField", () => {
   it("affiche la date en français et enregistre le texte AAAA-MM-JJ", async () => {

@@ -1,8 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SelectField } from "./select-field";
 import { renderInForm } from "../../test-utils";
+import { SelectField } from "./select-field";
 
 const durations = [
   { value: 14, label: "2 semaines" },

@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { AutocompleteField } from "./autocomplete-field";
 import { renderInForm } from "../../test-utils";
+import { AutocompleteField } from "./autocomplete-field";
 
 const countries = [
   { value: "FR", label: "France" },
