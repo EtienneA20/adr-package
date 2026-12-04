@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { FormattedTextField } from "./formatted-text-field";
 import { renderInForm } from "../../test-utils";
+import { FormattedTextField } from "./formatted-text-field";
 
 const parse = (text: string): string => text.replace(/\W/g, "").toUpperCase();
 const format = (value: string): string => value.replace(/(.{4})(?=.)/g, "$1-");

@@ -12,7 +12,7 @@ const bookSchema = z
     pageCount: z.coerce.number().int().min(1, "Au moins une page."),
     authors: z.array(z.object({ name: z.string().min(1, "Nom requis") })),
   })
-  .refine((book) => book.title !== "Interdit", { message: "Titre refusé." });
+  .refine((book) => book.title !== "Interdit", { error: "Titre refusé." });
 
 describe("standardSchemaResolver", () => {
   it("renvoie les valeurs transformées par le schéma quand elles sont valides", async () => {

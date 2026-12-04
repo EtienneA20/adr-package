@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { PasswordField } from "./password-field";
 import { renderInForm } from "../../test-utils";
+import { PasswordField } from "./password-field";
 
 describe("PasswordField", () => {
   it("masque la saisie et permet de l'afficher", async () => {

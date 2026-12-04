@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { UrlField } from "./url-field";
 import { renderInForm } from "../../test-utils";
+import { UrlField } from "./url-field";
 
 describe("UrlField", () => {
   it("ajoute https:// à une adresse sans protocole", async () => {

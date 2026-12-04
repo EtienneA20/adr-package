@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CurrencyField } from "./currency-field";
 import { renderInForm } from "../../test-utils";
+import { CurrencyField } from "./currency-field";
 
 describe("CurrencyField", () => {
   it("affiche l'euro, arrondit à deux décimales et refuse les montants négatifs", async () => {

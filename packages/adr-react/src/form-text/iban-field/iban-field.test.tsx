@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { IbanField } from "./iban-field";
 import { renderInForm } from "../../test-utils";
+import { IbanField } from "./iban-field";
 
 describe("IbanField", () => {
   it("enregistre l'IBAN compact en majuscules et le présente par groupes de quatre", async () => {

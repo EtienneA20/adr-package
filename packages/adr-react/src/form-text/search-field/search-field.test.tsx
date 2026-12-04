@@ -1,8 +1,8 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SearchField } from "./search-field";
 import { renderInForm } from "../../test-utils";
+import { SearchField } from "./search-field";
 
 describe("SearchField", () => {
   afterEach(() => {
