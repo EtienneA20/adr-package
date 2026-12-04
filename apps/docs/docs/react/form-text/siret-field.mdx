@@ -1,0 +1,32 @@
+---
+title: SiretField
+sidebar_position: 12
+---
+
+# SiretField
+
+Champ de numéro SIRET : clavier numérique, valeur enregistrée sans espaces (14 chiffres), présentation « 732 829 320 00074 » à la sortie du champ.
+
+```tsx
+import { SiretField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ siret: "" }}
+  schema={z.object({ siret: z.string().regex(/^\d{14}$/, "14 chiffres attendus") })}
+>
+  <SiretField name="siret" label="SIRET de l'éditeur" helperText="Essayez 73282932000074" />
+</DemoForm>
+```
+
+## Props
+
+Uniquement les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`,
+`helperText`, `required`, `disabled`, `readOnly`…).
+
+## Quand ne pas l'utiliser
+
+La clé de contrôle se vérifie dans le schéma : `z.string().refine(isSiret, "SIRET invalide")` avec `isSiret` d'adr-misc. Pour un SIREN seul (9 chiffres) : `FormattedTextField`.

@@ -13,8 +13,14 @@ Composants et hooks React (≥ 18), classés par catégorie. Chaque page de comp
 pnpm add @etiennea20/adr-react
 ```
 
-| Import                          | Contenu                                  | À installer en plus              |
-| ------------------------------- | ---------------------------------------- | -------------------------------- |
-| `@etiennea20/adr-react`         | content-display, form, ui, crud, filters | rien                             |
-| `@etiennea20/adr-react/fetch`   | hooks de fetch, Axios, TanStack Query    | `axios`, `@tanstack/react-query` |
-| `@etiennea20/adr-react/routing` | utilitaires de routing                   | `react-router`                   |
+| Import                            | Contenu                                    | À installer en plus                                                                 |
+| --------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `@etiennea20/adr-react`           | ui, crud, filters                          | rien                                                                                |
+| `@etiennea20/adr-react/mui`       | thème MUI, affichage de contenu            | `@mui/material`, `@emotion/react`, `@emotion/styled`, `@etiennea20/adr-misc`, `zod` |
+| `@etiennea20/adr-react/form`      | formulaires et champs                      | les mêmes, plus `react-hook-form`                                                   |
+| `@etiennea20/adr-react/form-date` | champs de date                             | les mêmes, plus `@mui/x-date-pickers` et `dayjs`                                    |
+| `@etiennea20/adr-react/fetch`     | erreurs d'API pour Axios et TanStack Query | `axios`, `@tanstack/react-query`, `@etiennea20/adr-misc`, `zod`                     |
+| `@etiennea20/adr-react/routing`   | utilitaires de routing                     | `@tanstack/react-router`                                                            |
+
+Les composants s'appuient sur MUI et suivent les [conventions d'UI](./conventions-ui.mdx) via
+[`AdrThemeProvider`](./theme/adr-theme-provider.mdx), à placer à la racine de l'application.

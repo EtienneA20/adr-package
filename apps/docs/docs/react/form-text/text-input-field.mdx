@@ -1,0 +1,52 @@
+---
+title: TextInputField
+sidebar_position: 1
+---
+
+# TextInputField
+
+Champ de texte sur une ligne : libellé, texte d'aide remplacé par l'erreur (du schéma ou du serveur), obligatoire, lecture seule, compteur de caractères, contenus de début et de fin.
+
+```tsx
+import { TextInputField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ title: "", isbn: "", price: "" }}
+  schema={z.object({
+    title: z.string().min(1, "Titre requis").max(60),
+    isbn: z.string().regex(/^\d{13}$/, "13 chiffres attendus"),
+    price: z.string(),
+  })}
+>
+  <TextInputField name="title" label="Titre" required maxLength={60} showCounter />
+  <TextInputField
+    name="isbn"
+    label="ISBN"
+    inputMode="numeric"
+    helperText="13 chiffres, sans tirets"
+  />
+  <TextInputField name="price" label="Prix indicatif" startAdornment="≈" endAdornment="€" />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop             | Type        | Description                                 |
+| ---------------- | ----------- | ------------------------------------------- |
+| `maxLength`      | `number`    | Nombre maximal de caractères.               |
+| `showCounter`    | `boolean`   | Compteur « n / maxLength » sous le champ.   |
+| `autoComplete`   | `string`    | Indice de saisie automatique du navigateur. |
+| `inputMode`      | `string`    | Clavier virtuel proposé sur mobile.         |
+| `startAdornment` | `ReactNode` | Contenu au début du champ.                  |
+| `endAdornment`   | `ReactNode` | Contenu à la fin du champ.                  |
+
+## Quand ne pas l'utiliser
+
+Pour un format précis, préférer le champ dédié (`EmailField`, `PhoneField`, `NumberField`, `FormattedTextField`…) : clavier, saisie automatique et mise en forme y sont déjà réglés.

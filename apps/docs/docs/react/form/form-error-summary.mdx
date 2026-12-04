@@ -1,0 +1,69 @@
+---
+title: FormErrorSummary
+sidebar_position: 2
+---
+
+# FormErrorSummary
+
+Résumé des erreurs en tête d'un formulaire : erreur globale renvoyée par le serveur (avec sa
+**référence copiable**), et, après une soumission, la liste des champs à corriger avec un lien
+qui place le focus sur chacun. Annoncé par les lecteurs d'écran (rôle `alert`).
+
+```tsx
+import { FormErrorSummary } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+Envoyez le formulaire vide, puis cliquez sur un champ de la liste.
+
+```jsx live
+<DemoForm
+  defaultValues={{ firstName: "", lastName: "", email: "" }}
+  schema={z.object({
+    firstName: z.string().min(1, "Prénom requis"),
+    lastName: z.string().min(1, "Nom requis"),
+    email: z.email("Adresse e-mail invalide"),
+  })}
+>
+  <TextInputField name="firstName" label="Prénom" />
+  <TextInputField name="lastName" label="Nom" />
+  <EmailField name="email" label="Adresse e-mail" />
+</DemoForm>
+```
+
+`DemoForm` (propre à cette documentation) place déjà un `FormErrorSummary` sans `fieldLabels` :
+la liste affiche alors les chemins des champs.
+
+## Erreur du serveur
+
+```jsx live
+<DemoForm
+  defaultValues={{ code: "LIV-001" }}
+  onSubmit={async () => {
+    throw new ApiRequestError({
+      type: "about:blank",
+      title: "Conflit",
+      status: 409,
+      detail: "Ce livre est déjà emprunté.",
+      code: "CONFLICT",
+      requestId: "8b1c2f60-6d3e-4f11-9a2b-0c4d5e6f7a8b",
+    });
+  }}
+>
+  <TextInputField name="code" label="Code du livre" />
+</DemoForm>
+```
+
+## Props
+
+| Prop              | Type                     | Défaut                                 | Description                                  |
+| ----------------- | ------------------------ | -------------------------------------- | -------------------------------------------- |
+| `title`           | `string`                 | « Le formulaire contient des erreurs » | Titre de l'alerte.                           |
+| `showFieldErrors` | `boolean`                | `true`                                 | Liste les champs en erreur après soumission. |
+| `fieldLabels`     | `Record<string, string>` |                                        | Libellés des champs dans la liste.           |
+
+## Quand ne pas l'utiliser
+
+Formulaire d'un ou deux champs : l'erreur sous le champ suffit ; garder le résumé pour les
+erreurs du serveur (`showFieldErrors={false}`).

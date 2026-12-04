@@ -49,7 +49,7 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [url](#url) : URL et query strings (`buildQueryString`, `buildUrl`, `getUrlParts`, `IBuildQueryStringOptions`, `isAbsoluteUrl`, `IUrlParts`, `joinUrl`, `ParsedQueryString`, `parseQueryString`, `QueryParams`, `QueryParamValue`)
 - [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
-- [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IPage`, `IResolvedField`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `pageSchema`, `SelectableField`, `SortableField`, `toListQuerySearchParams`)
+- [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
 
 ## core
 
@@ -11284,4 +11284,194 @@ type EApiErrorCode = (typeof EApiErrorCode)[keyof typeof EApiErrorCode];
 import { EApiErrorCode } from "@etiennea20/adr-misc/contract";
 
 if (error.code === EApiErrorCode.FORBIDDEN) showAccessDenied();
+```
+
+### `ApiRequestError`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `contract`                                                 |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                            |
+| Statut         | stable                                                     |
+| Depuis         | 0.5.0                                                      |
+| Source         | `src/contract/api-request-error/api-request-error.ts`      |
+| Tests          | `src/contract/api-request-error/api-request-error.test.ts` |
+
+**Signature**
+
+```ts
+class ApiRequestError extends Error {
+  override readonly name: "ApiRequestError";
+  readonly problem: ApiError;
+  readonly status: number;
+  readonly code: string;
+  readonly requestId: string | undefined;
+  readonly issues: readonly ApiErrorIssue[];
+  constructor(problem: ApiError, options?: ErrorOptions);
+}
+```
+
+**Description** : erreur levée côté front quand une requête HTTP échoue avec une réponse d'erreur d'API : elle porte le corps normalisé (RFC 9457 étendu, voir `apiErrorSchema`). À utiliser dans la couche fetch (intercepteur Axios, `fetch` maison) pour que le reste de l'application reçoive toujours une erreur typée : statut, code stable, problèmes par champ (à relier à `setError` de react-hook-form) et identifiant de corrélation à montrer au support. Le message est le `detail` du problème, ou son `title` à défaut.
+
+**Paramètres** (constructeur)
+
+- `problem` : corps de la réponse, déjà normalisé (voir [`toApiError`](#toapierror)).
+- `options` (optionnel) : options standard d'une erreur (`cause` : erreur d'origine, par exemple l'erreur Axios).
+
+**Retour** : une instance d'`Error` qui expose `problem`, `status`, `code`, `requestId` et `issues`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { ApiRequestError } from "@etiennea20/adr-misc/contract";
+
+const error = new ApiRequestError(toApiError(body, { status: 409 }));
+error.code; // "CONFLICT"
+```
+
+### `isApiRequestError`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `contract`                                                 |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                            |
+| Statut         | stable                                                     |
+| Depuis         | 0.5.0                                                      |
+| Source         | `src/contract/api-request-error/api-request-error.ts`      |
+| Tests          | `src/contract/api-request-error/api-request-error.test.ts` |
+
+**Signature**
+
+```ts
+function isApiRequestError(value: unknown): value is ApiRequestError;
+```
+
+**Description** : indique si une valeur est une `ApiRequestError`. À préférer à `instanceof` : la vérification reconnaît aussi une erreur créée par une autre copie du module (build ESM et CommonJS chargés ensemble, package dupliqué).
+
+**Paramètres**
+
+- `value` : valeur à tester (typiquement l'erreur d'un `catch` ou d'une requête).
+
+**Retour** : `true` si la valeur est une erreur d'API normalisée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { isApiRequestError } from "@etiennea20/adr-misc/contract";
+
+if (isApiRequestError(error) && error.status === 404) showNotFound();
+```
+
+### `toApiError`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `contract`                                       |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                  |
+| Statut         | stable                                           |
+| Depuis         | 0.5.0                                            |
+| Source         | `src/contract/to-api-error/to-api-error.ts`      |
+| Tests          | `src/contract/to-api-error/to-api-error.test.ts` |
+
+**Signature**
+
+```ts
+function toApiError(body: unknown, context: IApiErrorContext): ApiError;
+```
+
+**Description** : normalise le corps d'une réponse d'erreur HTTP en `ApiError`. À utiliser dans la couche fetch du front : un corps conforme à `apiErrorSchema` est renvoyé tel quel (complété par l'identifiant de corrélation de l'en-tête s'il manque) ; sinon (page HTML d'un proxy, corps vide, format inconnu), une erreur générique est construite à partir du statut, avec un code stable (`NOT_FOUND` pour 404, `INTERNAL_ERROR` pour 5xx…) et un titre en français. Un statut hors de 100 à 599 est traité comme 500.
+
+**Paramètres**
+
+- `body` : corps de la réponse, déjà décodé depuis JSON (ou toute autre valeur).
+- `context` : statut HTTP et identifiant de corrélation lu dans les en-têtes.
+
+**Retour** : le corps normalisé, toujours valide pour `apiErrorSchema`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { toApiError } from "@etiennea20/adr-misc/contract";
+
+toApiError("<html>Bad Gateway</html>", { status: 502, requestId: "req-42" });
+// { type: "about:blank", title: "Erreur inattendue du serveur", status: 502,
+//   code: "INTERNAL_ERROR", requestId: "req-42" }
+```
+
+### `IApiErrorContext`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `contract`                                       |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                  |
+| Statut         | stable                                           |
+| Depuis         | 0.5.0                                            |
+| Source         | `src/contract/to-api-error/to-api-error.ts`      |
+| Tests          | `src/contract/to-api-error/to-api-error.test.ts` |
+
+**Signature**
+
+```ts
+interface IApiErrorContext {
+  status: number;
+  requestId?: string | undefined;
+}
+```
+
+**Description** : contexte HTTP d'une réponse d'erreur, utilisé par `toApiError` quand le corps n'est pas une erreur d'API normalisée.
+
+**Paramètres** (membres)
+
+- `status` : statut HTTP de la réponse.
+- `requestId` (optionnel) : identifiant de corrélation lu dans l'en-tête `REQUEST_ID_HEADER`, s'il existe.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IApiErrorContext } from "@etiennea20/adr-misc/contract";
+
+const context: IApiErrorContext = { status: 502, requestId: "req-42" };
+```
+
+### `REQUEST_ID_HEADER`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `contract`                                       |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                  |
+| Statut         | stable                                           |
+| Depuis         | 0.5.0                                            |
+| Source         | `src/contract/to-api-error/to-api-error.ts`      |
+| Tests          | `src/contract/to-api-error/to-api-error.test.ts` |
+
+**Signature**
+
+```ts
+const REQUEST_ID_HEADER: "x-request-id";
+```
+
+**Description** : nom de l'en-tête HTTP qui porte l'identifiant de corrélation d'une requête (envoyé par le client ou généré par le serveur, et toujours renvoyé dans la réponse). À utiliser côté front pour lire l'identifiant d'une réponse d'erreur quand le corps ne le contient pas (réponse d'un proxy, corps illisible).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (constante).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { REQUEST_ID_HEADER } from "@etiennea20/adr-misc/contract";
+
+const requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
 ```

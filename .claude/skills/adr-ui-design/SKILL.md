@@ -169,6 +169,25 @@ export function ColorModeToggle(): ReactElement {
 `SunIcon` et `MoonIcon` sont les icônes SVG en trait du projet. L'exemple lit `document` à
 l'initialisation : avec un rendu serveur, partir de `"light"` et synchroniser dans un effet.
 
+### Application React avec MUI
+
+`@etiennea20/adr-react/mui` traduit ces conventions en thème MUI : neutres et accent en palette,
+aucune ombre ni ripple, cibles de 44 px, focus visible, liens soulignés, mouvements réduits.
+
+```tsx
+import { AdrThemeProvider, EAdrAccent } from "@etiennea20/adr-react/mui";
+
+<AdrThemeProvider accent={EAdrAccent.CORAL}>
+  <App />
+</AdrThemeProvider>;
+```
+
+- Le mode suit `html[data-theme]` (script en tête de page et bascule ci-dessus) : le
+  fournisseur ne lit ni le système ni `localStorage`, et n'écrit jamais l'attribut.
+- Dans les composants : `sx` et palette du thème (`primary`, `divider`, `text.secondary`), jamais
+  de couleur en dur ni de test de `theme.palette.mode`.
+- Composants prêts à l'emploi (formulaires, affichage) : skill `adr-react`.
+
 ## Composants
 
 ### Navbar

@@ -1,0 +1,43 @@
+---
+title: SearchField
+sidebar_position: 10
+---
+
+# SearchField
+
+Champ de recherche : loupe, bouton pour vider le champ, et `onSearch` appelé une fois la frappe terminée (anti-rebond), pour ne pas lancer une requête par caractère.
+
+```tsx
+import { SearchField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [query, setQuery] = useState("");
+  const books = ["Les Misérables", "Germinal", "Dune", "Le Rouge et le Noir"];
+  const found = books.filter((book) => book.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <DemoForm defaultValues={{ q: "" }}>
+      <SearchField name="q" label="Rechercher un livre" onSearch={setQuery} />
+      <Typography variant="body2">Résultats : {found.join(", ") || "aucun"}</Typography>
+    </DemoForm>
+  );
+}
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop         | Type                      | Défaut                   | Description                            |
+| ------------ | ------------------------- | ------------------------ | -------------------------------------- |
+| `onSearch`   | `(value: string) => void` |                          | Appelé une fois la frappe terminée.    |
+| `debounceMs` | `number`                  | `300`                    | Délai sans frappe avant `onSearch`.    |
+| `clearLabel` | `string`                  | « Effacer la recherche » | Nom accessible du bouton d'effacement. |
+
+## Quand ne pas l'utiliser
+
+Pour choisir une valeur dans une liste proposée au fil de la frappe : un champ d'autocomplétion.

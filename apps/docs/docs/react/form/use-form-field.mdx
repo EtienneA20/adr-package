@@ -1,0 +1,66 @@
+---
+title: useFormField et props communes
+sidebar_position: 10
+---
+
+# useFormField et props communes
+
+Tous les champs du package partagent les mêmes props (`IFieldBaseProps`) et le même
+comportement : texte d'aide remplacé par l'erreur (du schéma ou du serveur), astérisque et
+`aria-required`, lecture seule, désactivation.
+
+```tsx
+import { useFormField, type IFieldBaseProps } from "@etiennea20/adr-react/form";
+```
+
+## Props communes à tous les champs
+
+| Prop          | Type                   | Défaut   | Description                                               |
+| ------------- | ---------------------- | -------- | --------------------------------------------------------- |
+| `name`        | chemin du champ        |          | Chemin dans les valeurs (`title`, `items.0.label`).       |
+| `label`       | `ReactNode`            |          | Libellé visible, nom accessible du champ.                 |
+| `control`     | `Control`              | contexte | Facultatif dans un `Form` ou un `FormProvider`.           |
+| `helperText`  | `ReactNode`            |          | Aide sous le champ, remplacée par l'erreur.               |
+| `placeholder` | `string`               |          | Exemple de saisie (jamais à la place du libellé).         |
+| `required`    | `boolean`              |          | Astérisque et `aria-required` ; la règle vient du schéma. |
+| `disabled`    | `boolean`              |          | Désactive le champ (valeur non soumise).                  |
+| `readOnly`    | `boolean`              |          | Non modifiable, valeur soumise.                           |
+| `rules`       | règles react-hook-form |          | Validation sans schéma.                                   |
+| `id`          | `string`               | généré   | Identifiant HTML.                                         |
+| `fullWidth`   | `boolean`              | `true`   | Pleine largeur.                                           |
+| `size`        | `"small" \| "medium"`  |          | Taille MUI.                                               |
+| `sx`          | `SxProps`              |          | Styles du champ.                                          |
+
+## Écrire un champ personnalisé
+
+`useFormField` renvoie `field` (valeur et gestionnaires), `fieldState`, `errorMessage`,
+`helperText` et `inputId` : il suffit de les brancher sur le contrôle.
+
+```jsx live
+function Demo() {
+  function RatingStarsField(props) {
+    const { field, helperText, errorMessage, inputId } = useFormField(props);
+    return (
+      <FormControl error={Boolean(errorMessage)}>
+        <FormLabel id={`${inputId}-label`}>{props.label}</FormLabel>
+        <Rating
+          name={field.name}
+          value={field.value}
+          onChange={(_, value) => field.onChange(value)}
+          onBlur={field.onBlur}
+          aria-labelledby={`${inputId}-label`}
+        />
+        <FormHelperText>{helperText}</FormHelperText>
+      </FormControl>
+    );
+  }
+  return (
+    <DemoForm
+      defaultValues={{ stars: null }}
+      schema={z.object({ stars: z.number({ error: "Donnez une note." }) })}
+    >
+      <RatingStarsField name="stars" label="Votre note" helperText="De 1 à 5 étoiles" />
+    </DemoForm>
+  );
+}
+```

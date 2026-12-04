@@ -1,0 +1,39 @@
+---
+title: ResetButton
+sidebar_position: 5
+---
+
+# ResetButton
+
+Bouton secondaire qui rétablit les valeurs initiales (ou `values`) et efface les erreurs.
+Désactivé tant que rien n'a été modifié, et pendant l'envoi.
+
+```tsx
+import { ResetButton } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ title: "Germinal" }}>
+  <TextInputField name="title" label="Titre" />
+  <FormActions align="start">
+    <ResetButton>Annuler les modifications</ResetButton>
+    <ResetButton values={{ title: "" }}>Vider</ResetButton>
+  </FormActions>
+</DemoForm>
+```
+
+## Props
+
+Toutes celles du `Button` de MUI (sauf `type` et `onClick`), et :
+
+| Prop       | Type          | Défaut            | Description         |
+| ---------- | ------------- | ----------------- | ------------------- |
+| `children` | `ReactNode`   | « Réinitialiser » | Libellé.            |
+| `values`   | `FieldValues` | `defaultValues`   | Valeurs à rétablir. |
+
+## Quand ne pas l'utiliser
+
+Pour quitter le formulaire (« Annuler » qui ferme une page ou une boîte de dialogue) : utiliser
+un bouton ou un lien de navigation.

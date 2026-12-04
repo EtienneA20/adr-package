@@ -1,0 +1,91 @@
+---
+title: Erreurs d'API (Axios et TanStack Query)
+---
+
+# Erreurs d'API avec Axios et TanStack Query
+
+Le back (`ApiExceptionFilter` d'adr-nest) renvoie toutes ses erreurs au format RFC 9457 de
+`@etiennea20/adr-misc/contract`, avec l'en-tête `x-request-id`. Le sous-chemin `fetch` fait en
+sorte que le front reçoive toujours une **`ApiRequestError`** typée.
+
+```tsx
+import {
+  createApiQueryClient,
+  installApiErrorInterceptor,
+  shouldRetryApiError,
+  toApiRequestError,
+  type ApiQueryError,
+} from "@etiennea20/adr-react/fetch";
+```
+
+À installer en plus : `axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` et `zod`.
+
+## Mise en place
+
+```ts title="src/api.ts"
+import axios from "axios";
+import {
+  createApiQueryClient,
+  installApiErrorInterceptor,
+  type ApiQueryError,
+} from "@etiennea20/adr-react/fetch";
+
+export const api = axios.create({ baseURL: "/api" });
+installApiErrorInterceptor(api);
+
+// Pas de nouvel essai pour une erreur 4xx ; jusqu'à trois pour une erreur 5xx ou réseau.
+export const queryClient = createApiQueryClient();
+
+// Toutes les requêtes et mutations exposent `error: ApiQueryError`.
+declare module "@tanstack/react-query" {
+  interface Register {
+    defaultError: ApiQueryError;
+  }
+}
+```
+
+## Utilisation
+
+```tsx
+import { isApiRequestError, EApiErrorCode } from "@etiennea20/adr-misc/contract";
+import { ApiErrorAlert } from "@etiennea20/adr-react/mui";
+
+function BookPage({ id }: { id: string }) {
+  const { data, error, refetch } = useQuery({
+    queryKey: ["books", id],
+    queryFn: () => api.get<IBook>(`/books/${id}`).then((response) => response.data),
+  });
+
+  if (isApiRequestError(error) && error.code === EApiErrorCode.NOT_FOUND) return <NotFound />;
+  if (error) return <ApiErrorAlert error={error} onRetry={() => void refetch()} />;
+  // …
+}
+```
+
+## Ce que contient l'erreur
+
+| Membre      | Contenu                                                           |
+| ----------- | ----------------------------------------------------------------- |
+| `status`    | Statut HTTP                                                       |
+| `code`      | Code stable (`EApiErrorCode` : `VALIDATION_FAILED`, `NOT_FOUND`…) |
+| `issues`    | Problèmes par champ (`path` pointé, `message`, `code`)            |
+| `requestId` | Identifiant de corrélation (corps, sinon en-tête `x-request-id`)  |
+| `problem`   | Corps complet normalisé (`title`, `detail`, `instance`…)          |
+| `cause`     | Erreur Axios d'origine                                            |
+
+Un corps qui n'est pas au format (page HTML d'un proxy, corps vide) donne une erreur générique
+déduite du statut (`toApiError`). Un téléchargement (`responseType: "blob"`) est décodé lui
+aussi. Les erreurs sans réponse (réseau, annulation) restent des erreurs Axios.
+
+## Sans intercepteur
+
+```ts
+try {
+  await api.delete(`/loans/${id}`);
+} catch (caught) {
+  const error = await toApiRequestError(caught);
+  // …
+}
+```
+
+`shouldRetryApiError` s'utilise aussi seul, sur une requête : `useQuery({ …, retry: shouldRetryApiError })`.

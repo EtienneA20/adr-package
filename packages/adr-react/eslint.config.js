@@ -1,12 +1,46 @@
 import { defineAdrConfig } from "@etiennea20/config/eslint";
 
+// Catégories des sous-chemins `/form` et `/form-date` (react-hook-form + MUI).
+const FORM = [
+  "src/form-core/**",
+  "src/form-shared/**",
+  "src/form-text/**",
+  "src/form-choice/**",
+  "src/form-file/**",
+  "src/form-date/**",
+  // Utilitaires de test (jamais exportés) : rendent des champs dans un vrai formulaire.
+  "src/test-utils/**",
+];
+// Catégories qui s'appuient sur MUI : thème et affichage (`/mui`), formulaires, icônes internes.
+const MUI = [
+  "src/theme/**",
+  "src/content-display/**",
+  "src/icons/**",
+  "src/mui-shared/**",
+  ...FORM,
+];
+
 export default defineAdrConfig({
   tsconfigRootDir: import.meta.dirname,
   preset: "react",
-  // Chaque peerDependency optionnelle reste dans la catégorie de son sous-chemin `exports`.
+  // Chaque peerDependency optionnelle reste dans les catégories de son sous-chemin `exports`.
+  // Le point d'entrée principal (`ui`) n'en importe aucune. Les dossiers `src/mui/` et
+  // `src/form/` ne font que réexporter des catégories.
   optionalPeers: [
+    { name: "@mui/material", allowedIn: MUI },
+    { name: "@mui/material/styles", allowedIn: MUI },
+    { name: "@mui/material/utils", allowedIn: MUI },
+    { name: "react-hook-form", allowedIn: FORM },
+    { name: "@mui/x-date-pickers", allowedIn: "src/form-date/**" },
+    { name: "@mui/x-date-pickers/AdapterDayjs", allowedIn: "src/form-date/**" },
+    { name: "dayjs", allowedIn: "src/form-date/**" },
+    { name: "@etiennea20/adr-misc", allowedIn: [...MUI, "src/fetch/**"] },
+    {
+      name: "@etiennea20/adr-misc/contract",
+      allowedIn: [...MUI, "src/fetch/**", "src/routing/**"],
+    },
     { name: "axios", allowedIn: "src/fetch/**" },
     { name: "@tanstack/react-query", allowedIn: "src/fetch/**" },
-    { name: "react-router", allowedIn: "src/routing/**" },
+    { name: "@tanstack/react-router", allowedIn: "src/routing/**" },
   ],
 });

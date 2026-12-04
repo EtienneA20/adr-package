@@ -1,0 +1,46 @@
+---
+title: standardSchemaResolver
+sidebar_position: 9
+---
+
+# standardSchemaResolver
+
+Résolveur react-hook-form pour tout schéma **Standard Schema** (zod 4, valibot, arktype…),
+sans `@hookform/resolvers`. Le schéma partagé avec le back (celui que `ValidBody` d'adr-nest
+utilise) valide le formulaire côté client ; les valeurs **transformées** par le schéma sont
+celles reçues par `onSubmit`.
+
+```tsx
+import { standardSchemaResolver } from "@etiennea20/adr-react/form";
+
+const form = useForm({
+  resolver: standardSchemaResolver(createBookSchema),
+  defaultValues: { title: "", authorName: "", publishedAt: "" },
+});
+```
+
+## Démo
+
+Le schéma convertit le nombre de pages et retire les espaces du titre : comparez les valeurs du
+formulaire et les valeurs soumises.
+
+```jsx live
+<DemoForm
+  defaultValues={{ title: "  Germinal  ", pages: 591 }}
+  schema={z.object({
+    title: z.string().trim().min(1, "Titre requis"),
+    pages: z.number({ error: "Nombre attendu" }).int().positive("Au moins une page"),
+  })}
+>
+  <TextInputField name="title" label="Titre" />
+  <NumberField name="pages" label="Pages" decimals={0} />
+</DemoForm>
+```
+
+## Comportement
+
+- Chaque problème du schéma est posé sur son champ (le premier par champ) ; un chemin avec un
+  index (`authors.1.name`) crée la structure de tableau attendue par react-hook-form.
+- Un problème sans chemin (`.refine` sur l'objet) devient l'erreur globale `errors.root`,
+  affichée par `FormErrorSummary`.
+- Validation asynchrone acceptée (schéma qui renvoie une promesse).

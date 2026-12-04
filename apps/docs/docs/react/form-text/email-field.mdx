@@ -1,0 +1,36 @@
+---
+title: EmailField
+sidebar_position: 4
+---
+
+# EmailField
+
+Champ d'adresse e-mail : clavier adapté sur mobile, saisie automatique, sans correction orthographique, espaces retirés à la sortie du champ.
+
+```tsx
+import { EmailField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm
+  defaultValues={{ email: "" }}
+  schema={z.object({ email: z.email("Adresse e-mail invalide") })}
+>
+  <EmailField name="email" label="Adresse e-mail" required />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop           | Type     | Défaut  | Description                                    |
+| -------------- | -------- | ------- | ---------------------------------------------- |
+| `autoComplete` | `string` | `email` | `username` quand l'adresse sert d'identifiant. |
+
+## Quand ne pas l'utiliser
+
+Pour plusieurs adresses : une liste de champs (`FieldArray`) plutôt qu'un champ à séparateurs.

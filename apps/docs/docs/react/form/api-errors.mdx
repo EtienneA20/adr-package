@@ -1,0 +1,100 @@
+---
+title: Erreurs d'API dans un formulaire
+sidebar_position: 3
+---
+
+# Erreurs d'API dans un formulaire
+
+`applyApiErrorToForm` reporte une `ApiRequestError` sur un formulaire react-hook-form : chaque
+problème de `errors[]` va sur son champ (le chemin pointé `items.0.title` est celui de
+react-hook-form), le reste devient l'erreur globale `root.server` (`SERVER_ERROR_KEY`).
+
+```tsx
+import { applyApiErrorToForm, SERVER_ERROR_KEY } from "@etiennea20/adr-react/form";
+```
+
+À installer en plus : `react-hook-form`, `@mui/material`, emotion, `@etiennea20/adr-misc` et
+`zod`.
+
+## Démo
+
+Le faux serveur refuse le titre « Dune » (déjà au catalogue, erreur de champ) et toute date
+future (problème sans champ visible : il rejoint l'erreur globale).
+
+```jsx live
+function Demo() {
+  const { register, handleSubmit, setError, formState } = useForm({
+    defaultValues: { title: "Dune", authorName: "Frank Herbert" },
+  });
+  const [saved, setSaved] = useState("");
+
+  const fakeApi = async (values) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    if (values.title.trim() === "Dune") {
+      throw new ApiRequestError({
+        type: "about:blank",
+        title: "Requête invalide",
+        status: 400,
+        code: "VALIDATION_FAILED",
+        errors: [
+          { path: "title", message: "Ce titre est déjà au catalogue." },
+          { path: "isbn", message: "ISBN introuvable dans la base nationale." },
+        ],
+        requestId: "req-5d1e",
+      });
+    }
+    return values;
+  };
+
+  const onSubmit = handleSubmit(async (values) => {
+    setSaved("");
+    try {
+      await fakeApi(values);
+      setSaved(`« ${values.title} » enregistré.`);
+    } catch (error) {
+      if (!applyApiErrorToForm(error, setError, { fields: ["title", "authorName"] })) throw error;
+    }
+  });
+
+  const serverError = formState.errors.root?.server;
+  return (
+    <Stack component="form" noValidate spacing={2} onSubmit={onSubmit}>
+      {serverError ? (
+        <Alert severity="error" variant="outlined" sx={{ whiteSpace: "pre-line" }}>
+          {serverError.message}
+        </Alert>
+      ) : null}
+      <TextField
+        label="Titre"
+        {...register("title")}
+        error={Boolean(formState.errors.title)}
+        helperText={formState.errors.title?.message}
+      />
+      <TextField label="Auteur" {...register("authorName")} />
+      <Button type="submit" variant="contained" disabled={formState.isSubmitting}>
+        Enregistrer
+      </Button>
+      {saved ? <Typography role="status">{saved}</Typography> : null}
+    </Stack>
+  );
+}
+```
+
+Le composant `Form` (page suivante) appelle `applyApiErrorToForm` automatiquement et affiche
+l'erreur globale avec sa référence.
+
+## Comportement
+
+| Problème reçu                                       | Résultat                               |
+| --------------------------------------------------- | -------------------------------------- |
+| `path` non vide, dans `fields` (ou `fields` absent) | `setError(path)`, focus sur le premier |
+| `path` vide, ou hors de `fields`                    | Ajouté au message de `root.server`     |
+| Aucun problème (`409 CONFLICT`, `403 FORBIDDEN`…)   | `root.server` = `detail` (ou `title`)  |
+| Erreur qui n'est pas une `ApiRequestError`          | Rien ; la fonction renvoie `false`     |
+
+## Options
+
+| Option        | Type                | Défaut | Description                                                          |
+| ------------- | ------------------- | ------ | -------------------------------------------------------------------- |
+| `fields`      | `readonly string[]` |        | Chemins des champs affichés ; les autres vont dans l'erreur globale. |
+| `shouldFocus` | `boolean`           | `true` | Donne le focus au premier champ en erreur.                           |

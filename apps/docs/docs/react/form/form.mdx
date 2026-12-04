@@ -1,0 +1,101 @@
+---
+title: Form
+sidebar_position: 1
+---
+
+# Form
+
+Formulaire react-hook-form relié au format d'erreur d'API : il fournit le contexte aux champs,
+soumet les valeurs **validées par le schéma**, et reporte les erreurs du serveur sur les champs
+(`errors[].path`) ou dans l'erreur globale (affichée par [`FormErrorSummary`](./form-error-summary.mdx)
+avec la référence de l'erreur).
+
+```tsx
+import { Form, standardSchemaResolver } from "@etiennea20/adr-react/form";
+```
+
+## Démo : créer un livre
+
+Le schéma est celui de `apps/example-nest` (`createBookSchema`). Le faux serveur refuse le
+titre « Dune » (déjà au catalogue) avec une `ApiRequestError`.
+
+```jsx live
+function Demo() {
+  const createBookSchema = z.object({
+    title: z.string().trim().min(1, "Le titre est obligatoire.").max(200),
+    authorName: z.string().trim().min(1, "L'auteur est obligatoire."),
+    publishedAt: z.iso.date("Date attendue au format AAAA-MM-JJ."),
+  });
+  const form = useForm({
+    resolver: standardSchemaResolver(createBookSchema),
+    defaultValues: { title: "Dune", authorName: "", publishedAt: "" },
+  });
+  const [created, setCreated] = useState("");
+
+  const createBook = async (book) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    if (book.title === "Dune") {
+      throw new ApiRequestError({
+        type: "about:blank",
+        title: "Requête invalide",
+        status: 400,
+        code: "VALIDATION_FAILED",
+        errors: [{ path: "title", message: "Ce titre est déjà au catalogue." }],
+        requestId: "req-3c9f",
+      });
+    }
+    return { id: "b-42", ...book };
+  };
+
+  return (
+    <Form
+      form={form}
+      label="Nouveau livre"
+      onSubmit={createBook}
+      onSuccess={(book) => setCreated(`Livre ${book.id} créé.`)}
+      warnUnsavedChanges
+    >
+      <FormErrorSummary
+        fieldLabels={{ title: "Titre", authorName: "Auteur", publishedAt: "Date de publication" }}
+      />
+      <FormSection title="Livre" columns={2}>
+        <TextInputField name="title" label="Titre" required maxLength={200} showCounter />
+        <TextInputField name="authorName" label="Auteur" required autoComplete="off" />
+        <TextInputField
+          name="publishedAt"
+          label="Date de publication"
+          placeholder="1965-08-01"
+          required
+        />
+      </FormSection>
+      <FormActions>
+        <ResetButton />
+        <SubmitButton>Créer le livre</SubmitButton>
+      </FormActions>
+      {created ? <Alert severity="success">{created}</Alert> : null}
+    </Form>
+  );
+}
+```
+
+## Props
+
+| Prop                 | Type                       | Défaut  | Description                                                                  |
+| -------------------- | -------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `form`               | `UseFormReturn`            |         | Formulaire créé par `useForm` (avec `standardSchemaResolver`).               |
+| `onSubmit`           | `(values) => unknown`      |         | Reçoit les valeurs validées ; une promesse rejetée est reportée.             |
+| `onSuccess`          | `(result, values) => void` |         | Après une soumission réussie.                                                |
+| `onError`            | `(error) => void`          |         | Toute erreur de `onSubmit`, après son report (notification, journal).        |
+| `apiErrorFields`     | `readonly string[]`        |         | Champs affichés : les problèmes d'autres chemins vont dans l'erreur globale. |
+| `warnUnsavedChanges` | `boolean`                  | `false` | Confirmation avant de quitter la page avec des modifications.                |
+| `label`              | `string`                   |         | Nom accessible du formulaire.                                                |
+| `id`                 | `string`                   |         | Identifiant, pour un bouton placé hors du formulaire (`form="…"`).           |
+| `sx`                 | `SxProps`                  |         | Styles de l'élément `<form>` (grille avec un espacement de 16 px).           |
+
+## Quand ne pas l'utiliser
+
+- Formulaire sans enregistrement (filtres d'une liste appliqués à la volée) : `FormProvider` de
+  react-hook-form suffit, les champs du package fonctionnent aussi dedans.
+- Navigation interne d'une application monopage avec modifications non enregistrées :
+  `warnUnsavedChanges` ne couvre que la fermeture et le rechargement de la page ; bloquer la
+  navigation avec le routeur (`useBlocker` de TanStack Router).

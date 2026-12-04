@@ -1,0 +1,89 @@
+---
+title: ApiErrorAlert
+---
+
+# ApiErrorAlert
+
+Affiche une erreur d'API (format RFC 9457 de `@etiennea20/adr-misc/contract`, produit par
+`ApiExceptionFilter` d'adr-nest) : titre, détail, problèmes par champ et **référence copiable**
+(`requestId`) à transmettre au support.
+
+```tsx
+import { ApiErrorAlert } from "@etiennea20/adr-react/mui";
+```
+
+À utiliser pour l'échec d'un chargement ou d'une action hors formulaire. Les erreurs d'un
+formulaire vont sur ses champs : voir [Erreurs d'API dans un formulaire](../form/api-errors.mdx).
+
+## Démo
+
+```jsx live
+function Demo() {
+  const error = new ApiRequestError({
+    type: "about:blank",
+    title: "Conflit avec l'état de la ressource",
+    status: 409,
+    detail: "Ce livre est déjà emprunté.",
+    code: "CONFLICT",
+    requestId: "3f2a9c1e-7b41-4d0a-9e55-0c6a7f1b2d34",
+  });
+  const [retries, setRetries] = useState(0);
+  return (
+    <Stack spacing={1}>
+      <ApiErrorAlert error={error} onRetry={() => setRetries(retries + 1)} />
+      <Typography variant="body2">Nouveaux essais : {retries}</Typography>
+    </Stack>
+  );
+}
+```
+
+## Problèmes par champ
+
+```jsx live
+<ApiErrorAlert
+  title="Import du catalogue refusé"
+  error={
+    new ApiRequestError({
+      type: "about:blank",
+      title: "Requête invalide",
+      status: 400,
+      code: "VALIDATION_FAILED",
+      errors: [
+        { path: "items.0.title", message: "Le titre est obligatoire." },
+        { path: "items.3.publishedAt", message: "Date attendue au format AAAA-MM-JJ." },
+      ],
+      requestId: "req-8b1c",
+    })
+  }
+/>
+```
+
+## Erreur inattendue
+
+Une erreur qui n'est pas une `ApiRequestError` (réseau coupé, bug) reçoit un message générique :
+son message technique n'est jamais montré.
+
+```jsx live
+<ApiErrorAlert error={new TypeError("Cannot read properties of undefined (reading 'id')")} />
+```
+
+## Props
+
+| Prop         | Type         | Défaut        | Description                                                  |
+| ------------ | ------------ | ------------- | ------------------------------------------------------------ |
+| `error`      | `unknown`    |               | Erreur à afficher, détaillée si c'est une `ApiRequestError`. |
+| `title`      | `string`     |               | Titre affiché à la place de celui de l'erreur.               |
+| `onRetry`    | `() => void` |               | Affiche un bouton de nouvel essai.                           |
+| `retryLabel` | `string`     | « Réessayer » | Libellé du bouton de nouvel essai.                           |
+| `showIssues` | `boolean`    | `true`        | Affiche la liste des problèmes par champ.                    |
+
+## Accessibilité
+
+L'alerte a le rôle `alert` : elle est annoncée par les lecteurs d'écran dès son apparition. Le
+bouton de copie de la référence a un nom accessible explicite.
+
+## Quand ne pas l'utiliser
+
+- Erreur de saisie d'un formulaire : la poser sur les champs (`applyApiErrorToForm`, `Form`).
+- Ressource introuvable (`NOT_FOUND`) ou accès refusé (`FORBIDDEN`) sur une page entière :
+  afficher une page dédiée plutôt qu'une alerte.
