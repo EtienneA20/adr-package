@@ -1,0 +1,41 @@
+---
+title: DateRangePickerField
+sidebar_position: 4
+---
+
+# DateRangePickerField
+
+Intervalle de deux dates (groupe « Du … Au … ») dont la valeur est `{ start, end }` au format `AAAA-MM-JJ` ; la fin ne peut pas précéder le début. Construit avec deux sélecteurs (le sélecteur d'intervalle de MUI X est payant).
+
+```tsx
+import { DateRangePickerField } from "@etiennea20/adr-react/form-date";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ period: { start: "2026-07-01", end: null } }}>
+  <DateRangePickerField
+    name="period"
+    label="Période de prêt"
+    startLabel="Emprunté le"
+    endLabel="Rendu le"
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop         | Type     | Défaut | Description                  |
+| ------------ | -------- | ------ | ---------------------------- |
+| `startLabel` | `string` | « Du » | Libellé de la date de début. |
+| `endLabel`   | `string` | « Au » | Libellé de la date de fin.   |
+| `minDate`    | `string` |        | Date minimale.               |
+| `maxDate`    | `string` |        | Date maximale.               |
+
+## Quand ne pas l'utiliser
+
+Pour filtrer une liste, convertir l'intervalle en condition `between` du contrat de liste à la soumission ; une borne absente devient `gte` ou `lte`.

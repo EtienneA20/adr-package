@@ -1,0 +1,67 @@
+---
+title: AsyncAutocompleteField
+sidebar_position: 4
+---
+
+# AsyncAutocompleteField
+
+Choix dont les options sont cherchées sur le serveur au fil de la frappe : anti-rebond, annulation de la requête précédente (`AbortSignal`), indicateur de chargement, message en cas d'échec. La valeur est l'option entière `{ value, label }`, pour afficher le libellé sans recharger.
+
+```tsx
+import { AsyncAutocompleteField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const catalog = [
+    "Les Misérables",
+    "Germinal",
+    "Dune",
+    "Dune Messiah",
+    "Le Rouge et le Noir",
+    "Madame Bovary",
+  ];
+  const searchBooks = (query, signal) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        resolve(
+          catalog
+            .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+            .map((title, index) => ({ value: `b-${index}`, label: title })),
+        );
+      }, 500);
+      signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(new DOMException("Annulé", "AbortError"));
+      });
+    });
+  return (
+    <DemoForm defaultValues={{ book: null }}>
+      <AsyncAutocompleteField
+        name="book"
+        label="Livre"
+        loadOptions={searchBooks}
+        minQueryLength={2}
+      />
+    </DemoForm>
+  );
+}
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop             | Type                                         | Défaut | Description                              |
+| ---------------- | -------------------------------------------- | ------ | ---------------------------------------- |
+| `loadOptions`    | `(query, signal) => Promise<IFieldOption[]>` |        | Charge les options d'une recherche.      |
+| `debounceMs`     | `number`                                     | `300`  | Délai sans frappe avant le chargement.   |
+| `minQueryLength` | `number`                                     | `1`    | Caractères minimum avant de chercher.    |
+| `noOptionsText`  | `string`                                     |        | Texte quand la recherche ne trouve rien. |
+
+## Quand ne pas l'utiliser
+
+Liste courte déjà chargée : `AutocompleteField` (pas de requête). Avec le contrat de liste, `loadOptions` appelle la route de liste avec `q` et `pageSize` réduit.

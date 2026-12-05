@@ -1,0 +1,41 @@
+---
+title: RadioGroupField
+sidebar_position: 9
+---
+
+# RadioGroupField
+
+Groupe de boutons radio (navigation aux flèches), précision facultative sous chaque option. La valeur garde le type de l'option, `null` sans choix.
+
+```tsx
+import { RadioGroupField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ days: 14 }}>
+  <RadioGroupField
+    name="days"
+    label="Durée du prêt"
+    options={[
+      { value: 14, label: "2 semaines" },
+      { value: 28, label: "4 semaines", description: "Adhérents seulement" },
+    ]}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop      | Type             | Description                 |
+| --------- | ---------------- | --------------------------- |
+| `options` | `IFieldOption[]` | Options, un bouton chacune. |
+| `row`     | `boolean`        | Boutons sur une ligne.      |
+
+## Quand ne pas l'utiliser
+
+Plus de 6 options : `SelectField`.

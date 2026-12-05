@@ -1,0 +1,53 @@
+---
+title: ToggleButtonField
+sidebar_position: 10
+---
+
+# ToggleButtonField
+
+Boutons à bascule (contrôle segmenté), choix unique ou multiple parmi quelques options courtes ; chaque bouton annonce son état (`aria-pressed`).
+
+```tsx
+import { ToggleButtonField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ format: "paper", languages: [] }}>
+  <ToggleButtonField
+    name="format"
+    label="Format"
+    required
+    options={[
+      { value: "paper", label: "Papier" },
+      { value: "ebook", label: "Numérique" },
+      { value: "audio", label: "Audio" },
+    ]}
+  />
+  <ToggleButtonField
+    name="languages"
+    label="Langues"
+    multiple
+    options={[
+      { value: "fr", label: "Français" },
+      { value: "en", label: "Anglais" },
+    ]}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop       | Type             | Défaut  | Description                                   |
+| ---------- | ---------------- | ------- | --------------------------------------------- |
+| `options`  | `IFieldOption[]` |         | Options, un bouton chacune.                   |
+| `multiple` | `boolean`        | `false` | Plusieurs boutons actifs (valeur en tableau). |
+| `required` | `boolean`        | `false` | Empêche de désactiver le bouton actif.        |
+
+## Quand ne pas l'utiliser
+
+Pour un choix de saisie classique : `RadioGroupField` ou `CheckboxGroupField`.

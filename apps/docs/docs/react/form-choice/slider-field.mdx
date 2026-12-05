@@ -1,0 +1,48 @@
+---
+title: SliderField
+sidebar_position: 11
+---
+
+# SliderField
+
+Curseur d'une valeur numérique entre deux bornes, valeur affichée dans une bulle et annoncée en texte (`aria-valuetext`).
+
+```tsx
+import { SliderField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ maxPages: 400 }}>
+  <SliderField
+    name="maxPages"
+    label="Pages au plus"
+    min={100}
+    max={1000}
+    step={50}
+    marks={[
+      { value: 100, label: "100" },
+      { value: 1000, label: "1 000" },
+    ]}
+    formatValue={(value) => `${value} pages`}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type                            | Défaut | Description                             |
+| ------------- | ------------------------------- | ------ | --------------------------------------- |
+| `min`         | `number`                        | `0`    | Valeur minimale.                        |
+| `max`         | `number`                        | `100`  | Valeur maximale.                        |
+| `step`        | `number`                        | `1`    | Pas.                                    |
+| `marks`       | `boolean \| { value, label }[]` |        | Graduations.                            |
+| `formatValue` | `(value) => string`             |        | Texte de la valeur (bulle et lecteurs). |
+
+## Quand ne pas l'utiliser
+
+Pour une valeur précise : `NumberField`.

@@ -1,0 +1,37 @@
+---
+title: ImageField
+sidebar_position: 3
+---
+
+# ImageField
+
+Champ d'image avec aperçu immédiat, boutons pour remplacer ou retirer l'image ; l'image déjà enregistrée (`currentUrl`) est affichée tant qu'aucun fichier n'est choisi. La valeur est `File | null`.
+
+```tsx
+import { ImageField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ cover: null }}>
+  <ImageField name="cover" label="Couverture" alt="Aperçu de la couverture" maxSize={2_000_000} />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop            | Type     | Défaut    | Description                     |
+| --------------- | -------- | --------- | ------------------------------- |
+| `alt`           | `string` |           | Texte alternatif de l'aperçu.   |
+| `currentUrl`    | `string` |           | Image déjà enregistrée.         |
+| `accept`        | `string` | `image/*` | Types acceptés.                 |
+| `maxSize`       | `number` |           | Taille maximale, en octets.     |
+| `previewHeight` | `number` | `160`     | Hauteur de l'aperçu, en pixels. |
+
+## Quand ne pas l'utiliser
+
+Pour plusieurs images : `FileDropzoneField` avec `accept="image/*"`.

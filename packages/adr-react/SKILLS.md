@@ -33,89 +33,18 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
 ## Table des matières
 
-- `content-display` (`@etiennea20/adr-react/mui`) : affichage de contenu
-  - [`ApiErrorAlert`](#apierroralert)
-  - [`IApiErrorAlertProps`](#iapierroralertprops)
-  - [`CopyableText`](#copyabletext)
-  - [`ICopyableTextProps`](#icopyabletextprops)
-- `form-core` (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections
-  - [`applyApiErrorToForm`](#applyapierrortoform)
-  - [`IApplyApiErrorOptions`](#iapplyapierroroptions)
-  - [`SERVER_ERROR_KEY`](#server_error_key)
-  - [`FieldArray`](#fieldarray)
-  - [`IFieldArrayItem`](#ifieldarrayitem)
-  - [`IFieldArrayProps`](#ifieldarrayprops)
-  - [`Form`](#form)
-  - [`IFormProps`](#iformprops)
-  - [`FormActions`](#formactions)
-  - [`IFormActionsProps`](#iformactionsprops)
-  - [`FormErrorSummary`](#formerrorsummary)
-  - [`IFormErrorSummaryProps`](#iformerrorsummaryprops)
-  - [`FormSection`](#formsection)
-  - [`IFormSectionProps`](#iformsectionprops)
-  - [`ResetButton`](#resetbutton)
-  - [`IResetButtonProps`](#iresetbuttonprops)
-  - [`standardSchemaResolver`](#standardschemaresolver)
-  - [`IStandardSchemaIssue`](#istandardschemaissue)
-  - [`IStandardSchema`](#istandardschema)
-  - [`SubmitButton`](#submitbutton)
-  - [`ISubmitButtonProps`](#isubmitbuttonprops)
-  - [`useFormField`](#useformfield)
-  - [`IFieldBaseProps`](#ifieldbaseprops)
-  - [`IFormFieldState`](#iformfieldstate)
-  - [`useUnsavedChangesWarning`](#useunsavedchangeswarning)
-- `form-text` (`@etiennea20/adr-react/form`) : champs de texte et de nombres
-  - [`ColorField`](#colorfield)
-  - [`IColorFieldProps`](#icolorfieldprops)
-  - [`CurrencyField`](#currencyfield)
-  - [`ICurrencyFieldProps`](#icurrencyfieldprops)
-  - [`EmailField`](#emailfield)
-  - [`IEmailFieldProps`](#iemailfieldprops)
-  - [`FormattedTextField`](#formattedtextfield)
-  - [`IFormattedTextFieldProps`](#iformattedtextfieldprops)
-  - [`IbanField`](#ibanfield)
-  - [`IIbanFieldProps`](#iibanfieldprops)
-  - [`NumberField`](#numberfield)
-  - [`INumberFieldProps`](#inumberfieldprops)
-  - [`OtpField`](#otpfield)
-  - [`IOtpFieldProps`](#iotpfieldprops)
-  - [`PasswordField`](#passwordfield)
-  - [`IPasswordFieldProps`](#ipasswordfieldprops)
-  - [`PercentField`](#percentfield)
-  - [`IPercentFieldProps`](#ipercentfieldprops)
-  - [`PhoneField`](#phonefield)
-  - [`IPhoneFieldProps`](#iphonefieldprops)
-  - [`PostalCodeField`](#postalcodefield)
-  - [`IPostalCodeFieldProps`](#ipostalcodefieldprops)
-  - [`SearchField`](#searchfield)
-  - [`ISearchFieldProps`](#isearchfieldprops)
-  - [`SiretField`](#siretfield)
-  - [`ISiretFieldProps`](#isiretfieldprops)
-  - [`TextAreaField`](#textareafield)
-  - [`ITextAreaFieldProps`](#itextareafieldprops)
-  - [`TextInputField`](#textinputfield)
-  - [`ITextInputFieldProps`](#itextinputfieldprops)
-  - [`UrlField`](#urlfield)
-  - [`IUrlFieldProps`](#iurlfieldprops)
-- [ui](#ui) : interface générique
-  - [`VisuallyHidden`](#visuallyhidden)
-  - [`IVisuallyHiddenProps`](#ivisuallyhiddenprops)
-- `theme` (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI
-  - [`AdrThemeProvider`](#adrthemeprovider)
-  - [`IAdrThemeProviderProps`](#iadrthemeproviderprops)
-  - [`createAdrTheme`](#createadrtheme)
-  - [`IAdrThemeOptions`](#iadrthemeoptions)
-  - [`EAdrAccent`](#eadraccent)
+- [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `CopyableText`, `IApiErrorAlertProps`, `ICopyableTextProps`)
+- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `FieldArray`, `Form`, `FormActions`, `FormErrorSummary`, `FormSection`, `IApplyApiErrorOptions`, `IFieldArrayItem`, `IFieldArrayProps`, `IFieldBaseProps`, `IFormActionsProps`, `IFormErrorSummaryProps`, `IFormFieldState`, `IFormProps`, `IFormSectionProps`, `IResetButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `ISubmitButtonProps`, `ResetButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `SubmitButton`, `useFormField`, `useUnsavedChangesWarning`)
+- [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`AsyncAutocompleteField`, `AutocompleteField`, `CheckboxField`, `CheckboxGroupField`, `IAsyncAutocompleteFieldProps`, `IAutocompleteFieldProps`, `ICheckboxFieldProps`, `ICheckboxGroupFieldProps`, `IFieldOption`, `IMultiSelectFieldProps`, `IRadioGroupFieldProps`, `IRangeSliderFieldProps`, `IRatingFieldProps`, `ISelectFieldProps`, `ISliderFieldProps`, `ISwitchFieldProps`, `ITagsFieldProps`, `IToggleButtonFieldProps`, `MultiSelectField`, `OptionsLoader`, `RadioGroupField`, `RangeSliderField`, `RatingField`, `SelectField`, `SliderField`, `SwitchField`, `TagsField`, `ToggleButtonField`)
+- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `DatePickerField`, `DateRangePickerField`, `DateTimePickerField`, `IDateLocalizationProviderProps`, `IDatePickerFieldProps`, `IDateRange`, `IDateRangePickerFieldProps`, `IDateTimePickerFieldProps`, `ITimePickerFieldProps`, `TimePickerField`)
+- [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`FileDropzoneField`, `FileField`, `IFileDropzoneFieldProps`, `IFileFieldProps`, `IImageFieldProps`, `ImageField`)
+- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`)
+- [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
+- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
+- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
 - `crud` : utilitaires de modèle CRUD (aucun élément pour l'instant)
 - `filters` : méthodes de filtre (aucun élément pour l'instant)
-- `fetch` (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query
-  - [`installApiErrorInterceptor`](#installapierrorinterceptor)
-  - [`toApiRequestError`](#toapirequesterror)
-  - [`createApiQueryClient`](#createapiqueryclient)
-  - [`shouldRetryApiError`](#shouldretryapierror)
-  - [`ApiQueryError`](#apiqueryerror)
-- `routing` (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (aucun
-  élément pour l'instant)
+- `routing` (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (aucun élément pour l'instant)
 
 ## content-display
 
@@ -1365,6 +1294,2042 @@ import { useUnsavedChangesWarning } from "@etiennea20/adr-react/form";
 
 const { isDirty, isSubmitSuccessful } = form.formState;
 useUnsavedChangesWarning(isDirty && !isSubmitSuccessful);
+```
+
+## form-choice
+
+Point d'entrée `@etiennea20/adr-react/form` : champs de choix reliés à react-hook-form (liste, cases, boutons radio, curseurs, autocomplétion, étiquettes). Les options suivent [`IFieldOption`](#ifieldoption) ; la valeur enregistrée garde le type de l'option (texte ou nombre).
+
+### `AsyncAutocompleteField`
+
+| Champ          | Valeur                                                                       |
+| -------------- | ---------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
+| Statut         | stable                                                                       |
+| Depuis         | 0.3.0                                                                        |
+| Source         | `src/form-choice/async-autocomplete-field/async-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/async-autocomplete-field/async-autocomplete-field.test.tsx` |
+
+**Signature**
+
+```ts
+function AsyncAutocompleteField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: IAsyncAutocompleteFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : champ de choix dont les options sont cherchées sur le serveur au fil de la frappe (anti-rebond, annulation de la requête précédente, indicateur de chargement, message en cas d'échec). La valeur du formulaire est l'option choisie entière (`{ value, label }`), pour afficher son libellé sans recharger. À utiliser pour choisir une ressource parmi beaucoup (livre, adhérent) avec la recherche `q` du contrat de liste. Indépendant du client HTTP : `loadOptions` reçoit la recherche et un `AbortSignal`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`IAsyncAutocompleteFieldProps`](#iasyncautocompletefieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { AsyncAutocompleteField } from "@etiennea20/adr-react/form";
+
+<AsyncAutocompleteField
+  name="book"
+  label="Livre"
+  loadOptions={(q, signal) =>
+    searchBooks(q, signal).then((books) => books.map((b) => ({ value: b.id, label: b.title })))
+  }
+/>;
+```
+
+### `OptionsLoader`
+
+| Champ          | Valeur                                                                       |
+| -------------- | ---------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
+| Statut         | stable                                                                       |
+| Depuis         | 0.3.0                                                                        |
+| Source         | `src/form-choice/async-autocomplete-field/async-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/async-autocomplete-field/async-autocomplete-field.test.tsx` |
+
+**Signature**
+
+```ts
+type OptionsLoader<TValue extends string | number = string | number> = (
+  query: string,
+  signal: AbortSignal,
+) => Promise<IFieldOption<TValue>[]>;
+```
+
+**Description** : charge les options correspondant à une recherche.
+
+**Paramètres**
+
+- `TValue` (générique) : type des valeurs des options.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { OptionsLoader } from "@etiennea20/adr-react/form";
+
+const loadAuthors: OptionsLoader = (query, signal) =>
+  api.get("/authors", { params: { q: query }, signal }).then((r) => r.data.items.map(toOption));
+```
+
+### `IAsyncAutocompleteFieldProps`
+
+| Champ          | Valeur                                                                       |
+| -------------- | ---------------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                                |
+| Point d'entrée | `@etiennea20/adr-react/form`                                                 |
+| Statut         | stable                                                                       |
+| Depuis         | 0.3.0                                                                        |
+| Source         | `src/form-choice/async-autocomplete-field/async-autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/async-autocomplete-field/async-autocomplete-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IAsyncAutocompleteFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  loadOptions: OptionsLoader<TValue>;
+  debounceMs?: number | undefined;
+  minQueryLength?: number | undefined;
+  noOptionsText?: string | undefined;
+}
+```
+
+**Description** : props de `AsyncAutocompleteField`.
+
+**Paramètres** (props)
+
+- `loadOptions` : charge les options d'une recherche ; `signal` annule la requête devenue inutile.
+- `debounceMs` (optionnel) : délai sans frappe avant le chargement, en millisecondes. Par défaut 300.
+- `minQueryLength` (optionnel) : nombre minimal de caractères avant de chercher. Par défaut 1.
+- `noOptionsText` (optionnel) : texte affiché quand la recherche ne trouve rien. Par défaut : « Aucun résultat ».
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IAsyncAutocompleteFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IAsyncAutocompleteFieldProps<ILoanForm> = {
+  name: "book",
+  label: "Livre",
+  loadOptions,
+};
+```
+
+### `AutocompleteField`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/autocomplete-field/autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/autocomplete-field/autocomplete-field.test.tsx` |
+
+**Signature**
+
+```ts
+function AutocompleteField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: IAutocompleteFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : champ de choix avec recherche dans une liste connue d'options : la liste se filtre au fil de la frappe ; la valeur du formulaire est celle de l'option choisie (`null` sans choix). À utiliser pour une longue liste d'options déjà chargées (pays, catégories). Options à chercher sur le serveur : `AsyncAutocompleteField` ; valeurs libres : `TagsField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`IAutocompleteFieldProps`](#iautocompletefieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { AutocompleteField } from "@etiennea20/adr-react/form";
+
+<AutocompleteField name="countryCode" label="Pays" options={countryOptions} />;
+```
+
+### `IAutocompleteFieldProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/autocomplete-field/autocomplete-field.tsx`      |
+| Tests          | `src/form-choice/autocomplete-field/autocomplete-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IAutocompleteFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  options: readonly IFieldOption<TValue>[];
+  noOptionsText?: string | undefined;
+}
+```
+
+**Description** : props de `AutocompleteField`.
+
+**Paramètres** (props)
+
+- `options` : options proposées, filtrées au fil de la frappe.
+- `noOptionsText` (optionnel) : texte affiché quand aucune option ne correspond. Par défaut : « Aucun résultat ».
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IAutocompleteFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IAutocompleteFieldProps<IBookForm> = {
+  name: "countryCode",
+  label: "Pays",
+  options: [],
+};
+```
+
+### `CheckboxField`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-choice`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-choice/checkbox-field/checkbox-field.tsx`      |
+| Tests          | `src/form-choice/checkbox-field/checkbox-field.test.tsx` |
+
+**Signature**
+
+```ts
+function CheckboxField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: ICheckboxFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : case à cocher unique dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide (remplacé par l'erreur). À utiliser pour une acceptation ou une option à cocher, en particulier quand la case doit être cochée pour envoyer (règle `z.literal(true)` dans le schéma). Pour un réglage appliqué immédiatement : `SwitchField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`ICheckboxFieldProps`](#icheckboxfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { CheckboxField } from "@etiennea20/adr-react/form";
+
+<CheckboxField name="terms" label="J'accepte le règlement de la bibliothèque" required />;
+```
+
+### `ICheckboxFieldProps`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `form-choice`                                            |
+| Point d'entrée | `@etiennea20/adr-react/form`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/form-choice/checkbox-field/checkbox-field.tsx`      |
+| Tests          | `src/form-choice/checkbox-field/checkbox-field.test.tsx` |
+
+**Signature**
+
+```ts
+type ICheckboxFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = IFieldBaseProps<TValues, TName>;
+```
+
+**Description** : props de `CheckboxField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ICheckboxFieldProps } from "@etiennea20/adr-react/form";
+
+const props: ICheckboxFieldProps<ISignUpForm> = { name: "terms", label: "J'accepte le règlement" };
+```
+
+### `CheckboxGroupField`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                                         |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-choice/checkbox-group-field/checkbox-group-field.tsx`      |
+| Tests          | `src/form-choice/checkbox-group-field/checkbox-group-field.test.tsx` |
+
+**Signature**
+
+```ts
+function CheckboxGroupField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: ICheckboxGroupFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : groupe de cases à cocher (`fieldset` nommé par le libellé) dont la valeur est le tableau des options cochées, dans l'ordre des options. À utiliser pour plusieurs choix parmi peu d'options (jusqu'à 7 environ), toutes visibles. Plus d'options : `MultiSelectField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`ICheckboxGroupFieldProps`](#icheckboxgroupfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { CheckboxGroupField } from "@etiennea20/adr-react/form";
+
+<CheckboxGroupField name="channels" label="Prévenir par" options={channelOptions} row />;
+```
+
+### `ICheckboxGroupFieldProps`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                                         |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/form-choice/checkbox-group-field/checkbox-group-field.tsx`      |
+| Tests          | `src/form-choice/checkbox-group-field/checkbox-group-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ICheckboxGroupFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  options: readonly IFieldOption<TValue>[];
+  row?: boolean | undefined;
+}
+```
+
+**Description** : props de `CheckboxGroupField`.
+
+**Paramètres** (props)
+
+- `options` : options proposées, une case chacune.
+- `row` (optionnel) : cases sur une ligne plutôt qu'en colonne.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ICheckboxGroupFieldProps } from "@etiennea20/adr-react/form";
+
+const props: ICheckboxGroupFieldProps<IMemberForm> = {
+  name: "channels",
+  label: "Canaux",
+  options: [],
+};
+```
+
+### `IFieldOption`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `form-choice`                                       |
+| Point d'entrée | `@etiennea20/adr-react/form`                        |
+| Statut         | stable                                              |
+| Depuis         | 0.3.0                                               |
+| Source         | `src/form-choice/field-option/field-option.ts`      |
+| Tests          | `src/form-choice/field-option/field-option.test.ts` |
+
+**Signature**
+
+```ts
+interface IFieldOption<TValue extends string | number = string> {
+  value: TValue;
+  label: string;
+  disabled?: boolean | undefined;
+  description?: string | undefined;
+}
+```
+
+**Description** : option d'un champ de choix (`SelectField`, `RadioGroupField`, `AutocompleteField`…).
+
+**Paramètres** (membres)
+
+- `value` : valeur enregistrée dans le formulaire.
+- `label` : libellé affiché, aussi utilisé comme nom accessible.
+- `disabled` (optionnel) : option visible mais non sélectionnable.
+- `description` (optionnel) : précision affichée sous le libellé (cases et boutons radio).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IFieldOption } from "@etiennea20/adr-react/form";
+
+const options: IFieldOption[] = [
+  { value: "available", label: "Disponible" },
+  { value: "loaned", label: "Emprunté", description: "Hors du rayon" },
+];
+```
+
+### `MultiSelectField`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/multi-select-field/multi-select-field.tsx`      |
+| Tests          | `src/form-choice/multi-select-field/multi-select-field.test.tsx` |
+
+**Signature**
+
+```ts
+function MultiSelectField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: IMultiSelectFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : liste déroulante à choix multiple, valeurs choisies affichées en pastilles ; la valeur du formulaire est un tableau (vide si rien n'est choisi), dans l'ordre des options. À utiliser pour plusieurs valeurs parmi une dizaine d'options connues. Moins : `CheckboxGroupField` (toutes visibles) ; valeurs libres : `TagsField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`IMultiSelectFieldProps`](#imultiselectfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { MultiSelectField } from "@etiennea20/adr-react/form";
+
+<MultiSelectField name="genres" label="Genres" options={genreOptions} />;
+```
+
+### `IMultiSelectFieldProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/multi-select-field/multi-select-field.tsx`      |
+| Tests          | `src/form-choice/multi-select-field/multi-select-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IMultiSelectFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  options: readonly IFieldOption<TValue>[];
+}
+```
+
+**Description** : props de `MultiSelectField`.
+
+**Paramètres** (props)
+
+- `options` : options proposées.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IMultiSelectFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IMultiSelectFieldProps<IBookForm> = { name: "genres", label: "Genres", options: [] };
+```
+
+### `RadioGroupField`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/form-choice/radio-group-field/radio-group-field.tsx`      |
+| Tests          | `src/form-choice/radio-group-field/radio-group-field.test.tsx` |
+
+**Signature**
+
+```ts
+function RadioGroupField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: IRadioGroupFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : groupe de boutons radio (`fieldset` nommé par le libellé, navigation aux flèches) dont la valeur est celle de l'option choisie (type texte ou nombre conservé), `null` sans choix. À utiliser pour un choix parmi peu d'options (2 à 6) qu'il faut voir toutes, avec une précision éventuelle sous chacune. Plus d'options : `SelectField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`IRadioGroupFieldProps`](#iradiogroupfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RadioGroupField } from "@etiennea20/adr-react/form";
+
+<RadioGroupField
+  name="duration"
+  label="Durée du prêt"
+  options={[
+    { value: 14, label: "2 semaines" },
+    { value: 28, label: "4 semaines" },
+  ]}
+/>;
+```
+
+### `IRadioGroupFieldProps`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/form-choice/radio-group-field/radio-group-field.tsx`      |
+| Tests          | `src/form-choice/radio-group-field/radio-group-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRadioGroupFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  options: readonly IFieldOption<TValue>[];
+  row?: boolean | undefined;
+}
+```
+
+**Description** : props de `RadioGroupField`.
+
+**Paramètres** (props)
+
+- `options` : options proposées, un bouton radio chacune.
+- `row` (optionnel) : boutons sur une ligne plutôt qu'en colonne.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRadioGroupFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IRadioGroupFieldProps<ILoanForm> = { name: "duration", label: "Durée", options: [] };
+```
+
+### `RangeSliderField`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/range-slider-field/range-slider-field.tsx`      |
+| Tests          | `src/form-choice/range-slider-field/range-slider-field.test.tsx` |
+
+**Signature**
+
+```ts
+function RangeSliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRangeSliderFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : curseur à deux poignées dont la valeur est un intervalle `[minimum, maximum]` (les poignées ne se croisent pas, avec un écart minimal facultatif), chaque poignée ayant son nom accessible. À utiliser pour un filtre d'intervalle aux bornes connues (prix, années, pages).
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IRangeSliderFieldProps`](#irangesliderfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RangeSliderField } from "@etiennea20/adr-react/form";
+
+<RangeSliderField name="years" label="Années de parution" min={1800} max={2026} minDistance={10} />;
+```
+
+### `IRangeSliderFieldProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-choice`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-choice/range-slider-field/range-slider-field.tsx`      |
+| Tests          | `src/form-choice/range-slider-field/range-slider-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRangeSliderFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  minDistance?: number | undefined;
+  formatValue?: ((value: number) => string) | undefined;
+  thumbLabels?: readonly [string, string] | undefined;
+}
+```
+
+**Description** : props de `RangeSliderField`.
+
+**Paramètres** (props)
+
+- `min` (optionnel) : valeur minimale. Par défaut 0.
+- `max` (optionnel) : valeur maximale. Par défaut 100.
+- `step` (optionnel) : pas entre deux valeurs. Par défaut 1.
+- `minDistance` (optionnel) : écart minimal entre les deux bornes choisies. Par défaut 0.
+- `formatValue` (optionnel) : texte d'une valeur (bulle et lecteurs d'écran). Par défaut : le nombre.
+- `thumbLabels` (optionnel) : noms accessibles des deux poignées. Par défaut : « Minimum » et « Maximum ».
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRangeSliderFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IRangeSliderFieldProps<IFilters> = {
+  name: "years",
+  label: "Parution",
+  min: 1800,
+  max: 2026,
+};
+```
+
+### `RatingField`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/rating-field/rating-field.tsx`      |
+| Tests          | `src/form-choice/rating-field/rating-field.test.tsx` |
+
+**Signature**
+
+```ts
+function RatingField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IRatingFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : note par étoiles dont la valeur est un nombre (`null` sans note) : chaque étoile est un bouton radio nommé (« 3 étoiles »), au clavier comme à la souris. À utiliser pour un avis ou une évaluation sur une échelle courte.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IRatingFieldProps`](#iratingfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RatingField } from "@etiennea20/adr-react/form";
+
+<RatingField name="stars" label="Votre note" precision={0.5} />;
+```
+
+### `IRatingFieldProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/rating-field/rating-field.tsx`      |
+| Tests          | `src/form-choice/rating-field/rating-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRatingFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  max?: number | undefined;
+  precision?: number | undefined;
+}
+```
+
+**Description** : props de `RatingField`.
+
+**Paramètres** (props)
+
+- `max` (optionnel) : note maximale (nombre d'étoiles). Par défaut 5.
+- `precision` (optionnel) : précision de la note (`0.5` pour des demi-étoiles). Par défaut 1.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRatingFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IRatingFieldProps<IReviewForm> = { name: "stars", label: "Note" };
+```
+
+### `SelectField`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/select-field/select-field.tsx`      |
+| Tests          | `src/form-choice/select-field/select-field.test.tsx` |
+
+**Signature**
+
+```ts
+function SelectField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: ISelectFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : liste déroulante d'une valeur parmi des options connues (texte ou nombre, type conservé), reliée à react-hook-form ; `null` quand rien n'est choisi. À utiliser pour 5 à 15 options. Moins : `RadioGroupField` (toutes visibles) ; davantage ou avec recherche : `AutocompleteField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`ISelectFieldProps`](#iselectfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { SelectField } from "@etiennea20/adr-react/form";
+
+<SelectField
+  name="status"
+  label="Statut"
+  emptyLabel="Tous"
+  options={[
+    { value: "available", label: "Disponible" },
+    { value: "loaned", label: "Emprunté" },
+  ]}
+/>;
+```
+
+### `ISelectFieldProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/select-field/select-field.tsx`      |
+| Tests          | `src/form-choice/select-field/select-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ISelectFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  options: readonly IFieldOption<TValue>[];
+  emptyLabel?: string | undefined;
+}
+```
+
+**Description** : props de `SelectField`.
+
+**Paramètres** (props)
+
+- `options` : options proposées.
+- `emptyLabel` (optionnel) : libellé d'une première option vide, qui enregistre `null` (« Aucun »). Sans elle, pas de retour à vide.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ISelectFieldProps } from "@etiennea20/adr-react/form";
+
+const props: ISelectFieldProps<IBookForm> = { name: "status", label: "Statut", options: [] };
+```
+
+### `SliderField`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/slider-field/slider-field.tsx`      |
+| Tests          | `src/form-choice/slider-field/slider-field.test.tsx` |
+
+**Signature**
+
+```ts
+function SliderField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: ISliderFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : curseur d'une valeur numérique entre deux bornes, avec la valeur affichée dans une bulle et annoncée en texte (`aria-valuetext`), relié à react-hook-form. À utiliser quand une valeur approximative suffit et que les bornes sont connues (note, volume, seuil). Pour une valeur précise : `NumberField` ; pour un intervalle : `RangeSliderField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`ISliderFieldProps`](#isliderfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { SliderField } from "@etiennea20/adr-react/form";
+
+<SliderField
+  name="maxPages"
+  label="Pages au plus"
+  max={1000}
+  step={50}
+  formatValue={(v) => `${v} pages`}
+/>;
+```
+
+### `ISliderFieldProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/slider-field/slider-field.tsx`      |
+| Tests          | `src/form-choice/slider-field/slider-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ISliderFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  marks?: boolean | readonly { value: number; label?: string }[] | undefined;
+  formatValue?: ((value: number) => string) | undefined;
+}
+```
+
+**Description** : props de `SliderField`.
+
+**Paramètres** (props)
+
+- `min` (optionnel) : valeur minimale. Par défaut 0.
+- `max` (optionnel) : valeur maximale. Par défaut 100.
+- `step` (optionnel) : pas entre deux valeurs. Par défaut 1.
+- `marks` (optionnel) : graduations : `true` pour une par pas, ou une liste de valeurs avec un libellé facultatif.
+- `formatValue` (optionnel) : texte d'une valeur, affiché dans la bulle et lu par les lecteurs d'écran (« 300 pages »). Par défaut : le nombre.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ISliderFieldProps } from "@etiennea20/adr-react/form";
+
+const props: ISliderFieldProps<IFilters> = {
+  name: "maxPages",
+  label: "Pages au plus",
+  min: 0,
+  max: 1000,
+};
+```
+
+### `SwitchField`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/switch-field/switch-field.tsx`      |
+| Tests          | `src/form-choice/switch-field/switch-field.test.tsx` |
+
+**Signature**
+
+```ts
+function SwitchField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: ISwitchFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : interrupteur dont la valeur est un booléen, avec son libellé cliquable et son texte d'aide. À utiliser pour activer ou désactiver un réglage (« Recevoir les rappels par e-mail »). Pour une acceptation qui conditionne l'envoi : `CheckboxField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`ISwitchFieldProps`](#iswitchfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { SwitchField } from "@etiennea20/adr-react/form";
+
+<SwitchField name="reminders" label="Recevoir les rappels par e-mail" />;
+```
+
+### `ISwitchFieldProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `form-choice`                                        |
+| Point d'entrée | `@etiennea20/adr-react/form`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/form-choice/switch-field/switch-field.tsx`      |
+| Tests          | `src/form-choice/switch-field/switch-field.test.tsx` |
+
+**Signature**
+
+```ts
+type ISwitchFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = IFieldBaseProps<TValues, TName>;
+```
+
+**Description** : props de `SwitchField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ISwitchFieldProps } from "@etiennea20/adr-react/form";
+
+const props: ISwitchFieldProps<IMemberForm> = { name: "reminders", label: "Rappels par e-mail" };
+```
+
+### `TagsField`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `form-choice`                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                     |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/form-choice/tags-field/tags-field.tsx`      |
+| Tests          | `src/form-choice/tags-field/tags-field.test.tsx` |
+
+**Signature**
+
+```ts
+function TagsField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: ITagsFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : saisie d'étiquettes libres (mots-clés) affichées en pastilles, avec suggestions facultatives : Entrée valide une étiquette, Retour arrière supprime la dernière. La valeur du formulaire est un tableau de textes, sans doublon. À utiliser pour des valeurs libres multiples. Choix parmi une liste fermée : `MultiSelectField` ou `CheckboxGroupField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`ITagsFieldProps`](#itagsfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { TagsField } from "@etiennea20/adr-react/form";
+
+<TagsField
+  name="keywords"
+  label="Mots-clés"
+  suggestions={["roman", "science-fiction"]}
+  maxTags={5}
+/>;
+```
+
+### `ITagsFieldProps`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `form-choice`                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                     |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/form-choice/tags-field/tags-field.tsx`      |
+| Tests          | `src/form-choice/tags-field/tags-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ITagsFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  suggestions?: readonly string[] | undefined;
+  maxTags?: number | undefined;
+}
+```
+
+**Description** : props de `TagsField`.
+
+**Paramètres** (props)
+
+- `suggestions` (optionnel) : valeurs proposées en complément de la saisie libre.
+- `maxTags` (optionnel) : nombre maximal d'étiquettes : la saisie est bloquée au-delà.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ITagsFieldProps } from "@etiennea20/adr-react/form";
+
+const props: ITagsFieldProps<IBookForm> = { name: "keywords", label: "Mots-clés", suggestions: [] };
+```
+
+### `ToggleButtonField`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                       |
+| Statut         | stable                                                             |
+| Depuis         | 0.3.0                                                              |
+| Source         | `src/form-choice/toggle-button-field/toggle-button-field.tsx`      |
+| Tests          | `src/form-choice/toggle-button-field/toggle-button-field.test.tsx` |
+
+**Signature**
+
+```ts
+function ToggleButtonField<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues>,
+  TValue extends string | number,
+>(props: IToggleButtonFieldProps<TValues, TName, TValue>): ReactElement;
+```
+
+**Description** : groupe de boutons à bascule (contrôle segmenté) : choix unique ou multiple parmi quelques options courtes, chaque bouton annonçant son état (`aria-pressed`). À utiliser pour un réglage d'affichage ou un filtre rapide (format, période). Pour un choix de saisie classique : `RadioGroupField` ou `CheckboxGroupField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `TValue` (générique) : type des valeurs des options.
+- `props` : voir [`IToggleButtonFieldProps`](#itogglebuttonfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { ToggleButtonField } from "@etiennea20/adr-react/form";
+
+<ToggleButtonField
+  name="format"
+  label="Format"
+  required
+  options={[
+    { value: "paper", label: "Papier" },
+    { value: "ebook", label: "Numérique" },
+  ]}
+/>;
+```
+
+### `IToggleButtonFieldProps`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `form-choice`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                       |
+| Statut         | stable                                                             |
+| Depuis         | 0.3.0                                                              |
+| Source         | `src/form-choice/toggle-button-field/toggle-button-field.tsx`      |
+| Tests          | `src/form-choice/toggle-button-field/toggle-button-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IToggleButtonFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+  TValue extends string | number = string | number,
+> extends IFieldBaseProps<TValues, TName> {
+  options: readonly IFieldOption<TValue>[];
+  multiple?: boolean | undefined;
+  required?: boolean | undefined;
+}
+```
+
+**Description** : props de `ToggleButtonField`.
+
+**Paramètres** (props)
+
+- `options` : options proposées, un bouton chacune.
+- `multiple` (optionnel) : plusieurs boutons actifs à la fois : la valeur est alors un tableau. Par défaut `false`.
+- `required` (optionnel) : empêche de désactiver le bouton actif (un choix reste toujours fait). Par défaut `false`.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+- note : `required` empêche ici de désactiver le bouton actif (un choix reste toujours fait).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IToggleButtonFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IToggleButtonFieldProps<IFilters> = { name: "format", label: "Format", options: [] };
+```
+
+## form-date
+
+Point d'entrée `@etiennea20/adr-react/form-date` (en plus : `@mui/x-date-pickers` ≥ 9 et `dayjs`) : champs de date et d'heure en français. Valeurs en texte : `AAAA-MM-JJ` (date), `HH:mm` (heure), ISO 8601 avec décalage (date-heure), comme le contrat de liste.
+
+### `DateLocalizationProvider`
+
+| Champ          | Valeur                                                                         |
+| -------------- | ------------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                              |
+| Statut         | stable                                                                         |
+| Depuis         | 0.3.0                                                                          |
+| Source         | `src/form-date/date-localization-provider/date-localization-provider.tsx`      |
+| Tests          | `src/form-date/date-localization-provider/date-localization-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function DateLocalizationProvider(props: IDateLocalizationProviderProps): ReactElement;
+```
+
+**Description** : configure les sélecteurs de date de MUI X en français avec dayjs : format JJ/MM/AAAA, semaine commençant le lundi, 24 heures, textes et annonces des lecteurs d'écran en français. Les champs de date du package (`DatePickerField`…) l'incluent déjà : ce fournisseur ne sert qu'à utiliser directement les composants de `@mui/x-date-pickers` (calendrier, horloge) avec les mêmes réglages. À placer une fois, autour de l'application ou de la page.
+
+**Paramètres** : `props`, voir [`IDateLocalizationProviderProps`](#idatelocalizationproviderprops).
+
+**Retour** : les enfants, avec la localisation des dates.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateLocalizationProvider } from "@etiennea20/adr-react/form-date";
+
+<DateLocalizationProvider>
+  <DateCalendar />
+</DateLocalizationProvider>;
+```
+
+### `IDateLocalizationProviderProps`
+
+| Champ          | Valeur                                                                         |
+| -------------- | ------------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                              |
+| Statut         | stable                                                                         |
+| Depuis         | 0.3.0                                                                          |
+| Source         | `src/form-date/date-localization-provider/date-localization-provider.tsx`      |
+| Tests          | `src/form-date/date-localization-provider/date-localization-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDateLocalizationProviderProps {
+  children: ReactNode;
+}
+```
+
+**Description** : props de `DateLocalizationProvider`.
+
+**Paramètres** (props)
+
+- `children` : composants qui utilisent les sélecteurs de date de MUI.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDateLocalizationProviderProps } from "@etiennea20/adr-react/form-date";
+
+const props: IDateLocalizationProviderProps = { children: <App /> };
+```
+
+### `DatePickerField`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-date/date-picker-field/date-picker-field.tsx`      |
+| Tests          | `src/form-date/date-picker-field/date-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+function DatePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IDatePickerFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : champ de date (saisie JJ/MM/AAAA au clavier ou calendrier) dont la valeur est le texte ISO `AAAA-MM-JJ` du contrat de liste, ou `null` si vide ou incomplet. Les dates hors bornes ou invalides sont signalées sous le champ pendant la saisie. À utiliser pour toute date sans heure (parution, naissance, échéance). En français, semaine commençant le lundi, sans configuration (localisation incluse).
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IDatePickerFieldProps`](#idatepickerfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DatePickerField } from "@etiennea20/adr-react/form-date";
+
+<DatePickerField name="publishedAt" label="Date de parution" disableFuture required />;
+```
+
+### `IDatePickerFieldProps`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-date/date-picker-field/date-picker-field.tsx`      |
+| Tests          | `src/form-date/date-picker-field/date-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDatePickerFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  minDate?: string | undefined;
+  maxDate?: string | undefined;
+  disablePast?: boolean | undefined;
+  disableFuture?: boolean | undefined;
+  views?: readonly ("year" | "month" | "day")[] | undefined;
+}
+```
+
+**Description** : props de `DatePickerField`.
+
+**Paramètres** (props)
+
+- `minDate` (optionnel) : date minimale (`AAAA-MM-JJ`).
+- `maxDate` (optionnel) : date maximale (`AAAA-MM-JJ`).
+- `disablePast` (optionnel) : interdit les dates passées.
+- `disableFuture` (optionnel) : interdit les dates futures (date de naissance, de parution).
+- `views` (optionnel) : vues du calendrier : `["year"]` pour une année, `["year", "month"]` pour un mois.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDatePickerFieldProps } from "@etiennea20/adr-react/form-date";
+
+const props: IDatePickerFieldProps<IBookForm> = {
+  name: "publishedAt",
+  label: "Parution",
+  disableFuture: true,
+};
+```
+
+### `DateRangePickerField`
+
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                        |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-date/date-range-picker-field/date-range-picker-field.tsx`      |
+| Tests          | `src/form-date/date-range-picker-field/date-range-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+function DateRangePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IDateRangePickerFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : intervalle de deux dates (groupe « Du … Au … ») dont la valeur est `{ start, end }` au format `AAAA-MM-JJ` : la fin ne peut pas précéder le début. Construit avec deux sélecteurs de date (le sélecteur d'intervalle de MUI X est sous licence payante). À utiliser pour une période (filtre de liste « parus entre », congés, réservation). La conversion vers l'opérateur `between` du contrat de liste se fait à la soumission.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IDateRangePickerFieldProps`](#idaterangepickerfieldprops).
+
+**Retour** : le groupe de deux champs.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateRangePickerField } from "@etiennea20/adr-react/form-date";
+
+<DateRangePickerField
+  name="period"
+  label="Période de prêt"
+  startLabel="Emprunté le"
+  endLabel="Rendu le"
+/>;
+```
+
+### `IDateRange`
+
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                        |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-date/date-range-picker-field/date-range-picker-field.tsx`      |
+| Tests          | `src/form-date/date-range-picker-field/date-range-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDateRange {
+  start: string | null;
+  end: string | null;
+}
+```
+
+**Description** : intervalle de dates d'un `DateRangePickerField` (texte `AAAA-MM-JJ` ou `null`).
+
+**Paramètres** (membres)
+
+- `start` : date de début, incluse.
+- `end` : date de fin, incluse.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IDateRange } from "@etiennea20/adr-react/form-date";
+
+const period: IDateRange = { start: "2026-07-01", end: "2026-08-31" };
+```
+
+### `IDateRangePickerFieldProps`
+
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                        |
+| Statut         | stable                                                                   |
+| Depuis         | 0.3.0                                                                    |
+| Source         | `src/form-date/date-range-picker-field/date-range-picker-field.tsx`      |
+| Tests          | `src/form-date/date-range-picker-field/date-range-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDateRangePickerFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  startLabel?: string | undefined;
+  endLabel?: string | undefined;
+  minDate?: string | undefined;
+  maxDate?: string | undefined;
+}
+```
+
+**Description** : props de `DateRangePickerField`.
+
+**Paramètres** (props)
+
+- `startLabel` (optionnel) : libellé de la date de début. Par défaut : « Du ».
+- `endLabel` (optionnel) : libellé de la date de fin. Par défaut : « Au ».
+- `minDate` (optionnel) : date minimale (`AAAA-MM-JJ`).
+- `maxDate` (optionnel) : date maximale (`AAAA-MM-JJ`).
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDateRangePickerFieldProps } from "@etiennea20/adr-react/form-date";
+
+const props: IDateRangePickerFieldProps<IFilters> = { name: "period", label: "Période" };
+```
+
+### `DateTimePickerField`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
+| Statut         | stable                                                                 |
+| Depuis         | 0.3.0                                                                  |
+| Source         | `src/form-date/date-time-picker-field/date-time-picker-field.tsx`      |
+| Tests          | `src/form-date/date-time-picker-field/date-time-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+function DateTimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IDateTimePickerFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : champ de date et heure (fuseau du navigateur) dont la valeur est le texte ISO 8601 avec décalage horaire (`2026-01-31T10:00:00+01:00`), accepté par le contrat de liste ; `null` si vide ou incomplet. À utiliser pour un instant précis (début d'un évènement, rendez-vous). Pour une date seule : `DatePickerField` (pas de décalage de jour selon le fuseau).
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IDateTimePickerFieldProps`](#idatetimepickerfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateTimePickerField } from "@etiennea20/adr-react/form-date";
+
+<DateTimePickerField
+  name="startsAt"
+  label="Début de la lecture publique"
+  disablePast
+  minutesStep={15}
+/>;
+```
+
+### `IDateTimePickerFieldProps`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
+| Statut         | stable                                                                 |
+| Depuis         | 0.3.0                                                                  |
+| Source         | `src/form-date/date-time-picker-field/date-time-picker-field.tsx`      |
+| Tests          | `src/form-date/date-time-picker-field/date-time-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDateTimePickerFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  minDateTime?: string | undefined;
+  maxDateTime?: string | undefined;
+  disablePast?: boolean | undefined;
+  disableFuture?: boolean | undefined;
+  minutesStep?: number | undefined;
+}
+```
+
+**Description** : props de `DateTimePickerField`.
+
+**Paramètres** (props)
+
+- `minDateTime` (optionnel) : date et heure minimales (ISO 8601).
+- `maxDateTime` (optionnel) : date et heure maximales (ISO 8601).
+- `disablePast` (optionnel) : interdit les instants passés.
+- `disableFuture` (optionnel) : interdit les instants futurs.
+- `minutesStep` (optionnel) : pas des minutes proposées. Par défaut 1.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDateTimePickerFieldProps } from "@etiennea20/adr-react/form-date";
+
+const props: IDateTimePickerFieldProps<IEventForm> = {
+  name: "startsAt",
+  label: "Début",
+  disablePast: true,
+};
+```
+
+### `TimePickerField`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-date/time-picker-field/time-picker-field.tsx`      |
+| Tests          | `src/form-date/time-picker-field/time-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+function TimePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: ITimePickerFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : champ d'heure sur 24 heures (saisie au clavier ou liste) dont la valeur est le texte `HH:mm`, ou `null` si vide ou incomplet. À utiliser pour une heure sans date (horaire d'ouverture, créneau quotidien).
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`ITimePickerFieldProps`](#itimepickerfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { TimePickerField } from "@etiennea20/adr-react/form-date";
+
+<TimePickerField
+  name="opensAt"
+  label="Ouverture"
+  minTime="08:00"
+  maxTime="20:00"
+  minutesStep={15}
+/>;
+```
+
+### `ITimePickerFieldProps`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-date`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                            |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/form-date/time-picker-field/time-picker-field.tsx`      |
+| Tests          | `src/form-date/time-picker-field/time-picker-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ITimePickerFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  minTime?: string | undefined;
+  maxTime?: string | undefined;
+  minutesStep?: number | undefined;
+}
+```
+
+**Description** : props de `TimePickerField`.
+
+**Paramètres** (props)
+
+- `minTime` (optionnel) : heure minimale (`HH:mm`).
+- `maxTime` (optionnel) : heure maximale (`HH:mm`).
+- `minutesStep` (optionnel) : pas des minutes proposées (`15` : 00, 15, 30, 45). Par défaut 1.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ITimePickerFieldProps } from "@etiennea20/adr-react/form-date";
+
+const props: ITimePickerFieldProps<IOpeningForm> = {
+  name: "opensAt",
+  label: "Ouverture",
+  minutesStep: 15,
+};
+```
+
+## form-file
+
+Point d'entrée `@etiennea20/adr-react/form` : champs de fichier (sélection, glisser-déposer, image avec aperçu). Valeurs : `File`, `File | null` ou `File[]` ; type et taille vérifiés au moment du choix, envoi à la soumission (`FormData`).
+
+### `FileDropzoneField`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-file`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-file/file-dropzone-field/file-dropzone-field.tsx`      |
+| Tests          | `src/form-file/file-dropzone-field/file-dropzone-field.test.tsx` |
+
+**Signature**
+
+```ts
+function FileDropzoneField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IFileDropzoneFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : zone de dépôt de fichiers : glisser-déposer, ou clic / Entrée / Espace pour ouvrir le sélecteur du système ; contraintes rappelées dans la zone, refus immédiat des fichiers non acceptés, liste des fichiers retenus avec un bouton pour les retirer. La valeur est `File[]`. À utiliser pour joindre plusieurs fichiers ou importer des données (CSV). Pour une pièce jointe dans un formulaire compact : `FileField`.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IFileDropzoneFieldProps`](#ifiledropzonefieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { FileDropzoneField } from "@etiennea20/adr-react/form";
+
+<FileDropzoneField
+  name="covers"
+  label="Couvertures"
+  accept="image/*"
+  maxSize={2_000_000}
+  maxFiles={10}
+/>;
+```
+
+### `IFileDropzoneFieldProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `form-file`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/form-file/file-dropzone-field/file-dropzone-field.tsx`      |
+| Tests          | `src/form-file/file-dropzone-field/file-dropzone-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IFileDropzoneFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  accept?: string | undefined;
+  maxSize?: number | undefined;
+  maxFiles?: number | undefined;
+  prompt?: string | undefined;
+}
+```
+
+**Description** : props de `FileDropzoneField`.
+
+**Paramètres** (props)
+
+- `accept` (optionnel) : types acceptés, comme l'attribut `accept` (`.csv,.xlsx`).
+- `maxSize` (optionnel) : taille maximale d'un fichier, en octets.
+- `maxFiles` (optionnel) : nombre maximal de fichiers.
+- `prompt` (optionnel) : texte de la zone. Par défaut : « Glissez-déposez vos fichiers ici, ou cliquez pour les choisir ».
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IFileDropzoneFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IFileDropzoneFieldProps<IImportForm> = {
+  name: "files",
+  label: "Fichiers",
+  maxFiles: 5,
+};
+```
+
+### `FileField`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `form-file`                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                   |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/form-file/file-field/file-field.tsx`      |
+| Tests          | `src/form-file/file-field/file-field.test.tsx` |
+
+**Signature**
+
+```ts
+function FileField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IFileFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : champ de fichier : bouton qui ouvre le sélecteur du système, liste des fichiers choisis (nom, taille, bouton pour retirer) et refus immédiat d'un fichier d'un type non accepté ou trop lourd, avec un message sous le champ. La valeur est `File | null`, ou `File[]` en multiple. À utiliser dans un formulaire compact (pièce jointe, justificatif). Pour une zone de dépôt visible : `FileDropzoneField` ; pour une image avec aperçu : `ImageField`. L'envoi se fait à la soumission (`FormData`).
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IFileFieldProps`](#ifilefieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { FileField } from "@etiennea20/adr-react/form";
+
+<FileField
+  name="proof"
+  label="Justificatif de domicile"
+  accept=".pdf,image/*"
+  maxSize={5 * 1024 * 1024}
+/>;
+```
+
+### `IFileFieldProps`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `form-file`                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                   |
+| Statut         | stable                                         |
+| Depuis         | 0.3.0                                          |
+| Source         | `src/form-file/file-field/file-field.tsx`      |
+| Tests          | `src/form-file/file-field/file-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IFileFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  accept?: string | undefined;
+  maxSize?: number | undefined;
+  multiple?: boolean | undefined;
+  maxFiles?: number | undefined;
+  buttonLabel?: string | undefined;
+}
+```
+
+**Description** : props de `FileField`.
+
+**Paramètres** (props)
+
+- `accept` (optionnel) : types acceptés, comme l'attribut `accept` (`.pdf,image/*`).
+- `maxSize` (optionnel) : taille maximale d'un fichier, en octets.
+- `multiple` (optionnel) : plusieurs fichiers : la valeur est alors `File[]` (sinon `File | null`).
+- `maxFiles` (optionnel) : nombre maximal de fichiers (mode multiple).
+- `buttonLabel` (optionnel) : libellé du bouton. Par défaut : « Choisir un fichier » (« Ajouter des fichiers » en multiple).
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IFileFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IFileFieldProps<ILoanForm> = { name: "proof", label: "Justificatif", accept: ".pdf" };
+```
+
+### `ImageField`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `form-file`                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                     |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/form-file/image-field/image-field.tsx`      |
+| Tests          | `src/form-file/image-field/image-field.test.tsx` |
+
+**Signature**
+
+```ts
+function ImageField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IImageFieldProps<TValues, TName>,
+): ReactElement;
+```
+
+**Description** : champ d'image avec aperçu : choix d'un fichier image (type et taille vérifiés), aperçu immédiat, boutons pour remplacer ou retirer l'image ; l'image déjà enregistrée (`currentUrl`) est affichée tant qu'aucun fichier n'est choisi. La valeur est `File | null`. À utiliser pour une image unique (couverture, photo de profil, logo).
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+- `TName` (générique) : chemin du champ.
+- `props` : voir [`IImageFieldProps`](#iimagefieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { ImageField } from "@etiennea20/adr-react/form";
+
+<ImageField
+  name="cover"
+  label="Couverture"
+  alt="Couverture du livre"
+  currentUrl={book.coverUrl}
+  maxSize={2_000_000}
+/>;
+```
+
+### `IImageFieldProps`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `form-file`                                      |
+| Point d'entrée | `@etiennea20/adr-react/form`                     |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/form-file/image-field/image-field.tsx`      |
+| Tests          | `src/form-file/image-field/image-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface IImageFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  alt: string;
+  currentUrl?: string | undefined;
+  accept?: string | undefined;
+  maxSize?: number | undefined;
+  previewHeight?: number | undefined;
+}
+```
+
+**Description** : props de `ImageField`.
+
+**Paramètres** (props)
+
+- `alt` : texte alternatif de l'aperçu.
+- `currentUrl` (optionnel) : adresse de l'image actuelle (déjà enregistrée), affichée tant qu'aucun fichier n'est choisi.
+- `accept` (optionnel) : types acceptés. Par défaut : `image/*`.
+- `maxSize` (optionnel) : taille maximale, en octets.
+- `previewHeight` (optionnel) : hauteur de l'aperçu, en pixels. Par défaut 160.
+- et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IImageFieldProps } from "@etiennea20/adr-react/form";
+
+const props: IImageFieldProps<IBookForm> = {
+  name: "cover",
+  label: "Couverture",
+  alt: "Couverture du livre",
+};
 ```
 
 ## form-text

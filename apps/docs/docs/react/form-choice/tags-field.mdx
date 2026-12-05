@@ -1,0 +1,39 @@
+---
+title: TagsField
+sidebar_position: 5
+---
+
+# TagsField
+
+Saisie d'étiquettes libres en pastilles, avec suggestions : Entrée valide, Retour arrière supprime la dernière. La valeur est un tableau de textes sans doublon (casse ignorée).
+
+```tsx
+import { TagsField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ keywords: ["désert"] }}>
+  <TagsField
+    name="keywords"
+    label="Mots-clés"
+    suggestions={["roman", "science-fiction", "épopée"]}
+    maxTags={5}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop          | Type       | Description                                   |
+| ------------- | ---------- | --------------------------------------------- |
+| `suggestions` | `string[]` | Valeurs proposées en plus de la saisie libre. |
+| `maxTags`     | `number`   | Nombre maximal d'étiquettes.                  |
+
+## Quand ne pas l'utiliser
+
+Choix dans une liste fermée : `MultiSelectField` ou `CheckboxGroupField`.

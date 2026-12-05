@@ -1,0 +1,42 @@
+---
+title: MultiSelectField
+sidebar_position: 2
+---
+
+# MultiSelectField
+
+Liste déroulante à choix multiple, valeurs choisies en pastilles. La valeur est un tableau, dans l'ordre des options.
+
+```tsx
+import { MultiSelectField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ genres: ["sf"] }}>
+  <MultiSelectField
+    name="genres"
+    label="Genres"
+    options={[
+      { value: "novel", label: "Roman" },
+      { value: "sf", label: "Science-fiction" },
+      { value: "poetry", label: "Poésie" },
+      { value: "essay", label: "Essai" },
+    ]}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop      | Type             | Description        |
+| --------- | ---------------- | ------------------ |
+| `options` | `IFieldOption[]` | Options proposées. |
+
+## Quand ne pas l'utiliser
+
+Peu d'options : `CheckboxGroupField` (toutes visibles). Valeurs libres : `TagsField`.

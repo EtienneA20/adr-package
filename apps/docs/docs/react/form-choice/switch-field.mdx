@@ -1,0 +1,33 @@
+---
+title: SwitchField
+sidebar_position: 7
+---
+
+# SwitchField
+
+Interrupteur dont la valeur est un booléen, pour activer ou désactiver un réglage.
+
+```tsx
+import { SwitchField } from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ reminders: true }}>
+  <SwitchField
+    name="reminders"
+    label="Recevoir les rappels par e-mail"
+    helperText="Trois jours avant l'échéance"
+  />
+</DemoForm>
+```
+
+## Props
+
+Uniquement les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`,
+`helperText`, `required`, `disabled`, `readOnly`…).
+
+## Quand ne pas l'utiliser
+
+Pour une acceptation qui conditionne l'envoi : `CheckboxField`.

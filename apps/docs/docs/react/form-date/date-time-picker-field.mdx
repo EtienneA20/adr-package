@@ -1,0 +1,42 @@
+---
+title: DateTimePickerField
+sidebar_position: 3
+---
+
+# DateTimePickerField
+
+Champ de date et heure (fuseau du navigateur) dont la valeur est le texte ISO 8601 avec décalage horaire (`2026-01-31T10:00:00+01:00`), accepté par le contrat de liste.
+
+```tsx
+import { DateTimePickerField } from "@etiennea20/adr-react/form-date";
+```
+
+## Démo
+
+```jsx live
+<DemoForm defaultValues={{ startsAt: null }}>
+  <DateTimePickerField
+    name="startsAt"
+    label="Début de la lecture publique"
+    disablePast
+    minutesStep={15}
+  />
+</DemoForm>
+```
+
+## Props
+
+Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `label`, `helperText`,
+`required`, `disabled`, `readOnly`…), et :
+
+| Prop            | Type      | Description                   |
+| --------------- | --------- | ----------------------------- |
+| `minDateTime`   | `string`  | Instant minimal (ISO 8601).   |
+| `maxDateTime`   | `string`  | Instant maximal.              |
+| `disablePast`   | `boolean` | Interdit les instants passés. |
+| `disableFuture` | `boolean` | Interdit les instants futurs. |
+| `minutesStep`   | `number`  | Pas des minutes.              |
+
+## Quand ne pas l'utiliser
+
+Pour une date seule : `DatePickerField` (pas de décalage de jour selon le fuseau).

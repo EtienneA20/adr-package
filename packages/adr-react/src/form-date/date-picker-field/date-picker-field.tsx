@@ -1,0 +1,81 @@
+import { DatePicker } from "@mui/x-date-pickers";
+import { type ReactElement, useState } from "react";
+import type { FieldPath, FieldValues } from "react-hook-form";
+
+import { type IFieldBaseProps, useFormField } from "../../form-core";
+import { DateLocalizationProvider } from "../date-localization-provider";
+import { DATE_VALUE_FORMATS, fromDayjs, toDayjs } from "../date-value";
+import { pickerTextField } from "../picker-text-field";
+
+/**
+ * Props de {@link DatePickerField}.
+ *
+ * @typeParam TValues - Valeurs du formulaire.
+ * @typeParam TName - Chemin du champ.
+ * @example
+ * ```tsx
+ * const props: IDatePickerFieldProps<IBookForm> = { name: "publishedAt", label: "Parution", disableFuture: true };
+ * ```
+ * @since 0.3.0
+ */
+export interface IDatePickerFieldProps<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> extends IFieldBaseProps<TValues, TName> {
+  /** Date minimale (`AAAA-MM-JJ`). */
+  minDate?: string | undefined;
+  /** Date maximale (`AAAA-MM-JJ`). */
+  maxDate?: string | undefined;
+  /** Interdit les dates passées. */
+  disablePast?: boolean | undefined;
+  /** Interdit les dates futures (date de naissance, de parution). */
+  disableFuture?: boolean | undefined;
+  /** Vues du calendrier : `["year"]` pour une année, `["year", "month"]` pour un mois. */
+  views?: readonly ("year" | "month" | "day")[] | undefined;
+}
+
+/**
+ * Champ de date (saisie JJ/MM/AAAA au clavier ou calendrier) dont la valeur est le texte ISO
+ * `AAAA-MM-JJ` du contrat de liste, ou `null` si vide ou incomplet. Les dates hors bornes ou
+ * invalides sont signalées sous le champ pendant la saisie.
+ *
+ * À utiliser pour toute date sans heure (parution, naissance, échéance). En français, semaine
+ * commençant le lundi, sans configuration (localisation incluse).
+ *
+ * @typeParam TValues - Valeurs du formulaire.
+ * @typeParam TName - Chemin du champ.
+ * @param props - Voir {@link IDatePickerFieldProps}.
+ * @returns Le champ.
+ * @example
+ * ```tsx
+ * <DatePickerField name="publishedAt" label="Date de parution" disableFuture required />
+ * ```
+ * @since 0.3.0
+ */
+export function DatePickerField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
+  props: IDatePickerFieldProps<TValues, TName>,
+): ReactElement {
+  const state = useFormField(props);
+  const [pickerError, setPickerError] = useState<string | null>(null);
+  return (
+    <DateLocalizationProvider>
+      <DatePicker
+        label={props.label}
+        value={toDayjs(state.field.value)}
+        onChange={(date) => {
+          state.field.onChange(fromDayjs(date, DATE_VALUE_FORMATS.date));
+        }}
+        onError={setPickerError}
+        minDate={toDayjs(props.minDate) ?? undefined}
+        maxDate={toDayjs(props.maxDate) ?? undefined}
+        disablePast={props.disablePast}
+        disableFuture={props.disableFuture}
+        views={props.views}
+        disabled={state.field.disabled}
+        readOnly={props.readOnly}
+        inputRef={state.field.ref}
+        slotProps={{ textField: pickerTextField(props, state, pickerError) }}
+      />
+    </DateLocalizationProvider>
+  );
+}
