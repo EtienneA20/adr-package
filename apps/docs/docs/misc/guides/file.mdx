@@ -115,3 +115,21 @@ export function toAttachmentView(path: string): IAttachmentView {
   chaque segment séparément si besoin.
 - La longueur limite de `sanitizeFileName` se compte en caractères ; certains systèmes de
   fichiers limitent en octets, ce qui compte davantage pour les caractères accentués.
+
+## Nom d'un fichier téléchargé
+
+`getContentDispositionFileName` lit le nom proposé par le serveur dans l'en-tête
+`Content-Disposition` d'un téléchargement : `filename*` (UTF-8, accents compris) en priorité,
+sinon `filename`. Les dossiers éventuels sont retirés, et un en-tête absent ou vide donne
+`undefined`.
+
+```ts title="src/exports/save-export.ts"
+import { getContentDispositionFileName } from "@etiennea20/adr-misc";
+
+const header = `attachment; filename="prets.csv"; filename*=UTF-8''pr%C3%AAts%20de%20juin.csv`;
+getContentDispositionFileName(header); // "prêts de juin.csv"
+getContentDispositionFileName(`attachment; filename="../../etc/passwd"`); // "passwd"
+getContentDispositionFileName(null); // undefined
+```
+
+Côté React, `downloadFile` d'`@etiennea20/adr-react/fetch` s'en sert pour enregistrer un export.

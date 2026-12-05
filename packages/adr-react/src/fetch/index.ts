@@ -6,6 +6,7 @@
  */
 
 export * from "./create-api-query-client";
+export * from "./download-file";
 export * from "./install-api-error-interceptor";
 export * from "./should-retry-api-error";
 export * from "./to-api-request-error";

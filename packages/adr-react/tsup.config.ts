@@ -9,6 +9,7 @@ export default defineConfig({
     "form-date/index": "src/form-date/index.ts",
     "fetch/index": "src/fetch/index.ts",
     "routing/index": "src/routing/index.ts",
+    "permissions/index": "src/permissions/index.ts",
   },
   format: ["esm", "cjs"],
   target: "es2022",

@@ -15,14 +15,15 @@ adr-react).
   `external`.
 - Points d'entrée (`exports` de package.json, `entry` de tsup.config.ts) :
 
-| Spécificateur                     | Source                   | Catégories                                        |
-| --------------------------------- | ------------------------ | ------------------------------------------------- |
-| `@etiennea20/adr-react`           | `src/index.ts`           | ui, crud, filters (aucune peerDependency)         |
-| `@etiennea20/adr-react/mui`       | `src/mui/index.ts`       | theme, content-display, value-display, data-table |
-| `@etiennea20/adr-react/form`      | `src/form/index.ts`      | form-core, form-text, form-choice, form-file      |
-| `@etiennea20/adr-react/form-date` | `src/form-date/index.ts` | form-date (@mui/x-date-pickers, dayjs)            |
-| `@etiennea20/adr-react/fetch`     | `src/fetch/index.ts`     | fetch (axios, @tanstack/react-query)              |
-| `@etiennea20/adr-react/routing`   | `src/routing/index.ts`   | routing (@tanstack/react-router, contrat)         |
+| Spécificateur                       | Source                     | Catégories                                        |
+| ----------------------------------- | -------------------------- | ------------------------------------------------- |
+| `@etiennea20/adr-react`             | `src/index.ts`             | ui, crud, filters (aucune peerDependency)         |
+| `@etiennea20/adr-react/mui`         | `src/mui/index.ts`         | theme, content-display, value-display, data-table |
+| `@etiennea20/adr-react/form`        | `src/form/index.ts`        | form-core, form-text, form-choice, form-file      |
+| `@etiennea20/adr-react/form-date`   | `src/form-date/index.ts`   | form-date (@mui/x-date-pickers, dayjs)            |
+| `@etiennea20/adr-react/fetch`       | `src/fetch/index.ts`       | fetch (axios, @tanstack/react-query)              |
+| `@etiennea20/adr-react/routing`     | `src/routing/index.ts`     | routing (@tanstack/react-router, contrat)         |
+| `@etiennea20/adr-react/permissions` | `src/permissions/index.ts` | permissions (@etiennea20/adr-misc/permissions)    |
 
 - `src/mui/` et `src/form/` ne contiennent que l'`index.ts` du sous-chemin, qui réexporte ses
   catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
@@ -58,22 +59,23 @@ adr-react).
 
 ## Catégories
 
-| Dossier                | Contenu                                                               |
-| ---------------------- | --------------------------------------------------------------------- |
-| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`)               |
-| `src/content-display/` | Affichage de contenu (états, listes de description, cartes, en-têtes) |
-| `src/value-display/`   | Valeurs formatées par adr-misc (dates, nombres, montants, booléens)   |
-| `src/data-table/`      | `DataTable` relié au contrat de liste (tri, filtres, pagination…)     |
-| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections              |
-| `src/form-text/`       | Champs de saisie de texte et de nombres                               |
-| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)              |
-| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                 |
-| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                  |
-| `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)           |
-| `src/crud/`            | Utilitaires de modèle CRUD (types, hooks de liste/détail sans fetch)  |
-| `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks         |
-| `src/fetch/`           | Surcharge de fetch : hooks, Axios, TanStack Query (sous-chemin)       |
-| `src/routing/`         | Utilitaires de routing basés sur TanStack Router (sous-chemin)        |
+| Dossier                | Contenu                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`)                               |
+| `src/content-display/` | Affichage de contenu (états, listes de description, cartes, en-têtes)                 |
+| `src/value-display/`   | Valeurs formatées par adr-misc (dates, nombres, montants, booléens)                   |
+| `src/data-table/`      | `DataTable` relié au contrat de liste (tri, filtres, pagination…)                     |
+| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections                              |
+| `src/form-text/`       | Champs de saisie de texte et de nombres                                               |
+| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)                              |
+| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                                 |
+| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                                  |
+| `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)                           |
+| `src/crud/`            | Utilitaires de modèle CRUD (types, hooks de liste/détail sans fetch)                  |
+| `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks                         |
+| `src/fetch/`           | Surcharge de fetch : hooks, Axios, TanStack Query (sous-chemin)                       |
+| `src/routing/`         | Utilitaires de routing basés sur TanStack Router (sous-chemin)                        |
+| `src/permissions/`     | `PermissionsProvider`, `useCan`, `Can` : masquer les actions interdites (sous-chemin) |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
 de `crud` ou `filters` a besoin d'une peerDependency optionnelle, il va dans la catégorie du

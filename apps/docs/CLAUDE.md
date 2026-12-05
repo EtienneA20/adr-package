@@ -26,7 +26,7 @@ dans une seule interface, avec un playground live pour `adr-react`.
   avec au moins une démo en bloc ` ```jsx live ` (pas de TypeScript dans les blocs live), le
   tableau des props et les cas où ne pas l'utiliser. Les exports de `@etiennea20/adr-react`
   et React (hooks compris) sont dans la portée des blocs live via
-  `src/theme/ReactLiveScope/index.tsx`. Y sont aussi : les sous-chemins `./mui`, `./form` et `./form-date`, les composants de
+  `src/theme/ReactLiveScope/index.tsx`. Y sont aussi : les sous-chemins `./mui`, `./form`, `./form-date` et `./permissions`, les composants de
   `@mui/material` et `@mui/x-date-pickers`, react-hook-form, `z` (zod) et `@etiennea20/adr-misc/contract`. Un nouveau
   sous-chemin doit être ajouté explicitement à cette portée. Les démos sont thémées par
   `AdrThemeProvider` (posé par `src/theme/Root`, accent de la section, sans CssBaseline).
