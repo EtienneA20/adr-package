@@ -1,5 +1,13 @@
 # @etiennea20/adr-misc
 
+## 0.5.0
+
+### Minor Changes
+
+- [#31](https://github.com/EtienneA20/adr-package/pull/31) [`607d7f3`](https://github.com/EtienneA20/adr-package/commit/607d7f3bd1502f4a3be6251600fca07d6fa2d5a3) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute au sous-chemin `/contract` l'erreur typée du front `ApiRequestError` (statut, code, problèmes par champ, `requestId`, erreur d'origine en `cause`) et sa garde `isApiRequestError` (reconnaît aussi une copie du module), `toApiError` (normalise le corps d'une réponse d'erreur, avec une erreur générique en français déduite du statut si le corps n'est pas au format), `IApiErrorContext` et la constante `REQUEST_ID_HEADER`.
+
+- [#34](https://github.com/EtienneA20/adr-package/pull/34) [`2ad7f93`](https://github.com/EtienneA20/adr-package/commit/2ad7f931a1668ef8d1d07d4f76e1e74c2766b868) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute le sous-chemin `@etiennea20/adr-misc/permissions` (aucune dépendance) : types des règles de permission sérialisables, `applicableRules`, `allowsResource`, `canPerform`, `SUBJECT_REFERENCE_PREFIX` et `PERMISSION_WILDCARDS`, avec la même évaluation qu'adr-nest (test de parité), pour masquer côté front les actions interdites. Ajoute `getContentDispositionFileName` (nom d'un fichier téléchargé, `filename*` en UTF-8 prioritaire).
+
 ## 0.4.0
 
 ### Minor Changes

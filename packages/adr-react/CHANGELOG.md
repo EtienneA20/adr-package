@@ -1,5 +1,39 @@
 # @etiennea20/adr-react
 
+## 0.3.0
+
+### Minor Changes
+
+- [#33](https://github.com/EtienneA20/adr-package/pull/33) [`88f92cc`](https://github.com/EtienneA20/adr-package/commit/88f92ccd3360a239b02befc8f0113288fcc4d3e8) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Affichage du contenu et listes. `/mui` : `DataTable` relié au contrat de liste (tri simple ou multiple, pagination `IPage` avec ou sans total, recherche `q`, panneau de filtres généré depuis le contrat, colonnes masquables, densité, sélection, ligne cliquable, actions, export CSV, en-tête et première colonne fixés, mise en évidence de ligne et de colonne, rayures ; mode serveur ou local), `AsyncContent`, `EmptyState`, `LoadingState`, `DescriptionList`, `StatusChip`, `TruncatedText`, `Highlight`, `CardGrid`, `PageHeader`, et les valeurs formatées `DateText`, `DateTimeText`, `RelativeTimeText`, `NumberText`, `CurrencyText`, `PercentText`, `BytesText`, `BooleanText`. `/routing` : `listSearchOptions` (`validateSearch` par le contrat, valeurs par défaut retirées des URL).
+
+- [#32](https://github.com/EtienneA20/adr-package/pull/32) [`7046973`](https://github.com/EtienneA20/adr-package/commit/7046973280155c0ce0ee10c536cec4b660f69b82) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Champs de choix (`/form`) : `RHFSelectField`, `RHFMultiSelectField`, `RHFAutocompleteField`, `RHFAsyncAutocompleteField` (options chargées depuis le serveur, anti-rebond, annulation), `RHFTagsField`, `RHFCheckboxField`, `RHFSwitchField`, `RHFCheckboxGroupField`, `RHFRadioGroupField`, `RHFToggleButtonField`, `RHFSliderField`, `RHFRangeSliderField`, `RHFRatingField` et le type `IFieldOption`. Champs de fichier (`/form`) : `RHFFileField`, `RHFFileDropzoneField`, `RHFImageField` (type et taille vérifiés au choix). Champs de date en français (`/form-date`, valeurs en texte ISO) : `RHFDatePickerField`, `RHFTimePickerField`, `RHFDateTimePickerField`, `RHFDateRangePickerField` et `DateLocalizationProvider`.
+
+- [#31](https://github.com/EtienneA20/adr-package/pull/31) [`1674aaa`](https://github.com/EtienneA20/adr-package/commit/1674aaa6c0f2d68964b73cc5db24f6444a427603) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Formulaires (`/form`) : `RHFForm` (soumission des valeurs validées, report des erreurs d'API sur les champs, avertissement de modifications non enregistrées), `RHFError` (erreur globale avec sa référence, liste des champs en erreur avec lien de focus), `RHFSubmitButton`, `RHFResetButton`, `RHFFormActions`, `RHFFormSection`, `RHFFieldArray`, `standardSchemaResolver` (Standard Schema, sans `@hookform/resolvers`), `useFormField` et `IFieldBaseProps` (champs personnalisés), `useUnsavedChangesWarning`. Champs texte et nombres : `RHFTextField`, `RHFTextAreaField`, `RHFPasswordField` (jauge de robustesse), `RHFEmailField`, `RHFUrlField`, `RHFPhoneField`, `RHFNumberField`, `RHFCurrencyField`, `RHFPercentField`, `RHFSearchField`, `RHFFormattedTextField`, `RHFSiretField`, `RHFIbanField`, `RHFPostalCodeField`, `RHFOtpField`, `RHFColorField`. L'erreur globale posée par `applyApiErrorToForm` porte désormais l'identifiant de corrélation (`types.requestId`).
+
+- [#35](https://github.com/EtienneA20/adr-package/pull/35) [`bd9b494`](https://github.com/EtienneA20/adr-package/commit/bd9b4944634f8e63040627fce4a7c4aa5fe6bc21) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Hooks : catégorie `hooks` (`useDisclosure`, `useDebouncedValue`, `useLocalStorage`,
+  `useCopyToClipboard`) et catégorie `crud` (`useCrudDisclosure`, `useCrudList`, `useCrudDetail`)
+  dans le point d'entrée principal ; hooks de requête Axios + TanStack Query dans
+  `@etiennea20/adr-react/fetch` (`HttpProvider`, `useHttpClient`, `httpQueryKey`, `useApiQuery`,
+  `useApiMutation`, `useHttpGet`, `useHttpGetList`, `useHttpPost`, `useHttpPut`, `useHttpPatch`,
+  `useHttpDelete`, `useHttpCrud`, `useHttpDownload`) ; `useListQuery` dans
+  `@etiennea20/adr-react/routing`.
+
+- [#34](https://github.com/EtienneA20/adr-package/pull/34) [`2fd89b9`](https://github.com/EtienneA20/adr-package/commit/2fd89b9c4e7b12139a4fccf27919eb04b35f40bd) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute le sous-chemin `/permissions` (`PermissionsProvider`, `usePermissions`, `useCan`, `Can` : masquer les actions interdites avec les règles du back), `downloadFile` (`/fetch` : export enregistré sous le nom de `Content-Disposition`, erreur `Blob` convertie en `ApiRequestError`) et `DownloadButton` (`/mui` : message dédié à `EXPORT_LIMIT_EXCEEDED`).
+
+- [#35](https://github.com/EtienneA20/adr-package/pull/35) [`10287cd`](https://github.com/EtienneA20/adr-package/commit/10287cdf2314f16ec7d00e26dd8fd9d0e40dfbb0) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Formulaires : préfixe `RHF` sur tous les composants de formulaire (`RHFForm`, `RHFTextField`,
+  `RHFPercentField`…, `FormErrorSummary` devient `RHFError`) et nouveau `RHFFormProvider` (mode
+  consultation / édition, valeurs par défaut des champs, brouillon auto-sauvegardé avec
+  `RHFDraftAlert`, libellés automatiques dans `RHFError`, soumission depuis un bouton hors du
+  `<form>` avec `useRHFFormContext`), `useRHFFieldProps` pour les champs personnalisés et prop
+  `variant` sur tous les champs.
+
+- [#31](https://github.com/EtienneA20/adr-package/pull/31) [`16bdc28`](https://github.com/EtienneA20/adr-package/commit/16bdc281fa62bca0a83a1e6cf329b8c6dec50b5c) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Socle MUI et erreurs d'API. Nouveaux sous-chemins et peerDependencies optionnelles : `/mui` (`@mui/material` ^9, emotion, `@etiennea20/adr-misc` ≥ 0.5 et `zod`), `/form` (en plus `react-hook-form` ^7.55), `/form-date` (en plus `@mui/x-date-pickers` ^9 et `dayjs`, encore vide). `/routing` vise désormais `@tanstack/react-router` (^1.120) au lieu de `react-router` (sous-chemin encore vide). Ajouts : thème des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent` ; le mode suit `html[data-theme]`), `ApiErrorAlert` et `CopyableText` (`/mui`), `applyApiErrorToForm` et `SERVER_ERROR_KEY` (`/form`), `installApiErrorInterceptor`, `toApiRequestError`, `shouldRetryApiError`, `createApiQueryClient` et le type `ApiQueryError` (`/fetch`).
+
+### Patch Changes
+
+- Updated dependencies [[`607d7f3`](https://github.com/EtienneA20/adr-package/commit/607d7f3bd1502f4a3be6251600fca07d6fa2d5a3), [`2ad7f93`](https://github.com/EtienneA20/adr-package/commit/2ad7f931a1668ef8d1d07d4f76e1e74c2766b868)]:
+  - @etiennea20/adr-misc@0.5.0
+
 ## 0.2.0
 
 ### Minor Changes
