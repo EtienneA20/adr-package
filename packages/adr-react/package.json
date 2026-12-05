@@ -1,6 +1,6 @@
 {
   "name": "@etiennea20/adr-react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Composants et hooks React catégorisés, basés sur MUI : thème, affichage de contenu, formulaires (react-hook-form), interface, routing (TanStack Router), CRUD, fetch (Axios, TanStack Query), filtres.",
   "license": "UNLICENSED",
   "type": "module",
