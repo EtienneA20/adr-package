@@ -1,22 +1,22 @@
 ---
-title: NumberField
+title: RHFNumberField
 sidebar_position: 7
 ---
 
-# NumberField
+# RHFNumberField
 
 Champ numérique dont la valeur est un `number` (ou `null` si vide) : saisie à la française (virgule ou point), clavier décimal, bornes et arrondi à la sortie du champ, unité. N'utilise pas `type="number"` : pas de changement à la molette, virgule acceptée.
 
 ```tsx
-import { NumberField } from "@etiennea20/adr-react/form";
+import { RHFNumberField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ weight: null, copies: 1 }}>
-  <NumberField name="weight" label="Poids" unit="kg" min={0} decimals={2} />
-  <NumberField
+  <RHFNumberField name="weight" label="Poids" unit="kg" min={0} decimals={2} />
+  <RHFNumberField
     name="copies"
     label="Exemplaires"
     min={1}
@@ -41,4 +41,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour un identifiant fait de chiffres (code postal, SIRET) : ce n'est pas un nombre, utiliser `FormattedTextField` ou un champ dédié.
+Pour un identifiant fait de chiffres (code postal, SIRET) : ce n'est pas un nombre, utiliser `RHFFormattedTextField` ou un champ dédié.

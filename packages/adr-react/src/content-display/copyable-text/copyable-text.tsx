@@ -1,6 +1,7 @@
 import { Box, IconButton, Tooltip } from "@mui/material";
-import { type ReactElement, type ReactNode, useEffect, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 
+import { useCopyToClipboard } from "../../hooks";
 import { CheckIcon, CopyIcon } from "../../icons";
 import { VisuallyHidden } from "../../ui";
 
@@ -31,11 +32,6 @@ export interface ICopyableTextProps {
 /** Police de code des conventions d'UI (identique au thème). */
 const CODE_FONT = 'ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace';
 
-/** Durée d'affichage de la confirmation de copie. */
-const FEEDBACK_MS = 2000;
-
-type CopyStatus = "idle" | "copied" | "failed";
-
 /**
  * Affiche un texte suivi d'un bouton qui le copie dans le presse-papiers, avec une
  * confirmation visible et annoncée aux lecteurs d'écran.
@@ -60,26 +56,9 @@ export function CopyableText({
   monospace = true,
   onCopy,
 }: ICopyableTextProps): ReactElement {
-  const [status, setStatus] = useState<CopyStatus>("idle");
-
-  useEffect(() => {
-    if (status === "idle") return undefined;
-    const timer = setTimeout(() => {
-      setStatus("idle");
-    }, FEEDBACK_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [status]);
-
+  const { copy: copyText, status } = useCopyToClipboard();
   const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setStatus("copied");
-      onCopy?.(text);
-    } catch {
-      setStatus("failed");
-    }
+    if (await copyText(text)) onCopy?.(text);
   };
 
   const feedback = { idle: "", copied: copiedLabel, failed: "Copie impossible" }[status];

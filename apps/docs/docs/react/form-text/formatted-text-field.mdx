@@ -1,21 +1,21 @@
 ---
-title: FormattedTextField
+title: RHFFormattedTextField
 sidebar_position: 11
 ---
 
-# FormattedTextField
+# RHFFormattedTextField
 
 Champ dont la valeur enregistrée diffère du texte affiché : saisie libre (pas de saut du curseur), valeur extraite à chaque frappe par `parse`, texte remis en forme par `format` à la sortie du champ.
 
 ```tsx
-import { FormattedTextField } from "@etiennea20/adr-react/form";
+import { RHFFormattedTextField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ reference: "" }}>
-  <FormattedTextField
+  <RHFFormattedTextField
     name="reference"
     label="Référence de prêt"
     helperText="Lettres et chiffres, groupés par quatre"
@@ -45,4 +45,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour un nombre : `NumberField` (la valeur doit être un `number`, pas un texte).
+Pour un nombre : `RHFNumberField` (la valeur doit être un `number`, pas un texte).

@@ -1,14 +1,14 @@
 ---
-title: UrlField
+title: RHFUrlField
 sidebar_position: 5
 ---
 
-# UrlField
+# RHFUrlField
 
 Champ d'adresse web : clavier adapté, sans correction orthographique, et `https://` ajouté si l'utilisateur l'omet.
 
 ```tsx
-import { UrlField } from "@etiennea20/adr-react/form";
+import { RHFUrlField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -18,7 +18,7 @@ import { UrlField } from "@etiennea20/adr-react/form";
   defaultValues={{ website: "" }}
   schema={z.object({ website: z.url("Adresse web invalide") })}
 >
-  <UrlField name="website" label="Site de l'éditeur" placeholder="exemple.fr" />
+  <RHFUrlField name="website" label="Site de l'éditeur" placeholder="exemple.fr" />
 </DemoForm>
 ```
 
@@ -33,4 +33,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour un chemin interne à l'application : `TextInputField`.
+Pour un chemin interne à l'application : `RHFTextField`.

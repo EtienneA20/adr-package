@@ -1,0 +1,43 @@
+---
+title: useDebouncedValue
+sidebar_position: 2
+---
+
+# useDebouncedValue
+
+Valeur qui ne suit la valeur reçue qu'après un temps sans changement (300 ms par défaut) : le
+champ reste immédiat, seule la valeur stable part au serveur.
+
+```tsx
+import { useDebouncedValue } from "@etiennea20/adr-react";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [search, setSearch] = useState("");
+  const q = useDebouncedValue(search, 400);
+  return (
+    <Stack spacing={2}>
+      <TextField
+        label="Rechercher un livre"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <Typography role="status">Requête envoyée pour : « {q} »</Typography>
+    </Stack>
+  );
+}
+```
+
+## Paramètres
+
+| Paramètre | Type     | Défaut | Description                                      |
+| --------- | -------- | ------ | ------------------------------------------------ |
+| `value`   | `T`      |        | Valeur courante.                                 |
+| `delayMs` | `number` | `300`  | Temps sans changement avant de suivre la valeur. |
+
+## Quand ne pas l'utiliser
+
+Pour retarder une **fonction** (enregistrement automatique) : `debounce` d'`@etiennea20/adr-misc`.

@@ -1,14 +1,14 @@
 ---
-title: TextInputField
+title: RHFTextField
 sidebar_position: 1
 ---
 
-# TextInputField
+# RHFTextField
 
 Champ de texte sur une ligne : libellé, texte d'aide remplacé par l'erreur (du schéma ou du serveur), obligatoire, lecture seule, compteur de caractères, contenus de début et de fin.
 
 ```tsx
-import { TextInputField } from "@etiennea20/adr-react/form";
+import { RHFTextField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -22,14 +22,14 @@ import { TextInputField } from "@etiennea20/adr-react/form";
     price: z.string(),
   })}
 >
-  <TextInputField name="title" label="Titre" required maxLength={60} showCounter />
-  <TextInputField
+  <RHFTextField name="title" label="Titre" required maxLength={60} showCounter />
+  <RHFTextField
     name="isbn"
     label="ISBN"
     inputMode="numeric"
     helperText="13 chiffres, sans tirets"
   />
-  <TextInputField name="price" label="Prix indicatif" startAdornment="≈" endAdornment="€" />
+  <RHFTextField name="price" label="Prix indicatif" startAdornment="≈" endAdornment="€" />
 </DemoForm>
 ```
 
@@ -49,4 +49,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour un format précis, préférer le champ dédié (`EmailField`, `PhoneField`, `NumberField`, `FormattedTextField`…) : clavier, saisie automatique et mise en forme y sont déjà réglés.
+Pour un format précis, préférer le champ dédié (`RHFEmailField`, `RHFPhoneField`, `RHFNumberField`, `RHFFormattedTextField`…) : clavier, saisie automatique et mise en forme y sont déjà réglés.

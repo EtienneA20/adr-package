@@ -1,21 +1,21 @@
 ---
-title: DateRangePickerField
+title: RHFDateRangePickerField
 sidebar_position: 4
 ---
 
-# DateRangePickerField
+# RHFDateRangePickerField
 
 Intervalle de deux dates (groupe « Du … Au … ») dont la valeur est `{ start, end }` au format `AAAA-MM-JJ` ; la fin ne peut pas précéder le début. Construit avec deux sélecteurs (le sélecteur d'intervalle de MUI X est payant).
 
 ```tsx
-import { DateRangePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFDateRangePickerField } from "@etiennea20/adr-react/form-date";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ period: { start: "2026-07-01", end: null } }}>
-  <DateRangePickerField
+  <RHFDateRangePickerField
     name="period"
     label="Période de prêt"
     startLabel="Emprunté le"

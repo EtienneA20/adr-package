@@ -1,0 +1,38 @@
+---
+title: useCopyToClipboard
+sidebar_position: 4
+---
+
+# useCopyToClipboard
+
+Copie un texte dans le presse-papiers et garde l'état de la copie (`idle`, `copied`, `failed`)
+quelques secondes, pour une confirmation visible. Ne lève jamais : un presse-papiers indisponible
+donne `failed`.
+
+```tsx
+import { useCopyToClipboard } from "@etiennea20/adr-react";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const { copy, status } = useCopyToClipboard();
+  const labels = { idle: "Copier l'ISBN", copied: "ISBN copié", failed: "Copie impossible" };
+  return (
+    <Button variant="outlined" onClick={() => void copy("978-2-07-036002-4")}>
+      {labels[status]}
+    </Button>
+  );
+}
+```
+
+## Paramètres et retour
+
+- `resetMs` (`2000` par défaut) : durée de l'état `copied` ou `failed`.
+- Retour : `copy(text)` (promesse de `true` si la copie a réussi) et `status`.
+
+## Quand ne pas l'utiliser
+
+Pour afficher un identifiant copiable : [`CopyableText`](../content-display/copyable-text.mdx)
+le fait déjà, annonce aux lecteurs d'écran comprise.

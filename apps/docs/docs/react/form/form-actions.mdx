@@ -1,15 +1,15 @@
 ---
-title: FormActions
+title: RHFFormActions
 sidebar_position: 6
 ---
 
-# FormActions
+# RHFFormActions
 
 Barre d'actions d'un formulaire : en ligne sur grand écran, empilée en pleine largeur sur mobile
 (≤ 600 px) avec l'action principale en premier, comme le prévoient les conventions d'UI.
 
 ```tsx
-import { FormActions } from "@etiennea20/adr-react/form";
+import { RHFFormActions } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -18,11 +18,11 @@ Réduisez la largeur de la fenêtre pour voir l'empilement.
 
 ```jsx live
 <DemoForm defaultValues={{ note: "" }}>
-  <TextAreaField name="note" label="Note" />
-  <FormActions align="space-between">
+  <RHFTextAreaField name="note" label="Note" />
+  <RHFFormActions align="space-between">
     <Button color="error">Supprimer</Button>
-    <ResetButton />
-  </FormActions>
+    <RHFResetButton />
+  </RHFFormActions>
 </DemoForm>
 ```
 

@@ -1,0 +1,157 @@
+---
+title: RHFFormProvider
+sidebar_position: 1.5
+---
+
+# RHFFormProvider
+
+Provider de formulaire du package : il enveloppe le `FormProvider` de react-hook-form et ajoute
+ce que les champs `RHF*` savent lire.
+
+- **Soumission reliée aux erreurs d'API** : comme [`RHFForm`](./form.mdx), qui n'est autre que
+  ce provider plus l'élément `<form>`.
+- **Mode consultation / édition** (`mode`) : en `view`, tous les champs passent en lecture
+  seule, `RHFSubmitButton`, `RHFResetButton` et les boutons de `RHFFieldArray` disparaissent, et
+  la touche Entrée ne soumet rien.
+- **Valeurs par défaut des champs** (`fieldDefaults`) : taille, variante, largeur, désactivation
+  ou lecture seule pour tout le formulaire ; une prop passée au champ l'emporte.
+- **Brouillon auto-sauvegardé** (`draft`) : voir [`RHFDraftAlert`](./draft-alert.mdx).
+- **Libellés pour le résumé d'erreurs** : chaque champ enregistre son libellé, et
+  [`RHFError`](./form-error-summary.mdx) nomme les champs en erreur sans configuration.
+
+```tsx
+import { RHFFormProvider, useRHFFormContext } from "@etiennea20/adr-react/form";
+```
+
+## Démo : fiche consultée puis modifiée
+
+La fiche s'ouvre en consultation. « Modifier » passe en édition ; le bouton « Enregistrer » est
+placé hors de l'élément `<form>` et soumet avec `useRHFFormContext().submit`.
+
+```jsx live
+function Demo() {
+  const schema = z.object({
+    title: z.string().trim().min(1, "Le titre est obligatoire."),
+    authorName: z.string().trim().min(1, "L'auteur est obligatoire."),
+    genre: z.string().min(1, "Choisissez un genre."),
+  });
+  const form = useForm({
+    resolver: standardSchemaResolver(schema),
+    defaultValues: { title: "Germinal", authorName: "Émile Zola", genre: "roman" },
+  });
+  const [mode, setMode] = useState("view");
+  const [compact, setCompact] = useState(false);
+
+  function Actions() {
+    const { mode: current, submit } = useRHFFormContext();
+    if (current === "view") {
+      return (
+        <Button variant="outlined" onClick={() => setMode("edit")}>
+          Modifier
+        </Button>
+      );
+    }
+    return (
+      <Stack direction="row" spacing={1}>
+        <Button
+          color="secondary"
+          onClick={() => {
+            form.reset();
+            setMode("view");
+          }}
+        >
+          Annuler
+        </Button>
+        <Button variant="contained" onClick={() => void submit()}>
+          Enregistrer
+        </Button>
+      </Stack>
+    );
+  }
+
+  return (
+    <RHFFormProvider
+      form={form}
+      mode={mode}
+      fieldDefaults={compact ? { size: "small" } : undefined}
+      onSubmit={(values) => new Promise((resolve) => setTimeout(() => resolve(values), 400))}
+      onSuccess={(_, values) => {
+        form.reset(values);
+        setMode("view");
+      }}
+    >
+      <Stack spacing={2}>
+        <FormControlLabel
+          control={<Switch checked={compact} onChange={(e) => setCompact(e.target.checked)} />}
+          label="Champs compacts (fieldDefaults)"
+        />
+        <RHFError />
+        <RHFTextField name="title" label="Titre" required />
+        <RHFTextField name="authorName" label="Auteur" required />
+        <RHFSelectField
+          name="genre"
+          label="Genre"
+          options={[
+            { value: "roman", label: "Roman" },
+            { value: "sf", label: "Science-fiction" },
+            { value: "essai", label: "Essai" },
+          ]}
+        />
+        <Box>
+          <Actions />
+        </Box>
+      </Stack>
+    </RHFFormProvider>
+  );
+}
+```
+
+## Props
+
+| Prop                 | Type                       | Défaut  | Description                                                                  |
+| -------------------- | -------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `form`               | `UseFormReturn`            |         | Formulaire créé par `useForm` (avec `standardSchemaResolver`).               |
+| `onSubmit`           | `(values) => unknown`      |         | Reçoit les valeurs validées ; une promesse rejetée est reportée.             |
+| `onSuccess`          | `(result, values) => void` |         | Après une soumission réussie.                                                |
+| `onError`            | `(error) => void`          |         | Toute erreur de `onSubmit`, après son report.                                |
+| `apiErrorFields`     | `readonly string[]`        |         | Champs affichés : les problèmes d'autres chemins vont dans l'erreur globale. |
+| `warnUnsavedChanges` | `boolean`                  | `false` | Confirmation avant de quitter la page avec des modifications (mode `edit`).  |
+| `mode`               | `"edit" \| "view"`         | `edit`  | Consultation ou saisie.                                                      |
+| `fieldDefaults`      | `IRHFFieldDefaults`        |         | `size`, `variant`, `fullWidth`, `disabled`, `readOnly` de tous les champs.   |
+| `draft`              | `IRHFFormDraftOptions`     |         | Brouillon auto-sauvegardé.                                                   |
+
+## useRHFFormContext
+
+Lit le contexte dans un composant du formulaire : `mode`, `fieldDefaults`, `pendingDraft` et
+`submit` (valide puis soumet, comme le bouton d'envoi). Hors d'un provider, il renvoie un
+contexte neutre (mode `edit`, `submit` sans effet).
+
+## Champ personnalisé
+
+Pour qu'un champ maison suive `fieldDefaults` et le mode, appeler `useRHFFieldProps` avant
+[`useFormField`](./use-form-field.mdx) :
+
+```tsx
+function IsbnField(props: IFieldBaseProps<IBookForm, "isbn">) {
+  const fieldProps = useRHFFieldProps(props);
+  const { field, helperText, errorMessage, inputId } = useFormField(fieldProps);
+  return (
+    <TextField
+      {...field}
+      id={inputId}
+      label={fieldProps.label}
+      size={fieldProps.size}
+      variant={fieldProps.variant}
+      error={!!errorMessage}
+      helperText={helperText}
+      slotProps={{ htmlInput: { readOnly: fieldProps.readOnly } }}
+    />
+  );
+}
+```
+
+## Quand ne pas l'utiliser
+
+- Formulaire classique avec un bouton d'envoi dans le `<form>` : [`RHFForm`](./form.mdx).
+- Droits d'accès : le mode `view` est un confort d'interface, pas une protection ; le back
+  revérifie chaque requête (voir [`Can`](../permissions/can.mdx)).

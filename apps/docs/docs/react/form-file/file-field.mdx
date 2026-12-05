@@ -1,27 +1,27 @@
 ---
-title: FileField
+title: RHFFileField
 sidebar_position: 1
 ---
 
-# FileField
+# RHFFileField
 
 Champ de fichier : bouton qui ouvre le sélecteur du système, liste des fichiers choisis (nom, taille, bouton pour retirer), refus immédiat d'un fichier d'un type non accepté ou trop lourd. La valeur est `File | null`, ou `File[]` en multiple.
 
 ```tsx
-import { FileField } from "@etiennea20/adr-react/form";
+import { RHFFileField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ proof: null, attachments: [] }}>
-  <FileField
+  <RHFFileField
     name="proof"
     label="Justificatif de domicile"
     accept=".pdf,image/*"
     maxSize={5 * 1024 * 1024}
   />
-  <FileField name="attachments" label="Pièces jointes" multiple maxFiles={3} />
+  <RHFFileField name="attachments" label="Pièces jointes" multiple maxFiles={3} />
 </DemoForm>
 ```
 
@@ -40,4 +40,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour une zone de dépôt visible : `FileDropzoneField` ; pour une image : `ImageField`. Le contrôle de type au choix ne remplace pas celui du serveur.
+Pour une zone de dépôt visible : `RHFFileDropzoneField` ; pour une image : `RHFImageField`. Le contrôle de type au choix ne remplace pas celui du serveur.

@@ -1,21 +1,21 @@
 ---
-title: MultiSelectField
+title: RHFMultiSelectField
 sidebar_position: 2
 ---
 
-# MultiSelectField
+# RHFMultiSelectField
 
 Liste déroulante à choix multiple, valeurs choisies en pastilles. La valeur est un tableau, dans l'ordre des options.
 
 ```tsx
-import { MultiSelectField } from "@etiennea20/adr-react/form";
+import { RHFMultiSelectField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ genres: ["sf"] }}>
-  <MultiSelectField
+  <RHFMultiSelectField
     name="genres"
     label="Genres"
     options={[
@@ -39,4 +39,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Peu d'options : `CheckboxGroupField` (toutes visibles). Valeurs libres : `TagsField`.
+Peu d'options : `RHFCheckboxGroupField` (toutes visibles). Valeurs libres : `RHFTagsField`.

@@ -1,21 +1,21 @@
 ---
-title: FileDropzoneField
+title: RHFFileDropzoneField
 sidebar_position: 2
 ---
 
-# FileDropzoneField
+# RHFFileDropzoneField
 
 Zone de dépôt : glisser-déposer, ou clic / Entrée / Espace pour ouvrir le sélecteur ; contraintes rappelées dans la zone, refus immédiat des fichiers non acceptés, liste des fichiers retenus. La valeur est `File[]`.
 
 ```tsx
-import { FileDropzoneField } from "@etiennea20/adr-react/form";
+import { RHFFileDropzoneField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ imports: [] }}>
-  <FileDropzoneField
+  <RHFFileDropzoneField
     name="imports"
     label="Fichiers du catalogue"
     accept=".csv,.xlsx"
@@ -39,4 +39,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour une pièce jointe dans un formulaire compact : `FileField`.
+Pour une pièce jointe dans un formulaire compact : `RHFFileField`.

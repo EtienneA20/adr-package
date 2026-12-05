@@ -1,21 +1,21 @@
 ---
-title: RatingField
+title: RHFRatingField
 sidebar_position: 13
 ---
 
-# RatingField
+# RHFRatingField
 
 Note par étoiles : chaque étoile est un bouton radio nommé (« 3 étoiles »), au clavier comme à la souris. La valeur est un nombre, `null` sans note.
 
 ```tsx
-import { RatingField } from "@etiennea20/adr-react/form";
+import { RHFRatingField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ stars: null }}>
-  <RatingField name="stars" label="Votre avis sur ce livre" precision={0.5} />
+  <RHFRatingField name="stars" label="Votre avis sur ce livre" precision={0.5} />
 </DemoForm>
 ```
 
@@ -31,4 +31,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour une échelle sans notion de qualité (quantité, intensité) : `SliderField`.
+Pour une échelle sans notion de qualité (quantité, intensité) : `RHFSliderField`.

@@ -1,0 +1,82 @@
+---
+title: useCrudList
+sidebar_position: 2
+---
+
+# useCrudList
+
+Collection gardée en mémoire, avec ajout, modification, suppression et **sélection** par
+identifiant, sans requête : lignes d'une commande avant enregistrement, exemplaires à créer.
+
+```tsx
+import { useCrudList } from "@etiennea20/adr-react";
+```
+
+## Démo : panier d'emprunt
+
+```jsx live
+function Demo() {
+  const cart = useCrudList([], { getId: (line) => line.isbn });
+  const catalogue = [
+    { isbn: "978-2070360024", title: "Germinal" },
+    { isbn: "978-2266320481", title: "Dune" },
+  ];
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={1}>
+        {catalogue.map((book) => (
+          <Button
+            key={book.isbn}
+            variant="outlined"
+            onClick={() => cart.add({ ...book, copies: 1 })}
+          >
+            Ajouter {book.title}
+          </Button>
+        ))}
+      </Stack>
+      {cart.items.map((line) => (
+        <Stack key={line.isbn} direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <Checkbox
+            checked={cart.isSelected(line.isbn)}
+            onChange={() => cart.toggleSelected(line.isbn)}
+            slotProps={{ input: { "aria-label": `Sélectionner ${line.title}` } }}
+          />
+          <Typography sx={{ flex: 1 }}>
+            {line.title} × {line.copies}
+          </Typography>
+          <Button
+            size="small"
+            onClick={() => cart.update(line.isbn, (l) => ({ ...l, copies: l.copies + 1 }))}
+          >
+            +1
+          </Button>
+          <Button size="small" color="error" onClick={() => cart.remove(line.isbn)}>
+            Retirer
+          </Button>
+        </Stack>
+      ))}
+      <Typography role="status">
+        {cart.items.length} livre(s), {cart.selectedItems.length} sélectionné(s)
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Retour
+
+| Champ                                                          | Description                                                |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `items`                                                        | Entités, dans l'ordre.                                     |
+| `add(item)`                                                    | Ajoute à la fin, ou remplace l'entité de même identifiant. |
+| `update(id, champs \| fonction)`                               | Modifie une entité.                                        |
+| `remove(id)`, `replace(items)`, `find(id)`                     | Retire, remplace tout, retrouve.                           |
+| `selectedIds`, `selectedItems`, `isSelected`, `toggleSelected` | Sélection, toujours limitée aux entités présentes.         |
+| `setSelectedIds`, `clearSelection`                             | Remplace ou vide la sélection.                             |
+
+Options : `getId` (par défaut la propriété `id`).
+
+## Quand ne pas l'utiliser
+
+Pour les données du serveur : [`useHttpGetList`](../fetch/use-http-get.mdx) ou
+[`useHttpCrud`](../fetch/use-http-crud.mdx) (cache, rafraîchissement après écriture).

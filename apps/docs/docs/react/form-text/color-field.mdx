@@ -1,21 +1,21 @@
 ---
-title: ColorField
+title: RHFColorField
 sidebar_position: 16
 ---
 
-# ColorField
+# RHFColorField
 
 Champ de couleur hexadécimale : saisie au clavier ou sélecteur natif du navigateur (qui sert d'aperçu), normalisation à la sortie du champ (« E8735A » devient « #e8735a »).
 
 ```tsx
-import { ColorField } from "@etiennea20/adr-react/form";
+import { RHFColorField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ color: "#2160c4" }}>
-  <ColorField name="color" label="Couleur de la catégorie" />
+  <RHFColorField name="color" label="Couleur de la catégorie" />
 </DemoForm>
 ```
 

@@ -1,16 +1,16 @@
 ---
-title: FieldArray
+title: RHFFieldArray
 sidebar_position: 8
 ---
 
-# FieldArray
+# RHFFieldArray
 
 Liste de groupes de champs répétés (auteurs d'un livre, lignes d'une commande) : ajout,
 suppression avec un nom accessible par élément, bornes et message d'erreur de la liste. Relié à
 `useFieldArray` de react-hook-form.
 
 ```tsx
-import { FieldArray } from "@etiennea20/adr-react/form";
+import { RHFFieldArray } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -25,7 +25,7 @@ import { FieldArray } from "@etiennea20/adr-react/form";
       .max(3, "Trois auteurs au plus."),
   })}
 >
-  <FieldArray
+  <RHFFieldArray
     name="authors"
     label="Auteurs"
     createItem={() => ({ name: "" })}
@@ -34,7 +34,7 @@ import { FieldArray } from "@etiennea20/adr-react/form";
     maxItems={3}
     emptyText="Aucun auteur pour l'instant."
     renderItem={({ index }) => (
-      <TextInputField name={`authors.${index}.name`} label={`Auteur ${index + 1}`} />
+      <RHFTextField name={`authors.${index}.name`} label={`Auteur ${index + 1}`} />
     )}
   />
 </DemoForm>
@@ -53,9 +53,9 @@ import { FieldArray } from "@etiennea20/adr-react/form";
 | `minItems`    | `number`                    | `0`                       | Suppression bloquée en dessous.                      |
 | `maxItems`    | `number`                    |                           | Ajout bloqué au-delà.                                |
 | `emptyText`   | `ReactNode`                 |                           | Texte d'une liste vide.                              |
-| `control`     | `Control`                   | contexte                  | Hors d'un `Form` seulement.                          |
+| `control`     | `Control`                   | contexte                  | Hors d'un `RHFForm` seulement.                       |
 
 ## Quand ne pas l'utiliser
 
-Pour choisir plusieurs valeurs dans une liste connue : `CheckboxGroupField` ou un champ de choix
+Pour choisir plusieurs valeurs dans une liste connue : `RHFCheckboxGroupField` ou un champ de choix
 multiple.

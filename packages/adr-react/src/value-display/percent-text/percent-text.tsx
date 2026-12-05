@@ -24,7 +24,7 @@ export interface IPercentTextProps {
 /**
  * Affiche une proportion en pourcentage au format français (« 12,5 % ») ; sans valeur (ou valeur invalide), affiche `fallback` (« — »).
  *
- * À utiliser pour un taux, une progression. Attention : la valeur est une fraction, pas un pourcentage (contrairement à `PercentField`). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les
+ * À utiliser pour un taux, une progression. Attention : la valeur est une fraction, pas un pourcentage (contrairement à `RHFPercentField`). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les
  * exports et les messages.
  *
  * @param props - Voir {@link IPercentTextProps}.

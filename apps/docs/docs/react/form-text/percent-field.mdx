@@ -1,21 +1,21 @@
 ---
-title: PercentField
+title: RHFPercentField
 sidebar_position: 9
 ---
 
-# PercentField
+# RHFPercentField
 
-Champ de pourcentage : `NumberField` avec l'unité « % », borné entre 0 et 100. La valeur est le pourcentage lui-même (12,5 pour 12,5 %).
+Champ de pourcentage : `RHFNumberField` avec l'unité « % », borné entre 0 et 100. La valeur est le pourcentage lui-même (12,5 pour 12,5 %).
 
 ```tsx
-import { PercentField } from "@etiennea20/adr-react/form";
+import { RHFPercentField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ discount: 10 }}>
-  <PercentField name="discount" label="Remise adhérent" decimals={1} />
+  <RHFPercentField name="discount" label="Remise adhérent" decimals={1} />
 </DemoForm>
 ```
 

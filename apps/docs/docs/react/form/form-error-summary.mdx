@@ -1,16 +1,16 @@
 ---
-title: FormErrorSummary
+title: RHFError
 sidebar_position: 2
 ---
 
-# FormErrorSummary
+# RHFError
 
 Résumé des erreurs en tête d'un formulaire : erreur globale renvoyée par le serveur (avec sa
 **référence copiable**), et, après une soumission, la liste des champs à corriger avec un lien
 qui place le focus sur chacun. Annoncé par les lecteurs d'écran (rôle `alert`).
 
 ```tsx
-import { FormErrorSummary } from "@etiennea20/adr-react/form";
+import { RHFError } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -26,14 +26,16 @@ Envoyez le formulaire vide, puis cliquez sur un champ de la liste.
     email: z.email("Adresse e-mail invalide"),
   })}
 >
-  <TextInputField name="firstName" label="Prénom" />
-  <TextInputField name="lastName" label="Nom" />
-  <EmailField name="email" label="Adresse e-mail" />
+  <RHFTextField name="firstName" label="Prénom" />
+  <RHFTextField name="lastName" label="Nom" />
+  <RHFEmailField name="email" label="Adresse e-mail" />
 </DemoForm>
 ```
 
-`DemoForm` (propre à cette documentation) place déjà un `FormErrorSummary` sans `fieldLabels` :
-la liste affiche alors les chemins des champs.
+`DemoForm` (propre à cette documentation) place déjà un `RHFError` sans `fieldLabels` : chaque
+champ du package enregistre son libellé dans le `RHFForm`, et la liste l'affiche. `fieldLabels`
+sert à préciser un libellé (« Premier auteur » pour `authors.0.name`) ; sans libellé textuel, le
+chemin est affiché.
 
 ## Erreur du serveur
 
@@ -51,7 +53,7 @@ la liste affiche alors les chemins des champs.
     });
   }}
 >
-  <TextInputField name="code" label="Code du livre" />
+  <RHFTextField name="code" label="Code du livre" />
 </DemoForm>
 ```
 
@@ -61,7 +63,7 @@ la liste affiche alors les chemins des champs.
 | ----------------- | ------------------------ | -------------------------------------- | -------------------------------------------- |
 | `title`           | `string`                 | « Le formulaire contient des erreurs » | Titre de l'alerte.                           |
 | `showFieldErrors` | `boolean`                | `true`                                 | Liste les champs en erreur après soumission. |
-| `fieldLabels`     | `Record<string, string>` |                                        | Libellés des champs dans la liste.           |
+| `fieldLabels`     | `Record<string, string>` | libellés des champs                    | Libellés des champs dans la liste.           |
 
 ## Quand ne pas l'utiliser
 

@@ -1,0 +1,58 @@
+---
+title: useListQuery
+sidebar_position: 2
+---
+
+# useListQuery
+
+Lit et modifie la **requête de liste dans l'URL** de la route courante, comme un `useState`
+partageable : un lien copié, un rechargement ou le bouton « Précédent » retrouvent la même page,
+le même tri et les mêmes filtres.
+
+```tsx
+import { listSearchOptions, useListQuery } from "@etiennea20/adr-react/routing";
+```
+
+## Utilisation
+
+La route est déclarée avec [`listSearchOptions`](./list-search-options.mdx) : les paramètres
+sont validés (valeurs par défaut appliquées) et ceux qui valent leur défaut sont retirés de l'URL.
+
+```tsx title="src/routes/livres.tsx"
+export const Route = createFileRoute("/livres")({
+  ...listSearchOptions(bookListQuery),
+  component: Books,
+});
+
+type BookListQuery = z.output<typeof bookListQuery.schema>;
+
+function Books() {
+  const [query, setQuery] = useListQuery<BookListQuery>();
+  const books = useHttpGetList<IBook>("/livres", query);
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      query={query}
+      onQueryChange={setQuery}
+      page={books.data}
+      loading={books.isFetching}
+    />
+  );
+}
+```
+
+`setQuery` navigue vers la même route avec la nouvelle requête : le `DataTable` remet déjà la page
+à 1 quand le tri, la recherche ou un filtre changent.
+
+## Options
+
+| Option    | Type      | Défaut  | Description                                                               |
+| --------- | --------- | ------- | ------------------------------------------------------------------------- |
+| `replace` | `boolean` | `false` | Remplace l'entrée d'historique (le bouton « Précédent » quitte la liste). |
+
+## Quand ne pas l'utiliser
+
+Liste dans une fenêtre ou un panneau secondaire : l'URL de la page ne doit pas changer, garder
+la requête dans un `useState`.

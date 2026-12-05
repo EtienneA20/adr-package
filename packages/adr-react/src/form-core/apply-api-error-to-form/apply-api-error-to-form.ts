@@ -48,11 +48,11 @@ function describeIssue(issue: ApiErrorIssue): string {
  * `errors[]` est posé sur son champ (`setError(path)`, le chemin pointé est celui de
  * react-hook-form), le reste devient l'erreur globale {@link SERVER_ERROR_KEY}.
  *
- * À appeler dans le `catch` d'une soumission (le composant `Form` le fait automatiquement).
+ * À appeler dans le `catch` d'une soumission (le composant `RHFForm` le fait automatiquement).
  * L'erreur globale reçoit le détail (ou le titre) de l'erreur et les problèmes sans champ
  * visible ; elle n'est posée que si l'erreur n'a aucun problème de champ ou s'il en reste
  * d'inaffichables ; son identifiant de corrélation est dans `types.requestId` (affiché par
- * `FormErrorSummary`). Toute autre erreur qu'une `ApiRequestError` est ignorée : la fonction
+ * `RHFError`). Toute autre erreur qu'une `ApiRequestError` est ignorée : la fonction
  * renvoie alors `false` pour que l'appelant la traite (ou la relance).
  *
  * @typeParam TValues - Valeurs du formulaire.

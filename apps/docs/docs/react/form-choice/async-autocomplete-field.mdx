@@ -1,14 +1,14 @@
 ---
-title: AsyncAutocompleteField
+title: RHFAsyncAutocompleteField
 sidebar_position: 4
 ---
 
-# AsyncAutocompleteField
+# RHFAsyncAutocompleteField
 
 Choix dont les options sont cherchées sur le serveur au fil de la frappe : anti-rebond, annulation de la requête précédente (`AbortSignal`), indicateur de chargement, message en cas d'échec. La valeur est l'option entière `{ value, label }`, pour afficher le libellé sans recharger.
 
 ```tsx
-import { AsyncAutocompleteField } from "@etiennea20/adr-react/form";
+import { RHFAsyncAutocompleteField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
@@ -39,7 +39,7 @@ function Demo() {
     });
   return (
     <DemoForm defaultValues={{ book: null }}>
-      <AsyncAutocompleteField
+      <RHFAsyncAutocompleteField
         name="book"
         label="Livre"
         loadOptions={searchBooks}
@@ -64,4 +64,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Liste courte déjà chargée : `AutocompleteField` (pas de requête). Avec le contrat de liste, `loadOptions` appelle la route de liste avec `q` et `pageSize` réduit.
+Liste courte déjà chargée : `RHFAutocompleteField` (pas de requête). Avec le contrat de liste, `loadOptions` appelle la route de liste avec `q` et `pageSize` réduit.

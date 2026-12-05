@@ -1,0 +1,85 @@
+---
+title: RHFDraftAlert (brouillon)
+sidebar_position: 2.5
+---
+
+# RHFDraftAlert et brouillon auto-sauvegardé
+
+Avec l'option `draft` de [`RHFForm`](./form.mdx) ou de [`RHFFormProvider`](./rhf-form-provider.mdx),
+les valeurs saisies sont gardées dans le `localStorage` pendant la saisie. Au retour sur la page,
+`RHFDraftAlert` propose de les **restaurer** ou de les **ignorer**. Le brouillon est effacé
+après un envoi réussi.
+
+```tsx
+import { RHFDraftAlert, RHFForm } from "@etiennea20/adr-react/form";
+```
+
+- Seules les saisies de l'utilisateur sont enregistrées (pas les `reset` du code), et rien en
+  mode consultation.
+- Les fichiers ne sont pas enregistrés (un `File` ne se sérialise pas).
+- Un stockage plein ou refusé (navigation privée) désactive le brouillon sans gêner la saisie.
+- Compatible avec le rendu serveur : le brouillon n'est proposé qu'après l'hydratation.
+
+## Démo
+
+Saisissez un titre, puis cliquez sur « Recharger le formulaire » : le formulaire est démonté
+puis remonté, comme après un rechargement de la page.
+
+```jsx live
+function Demo() {
+  const [visit, setVisit] = useState(0);
+
+  function BookForm() {
+    const form = useForm({ defaultValues: { title: "", summary: "" } });
+    return (
+      <RHFForm
+        form={form}
+        label="Nouveau livre"
+        draft={{ key: "demo-nouveau-livre" }}
+        onSubmit={() => new Promise((resolve) => setTimeout(resolve, 300))}
+      >
+        <RHFDraftAlert />
+        <RHFTextField name="title" label="Titre" />
+        <RHFTextAreaField name="summary" label="Résumé" minRows={3} />
+        <RHFFormActions>
+          <RHFSubmitButton>Créer le livre</RHFSubmitButton>
+        </RHFFormActions>
+      </RHFForm>
+    );
+  }
+
+  return (
+    <Stack spacing={2}>
+      <Box>
+        <Button variant="outlined" onClick={() => setVisit((n) => n + 1)}>
+          Recharger le formulaire
+        </Button>
+      </Box>
+      <BookForm key={visit} />
+    </Stack>
+  );
+}
+```
+
+## Options de `draft`
+
+| Option       | Type                 | Défaut         | Description                                                |
+| ------------ | -------------------- | -------------- | ---------------------------------------------------------- |
+| `key`        | `string`             |                | Clé unique dans l'application (préfixée par `adr-draft:`). |
+| `restore`    | `"prompt" \| "auto"` | `prompt`       | `auto` : restaure dès l'affichage, sans `RHFDraftAlert`.   |
+| `debounceMs` | `number`             | `500`          | Délai après la dernière saisie avant l'enregistrement.     |
+| `storage`    | `Storage`            | `localStorage` | `sessionStorage` pour un brouillon limité à l'onglet.      |
+
+## Props de RHFDraftAlert
+
+| Prop           | Type        | Défaut                                           | Description                   |
+| -------------- | ----------- | ------------------------------------------------ | ----------------------------- |
+| `message`      | `ReactNode` | « Un brouillon enregistré le … a été retrouvé. » | Message de l'alerte.          |
+| `restoreLabel` | `string`    | « Restaurer »                                    | Libellé du bouton de reprise. |
+| `discardLabel` | `string`    | « Ignorer »                                      | Libellé du bouton d'abandon.  |
+
+## Quand ne pas l'utiliser
+
+- Données sensibles (mot de passe, données de santé) : le `localStorage` est lisible par tout
+  script de la page et persiste après la déconnexion. Utiliser `sessionStorage` ou s'en passer.
+- Formulaire court : la saisie perdue se refait plus vite qu'on ne lit l'alerte.

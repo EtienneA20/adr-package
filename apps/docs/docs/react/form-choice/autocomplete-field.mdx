@@ -1,21 +1,21 @@
 ---
-title: AutocompleteField
+title: RHFAutocompleteField
 sidebar_position: 3
 ---
 
-# AutocompleteField
+# RHFAutocompleteField
 
 Choix avec recherche dans une liste connue d'options, filtrée au fil de la frappe. La valeur est celle de l'option choisie (`null` sans choix).
 
 ```tsx
-import { AutocompleteField } from "@etiennea20/adr-react/form";
+import { RHFAutocompleteField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ country: "FR" }}>
-  <AutocompleteField
+  <RHFAutocompleteField
     name="country"
     label="Pays de l'éditeur"
     options={[
@@ -41,4 +41,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Options à chercher sur le serveur : `AsyncAutocompleteField`.
+Options à chercher sur le serveur : `RHFAsyncAutocompleteField`.

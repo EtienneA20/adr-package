@@ -1,0 +1,71 @@
+---
+title: HttpProvider et mise en place
+sidebar_position: 2
+---
+
+# HttpProvider et mise en place des hooks `useHttp*`
+
+Les hooks `useHttpGet`, `useHttpGetList`, `useHttpPost`, `useHttpPut`, `useHttpPatch`,
+`useHttpDelete`, `useHttpCrud` et `useHttpDownload` font leurs requêtes avec **Axios** et les
+mettent en cache avec **TanStack Query**. `HttpProvider` leur fournit l'instance Axios.
+
+```tsx
+import { createApiQueryClient, HttpProvider } from "@etiennea20/adr-react/fetch";
+```
+
+À installer en plus : `axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` et `zod`.
+
+## Mise en place
+
+```tsx title="src/main.tsx"
+import { QueryClientProvider } from "@tanstack/react-query";
+import axios from "axios";
+
+const api = axios.create({ baseURL: "/api", withCredentials: true });
+const queryClient = createApiQueryClient(); // pas de nouvel essai sur une erreur 4xx
+
+<QueryClientProvider client={queryClient}>
+  <HttpProvider client={api}>
+    <App />
+  </HttpProvider>
+</QueryClientProvider>;
+```
+
+- Les hooks convertissent eux-mêmes les réponses d'erreur en `ApiRequestError` : pas besoin
+  d'`installApiErrorInterceptor` pour eux (il reste utile pour les appels Axios directs).
+- Deux API : deux `HttpProvider` imbriqués, le plus proche l'emporte.
+
+## useHttpClient
+
+Renvoie l'instance du provider, pour une requête que les hooks ne couvrent pas (envoi de
+fichier avec progression). Lève une erreur explicite hors d'un `HttpProvider`.
+
+```tsx
+const api = useHttpClient();
+await api.post(`/livres/${id}/couverture`, formData, { onUploadProgress });
+```
+
+## Clés de cache : httpQueryKey
+
+Les clés suivent l'URL, segment par segment : `httpQueryKey("/livres/42")` vaut
+`["http", "livres", "42"]`, et `httpQueryKey("/livres", query)` vaut
+`["http", "livres", query]`. Invalider `httpQueryKey("/livres")` rafraîchit donc la liste et
+toutes les fiches :
+
+```ts
+await queryClient.invalidateQueries({ queryKey: httpQueryKey("/livres") });
+```
+
+Les écritures (`useHttpPost`…) le font automatiquement pour la collection touchée.
+
+## Props
+
+| Prop       | Type            | Description                                    |
+| ---------- | --------------- | ---------------------------------------------- |
+| `client`   | `AxiosInstance` | Instance de l'application (`baseURL`, jeton…). |
+| `children` | `ReactNode`     | Application, ou partie qui appelle l'API.      |
+
+## Quand ne pas l'utiliser
+
+Avec un client généré (OpenAPI) qui n'utilise pas Axios : [`useApiQuery`](./use-api-query.mdx)
+garde les erreurs typées sans provider.

@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from "@mui/material/styles";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId } from "react";
 import {
   type Control,
   type ControllerFieldState,
@@ -10,9 +10,11 @@ import {
   useController,
 } from "react-hook-form";
 
+import { useRHFFormContext } from "../use-rhf-form-context";
+
 /**
- * Props communes à tous les champs de formulaire du package (`TextInputField`,
- * `SelectField`…).
+ * Props communes à tous les champs de formulaire du package (`RHFTextField`,
+ * `RHFSelectField`…).
  *
  * @typeParam TValues - Valeurs du formulaire.
  * @typeParam TName - Chemin du champ dans les valeurs (`"title"`, `"items.0.label"`).
@@ -31,7 +33,7 @@ export interface IFieldBaseProps<
   /** Libellé visible, qui est aussi le nom accessible du champ. */
   label: ReactNode;
   /**
-   * Contrôle du formulaire (`form.control`). Facultatif dans un `Form` ou un `FormProvider` :
+   * Contrôle du formulaire (`form.control`). Facultatif dans un `RHFForm` ou un `FormProvider` :
    * celui du contexte est utilisé.
    */
   control?: Control<TValues> | undefined;
@@ -53,6 +55,8 @@ export interface IFieldBaseProps<
   fullWidth?: boolean | undefined;
   /** Taille MUI du champ. */
   size?: "small" | "medium" | undefined;
+  /** Variante MUI des champs de saisie (texte, listes, dates). */
+  variant?: "outlined" | "filled" | "standard" | undefined;
   /** Styles MUI du champ. */
   sx?: SxProps<Theme> | undefined;
 }
@@ -83,11 +87,13 @@ export interface IFormFieldState<TValues extends FieldValues, TName extends Fiel
 
 /**
  * Relie un contrôle personnalisé à react-hook-form avec les conventions des champs du package :
- * erreur à la place du texte d'aide, identifiant stable, désactivation propagée.
+ * erreur à la place du texte d'aide, identifiant stable, désactivation propagée (prop ou
+ * `fieldDefaults` du formulaire), libellé enregistré pour le résumé `RHFError`.
  *
  * À utiliser pour écrire un champ qui n'existe pas dans le package (sélecteur métier, éditeur)
  * en gardant le même comportement que les autres : il suffit de brancher `field` sur le contrôle
- * et `helperText` sous lui.
+ * et `helperText` sous lui. Appeler d'abord `useRHFFieldProps` pour suivre aussi les autres
+ * valeurs par défaut et le mode du formulaire.
  *
  * @typeParam TValues - Valeurs du formulaire.
  * @typeParam TName - Chemin du champ.
@@ -105,9 +111,15 @@ export interface IFormFieldState<TValues extends FieldValues, TName extends Fiel
 export function useFormField<TValues extends FieldValues, TName extends FieldPath<TValues>>(
   props: IFieldBaseProps<TValues, TName>,
 ): IFormFieldState<TValues, TName> {
-  const { name, control, rules, disabled, helperText, id } = props;
+  const { name, label, control, rules, helperText, id } = props;
+  const { fieldDefaults, registerField } = useRHFFormContext();
+  const disabled = props.disabled ?? fieldDefaults.disabled;
   const generatedId = useId();
   const { field, fieldState } = useController({ name, control, rules, disabled });
+  useEffect(
+    () => (typeof label === "string" ? registerField(name, label) : undefined),
+    [registerField, name, label],
+  );
   const errorMessage = fieldState.error?.message;
   return {
     field,

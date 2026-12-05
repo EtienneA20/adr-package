@@ -1,30 +1,34 @@
 ---
-title: FormSection
+title: RHFFormSection
 sidebar_position: 7
 ---
 
-# FormSection
+# RHFFormSection
 
 Groupe de champs liés (`<fieldset>` et `<legend>`) : titre annoncé par les lecteurs d'écran,
 explication, et grille responsive (une colonne sur mobile).
 
 ```tsx
-import { FormSection } from "@etiennea20/adr-react/form";
+import { RHFFormSection } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ firstName: "", lastName: "", street: "", postalCode: "", city: "" }}>
-  <FormSection title="Identité" columns={2}>
-    <TextInputField name="firstName" label="Prénom" autoComplete="given-name" />
-    <TextInputField name="lastName" label="Nom" autoComplete="family-name" />
-  </FormSection>
-  <FormSection title="Adresse" description="Utilisée pour l'envoi des rappels papier." columns={3}>
-    <TextInputField name="street" label="Rue" autoComplete="street-address" />
-    <PostalCodeField name="postalCode" label="Code postal" />
-    <TextInputField name="city" label="Ville" autoComplete="address-level2" />
-  </FormSection>
+  <RHFFormSection title="Identité" columns={2}>
+    <RHFTextField name="firstName" label="Prénom" autoComplete="given-name" />
+    <RHFTextField name="lastName" label="Nom" autoComplete="family-name" />
+  </RHFFormSection>
+  <RHFFormSection
+    title="Adresse"
+    description="Utilisée pour l'envoi des rappels papier."
+    columns={3}
+  >
+    <RHFTextField name="street" label="Rue" autoComplete="street-address" />
+    <RHFPostalCodeField name="postalCode" label="Code postal" />
+    <RHFTextField name="city" label="Ville" autoComplete="address-level2" />
+  </RHFFormSection>
 </DemoForm>
 ```
 

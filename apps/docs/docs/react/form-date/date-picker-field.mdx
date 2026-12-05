@@ -1,14 +1,14 @@
 ---
-title: DatePickerField
+title: RHFDatePickerField
 sidebar_position: 1
 ---
 
-# DatePickerField
+# RHFDatePickerField
 
 Champ de date (saisie JJ/MM/AAAA au clavier ou calendrier, semaine commençant le lundi) dont la valeur est le texte `AAAA-MM-JJ` du contrat de liste, `null` si vide. Les dates invalides ou hors bornes sont signalées sous le champ pendant la saisie.
 
 ```tsx
-import { DatePickerField } from "@etiennea20/adr-react/form-date";
+import { RHFDatePickerField } from "@etiennea20/adr-react/form-date";
 ```
 
 ## Démo
@@ -18,8 +18,8 @@ import { DatePickerField } from "@etiennea20/adr-react/form-date";
   defaultValues={{ publishedAt: "1965-08-01", dueAt: "" }}
   schema={z.object({ publishedAt: z.iso.date("Date requise"), dueAt: z.iso.date("Date requise") })}
 >
-  <DatePickerField name="publishedAt" label="Date de parution" disableFuture />
-  <DatePickerField name="dueAt" label="Date de retour" disablePast maxDate="2027-12-31" />
+  <RHFDatePickerField name="publishedAt" label="Date de parution" disableFuture />
+  <RHFDatePickerField name="dueAt" label="Date de retour" disablePast maxDate="2027-12-31" />
 </DemoForm>
 ```
 
@@ -38,4 +38,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Pour un instant (date et heure) : `DateTimePickerField`. Pour une période : `DateRangePickerField`.
+Pour un instant (date et heure) : `RHFDateTimePickerField`. Pour une période : `RHFDateRangePickerField`.

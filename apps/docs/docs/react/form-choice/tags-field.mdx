@@ -1,21 +1,21 @@
 ---
-title: TagsField
+title: RHFTagsField
 sidebar_position: 5
 ---
 
-# TagsField
+# RHFTagsField
 
 Saisie d'étiquettes libres en pastilles, avec suggestions : Entrée valide, Retour arrière supprime la dernière. La valeur est un tableau de textes sans doublon (casse ignorée).
 
 ```tsx
-import { TagsField } from "@etiennea20/adr-react/form";
+import { RHFTagsField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ keywords: ["désert"] }}>
-  <TagsField
+  <RHFTagsField
     name="keywords"
     label="Mots-clés"
     suggestions={["roman", "science-fiction", "épopée"]}
@@ -36,4 +36,4 @@ Les [props communes](../form/use-form-field.mdx) à tous les champs (`name`, `la
 
 ## Quand ne pas l'utiliser
 
-Choix dans une liste fermée : `MultiSelectField` ou `CheckboxGroupField`.
+Choix dans une liste fermée : `RHFMultiSelectField` ou `RHFCheckboxGroupField`.

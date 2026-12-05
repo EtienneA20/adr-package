@@ -1,21 +1,21 @@
 ---
-title: PhoneField
+title: RHFPhoneField
 sidebar_position: 6
 ---
 
-# PhoneField
+# RHFPhoneField
 
 Champ de numéro de téléphone : clavier numérique, saisie automatique, mise en forme française par paires à la sortie du champ (`formatPhoneNumber` d'adr-misc).
 
 ```tsx
-import { PhoneField } from "@etiennea20/adr-react/form";
+import { RHFPhoneField } from "@etiennea20/adr-react/form";
 ```
 
 ## Démo
 
 ```jsx live
 <DemoForm defaultValues={{ phone: "" }}>
-  <PhoneField name="phone" label="Téléphone" helperText="Essayez 0612345678 ou +33612345678" />
+  <RHFPhoneField name="phone" label="Téléphone" helperText="Essayez 0612345678 ou +33612345678" />
 </DemoForm>
 ```
 
