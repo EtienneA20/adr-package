@@ -1,0 +1,46 @@
+---
+title: Highlight
+sidebar_position: 7
+---
+
+# Highlight
+
+Surligne les mots d'une recherche dans un texte (`<mark>`), sans tenir compte de la casse ni des accents (« mise » trouve « Misérables »).
+
+```tsx
+import { Highlight } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [query, setQuery] = useState("mise");
+  return (
+    <Stack spacing={1}>
+      <TextField
+        label="Recherche"
+        size="small"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      {["Les Misérables", "La Comédie humaine", "Mémoires d'outre-tombe"].map((title) => (
+        <Typography key={title}>
+          <Highlight text={title} query={query} />
+        </Typography>
+      ))}
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop    | Type     | Description                        |
+| ------- | -------- | ---------------------------------- |
+| `text`  | `string` | Texte à afficher.                  |
+| `query` | `string` | Recherche dont les mots surlignés. |
+
+## Quand ne pas l'utiliser
+
+Pour mettre en valeur un texte sans recherche : `<strong>` ou la typographie.

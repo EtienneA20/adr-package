@@ -1,0 +1,40 @@
+---
+title: EmptyState
+sidebar_position: 2
+---
+
+# EmptyState
+
+État vide d'une liste, d'une recherche ou d'une page : message, explication et action proposée, dans un bloc à bordure discrète.
+
+```tsx
+import { EmptyState } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<EmptyState
+  title="Aucun résultat pour « zola »"
+  description="Vérifiez l'orthographe ou élargissez la recherche."
+  action={
+    <Button variant="outlined" color="secondary">
+      Effacer la recherche
+    </Button>
+  }
+/>
+```
+
+## Props
+
+| Prop          | Type        | Description                        |
+| ------------- | ----------- | ---------------------------------- |
+| `title`       | `ReactNode` | Message principal.                 |
+| `description` | `ReactNode` | Explication ou piste.              |
+| `icon`        | `ReactNode` | Illustration décorative (masquée). |
+| `action`      | `ReactNode` | Action proposée.                   |
+| `sx`          | `SxProps`   | Styles du bloc.                    |
+
+## Quand ne pas l'utiliser
+
+Pour une erreur : `ApiErrorAlert` (l'utilisateur doit comprendre que ce n'est pas « vide »).

@@ -1,0 +1,40 @@
+---
+title: PageHeader
+sidebar_position: 9
+---
+
+# PageHeader
+
+En-tête de page : surtitre, titre (`h1`), description et actions, empilés sur mobile et alignés sur grand écran.
+
+```tsx
+import { PageHeader } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+La démo utilise `component="h2"` pour ne pas créer un second `h1` dans cette page.
+
+```jsx live
+<PageHeader
+  overline="Catalogue"
+  title="Livres"
+  description="1 240 titres, dont 312 empruntés"
+  actions={<Button variant="contained">Ajouter un livre</Button>}
+  component="h2"
+/>
+```
+
+## Props
+
+| Prop          | Type           | Défaut | Description         |
+| ------------- | -------------- | ------ | ------------------- |
+| `title`       | `ReactNode`    |        | Titre de la page.   |
+| `overline`    | `ReactNode`    |        | Surtitre (section). |
+| `description` | `ReactNode`    |        | Description.        |
+| `actions`     | `ReactNode`    |        | Actions de la page. |
+| `component`   | `"h1" \| "h2"` | `h1`   | Niveau de titre.    |
+
+## Quand ne pas l'utiliser
+
+Plus d'une fois par page : un seul `h1`.

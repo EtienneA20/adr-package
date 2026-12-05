@@ -15,14 +15,14 @@ adr-react).
   `external`.
 - Points d'entrée (`exports` de package.json, `entry` de tsup.config.ts) :
 
-| Spécificateur                     | Source                   | Catégories                                   |
-| --------------------------------- | ------------------------ | -------------------------------------------- |
-| `@etiennea20/adr-react`           | `src/index.ts`           | ui, crud, filters (aucune peerDependency)    |
-| `@etiennea20/adr-react/mui`       | `src/mui/index.ts`       | theme, content-display                       |
-| `@etiennea20/adr-react/form`      | `src/form/index.ts`      | form-core, form-text, form-choice, form-file |
-| `@etiennea20/adr-react/form-date` | `src/form-date/index.ts` | form-date (@mui/x-date-pickers, dayjs)       |
-| `@etiennea20/adr-react/fetch`     | `src/fetch/index.ts`     | fetch (axios, @tanstack/react-query)         |
-| `@etiennea20/adr-react/routing`   | `src/routing/index.ts`   | routing (@tanstack/react-router)             |
+| Spécificateur                     | Source                   | Catégories                                        |
+| --------------------------------- | ------------------------ | ------------------------------------------------- |
+| `@etiennea20/adr-react`           | `src/index.ts`           | ui, crud, filters (aucune peerDependency)         |
+| `@etiennea20/adr-react/mui`       | `src/mui/index.ts`       | theme, content-display, value-display, data-table |
+| `@etiennea20/adr-react/form`      | `src/form/index.ts`      | form-core, form-text, form-choice, form-file      |
+| `@etiennea20/adr-react/form-date` | `src/form-date/index.ts` | form-date (@mui/x-date-pickers, dayjs)            |
+| `@etiennea20/adr-react/fetch`     | `src/fetch/index.ts`     | fetch (axios, @tanstack/react-query)              |
+| `@etiennea20/adr-react/routing`   | `src/routing/index.ts`   | routing (@tanstack/react-router, contrat)         |
 
 - `src/mui/` et `src/form/` ne contiennent que l'`index.ts` du sous-chemin, qui réexporte ses
   catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
@@ -31,7 +31,9 @@ adr-react).
   `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`), `src/mui-shared/`
   (helpers MUI communs : `mergeSx`), `src/form-shared/` (logique commune aux champs de
   plusieurs catégories : `textFieldPropsOf`, `useTextBuffer`, `textOf`) et `src/test-utils/`
-  (réservé aux tests : `renderInForm` rend des champs dans un vrai `Form`).
+  (réservé aux tests : `renderInForm` rend des champs dans un vrai `Form`). Dans `data-table`,
+  seuls `DataTable` et ses types (`data-table-types`) sont publics ; les autres dossiers sont
+  internes (requête, filtre en mémoire aligné sur `matchesCriteria` d'adr-nest, barre d'outils).
 - **Règle des sous-chemins** : une catégorie qui importe une peerDependency **optionnelle** a son
   propre sous-chemin et n'est **jamais** réexportée par `src/index.ts`. Sinon, un projet qui
   n'a pas installé cette dépendance casserait dès l'import du point d'entrée principal. ESLint
@@ -56,20 +58,22 @@ adr-react).
 
 ## Catégories
 
-| Dossier                | Contenu                                                              |
-| ---------------------- | -------------------------------------------------------------------- |
-| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`)              |
-| `src/content-display/` | Affichage de contenu (listes, tableaux, cartes, états vides…)        |
-| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections             |
-| `src/form-text/`       | Champs de saisie de texte et de nombres                              |
-| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)             |
-| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                |
-| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                 |
-| `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)          |
-| `src/crud/`            | Utilitaires de modèle CRUD (types, hooks de liste/détail sans fetch) |
-| `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks        |
-| `src/fetch/`           | Surcharge de fetch : hooks, Axios, TanStack Query (sous-chemin)      |
-| `src/routing/`         | Utilitaires de routing basés sur TanStack Router (sous-chemin)       |
+| Dossier                | Contenu                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`)               |
+| `src/content-display/` | Affichage de contenu (états, listes de description, cartes, en-têtes) |
+| `src/value-display/`   | Valeurs formatées par adr-misc (dates, nombres, montants, booléens)   |
+| `src/data-table/`      | `DataTable` relié au contrat de liste (tri, filtres, pagination…)     |
+| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections              |
+| `src/form-text/`       | Champs de saisie de texte et de nombres                               |
+| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)              |
+| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                 |
+| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                  |
+| `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)           |
+| `src/crud/`            | Utilitaires de modèle CRUD (types, hooks de liste/détail sans fetch)  |
+| `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks         |
+| `src/fetch/`           | Surcharge de fetch : hooks, Axios, TanStack Query (sous-chemin)       |
+| `src/routing/`         | Utilitaires de routing basés sur TanStack Router (sous-chemin)        |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
 de `crud` ou `filters` a besoin d'une peerDependency optionnelle, il va dans la catégorie du

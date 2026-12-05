@@ -1,0 +1,44 @@
+---
+title: CardGrid
+sidebar_position: 8
+---
+
+# CardGrid
+
+Grille responsive de cartes en liste sémantique (`<ul>` / `<li>`) : autant de colonnes que la largeur le permet, une seule sur mobile, sans media query.
+
+```tsx
+import { CardGrid } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<CardGrid label="Nouveautés" minWidth="12rem">
+  {["Germinal", "Dune", "Les Misérables", "Madame Bovary"].map((title) => (
+    <Card key={title}>
+      <CardContent>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          {title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Disponible
+        </Typography>
+      </CardContent>
+    </Card>
+  ))}
+</CardGrid>
+```
+
+## Props
+
+| Prop       | Type        | Défaut  | Description                        |
+| ---------- | ----------- | ------- | ---------------------------------- |
+| `children` | `ReactNode` |         | Cartes (une par élément de liste). |
+| `minWidth` | `string`    | `16rem` | Largeur minimale d'une carte.      |
+| `label`    | `string`    |         | Nom accessible de la liste.        |
+| `sx`       | `SxProps`   |         | Styles de la grille.               |
+
+## Quand ne pas l'utiliser
+
+Pour comparer des valeurs ligne à ligne : `DataTable`.

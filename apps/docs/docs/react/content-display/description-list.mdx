@@ -1,0 +1,48 @@
+---
+title: DescriptionList
+sidebar_position: 4
+---
+
+# DescriptionList
+
+Propriétés d'un élément (fiche de détail) en liste de description sémantique (`<dl>`), libellé discret au-dessus de la valeur, grille responsive, « — » pour une valeur absente.
+
+```tsx
+import { DescriptionList } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<DescriptionList
+  columns={2}
+  items={[
+    { label: "Titre", value: "Germinal" },
+    { label: "Auteur", value: "Émile Zola" },
+    { label: "Parution", value: <DateText value="1885-03-02" /> },
+    {
+      label: "Statut",
+      value: (
+        <StatusChip
+          status="available"
+          statuses={{ available: { label: "Disponible", color: "success" } }}
+        />
+      ),
+    },
+    { label: "Référence", value: <CopyableText text="LIV-0042" /> },
+    { label: "Résumé", value: null, fullWidth: true },
+  ]}
+/>
+```
+
+## Props
+
+| Prop      | Type                 | Défaut | Description                             |
+| --------- | -------------------- | ------ | --------------------------------------- |
+| `items`   | `IDescriptionItem[]` |        | Lignes (`label`, `value`, `fullWidth`). |
+| `columns` | `1 \| 2 \| 3`        | `1`    | Colonnes sur grand écran.               |
+| `sx`      | `SxProps`            |        | Styles de la liste.                     |
+
+## Quand ne pas l'utiliser
+
+Pour comparer plusieurs éléments : `DataTable`.

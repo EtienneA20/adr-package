@@ -33,18 +33,20 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
 ## Table des matières
 
-- [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `CopyableText`, `IApiErrorAlertProps`, `ICopyableTextProps`)
+- [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
+- [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
+- [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
 - [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `FieldArray`, `Form`, `FormActions`, `FormErrorSummary`, `FormSection`, `IApplyApiErrorOptions`, `IFieldArrayItem`, `IFieldArrayProps`, `IFieldBaseProps`, `IFormActionsProps`, `IFormErrorSummaryProps`, `IFormFieldState`, `IFormProps`, `IFormSectionProps`, `IResetButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `ISubmitButtonProps`, `ResetButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `SubmitButton`, `useFormField`, `useUnsavedChangesWarning`)
-- [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`AsyncAutocompleteField`, `AutocompleteField`, `CheckboxField`, `CheckboxGroupField`, `IAsyncAutocompleteFieldProps`, `IAutocompleteFieldProps`, `ICheckboxFieldProps`, `ICheckboxGroupFieldProps`, `IFieldOption`, `IMultiSelectFieldProps`, `IRadioGroupFieldProps`, `IRangeSliderFieldProps`, `IRatingFieldProps`, `ISelectFieldProps`, `ISliderFieldProps`, `ISwitchFieldProps`, `ITagsFieldProps`, `IToggleButtonFieldProps`, `MultiSelectField`, `OptionsLoader`, `RadioGroupField`, `RangeSliderField`, `RatingField`, `SelectField`, `SliderField`, `SwitchField`, `TagsField`, `ToggleButtonField`)
-- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `DatePickerField`, `DateRangePickerField`, `DateTimePickerField`, `IDateLocalizationProviderProps`, `IDatePickerFieldProps`, `IDateRange`, `IDateRangePickerFieldProps`, `IDateTimePickerFieldProps`, `ITimePickerFieldProps`, `TimePickerField`)
-- [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`FileDropzoneField`, `FileField`, `IFileDropzoneFieldProps`, `IFileFieldProps`, `IImageFieldProps`, `ImageField`)
-- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`)
+- [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`AsyncAutocompleteField`, `AutocompleteField`, `CheckboxField`, `CheckboxGroupField`, `IAsyncAutocompleteFieldProps`, `IAutocompleteFieldProps`, `ICheckboxFieldProps`, `ICheckboxGroupFieldProps`, `IFieldOption`, `IMultiSelectFieldProps`, `IRadioGroupFieldProps`, `IRangeSliderFieldProps`, `IRatingFieldProps`, `ISelectFieldProps`, `ISliderFieldProps`, `ISwitchFieldProps`, `ITagsFieldProps`, `IToggleButtonFieldProps`, `MultiSelectField`, `OptionsLoader`, `RadioGroupField`, `RangeSliderField`, `RatingField`, `SelectField`, `SliderField`, `SwitchField`, `TagsField`, `ToggleButtonField`) (`AsyncAutocompleteField`, `AutocompleteField`, `CheckboxField`, `CheckboxGroupField`, `IAsyncAutocompleteFieldProps`, `IAutocompleteFieldProps`, `ICheckboxFieldProps`, `ICheckboxGroupFieldProps`, `IFieldOption`, `IMultiSelectFieldProps`, `IRadioGroupFieldProps`, `IRangeSliderFieldProps`, `IRatingFieldProps`, `ISelectFieldProps`, `ISliderFieldProps`, `ISwitchFieldProps`, `ITagsFieldProps`, `IToggleButtonFieldProps`, `MultiSelectField`, `OptionsLoader`, `RadioGroupField`, `RangeSliderField`, `RatingField`, `SelectField`, `SliderField`, `SwitchField`, `TagsField`, `ToggleButtonField`)
+- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `DatePickerField`, `DateRangePickerField`, `DateTimePickerField`, `IDateLocalizationProviderProps`, `IDatePickerFieldProps`, `IDateRange`, `IDateRangePickerFieldProps`, `IDateTimePickerFieldProps`, `ITimePickerFieldProps`, `TimePickerField`) (`DateLocalizationProvider`, `DatePickerField`, `DateRangePickerField`, `DateTimePickerField`, `IDateLocalizationProviderProps`, `IDatePickerFieldProps`, `IDateRange`, `IDateRangePickerFieldProps`, `IDateTimePickerFieldProps`, `ITimePickerFieldProps`, `TimePickerField`)
+- [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`FileDropzoneField`, `FileField`, `IFileDropzoneFieldProps`, `IFileFieldProps`, `IImageFieldProps`, `ImageField`) (`FileDropzoneField`, `FileField`, `IFileDropzoneFieldProps`, `IFileFieldProps`, `IImageFieldProps`, `ImageField`)
+- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`) (`ColorField`, `CurrencyField`, `EmailField`, `FormattedTextField`, `IbanField`, `IColorFieldProps`, `ICurrencyFieldProps`, `IEmailFieldProps`, `IFormattedTextFieldProps`, `IIbanFieldProps`, `INumberFieldProps`, `IOtpFieldProps`, `IPasswordFieldProps`, `IPercentFieldProps`, `IPhoneFieldProps`, `IPostalCodeFieldProps`, `ISearchFieldProps`, `ISiretFieldProps`, `ITextAreaFieldProps`, `ITextInputFieldProps`, `IUrlFieldProps`, `NumberField`, `OtpField`, `PasswordField`, `PercentField`, `PhoneField`, `PostalCodeField`, `SearchField`, `SiretField`, `TextAreaField`, `TextInputField`, `UrlField`)
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
-- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
-- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
+- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`) (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
+- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API pour Axios et TanStack Query (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`) (`ApiQueryError`, `createApiQueryClient`, `installApiErrorInterceptor`, `shouldRetryApiError`, `toApiRequestError`)
+- [routing](#routing) (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (`IListSearchOptions`, `listSearchOptions`)
 - `crud` : utilitaires de modèle CRUD (aucun élément pour l'instant)
 - `filters` : méthodes de filtre (aucun élément pour l'instant)
-- `routing` (`@etiennea20/adr-react/routing`) : utilitaires de routing TanStack Router (aucun élément pour l'instant)
 
 ## content-display
 
@@ -207,6 +209,1825 @@ interface ICopyableTextProps {
 import type { ICopyableTextProps } from "@etiennea20/adr-react/mui";
 
 const props: ICopyableTextProps = { text: "req-42", label: "Copier la référence" };
+```
+
+### `AsyncContent`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `content-display`                                          |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/content-display/async-content/async-content.tsx`      |
+| Tests          | `src/content-display/async-content/async-content.test.tsx` |
+
+**Signature**
+
+```ts
+function AsyncContent(props: IAsyncContentProps): ReactElement;
+```
+
+**Description** : enchaîne les états d'un contenu chargé : squelette pendant le premier chargement, alerte d'erreur (format d'erreur d'API, référence copiable, nouvel essai), état vide, puis contenu. À utiliser autour de toute donnée asynchrone (TanStack Query ou autre) pour ne pas réécrire les mêmes conditions dans chaque page. L'erreur l'emporte sur le chargement.
+
+**Paramètres** : `props`, voir [`IAsyncContentProps`](#iasynccontentprops).
+
+**Retour** : L'état courant.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { AsyncContent } from "@etiennea20/adr-react/mui";
+
+const { data, isPending, error, refetch } = useQuery(booksQuery);
+<AsyncContent
+  loading={isPending}
+  error={error}
+  empty={data?.items.length === 0}
+  onRetry={() => void refetch()}
+>
+  <BookList books={data?.items ?? []} />
+</AsyncContent>;
+```
+
+### `IAsyncContentProps`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `content-display`                                          |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/content-display/async-content/async-content.tsx`      |
+| Tests          | `src/content-display/async-content/async-content.test.tsx` |
+
+**Signature**
+
+```ts
+interface IAsyncContentProps {
+  loading: boolean;
+  error: unknown;
+  empty?: boolean | undefined;
+  emptyTitle?: ReactNode;
+  emptyDescription?: ReactNode;
+  emptyAction?: ReactNode;
+  errorTitle?: string | undefined;
+  onRetry?: (() => void) | undefined;
+  loadingVariant?: ILoadingStateProps["variant"];
+  children: ReactNode;
+}
+```
+
+**Description** : props de `AsyncContent`.
+
+**Paramètres** (props)
+
+- `loading` : premier chargement en cours (`isPending` de TanStack Query).
+- `error` : erreur du chargement (`error` de TanStack Query), `null` sans erreur.
+- `empty` (optionnel) : contenu chargé est vide : affiche l'état vide. Par défaut `false`.
+- `emptyTitle` (optionnel) : titre de l'état vide. Par défaut : « Aucun élément ».
+- `emptyDescription` (optionnel) : explication de l'état vide.
+- `emptyAction` (optionnel) : action de l'état vide (bouton de création).
+- `errorTitle` (optionnel) : titre de l'alerte d'erreur (« Impossible de charger les livres »).
+- `onRetry` (optionnel) : nouvel essai proposé dans l'alerte d'erreur (`refetch`).
+- `loadingVariant` (optionnel) : forme du squelette de chargement. Par défaut : `list`.
+- `children` : contenu affiché une fois chargé.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IAsyncContentProps } from "@etiennea20/adr-react/mui";
+
+const props: IAsyncContentProps = { loading: true, error: null, children: null };
+```
+
+### `CardGrid`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `content-display`                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/content-display/card-grid/card-grid.tsx`      |
+| Tests          | `src/content-display/card-grid/card-grid.test.tsx` |
+
+**Signature**
+
+```ts
+function CardGrid(props: ICardGridProps): ReactElement;
+```
+
+**Description** : grille responsive de cartes, en liste sémantique (`<ul>` / `<li>`) : autant de colonnes que la largeur le permet (`repeat(auto-fit, minmax(16rem, 1fr))`), une seule sur mobile, sans media query. À utiliser pour une vue en cartes (catalogue, tableau de bord). Pour comparer des valeurs ligne à ligne : `DataTable`.
+
+**Paramètres** : `props`, voir [`ICardGridProps`](#icardgridprops).
+
+**Retour** : la grille.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { CardGrid } from "@etiennea20/adr-react/mui";
+
+<CardGrid label="Livres">
+  {books.map((book) => (
+    <BookCard key={book.id} book={book} />
+  ))}
+</CardGrid>;
+```
+
+### `ICardGridProps`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `content-display`                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/content-display/card-grid/card-grid.tsx`      |
+| Tests          | `src/content-display/card-grid/card-grid.test.tsx` |
+
+**Signature**
+
+```ts
+interface ICardGridProps {
+  children: ReactNode;
+  minWidth?: string | undefined;
+  label?: string | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `CardGrid`.
+
+**Paramètres** (props)
+
+- `children` : cartes (une liste : chaque enfant devient un élément `<li>`).
+- `minWidth` (optionnel) : largeur minimale d'une carte avant de passer à la ligne. Par défaut : `16rem`.
+- `label` (optionnel) : nom accessible de la liste (« Livres disponibles »).
+- `sx` (optionnel) : styles MUI de la grille.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ICardGridProps } from "@etiennea20/adr-react/mui";
+
+const props: ICardGridProps = { minWidth: "18rem", children: null };
+```
+
+### `DescriptionList`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `content-display`                                                |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/content-display/description-list/description-list.tsx`      |
+| Tests          | `src/content-display/description-list/description-list.test.tsx` |
+
+**Signature**
+
+```ts
+function DescriptionList(props: IDescriptionListProps): ReactElement;
+```
+
+**Description** : affiche les propriétés d'un élément (fiche de détail) en liste de description sémantique (`<dl>`, `<dt>`, `<dd>`) : libellé discret au-dessus de sa valeur, grille responsive, « — » pour une valeur absente. À utiliser pour la page de détail d'une ressource (livre, adhérent, prêt). Les valeurs se composent avec `DateText`, `StatusChip`, `CopyableText`….
+
+**Paramètres** : `props`, voir [`IDescriptionListProps`](#idescriptionlistprops).
+
+**Retour** : la liste de description.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateText, DescriptionList } from "@etiennea20/adr-react/mui";
+
+<DescriptionList
+  columns={2}
+  items={[
+    { label: "Titre", value: book.title },
+    { label: "Parution", value: <DateText value={book.publishedAt} /> },
+  ]}
+/>;
+```
+
+### `IDescriptionItem`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `content-display`                                                |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/content-display/description-list/description-list.tsx`      |
+| Tests          | `src/content-display/description-list/description-list.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDescriptionItem {
+  label: ReactNode;
+  value: ReactNode;
+  fullWidth?: boolean | undefined;
+}
+```
+
+**Description** : une ligne de `DescriptionList`.
+
+**Paramètres** (membres)
+
+- `label` : libellé (terme décrit).
+- `value` : valeur ; `null`, `undefined` ou `""` affichent « — ».
+- `fullWidth` (optionnel) : occupe toute la largeur de la grille (texte long).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDescriptionItem } from "@etiennea20/adr-react/mui";
+
+const item: IDescriptionItem = { label: "Auteur", value: "Victor Hugo" };
+```
+
+### `IDescriptionListProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `content-display`                                                |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/content-display/description-list/description-list.tsx`      |
+| Tests          | `src/content-display/description-list/description-list.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDescriptionListProps {
+  items: readonly IDescriptionItem[];
+  columns?: 1 | 2 | 3 | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `DescriptionList`.
+
+**Paramètres** (props)
+
+- `items` : lignes libellé / valeur, dans l'ordre d'affichage.
+- `columns` (optionnel) : nombre de colonnes sur grand écran (une seule sur mobile). Par défaut 1.
+- `sx` (optionnel) : styles MUI de la liste.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDescriptionListProps } from "@etiennea20/adr-react/mui";
+
+const props: IDescriptionListProps = { items: [{ label: "Titre", value: "Dune" }], columns: 2 };
+```
+
+### `EmptyState`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/empty-state/empty-state.tsx`      |
+| Tests          | `src/content-display/empty-state/empty-state.test.tsx` |
+
+**Signature**
+
+```ts
+function EmptyState(props: IEmptyStateProps): ReactElement;
+```
+
+**Description** : état vide d'une liste, d'une recherche ou d'une page : message, explication et action proposée, centrés dans un bloc à bordure discrète. À utiliser quand une liste n'a aucun élément, en distinguant « aucune donnée » (proposer de créer) de « aucun résultat » (proposer d'élargir la recherche).
+
+**Paramètres** : `props`, voir [`IEmptyStateProps`](#iemptystateprops).
+
+**Retour** : le bloc d'état vide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { EmptyState } from "@etiennea20/adr-react/mui";
+
+<EmptyState
+  title="Aucun résultat"
+  description="Essayez un autre mot-clé."
+  action={<Button onClick={reset}>Effacer la recherche</Button>}
+/>;
+```
+
+### `IEmptyStateProps`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/empty-state/empty-state.tsx`      |
+| Tests          | `src/content-display/empty-state/empty-state.test.tsx` |
+
+**Signature**
+
+```ts
+interface IEmptyStateProps {
+  title: ReactNode;
+  description?: ReactNode;
+  icon?: ReactNode;
+  action?: ReactNode;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `EmptyState`.
+
+**Paramètres** (props)
+
+- `title` : message principal (« Aucun livre »).
+- `description` (optionnel) : explication ou piste (« Modifiez les filtres ou ajoutez un livre. »).
+- `icon` (optionnel) : illustration ou icône décorative, au-dessus du titre (masquée aux lecteurs d'écran).
+- `action` (optionnel) : action proposée (bouton « Ajouter un livre », lien « Effacer les filtres »).
+- `sx` (optionnel) : styles MUI du bloc.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IEmptyStateProps } from "@etiennea20/adr-react/mui";
+
+const props: IEmptyStateProps = {
+  title: "Aucun livre",
+  description: "Ajoutez votre premier livre.",
+};
+```
+
+### `Highlight`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `content-display`                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/content-display/highlight/highlight.tsx`      |
+| Tests          | `src/content-display/highlight/highlight.test.tsx` |
+
+**Signature**
+
+```ts
+function Highlight(props: IHighlightProps): ReactElement;
+```
+
+**Description** : affiche un texte en surlignant les mots d'une recherche (`<mark>`, fond teinté de l'accent), sans tenir compte de la casse ni des accents (« mise » trouve « Misérables »). À utiliser dans les résultats d'une recherche (`q` du contrat de liste) pour montrer pourquoi un élément correspond.
+
+**Paramètres** : `props`, voir [`IHighlightProps`](#ihighlightprops).
+
+**Retour** : le texte, passages trouvés surlignés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { Highlight } from "@etiennea20/adr-react/mui";
+
+<Highlight text={book.title} query={search.q ?? ""} />;
+```
+
+### `IHighlightProps`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `content-display`                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/content-display/highlight/highlight.tsx`      |
+| Tests          | `src/content-display/highlight/highlight.test.tsx` |
+
+**Signature**
+
+```ts
+interface IHighlightProps {
+  text: string;
+  query: string;
+}
+```
+
+**Description** : props de `Highlight`.
+
+**Paramètres** (props)
+
+- `text` : texte à afficher.
+- `query` : recherche dont les mots sont surlignés (sans tenir compte de la casse ni des accents).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IHighlightProps } from "@etiennea20/adr-react/mui";
+
+const props: IHighlightProps = { text: "Les Misérables", query: "mise" };
+```
+
+### `LoadingState`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `content-display`                                          |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/content-display/loading-state/loading-state.tsx`      |
+| Tests          | `src/content-display/loading-state/loading-state.test.tsx` |
+
+**Signature**
+
+```ts
+function LoadingState(props: ILoadingStateProps): ReactElement;
+```
+
+**Description** : squelette de chargement à la forme du contenu attendu (liste, tableau, cartes, texte), annoncé une fois aux lecteurs d'écran (rôle `status`) ; les formes elles-mêmes sont masquées. À utiliser pendant le premier chargement d'une donnée. Pour un rechargement (contenu déjà affiché), préférer un indicateur discret qui ne remplace pas le contenu.
+
+**Paramètres** : `props`, voir [`ILoadingStateProps`](#iloadingstateprops).
+
+**Retour** : le squelette.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { LoadingState } from "@etiennea20/adr-react/mui";
+
+if (isPending) return <LoadingState variant="cards" rows={6} />;
+```
+
+### `ILoadingStateProps`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `content-display`                                          |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/content-display/loading-state/loading-state.tsx`      |
+| Tests          | `src/content-display/loading-state/loading-state.test.tsx` |
+
+**Signature**
+
+```ts
+interface ILoadingStateProps {
+  variant?: "list" | "table" | "cards" | "text" | undefined;
+  rows?: number | undefined;
+  label?: string | undefined;
+}
+```
+
+**Description** : props de `LoadingState`.
+
+**Paramètres** (props)
+
+- `variant` (optionnel) : forme du contenu attendu, pour éviter un saut de mise en page. Par défaut : `list`.
+- `rows` (optionnel) : nombre de lignes (ou de cartes) simulées. Par défaut 3.
+- `label` (optionnel) : texte annoncé aux lecteurs d'écran. Par défaut : « Chargement… ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ILoadingStateProps } from "@etiennea20/adr-react/mui";
+
+const props: ILoadingStateProps = { variant: "table", rows: 5 };
+```
+
+### `PageHeader`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/page-header/page-header.tsx`      |
+| Tests          | `src/content-display/page-header/page-header.test.tsx` |
+
+**Signature**
+
+```ts
+function PageHeader(props: IPageHeaderProps): ReactElement;
+```
+
+**Description** : en-tête de page : surtitre, titre, description et actions, avec les actions sous le titre sur mobile et à droite sur grand écran. À utiliser en haut de chaque page d'application (liste, fiche, formulaire), une seule fois par page pour garder un seul `h1`.
+
+**Paramètres** : `props`, voir [`IPageHeaderProps`](#ipageheaderprops).
+
+**Retour** : L'en-tête.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { PageHeader } from "@etiennea20/adr-react/mui";
+
+<PageHeader
+  overline="Catalogue"
+  title="Livres"
+  description="1 240 titres"
+  actions={<Button variant="contained">Ajouter un livre</Button>}
+/>;
+```
+
+### `IPageHeaderProps`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/page-header/page-header.tsx`      |
+| Tests          | `src/content-display/page-header/page-header.test.tsx` |
+
+**Signature**
+
+```ts
+interface IPageHeaderProps {
+  title: ReactNode;
+  overline?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  component?: "h1" | "h2" | undefined;
+}
+```
+
+**Description** : props de `PageHeader`.
+
+**Paramètres** (props)
+
+- `title` : titre de la page (niveau `h1`).
+- `overline` (optionnel) : surtitre (section, fil d'Ariane court), en petites capitales couleur d'accent.
+- `description` (optionnel) : description sous le titre.
+- `actions` (optionnel) : actions de la page (bouton principal à droite).
+- `component` (optionnel) : niveau de titre. Par défaut : `h1`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IPageHeaderProps } from "@etiennea20/adr-react/mui";
+
+const props: IPageHeaderProps = { title: "Livres", overline: "Catalogue" };
+```
+
+### `StatusChip`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/status-chip/status-chip.tsx`      |
+| Tests          | `src/content-display/status-chip/status-chip.test.tsx` |
+
+**Signature**
+
+```ts
+function StatusChip<TStatus extends string>(props: IStatusChipProps<TStatus>): ReactElement;
+```
+
+**Description** : pastille d'état (statut d'un livre, d'un prêt) : libellé lisible et couleur cohérente partout à partir d'une seule table `statuses`, typée par les valeurs possibles. À utiliser dans un tableau, une fiche ou une carte pour un état énuméré (souvent un `enum` du contrat de liste). La couleur complète le libellé, elle ne le remplace jamais.
+
+**Paramètres**
+
+- `TStatus` (générique) : valeurs possibles de l'état.
+- `props` : voir [`IStatusChipProps`](#istatuschipprops).
+
+**Retour** : la pastille, ou « — » sans état.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { StatusChip } from "@etiennea20/adr-react/mui";
+
+const BOOK_STATUSES = {
+  available: { label: "Disponible", color: "success" },
+  loaned: { label: "Emprunté", color: "warning" },
+} as const;
+<StatusChip status={book.status} statuses={BOOK_STATUSES} />;
+```
+
+### `IStatusAppearance`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/status-chip/status-chip.tsx`      |
+| Tests          | `src/content-display/status-chip/status-chip.test.tsx` |
+
+**Signature**
+
+```ts
+interface IStatusAppearance {
+  label: string;
+  color?: ChipProps["color"];
+}
+```
+
+**Description** : présentation d'un état dans `StatusChip`.
+
+**Paramètres** (membres)
+
+- `label` : libellé affiché (toujours présent : la couleur seule ne suffit pas).
+- `color` (optionnel) : couleur MUI de la pastille. Par défaut : `default` (neutre).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IStatusAppearance } from "@etiennea20/adr-react/mui";
+
+const loaned: IStatusAppearance = { label: "Emprunté", color: "warning" };
+```
+
+### `IStatusChipProps`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `content-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/content-display/status-chip/status-chip.tsx`      |
+| Tests          | `src/content-display/status-chip/status-chip.test.tsx` |
+
+**Signature**
+
+```ts
+interface IStatusChipProps<TStatus extends string> {
+  status: TStatus | null | undefined;
+  statuses: Readonly<Record<TStatus, IStatusAppearance>>;
+  variant?: ChipProps["variant"];
+  size?: ChipProps["size"];
+}
+```
+
+**Description** : props de `StatusChip`.
+
+**Paramètres** (props)
+
+- `status` : état à afficher ; un état absent de `statuses` est affiché tel quel, en neutre.
+- `statuses` : libellé et couleur de chaque état.
+- `variant` (optionnel) : variante de la pastille. Par défaut : `outlined` (plein pour un état qui demande une action).
+- `size` (optionnel) : taille de la pastille. Par défaut : `small`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IStatusChipProps } from "@etiennea20/adr-react/mui";
+
+const props: IStatusChipProps<"available" | "loaned"> = {
+  status: "loaned",
+  statuses: BOOK_STATUSES,
+};
+```
+
+### `TruncatedText`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `content-display`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                  |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/content-display/truncated-text/truncated-text.tsx`      |
+| Tests          | `src/content-display/truncated-text/truncated-text.test.tsx` |
+
+**Signature**
+
+```ts
+function TruncatedText(props: ITruncatedTextProps): ReactElement;
+```
+
+**Description** : texte coupé par des points de suspension après un nombre de lignes, le texte complet restant lisible en info-bulle (au survol et au focus clavier) et pour les lecteurs d'écran. À utiliser dans une cellule de tableau ou une carte de taille fixe (titre long, résumé). Pas pour une information indispensable qu'il faudrait lire en entier.
+
+**Paramètres** : `props`, voir [`ITruncatedTextProps`](#itruncatedtextprops).
+
+**Retour** : le texte coupé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { TruncatedText } from "@etiennea20/adr-react/mui";
+
+<TruncatedText text={book.summary} lines={2} />;
+```
+
+### `ITruncatedTextProps`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `content-display`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                  |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/content-display/truncated-text/truncated-text.tsx`      |
+| Tests          | `src/content-display/truncated-text/truncated-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface ITruncatedTextProps {
+  text: string;
+  lines?: number | undefined;
+}
+```
+
+**Description** : props de `TruncatedText`.
+
+**Paramètres** (props)
+
+- `text` : texte complet.
+- `lines` (optionnel) : nombre de lignes affichées avant les points de suspension. Par défaut 1.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ITruncatedTextProps } from "@etiennea20/adr-react/mui";
+
+const props: ITruncatedTextProps = { text: book.summary, lines: 2 };
+```
+
+## data-table
+
+Point d'entrée `@etiennea20/adr-react/mui` : tableau de données relié au contrat de liste (tri, pagination `IPage`, recherche `q`, filtres générés depuis le contrat, colonnes, densité, sélection, export CSV, surlignage de ligne ou de colonne). Mode serveur (`page`, `query`, `onQueryChange`) ou local (`rows`).
+
+### `DataTable`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `data-table`                                    |
+| Point d'entrée | `@etiennea20/adr-react/mui`                     |
+| Statut         | stable                                          |
+| Depuis         | 0.3.0                                           |
+| Source         | `src/data-table/data-table/data-table.tsx`      |
+| Tests          | `src/data-table/data-table/data-table.test.tsx` |
+
+**Signature**
+
+```ts
+function DataTable<TRow, TQuery extends IDataTableQuery = IDataTableQuery>(
+  props: IDataTableProps<TRow, TQuery>,
+): ReactElement;
+```
+
+**Description** : tableau de données relié au contrat de liste d'`@etiennea20/adr-misc/contract`, construit sur la `Table` de MUI : tri simple ou multiple (Maj + clic, `aria-sort`), pagination à partir d'une `IPage` (total facultatif), recherche globale `q`, panneau de filtres généré depuis les champs du contrat, colonnes masquables, densité, sélection de lignes, ligne cliquable, actions, export CSV, en-tête fixe, première colonne fixée, et mise en évidence au survol de la ligne, de la colonne ou des deux. Deux modes : **serveur** (`page`, `query` et `onQueryChange`, la requête pouvant venir des paramètres d'URL de TanStack Router) ou **local** (`rows` : tri, recherche, filtre et pagination en mémoire). Les états de chargement, d'erreur (format d'erreur d'API) et vide sont intégrés.
+
+**Paramètres**
+
+- `TRow` (générique) : type d'une ligne.
+- `TQuery` (générique) : requête de liste contrôlée.
+- `props` : voir [`IDataTableProps`](#idatatableprops).
+
+**Retour** : le tableau.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DataTable } from "@etiennea20/adr-react/mui";
+
+const search = Route.useSearch();
+const navigate = Route.useNavigate();
+const { data, isFetching, error } = useQuery(booksQuery(search));
+<DataTable
+  label="Livres"
+  columns={columns}
+  definition={bookListQuery}
+  page={data}
+  query={search}
+  onQueryChange={(next) => void navigate({ search: next })}
+  loading={isFetching}
+  error={error}
+/>;
+```
+
+### `IDataTableColumn`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IDataTableColumn<TRow> {
+  field: string;
+  header: string;
+  render?: ((row: TRow) => ReactNode) | undefined;
+  value?: ((row: TRow) => unknown) | undefined;
+  sortable?: boolean | undefined;
+  align?: "left" | "center" | "right" | undefined;
+  width?: number | string | undefined;
+  hidden?: boolean | undefined;
+  hideable?: boolean | undefined;
+  sticky?: boolean | undefined;
+}
+```
+
+**Description** : colonne d'un `DataTable `.
+
+**Paramètres** (membres)
+
+- `field` : nom du champ : clé de la ligne et nom public du champ dans le contrat de liste (tri, filtre).
+- `header` : titre de la colonne (aussi utilisé dans le menu des colonnes et l'export CSV).
+- `render` (optionnel) : contenu de la cellule. Par défaut : la valeur (`value`, ou la propriété `field` de la ligne).
+- `value` (optionnel) : valeur brute de la cellule, pour le tri et la recherche en mémoire et l'export CSV.
+- `sortable` (optionnel) : colonne triable. Par défaut : selon le contrat de liste (`sort: true`) s'il est fourni, sinon oui en mode local.
+- `align` (optionnel) : alignement du contenu (à droite pour les nombres et montants). Par défaut : `left`.
+- `width` (optionnel) : largeur de la colonne (`120`, `"20%"`).
+- `hidden` (optionnel) : colonne masquée au départ (réaffichable par le menu des colonnes).
+- `hideable` (optionnel) : la colonne peut être masquée par l'utilisateur. Par défaut `true`.
+- `sticky` (optionnel) : colonne fixée à gauche pendant le défilement horizontal (première colonne seulement).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateText } from "@etiennea20/adr-react/mui";
+import type { IDataTableColumn } from "@etiennea20/adr-react/mui";
+
+const columns: IDataTableColumn<IBook>[] = [
+  { field: "title", header: "Titre", sticky: true },
+  {
+    field: "publishedAt",
+    header: "Parution",
+    render: (book) => <DateText value={book.publishedAt} />,
+  },
+];
+```
+
+### `DataTableDensity`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+type DataTableDensity = "compact" | "standard" | "comfortable";
+```
+
+**Description** : densité des lignes d'un `DataTable ` : compacte, standard ou confortable.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { DataTableDensity } from "@etiennea20/adr-react/mui";
+
+const density: DataTableDensity = "compact";
+```
+
+### `DataTableHighlight`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+type DataTableHighlight = "row" | "column" | "both" | "none";
+```
+
+**Description** : mise en évidence au survol d'un `DataTable ` : ligne, colonne, les deux ou aucune.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { DataTableHighlight } from "@etiennea20/adr-react/mui";
+
+const highlight: DataTableHighlight = "both";
+```
+
+### `IDataTableQuery`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IDataTableQuery {
+  sort: readonly ISortItem[];
+  page: number;
+  pageSize: number;
+  q?: string | undefined;
+  filter?: FilterNode | undefined;
+}
+```
+
+**Description** : partie d'une requête de liste pilotée par un `DataTable ` : tri, page, recherche et filtre. Toute `IListQuery` d'un contrat (`defineListQuery`) en est une.
+
+**Paramètres** (membres)
+
+- `sort` : tri, dans l'ordre de priorité.
+- `page` : page, à partir de 1.
+- `pageSize` : taille de page.
+- `q` (optionnel) : recherche globale (`q`).
+- `filter` (optionnel) : arbre de filtre.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IDataTableQuery } from "@etiennea20/adr-react/mui";
+
+const query: IDataTableQuery = {
+  sort: [{ field: "title", direction: "asc" }],
+  page: 1,
+  pageSize: 20,
+};
+```
+
+### `IDataTableDefinition`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IDataTableDefinition {
+  readonly fields: Readonly<Record<string, IResolvedField>>;
+  readonly limits: { readonly maxPageSize: number; readonly maxSortFields: number };
+}
+```
+
+**Description** : ce qu'un `DataTable ` lit d'un contrat de liste : capacités des champs (tri, filtre, recherche) et limites. Toute `IListQueryDefinition` (`defineListQuery`) en est une.
+
+**Paramètres** (membres)
+
+- `fields` : champs résolus du contrat, par nom public.
+- `limits` : limites du contrat : taille de page et nombre de critères de tri maximaux.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DataTable } from "@etiennea20/adr-react/mui";
+import type { IDataTableDefinition } from "@etiennea20/adr-react/mui";
+
+<DataTable label="Livres" columns={columns} definition={bookListQuery} page={page} />;
+```
+
+### `IDataTableToolbarOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IDataTableToolbarOptions {
+  search?: boolean | undefined;
+  filters?: boolean | undefined;
+  columns?: boolean | undefined;
+  density?: boolean | undefined;
+  export?: boolean | undefined;
+}
+```
+
+**Description** : outils proposés dans la barre d'outils d'un `DataTable `.
+
+**Paramètres** (membres)
+
+- `search` (optionnel) : recherche globale (`q`). Par défaut : si le contrat a des champs `search`, ou en mode local.
+- `filters` (optionnel) : panneau de filtres. Par défaut : si le contrat a des champs filtrables.
+- `columns` (optionnel) : menu des colonnes affichées. Par défaut `true`.
+- `density` (optionnel) : menu de densité. Par défaut `true`.
+- `export` (optionnel) : export CSV des lignes affichées. Par défaut `false`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IDataTableToolbarOptions } from "@etiennea20/adr-react/mui";
+
+const toolbar: IDataTableToolbarOptions = { search: true, filters: true, export: false };
+```
+
+### `IDataTableProps`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `data-table`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/data-table/data-table-types/data-table-types.ts`      |
+| Tests          | `src/data-table/data-table-types/data-table-types.test.ts` |
+
+**Signature**
+
+```ts
+interface IDataTableProps<TRow, TQuery extends IDataTableQuery = IDataTableQuery> {
+  label: string;
+  columns: readonly IDataTableColumn<TRow>[];
+  rows?: readonly TRow[] | undefined;
+  page?: IPage<TRow> | undefined;
+  query?: TQuery | undefined;
+  onQueryChange?: ((query: TQuery) => void) | undefined;
+  definition?: IDataTableDefinition | undefined;
+  getRowId?: ((row: TRow) => string | number) | undefined;
+  loading?: boolean | undefined;
+  error?: unknown;
+  onRetry?: (() => void) | undefined;
+  emptyTitle?: ReactNode;
+  emptyDescription?: ReactNode;
+  selectedIds?: readonly (string | number)[] | undefined;
+  onSelectionChange?: ((ids: (string | number)[]) => void) | undefined;
+  onRowClick?: ((row: TRow) => void) | undefined;
+  rowActions?: ((row: TRow) => ReactNode) | undefined;
+  toolbar?: boolean | IDataTableToolbarOptions | undefined;
+  defaultDensity?: DataTableDensity | undefined;
+  highlight?: DataTableHighlight | undefined;
+  striped?: boolean | undefined;
+  maxHeight?: number | string | undefined;
+  pageSizeOptions?: readonly number[] | undefined;
+  defaultPageSize?: number | undefined;
+  exportFileName?: string | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `DataTable `.
+
+**Paramètres** (props)
+
+- `label` : nom accessible du tableau (« Livres du catalogue »).
+- `columns` : colonnes, dans l'ordre d'affichage.
+- `rows` (optionnel) : toutes les lignes (mode local : tri, recherche, filtre et pagination en mémoire).
+- `page` (optionnel) : page renvoyée par le serveur (mode serveur, `IPage` du contrat de liste).
+- `query` (optionnel) : requête de liste contrôlée (mode serveur), par exemple les paramètres d'URL.
+- `onQueryChange` (optionnel) : reçoit la nouvelle requête (tri, page, recherche, filtre) : la page revient à 1 si besoin.
+- `definition` (optionnel) : contrat de liste (`defineListQuery`) : colonnes triables, champs filtrables, limites.
+- `getRowId` (optionnel) : identifiant d'une ligne. Par défaut : sa propriété `id`.
+- `loading` (optionnel) : chargement en cours : barre de progression (ou squelette sans ligne).
+- `error` (optionnel) : erreur du chargement, affichée au-dessus du tableau.
+- `onRetry` (optionnel) : nouvel essai proposé avec l'erreur.
+- `emptyTitle` (optionnel) : titre de l'état vide. Par défaut : « Aucun résultat ».
+- `emptyDescription` (optionnel) : explication ou action de l'état vide.
+- `selectedIds` (optionnel) : lignes sélectionnées (active la colonne de sélection).
+- `onSelectionChange` (optionnel) : reçoit la nouvelle sélection.
+- `onRowClick` (optionnel) : clic ou Entrée sur une ligne (ouvrir la fiche).
+- `rowActions` (optionnel) : actions d'une ligne (colonne « Actions » à droite).
+- `toolbar` (optionnel) : barre d'outils : `false` pour la masquer, ou le détail des outils. Par défaut : affichée.
+- `defaultDensity` (optionnel) : densité initiale. Par défaut : `standard`.
+- `highlight` (optionnel) : mise en évidence au survol : ligne, colonne, les deux, aucune. Par défaut : `row`.
+- `striped` (optionnel) : rayures une ligne sur deux. Par défaut `false` (conventions d'UI).
+- `maxHeight` (optionnel) : hauteur maximale : le corps défile sous un en-tête fixe.
+- `pageSizeOptions` (optionnel) : tailles de page proposées. Par défaut : 10, 20, 50, 100 (bornées par le contrat).
+- `defaultPageSize` (optionnel) : taille de page initiale en mode local. Par défaut 20.
+- `exportFileName` (optionnel) : nom du fichier exporté, sans extension. Par défaut : « export ».
+- `sx` (optionnel) : styles MUI du cadre.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDataTableProps } from "@etiennea20/adr-react/mui";
+
+const props: IDataTableProps<IBook> = { label: "Livres", columns, rows: books };
+```
+
+## value-display
+
+Point d'entrée `@etiennea20/adr-react/mui` : affichage de valeurs formatées en français par adr-misc (dates, nombres, montants, tailles, booléens), « — » sans valeur.
+
+### `BooleanText`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `value-display`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/value-display/boolean-text/boolean-text.tsx`      |
+| Tests          | `src/value-display/boolean-text/boolean-text.test.tsx` |
+
+**Signature**
+
+```ts
+function BooleanText(props: IBooleanTextProps): ReactElement;
+```
+
+**Description** : affiche un booléen en texte (« Oui » / « Non » ou des libellés métier), jamais par une couleur ou une icône seule. À utiliser dans une fiche ou un tableau pour une valeur oui / non. Pour un état avec une couleur : `StatusChip`.
+
+**Paramètres** : `props`, voir [`IBooleanTextProps`](#ibooleantextprops).
+
+**Retour** : le texte.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { BooleanText } from "@etiennea20/adr-react/mui";
+
+<BooleanText value={member.newsletter} trueLabel="Abonné" falseLabel="Non abonné" />;
+```
+
+### `IBooleanTextProps`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `value-display`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/value-display/boolean-text/boolean-text.tsx`      |
+| Tests          | `src/value-display/boolean-text/boolean-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface IBooleanTextProps {
+  value: boolean | null | undefined;
+  trueLabel?: ReactNode;
+  falseLabel?: ReactNode;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `BooleanText`.
+
+**Paramètres** (props)
+
+- `value` : valeur à afficher ; `null` ou `undefined` affichent `fallback`.
+- `trueLabel` (optionnel) : texte pour `true`. Par défaut : « Oui ».
+- `falseLabel` (optionnel) : texte pour `false`. Par défaut : « Non ».
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IBooleanTextProps } from "@etiennea20/adr-react/mui";
+
+const props: IBooleanTextProps = { value: true, trueLabel: "Disponible", falseLabel: "Emprunté" };
+```
+
+### `BytesText`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `value-display`                                    |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/value-display/bytes-text/bytes-text.tsx`      |
+| Tests          | `src/value-display/bytes-text/bytes-text.test.tsx` |
+
+**Signature**
+
+```ts
+function BytesText(props: IBytesTextProps): ReactElement;
+```
+
+**Description** : affiche une taille de fichier en unités françaises (« 1,5 Mo ») ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour la taille d'un fichier, d'un export ou d'un quota. Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`IBytesTextProps`](#ibytestextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { BytesText } from "@etiennea20/adr-react/mui";
+
+<BytesText value={1_500_000} />; // 1,5 Mo
+```
+
+### `IBytesTextProps`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `value-display`                                    |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.3.0                                              |
+| Source         | `src/value-display/bytes-text/bytes-text.tsx`      |
+| Tests          | `src/value-display/bytes-text/bytes-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface IBytesTextProps {
+  value: number | null | undefined;
+  decimals?: number | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `BytesText`.
+
+**Paramètres** (props)
+
+- `value` : taille en octets. `null` ou une valeur invalide affichent `fallback`.
+- `decimals` (optionnel) : nombre de décimales. Par défaut : celui d'adr-misc.
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IBytesTextProps } from "@etiennea20/adr-react/mui";
+
+const props: IBytesTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+### `CurrencyText`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `value-display`                                          |
+| Point d'entrée | `@etiennea20/adr-react/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/value-display/currency-text/currency-text.tsx`      |
+| Tests          | `src/value-display/currency-text/currency-text.test.tsx` |
+
+**Signature**
+
+```ts
+function CurrencyText(props: ICurrencyTextProps): ReactElement;
+```
+
+**Description** : affiche un montant au format français (« 1 234,50 € ») ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour un prix, une caution, un total. Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`ICurrencyTextProps`](#icurrencytextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { CurrencyText } from "@etiennea20/adr-react/mui";
+
+<CurrencyText value={12.5} />; // 12,50 €
+```
+
+### `ICurrencyTextProps`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `value-display`                                          |
+| Point d'entrée | `@etiennea20/adr-react/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.3.0                                                    |
+| Source         | `src/value-display/currency-text/currency-text.tsx`      |
+| Tests          | `src/value-display/currency-text/currency-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface ICurrencyTextProps {
+  value: number | null | undefined;
+  currency?: string | undefined;
+  fractionDigits?: number | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `CurrencyText`.
+
+**Paramètres** (props)
+
+- `value` : montant, en unités (12,5 pour 12,50 €). `null` ou une valeur invalide affichent `fallback`.
+- `currency` (optionnel) : code ISO 4217 de la monnaie. Par défaut : `EUR`.
+- `fractionDigits` (optionnel) : nombre de décimales. Par défaut : celui de la monnaie.
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ICurrencyTextProps } from "@etiennea20/adr-react/mui";
+
+const props: ICurrencyTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+### `DateText`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `value-display`                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                      |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/value-display/date-text/date-text.tsx`      |
+| Tests          | `src/value-display/date-text/date-text.test.tsx` |
+
+**Signature**
+
+```ts
+function DateText(props: IDateTextProps): ReactElement;
+```
+
+**Description** : affiche une date au format français (JJ/MM/AAAA) dans un élément `<time>` lisible par les machines ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser dans une liste, une fiche ou un tableau pour toute date sans heure (parution, échéance). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`IDateTextProps`](#idatetextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateText } from "@etiennea20/adr-react/mui";
+
+<DateText value="1965-08-01" />; // 01/08/1965
+```
+
+### `IDateTextProps`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `value-display`                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                      |
+| Statut         | stable                                           |
+| Depuis         | 0.3.0                                            |
+| Source         | `src/value-display/date-text/date-text.tsx`      |
+| Tests          | `src/value-display/date-text/date-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDateTextProps {
+  value: string | number | Date | null | undefined;
+  format?: string | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `DateText`.
+
+**Paramètres** (props)
+
+- `value` : date à afficher (texte ISO 8601, horodatage ou `Date`). `null` ou une valeur invalide affichent `fallback`.
+- `format` (optionnel) : format dayjs. Par défaut : `DD/MM/YYYY`.
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDateTextProps } from "@etiennea20/adr-react/mui";
+
+const props: IDateTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+### `DateTimeText`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `value-display`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/value-display/date-time-text/date-time-text.tsx`      |
+| Tests          | `src/value-display/date-time-text/date-time-text.test.tsx` |
+
+**Signature**
+
+```ts
+function DateTimeText(props: IDateTimeTextProps): ReactElement;
+```
+
+**Description** : affiche une date et une heure au format français (JJ/MM/AAAA HH:mm, heure locale) dans un élément `<time>` ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour un instant (création, dernière modification, rendez-vous). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`IDateTimeTextProps`](#idatetimetextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { DateTimeText } from "@etiennea20/adr-react/mui";
+
+<DateTimeText value="2026-03-10T14:30:00" />; // 10/03/2026 14:30
+```
+
+### `IDateTimeTextProps`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `value-display`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                |
+| Statut         | stable                                                     |
+| Depuis         | 0.3.0                                                      |
+| Source         | `src/value-display/date-time-text/date-time-text.tsx`      |
+| Tests          | `src/value-display/date-time-text/date-time-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface IDateTimeTextProps {
+  value: string | number | Date | null | undefined;
+  format?: string | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `DateTimeText`.
+
+**Paramètres** (props)
+
+- `value` : instant à afficher (texte ISO 8601, horodatage ou `Date`). `null` ou une valeur invalide affichent `fallback`.
+- `format` (optionnel) : format dayjs. Par défaut : `DD/MM/YYYY HH:mm`.
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IDateTimeTextProps } from "@etiennea20/adr-react/mui";
+
+const props: IDateTimeTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+### `NumberText`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `value-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                          |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/value-display/number-text/number-text.tsx`      |
+| Tests          | `src/value-display/number-text/number-text.test.tsx` |
+
+**Signature**
+
+```ts
+function NumberText(props: INumberTextProps): ReactElement;
+```
+
+**Description** : affiche un nombre au format français (espace des milliers, virgule décimale), avec une unité facultative ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour une quantité ou une mesure ; pour un montant : `CurrencyText`, une proportion : `PercentText`. Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`INumberTextProps`](#inumbertextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { NumberText } from "@etiennea20/adr-react/mui";
+
+<NumberText value={1234.5} unit="pages" />; // 1 234,5 pages
+```
+
+### `INumberTextProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `value-display`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                          |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/value-display/number-text/number-text.tsx`      |
+| Tests          | `src/value-display/number-text/number-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface INumberTextProps {
+  value: number | null | undefined;
+  minimumFractionDigits?: number | undefined;
+  maximumFractionDigits?: number | undefined;
+  unit?: string | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `NumberText`.
+
+**Paramètres** (props)
+
+- `value` : nombre à afficher. `null` ou une valeur invalide affichent `fallback`.
+- `minimumFractionDigits` (optionnel) : nombre minimal de décimales.
+- `maximumFractionDigits` (optionnel) : nombre maximal de décimales.
+- `unit` (optionnel) : unité ajoutée après le nombre, séparée par une espace insécable (« kg »).
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { INumberTextProps } from "@etiennea20/adr-react/mui";
+
+const props: INumberTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+### `PercentText`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `value-display`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/value-display/percent-text/percent-text.tsx`      |
+| Tests          | `src/value-display/percent-text/percent-text.test.tsx` |
+
+**Signature**
+
+```ts
+function PercentText(props: IPercentTextProps): ReactElement;
+```
+
+**Description** : affiche une proportion en pourcentage au format français (« 12,5 % ») ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour un taux, une progression. Attention : la valeur est une fraction, pas un pourcentage (contrairement à `PercentField`). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`IPercentTextProps`](#ipercenttextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { PercentText } from "@etiennea20/adr-react/mui";
+
+<PercentText value={0.125} maximumFractionDigits={1} />; // 12,5 %
+```
+
+### `IPercentTextProps`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `value-display`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/value-display/percent-text/percent-text.tsx`      |
+| Tests          | `src/value-display/percent-text/percent-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface IPercentTextProps {
+  value: number | null | undefined;
+  minimumFractionDigits?: number | undefined;
+  maximumFractionDigits?: number | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `PercentText`.
+
+**Paramètres** (props)
+
+- `value` : proportion entre 0 et 1 (0,125 pour 12,5 %). `null` ou une valeur invalide affichent `fallback`.
+- `minimumFractionDigits` (optionnel) : nombre minimal de décimales.
+- `maximumFractionDigits` (optionnel) : nombre maximal de décimales.
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IPercentTextProps } from "@etiennea20/adr-react/mui";
+
+const props: IPercentTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+### `RelativeTimeText`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `value-display`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                        |
+| Statut         | stable                                                             |
+| Depuis         | 0.3.0                                                              |
+| Source         | `src/value-display/relative-time-text/relative-time-text.tsx`      |
+| Tests          | `src/value-display/relative-time-text/relative-time-text.test.tsx` |
+
+**Signature**
+
+```ts
+function RelativeTimeText(props: IRelativeTimeTextProps): ReactElement;
+```
+
+**Description** : affiche un instant relatif à maintenant (« il y a 3 jours », « dans 2 heures »), avec la date exacte en info-bulle native (`title`) et dans `<time datetime>` ; sans valeur (ou valeur invalide), affiche `fallback` (« — »). À utiliser pour une information récente dont l'ordre de grandeur suffit (dernière activité, commentaire). Le formatage est celui d'`@etiennea20/adr-misc` : identique dans les listes, les exports et les messages.
+
+**Paramètres** : `props`, voir [`IRelativeTimeTextProps`](#irelativetimetextprops).
+
+**Retour** : le texte formaté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RelativeTimeText } from "@etiennea20/adr-react/mui";
+
+<RelativeTimeText value={book.updatedAt} />; // « il y a 2 jours »
+```
+
+### `IRelativeTimeTextProps`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `value-display`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                        |
+| Statut         | stable                                                             |
+| Depuis         | 0.3.0                                                              |
+| Source         | `src/value-display/relative-time-text/relative-time-text.tsx`      |
+| Tests          | `src/value-display/relative-time-text/relative-time-text.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRelativeTimeTextProps {
+  value: string | number | Date | null | undefined;
+  now?: string | number | Date | undefined;
+  fallback?: ReactNode;
+}
+```
+
+**Description** : props de `RelativeTimeText`.
+
+**Paramètres** (props)
+
+- `value` : instant à situer par rapport à maintenant. `null` ou une valeur invalide affichent `fallback`.
+- `now` (optionnel) : instant de référence. Par défaut : maintenant (utile pour les tests).
+- `fallback` (optionnel) : contenu affiché sans valeur. Par défaut : « — ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRelativeTimeTextProps } from "@etiennea20/adr-react/mui";
+
+const props: IRelativeTimeTextProps = { value: null, fallback: "Non renseigné" };
 ```
 
 ## form-core
@@ -5128,4 +6949,89 @@ type ApiQueryError = ApiRequestError | Error;
 import type { ApiQueryError } from "@etiennea20/adr-react/fetch";
 
 const { error } = useQuery<IBook[], ApiQueryError>({ queryKey: ["books"], queryFn });
+```
+
+## routing
+
+Point d'entrée `@etiennea20/adr-react/routing` : routes de liste TanStack Router reliées au contrat de liste.
+
+### `listSearchOptions`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `routing`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/routing`                                |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/routing/list-search-options/list-search-options.ts`       |
+| Tests          | `src/routing/list-search-options/list-search-options.test.tsx` |
+
+**Signature**
+
+```ts
+function listSearchOptions<T extends FieldDefinitions>(
+  definition: IListQueryDefinition<T>,
+): IListSearchOptions<T>;
+```
+
+**Description** : options d'une route TanStack Router qui affiche une liste du contrat (`defineListQuery`) : `validateSearch` valide et complète les paramètres d'URL avec le schéma du contrat (Standard Schema, sans `@tanstack/zod-adapter`), et un middleware retire des liens les valeurs par défaut pour garder des URL courtes (`/books` plutôt que `/books?page=1&pageSize=20`). À étaler dans les options de la route ; `Route.useSearch()` renvoie alors une `IListQuery` typée, à passer telle quelle au `DataTable` (`query`) et à la requête de l'API. Le format des paramètres (un par clé, en JSON) est celui de TanStack Router et de `@ListQuery` d'adr-nest.
+
+**Paramètres**
+
+- `T` (générique) : définitions des champs du contrat.
+- `definition` : contrat de liste partagé avec le back.
+
+**Retour** : les options `validateSearch` et `search`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { listSearchOptions } from "@etiennea20/adr-react/routing";
+
+export const Route = createFileRoute("/books")({
+  ...listSearchOptions(bookListQuery),
+  component: BooksPage,
+});
+```
+
+### `IListSearchOptions`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `routing`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/routing`                                |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/routing/list-search-options/list-search-options.ts`       |
+| Tests          | `src/routing/list-search-options/list-search-options.test.tsx` |
+
+**Signature**
+
+```ts
+interface IListSearchOptions<T extends FieldDefinitions> {
+  validateSearch: IListQueryDefinition<T>["schema"];
+  search: { middlewares: ReturnType<typeof stripSearchParams<IListQuery<T>>>[] };
+}
+```
+
+**Description** : options de recherche d'une route de liste renvoyées par `listSearchOptions`.
+
+**Paramètres** (membres)
+
+- `validateSearch` : validation des paramètres d'URL par le schéma du contrat (Standard Schema).
+- `search` : middleware qui retire des URL les valeurs par défaut (page 1, taille et tri par défaut).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { listSearchOptions } from "@etiennea20/adr-react/routing";
+import type { IListSearchOptions } from "@etiennea20/adr-react/routing";
+
+const options: IListSearchOptions<typeof bookFields> = listSearchOptions(bookListQuery);
 ```

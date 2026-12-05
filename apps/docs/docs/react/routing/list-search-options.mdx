@@ -1,0 +1,62 @@
+---
+title: Listes et TanStack Router
+---
+
+# Listes et TanStack Router
+
+`listSearchOptions` relie une route TanStack Router au **contrat de liste** partagé avec le back
+(`defineListQuery` d'adr-misc, `@ListQuery` d'adr-nest) :
+
+- `validateSearch` valide et complète les paramètres d'URL avec `definition.schema` (Standard
+  Schema : pas besoin de `@tanstack/zod-adapter`) ;
+- un middleware retire des liens les valeurs par défaut (`/books` plutôt que
+  `/books?page=1&pageSize=20`).
+
+```tsx
+import { listSearchOptions } from "@etiennea20/adr-react/routing";
+```
+
+À installer en plus : `@tanstack/react-router`, `@etiennea20/adr-misc` et `zod`.
+
+## Route de liste
+
+```tsx title="src/routes/books.tsx"
+import { createFileRoute } from "@tanstack/react-router";
+import { listSearchOptions } from "@etiennea20/adr-react/routing";
+import { bookListQuery } from "@/contracts/books";
+
+export const Route = createFileRoute("/books")({
+  ...listSearchOptions(bookListQuery),
+  component: BooksPage,
+});
+
+function BooksPage() {
+  const search = Route.useSearch(); // IListQuery typée : page, pageSize, sort, q, filter…
+  const navigate = Route.useNavigate();
+  // `search` va tel quel au DataTable (`query`) et à l'API (`toListQuerySearchParams`).
+}
+```
+
+## Même format d'URL que l'API
+
+TanStack Router sérialise chaque paramètre en JSON, comme `toListQuerySearchParams` et
+`@ListQuery` (un paramètre par clé) : un lien de l'application peut être rejoué tel quel sur
+l'API, et une URL partagée restaure exactement la liste (tri, filtre, page).
+
+| Paramètre | Exemple dans l'URL                               |
+| --------- | ------------------------------------------------ |
+| `q`       | `q=dune`                                         |
+| `page`    | `page=2`                                         |
+| `sort`    | `sort=[{"field":"title","direction":"asc"}]`     |
+| `filter`  | `filter={"field":"pages","op":"gt","value":500}` |
+
+Un paramètre invalide (champ non filtrable, opérateur interdit, page négative) fait échouer
+`validateSearch` : la route affiche son `errorComponent`, comme l'API renverrait
+`INVALID_QUERY`.
+
+## Retour
+
+| Membre           | Contenu                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `validateSearch` | `definition.schema`                                        |
+| `search`         | `{ middlewares: [stripSearchParams(valeurs par défaut)] }` |

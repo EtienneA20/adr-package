@@ -1,0 +1,39 @@
+---
+title: NumberText
+sidebar_position: 4
+---
+
+# NumberText
+
+Nombre au format français (espace des milliers, virgule décimale), avec une unité facultative.
+
+```tsx
+import { NumberText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Stack spacing={0.5}>
+  <Typography>
+    <NumberText value={1862} unit="pages" />
+  </Typography>
+  <Typography>
+    <NumberText value={1.5} minimumFractionDigits={2} unit="kg" />
+  </Typography>
+</Stack>
+```
+
+## Props
+
+| Prop                    | Type             | Défaut | Description                                      |
+| ----------------------- | ---------------- | ------ | ------------------------------------------------ |
+| `value`                 | `number \| null` |        | Nombre.                                          |
+| `minimumFractionDigits` | `number`         |        | Décimales minimales.                             |
+| `maximumFractionDigits` | `number`         |        | Décimales maximales.                             |
+| `unit`                  | `string`         |        | Unité (espace insécable).                        |
+| `fallback`              | `ReactNode`      | « — »  | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour un montant : `CurrencyText` ; pour une proportion : `PercentText`.

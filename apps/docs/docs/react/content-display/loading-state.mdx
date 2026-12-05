@@ -1,0 +1,33 @@
+---
+title: LoadingState
+sidebar_position: 3
+---
+
+# LoadingState
+
+Squelette de chargement à la forme du contenu attendu (liste, tableau, cartes, texte), annoncé une fois aux lecteurs d'écran (rôle `status`).
+
+```tsx
+import { LoadingState } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Stack spacing={3}>
+  <LoadingState variant="list" rows={2} />
+  <LoadingState variant="cards" rows={3} />
+</Stack>
+```
+
+## Props
+
+| Prop      | Type                                     | Défaut          | Description                |
+| --------- | ---------------------------------------- | --------------- | -------------------------- |
+| `variant` | `"list" \| "table" \| "cards" \| "text"` | `list`          | Forme du contenu attendu.  |
+| `rows`    | `number`                                 | `3`             | Nombre d'éléments simulés. |
+| `label`   | `string`                                 | « Chargement… » | Texte annoncé.             |
+
+## Quand ne pas l'utiliser
+
+Pour une action courte (enregistrement) : l'indicateur du bouton (`SubmitButton`) suffit.

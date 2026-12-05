@@ -1,0 +1,33 @@
+---
+title: PercentText
+sidebar_position: 6
+---
+
+# PercentText
+
+Proportion en pourcentage au format français. La valeur est une **fraction** (0,125 pour 12,5 %).
+
+```tsx
+import { PercentText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Typography>
+  Taux de retour : <PercentText value={0.872} maximumFractionDigits={1} />
+</Typography>
+```
+
+## Props
+
+| Prop                    | Type             | Défaut | Description                                      |
+| ----------------------- | ---------------- | ------ | ------------------------------------------------ |
+| `value`                 | `number \| null` |        | Proportion entre 0 et 1.                         |
+| `minimumFractionDigits` | `number`         |        | Décimales minimales.                             |
+| `maximumFractionDigits` | `number`         |        | Décimales maximales.                             |
+| `fallback`              | `ReactNode`      | « — »  | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour une valeur déjà en pourcentage (12,5) : diviser par 100, ou `NumberText` avec `unit="%"`.

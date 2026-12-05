@@ -1,0 +1,40 @@
+---
+title: DateText
+sidebar_position: 1
+---
+
+# DateText
+
+Date au format français (JJ/MM/AAAA) dans un élément `<time datetime>` lisible par les machines ; « — » sans valeur.
+
+```tsx
+import { DateText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Stack spacing={0.5}>
+  <Typography>
+    Parution : <DateText value="1965-08-01" />
+  </Typography>
+  <Typography>
+    Retour prévu : <DateText value={new Date()} format="DD/MM" />
+  </Typography>
+  <Typography>
+    Inconnue : <DateText value={null} fallback="Non renseignée" />
+  </Typography>
+</Stack>
+```
+
+## Props
+
+| Prop       | Type                               | Défaut       | Description                                      |
+| ---------- | ---------------------------------- | ------------ | ------------------------------------------------ |
+| `value`    | `string \| number \| Date \| null` |              | Date (texte ISO, horodatage, `Date`).            |
+| `format`   | `string`                           | `DD/MM/YYYY` | Format dayjs.                                    |
+| `fallback` | `ReactNode`                        | « — »        | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour un instant avec heure : `DateTimeText` ; pour « il y a 3 jours » : `RelativeTimeText`.

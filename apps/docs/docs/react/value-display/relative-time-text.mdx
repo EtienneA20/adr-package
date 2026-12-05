@@ -1,0 +1,32 @@
+---
+title: RelativeTimeText
+sidebar_position: 3
+---
+
+# RelativeTimeText
+
+Instant relatif à maintenant (« il y a 3 jours »), avec la date exacte en info-bulle native (`title`) et dans `<time datetime>`.
+
+```tsx
+import { RelativeTimeText } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+<Typography>
+  Dernière activité : <RelativeTimeText value={new Date(Date.now() - 3 * 24 * 3600 * 1000)} />
+</Typography>
+```
+
+## Props
+
+| Prop       | Type                               | Défaut     | Description                                      |
+| ---------- | ---------------------------------- | ---------- | ------------------------------------------------ |
+| `value`    | `string \| number \| Date \| null` |            | Instant.                                         |
+| `now`      | `string \| number \| Date`         | maintenant | Instant de référence.                            |
+| `fallback` | `ReactNode`                        | « — »      | Contenu sans valeur ou pour une valeur invalide. |
+
+## Quand ne pas l'utiliser
+
+Pour une échéance précise (retour d'un prêt) : `DateText`, l'ordre de grandeur ne suffit pas.
