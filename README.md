@@ -68,8 +68,11 @@ pnpm build
    régénère les skills si un `SKILLS.md` a changé.
 4. Ajouter un **changeset** dès qu'un package publié change : `pnpm changeset`.
 5. Ouvrir une pull request vers `main`, avec un titre au format Conventional Commits. La CI
-   (`ci.yml`) vérifie titre, commits, changeset, format, lint, types, tests, skills et build.
-6. Fusionner (squash possible : le titre de la PR devient le message du commit).
+   (`ci.yml`) lance trois jobs bloquants en parallèle : **Qualité** (commits, changeset,
+   format, lint, types, skills, extraits de la doc), **Tests** et **Build**. Le contrôle du
+   titre n'est qu'un avertissement.
+6. Fusionner (squash possible : le titre de la PR devient le message du commit, le corriger
+   s'il a déclenché l'avertissement).
 
 ## Publication
 
@@ -164,9 +167,10 @@ elle ne contient que des versions et des CHANGELOG.
 
 ### Quotas de l'offre gratuite (dépôt privé)
 
-- **≈ 2 000 minutes d'Actions par mois** : la CI tient en un seul job principal, ne relance que
-  les projets touchés (`turbo --affected`) et réutilise le cache Turborepo et pnpm ;
-  `docs-image.yml` ne tourne que si la doc ou les packages changent.
+- **≈ 2 000 minutes d'Actions par mois** : la CI se découpe en trois jobs (Qualité, Tests,
+  Build), chacun refait l'installation (≈ 1 min) ; elle ne relance que les projets touchés
+  (`turbo --affected`) et réutilise le cache Turborepo et pnpm ; `docs-image.yml` ne tourne
+  que si la doc ou les packages changent.
 - **500 Mo de stockage Packages** (partagé avec les artefacts Actions) : aucun artefact n'est
   téléversé et seules les 5 dernières versions de l'image `adr-docs` sont conservées.
 - Les runners auto-hébergés ne sont pas utilisés pour le lint, les tests ou le build.
@@ -177,8 +181,9 @@ La protection de branche n'est pas disponible pour un dépôt privé en offre gr
 
 1. **Settings → Rules → Rulesets** (ou Branches) sur `main` :
    - exiger une pull request avant de fusionner (pas de push direct) ;
-   - exiger les checks **« Lint, format, types, tests, skills, build »** et **« Titre de la PR
-     (Conventional Commits) »**, et que la branche soit à jour ;
+   - exiger les checks **« Qualité (commits, changeset, format, lint, types, skills) »**,
+     **« Tests (couverture ≥ 90 %) »** et **« Build »**, et que la branche soit à jour (pas le
+     titre de la PR : il n'est qu'indicatif) ;
    - interdire les force push et la suppression de `main`.
 2. La PR « chore: version des packages » n'ayant pas de checks (voir plus haut), soit
    l'exclure des checks requis via une règle de contournement, soit faire tourner

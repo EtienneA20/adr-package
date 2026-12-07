@@ -1,0 +1,34 @@
+name: Installation
+description: >-
+  pnpm, Node 22, dépendances (lockfile figé) et cache Turborepo propre au job appelant.
+  À appeler après actions/checkout (l'action est lue depuis le dépôt).
+
+inputs:
+  turbo-cache:
+    description: >-
+      Nom du cache Turborepo. Un nom par job : des jobs parallèles qui écrivent la même clé
+      se la disputent et un seul cache est conservé.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: pnpm
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+
+    - name: Cache Turborepo
+      uses: actions/cache@v6
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ inputs.turbo-cache }}-${{ github.sha }}
+        # Repli sur l'ancien cache commun (avant le découpage en jobs) et celui de release.yml.
+        restore-keys: |
+          turbo-${{ runner.os }}-${{ inputs.turbo-cache }}-
+          turbo-${{ runner.os }}-
