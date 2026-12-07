@@ -16,8 +16,13 @@ dans une seule interface, avec un playground live pour `adr-react`.
 
 ## Commandes
 
-- `pnpm --filter @etiennea20/docs dev` : serveur de dev (http://localhost:3000). Avec
-  `pnpm dev` à la racine, les packages sont recompilés en watch et la doc se recharge.
+- `pnpm dev` à la racine : construit les packages (`dev` dépend de `^build` dans
+  `turbo.json`), puis les recompile en watch et sert la doc (http://localhost:3000), qui se
+  recharge. En watch, tsup ne vide pas `dist/` (`clean: !options.watch`).
+- `pnpm turbo run dev --filter=@etiennea20/docs` : doc seule, après un build des packages.
+  `pnpm --filter @etiennea20/docs dev` lance Docusaurus **sans** construire les packages : la
+  doc importe leurs `dist/`, un `dist/` périmé donne des erreurs d'import (sous-chemin absent,
+  export introuvable).
 - `pnpm --filter @etiennea20/docs build` : build statique dans `build/`.
 
 ## Règles
