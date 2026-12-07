@@ -9,6 +9,7 @@
       "outputs": ["dist/**", "build/**", "skills/**"]
     },
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

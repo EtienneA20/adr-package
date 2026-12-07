@@ -1,6 +1,6 @@
 import { defineConfig } from "tsup";
 
-export default defineConfig({
+export default defineConfig((options) => ({
   // Un point d'entrée par sous-chemin `exports` (voir CLAUDE.md, « Build et points d'entrée »).
   entry: {
     index: "src/index.ts",
@@ -14,7 +14,9 @@ export default defineConfig({
   format: ["esm", "cjs"],
   target: "es2022",
   dts: true,
-  clean: true,
+  // En watch, `dist/` n'est pas vidé : la doc, lancée en parallèle, continue de résoudre les
+  // points d'entrée pendant la première recompilation.
+  clean: !options.watch,
   sourcemap: true,
   // Les peerDependencies (et leurs sous-chemins : `@mui/material/styles`…) ne sont jamais
   // embarquées.
@@ -32,4 +34,4 @@ export default defineConfig({
     "@tanstack/react-router",
   ],
   banner: { js: '"use client";' },
-});
+}));
