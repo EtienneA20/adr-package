@@ -288,8 +288,9 @@ Rôle du package, périmètre (court : repris dans SKILL.md, limité à 150 lign
 2. Commits en Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`,
    `build`, `perf`), imposés par commitlint dans le hook `commit-msg`.
 3. Ajouter un changeset (`pnpm changeset`) dès qu'un package publié change.
-4. Ouvrir une pull request vers `main` ; le titre suit aussi Conventional Commits (fusion en
-   squash possible). La CI doit être verte.
+4. Ouvrir une pull request vers `main` ; le titre suit aussi Conventional Commits (contrôle
+   non bloquant en CI, simple avertissement ; fusion en squash possible). La CI doit être
+   verte : jobs Qualité, Tests et Build.
 5. Le merge dans `main` ouvre ou met à jour la PR « chore: version des packages » (workflow
    `release.yml`) ; son merge publie sur GitHub Packages.
 6. Pendant la mise en place initiale du dépôt, les étapes ont été fusionnées localement ;
