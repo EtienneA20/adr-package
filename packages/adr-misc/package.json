@@ -2,7 +2,7 @@
   "name": "@etiennea20/adr-misc",
   "version": "0.5.0",
   "description": "Utilitaires TypeScript partagés front et back : assertions, asynchrone, tableaux, objets, chaînes, parsing et formatage français, dates (dayjs), validation, énumérations.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -78,11 +78,15 @@
     "zod": "catalog:"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/EtienneA20/adr-package.git",
     "directory": "packages/adr-misc"
+  },
+  "homepage": "https://github.com/EtienneA20/adr-package/tree/main/packages/adr-misc#readme",
+  "bugs": {
+    "url": "https://github.com/EtienneA20/adr-package/issues"
   }
 }

@@ -1,6 +1,7 @@
 # adr-package
 
-Monorepo des packages npm personnels du scope `@etiennea20`, publiés sur **GitHub Packages**.
+Monorepo des packages npm personnels du scope `@etiennea20`, publiés en public (licence MIT) sur
+**npmjs.com**, avec un miroir sur GitHub Packages.
 
 | Package                                         | Rôle                                                                         |
 | ----------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -80,7 +81,9 @@ pnpm build
   `changesets/action` ouvre ou met à jour la PR **« chore: version des packages »** (versions,
   CHANGELOG).
 - Le merge de cette PR relance `release.yml`, qui exécute `pnpm release` (build des packages
-  puis `changeset publish`) et publie sur GitHub Packages avec le `GITHUB_TOKEN` du workflow.
+  puis `changeset publish`) et publie sur npmjs.com par _trusted publishing_ (OIDC, sans token
+  stocké, avec provenance), puis recopie les nouvelles versions sur GitHub Packages avec le
+  `GITHUB_TOKEN` du workflow.
 - Versionnage indépendant par package. Les packages privés (`config`, `docs`) ne sont jamais
   versionnés ni publiés.
 - `docs-image.yml` construit l'image Docker de la doc et la pousse sur
@@ -90,33 +93,21 @@ pnpm build
 
 ## Utiliser un package dans un autre projet
 
-GitHub Packages exige une authentification, même pour lire.
+Les packages sont publics sur npmjs.com : aucune configuration ni token.
 
-1. Créer un token GitHub (classic) avec le scope `read:packages` : Settings → Developer
-   settings → Personal access tokens.
-2. Le rendre disponible dans l'environnement, **jamais en dur dans un fichier** :
+```sh
+pnpm add @etiennea20/adr-react   # ou npm install, yarn add
+```
 
-   ```powershell
-   # Session courante
-   $env:NPM_TOKEN = "ghp_..."
-   # Ou de façon permanente pour l'utilisateur Windows
-   [Environment]::SetEnvironmentVariable("NPM_TOKEN", "ghp_...", "User")
-   ```
+Voir le README de chaque package pour les peerDependencies.
 
-3. Ajouter un `.npmrc` à la racine du projet consommateur (il peut être commité : il ne
-   contient que la référence à la variable) :
+Le miroir GitHub Packages reste disponible, mais il exige un token GitHub (classic,
+`read:packages`) même pour lire, déclaré dans le `.npmrc` du projet consommateur :
 
-   ```ini
-   @etiennea20:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-   ```
-
-4. Installer : `pnpm add @etiennea20/adr-react` (voir le README de chaque package pour les
-   peerDependencies).
-
-En CI GitHub Actions, utiliser `NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}` avec la permission
-`packages: read`, après avoir donné l'accès au dépôt consommateur dans les réglages du package
-(Package settings → Manage Actions access).
+```ini
+@etiennea20:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
+```
 
 ### Installer les skills Claude Code d'un package
 
@@ -189,19 +180,28 @@ La protection de branche n'est pas disponible pour un dépôt privé en offre gr
    l'exclure des checks requis via une règle de contournement, soit faire tourner
    `changesets/action` avec un token de GitHub App pour que la CI s'y exécute.
 
-## Passer les packages en public
+## Mise en place de la publication sur npmjs.com
 
-1. **Dépôt** : Settings → General → Danger Zone → Change visibility → Public.
-2. **Packages GitHub** : pour chaque package, Package settings → Change visibility → Public.
-   Attention : un package rendu public ne peut plus redevenir privé. Même public, un package
-   GitHub Packages exige toujours un token pour être installé.
-3. **Licence** : remplacer `"license": "UNLICENSED"` dans chaque `package.json` par la
-   licence choisie et ajouter un fichier `LICENSE`.
-4. **Migration éventuelle vers npmjs.com** (installation sans token) :
-   - créer le compte ou l'organisation npm `etiennea20` (le scope doit correspondre) ;
-   - dans `.changeset/config.json`, passer `"access"` à `"public"` ;
-   - dans chaque `package.json`, passer `publishConfig.registry` à
-     `https://registry.npmjs.org` (et ajouter `"access": "public"`) ;
-   - dans `release.yml`, passer `registry-url` à `https://registry.npmjs.org` et utiliser le
-     _trusted publishing_ npm (permission `id-token: write`) ou un secret `NPM_TOKEN` ;
-   - côté consommateurs, supprimer la ligne `@etiennea20:registry=…` du `.npmrc`.
+À faire une seule fois, dans cet ordre (npm ne permet de configurer le trusted publishing que
+sur un package qui existe déjà).
+
+1. **Compte npm** : créer le compte `etiennea20` sur npmjs.com (ou, si le nom d'utilisateur est
+   différent, une organisation gratuite `etiennea20` : le scope doit correspondre). Activer la
+   double authentification.
+2. **Première publication, depuis le poste** (sur `main` à jour, après le merge de la PR qui
+   passe les packages en public) :
+
+   ```sh
+   npm login
+   pnpm build
+   pnpm publish -r --filter "./packages/*" --registry https://registry.npmjs.org --no-git-checks
+   ```
+
+3. **Trusted publisher** : sur npmjs.com, pour chacun des trois packages, Settings → Trusted
+   Publisher → GitHub Actions : propriétaire `EtienneA20`, dépôt `adr-package`, workflow
+   `release.yml`. Puis, dans Publishing access, choisir « Require two-factor authentication and
+   disallow tokens » : seule la CI peut alors publier.
+4. **Packages GitHub** : pour chaque package, Package settings → Change visibility → Public (le
+   miroir suit sinon la visibilité par défaut).
+5. Les versions suivantes passent par le flux normal (changeset, PR « chore: version des
+   packages ») : la CI publie sur npmjs.com puis sur GitHub Packages.

@@ -1,6 +1,7 @@
 # CLAUDE.md : monorepo `adr-package`
 
-Monorepo des packages npm personnels du scope `@etiennea20`, publiés sur GitHub Packages.
+Monorepo des packages npm personnels du scope `@etiennea20`, publiés en public (licence MIT) sur
+npmjs.com et en miroir sur GitHub Packages.
 Ce fichier est la référence commune. Chaque package (et `apps/docs`) a son propre `CLAUDE.md`
 qui **complète** celui-ci sans le répéter.
 
@@ -295,7 +296,8 @@ Rôle du package, périmètre (court : repris dans SKILL.md, limité à 150 lign
    non bloquant en CI, simple avertissement ; fusion en squash possible). La CI doit être
    verte : jobs Qualité, Tests et Build.
 5. Le merge dans `main` ouvre ou met à jour la PR « chore: version des packages » (workflow
-   `release.yml`) ; son merge publie sur GitHub Packages.
+   `release.yml`) ; son merge publie sur npmjs.com
+   (trusted publishing, avec provenance) puis sur GitHub Packages.
 6. Pendant la mise en place initiale du dépôt, les étapes ont été fusionnées localement ;
    désormais **tout changement passe par une PR** (ne jamais pousser directement sur `main`).
 
