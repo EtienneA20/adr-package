@@ -1,0 +1,53 @@
+---
+title: Skills Claude Code
+sidebar_position: 1.5
+---
+
+import { SkillDownload } from "@site/src/components";
+
+# Skills Claude Code
+
+adr-react fournit deux skills Claude Code. Claude les charge de lui-même quand la tâche les
+concerne.
+
+| Skill           | Quand Claude l'utilise                                                               | Fichiers                   |
+| --------------- | ------------------------------------------------------------------------------------ | -------------------------- |
+| `adr-react`     | Utiliser ou faire évoluer les composants, hooks et utilitaires d'adr-react           | `SKILL.md`, `reference.md` |
+| `adr-ui-design` | Concevoir ou relire une interface selon les [conventions d'UI](./conventions-ui.mdx) | `SKILL.md`                 |
+
+Le téléchargement depuis la doc ne demande ni jeton GitHub Packages ni installation du package.
+Les skills correspondent à la version de la doc que vous consultez. Lancer la commande à la
+racine du projet (« Ce projet »), ou n'importe où (« Toute la machine ») ; la relancer pour
+mettre le skill à jour.
+
+## adr-react
+
+`SKILL.md` résume le package (points d'entrée, catégories). `reference.md` contient
+l'inventaire complet : signature, props, point d'entrée et exemple de chaque élément public.
+
+<SkillDownload skill="adr-react" />
+
+## adr-ui-design
+
+Un seul fichier : palette, tokens CSS, thème par section, règles des composants et checklist de
+relecture.
+
+<SkillDownload skill="adr-ui-design" files={["SKILL.md"]} />
+
+## Installer depuis le package
+
+Le package publié embarque les deux skills, une commande chacun. Dans un projet qui dépend déjà
+de `@etiennea20/adr-react` :
+
+```sh
+pnpm exec adr-react-skills              # → .claude/skills/adr-react/ du projet
+pnpm exec adr-ui-design-skills          # → .claude/skills/adr-ui-design/ du projet
+pnpm exec adr-react-skills --global     # → ~/.claude/skills/ (toute la machine)
+```
+
+Sans ajouter le package au projet (jeton GitHub Packages requis) :
+
+```sh
+pnpm dlx --package @etiennea20/adr-react adr-react-skills
+pnpm dlx --package @etiennea20/adr-react adr-ui-design-skills
+```

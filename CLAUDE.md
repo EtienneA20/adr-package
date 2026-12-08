@@ -211,6 +211,9 @@ Skills embarqués dans les packages publiés (pour les projets consommateurs) :
   `pnpm run install:skills` (vérifié par `--check`).
 - Aucun `postinstall` : le consommateur lance `pnpm exec adr-react-skills` (`--global` pour
   toute la machine, ou `--target <projet>`).
+- La doc sert aussi tous les skills en téléchargement direct, sans npm : son build les génère
+  dans `apps/docs/static/skills/` (ignoré par Git), servis sous `/skills/<skill>/`, avec une
+  page « Skill(s) Claude Code » par section (voir `apps/docs/CLAUDE.md`).
 
 Skills additionnels (conventions, sans inventaire d'exports) :
 

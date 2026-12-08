@@ -48,6 +48,13 @@ dans une seule interface, avec un playground live pour `adr-react`.
   qui donne l'URL de sa référence (`/misc/api/contract/…`).
 - Libellés de la référence API en français (`lang: "fr"` + `locales` dans
   `docusaurus.config.ts` pour les tags non traduits par typedoc).
+- **Skills Claude Code** : `build:skills` (lancé par `dev` et `build`) génère les skills de tous
+  les packages publiés dans `static/skills/<skill>/` (ignoré par Git et Prettier), servis sous
+  `/skills/` (nginx : `text/markdown`, `no-cache`). Pages : `docs/react/skills-claude-code.mdx`
+  (adr-react et adr-ui-design), `docs/nest/skill-claude-code.mdx`, `docs/misc/skill-claude-code.mdx`,
+  avec le composant `SkillDownload` (`src/components/skill-download`, liens et commandes curl /
+  PowerShell construites sur l'origine réelle du site). Un nouveau skill additionnel s'ajoute à
+  la page de sa section.
 - `onBrokenLinks: "throw"` : un lien cassé fait échouer le build.
 - **Thème** : suit le skill `adr-ui-design` (`packages/adr-react/skills-src/adr-ui-design.md`) ;
   toute évolution de la DA modifie les deux ensemble. Tokens et surcharges globales dans

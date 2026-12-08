@@ -4,8 +4,9 @@
   "private": true,
   "description": "Documentation et playground des packages @etiennea20 (Docusaurus). Jamais publié.",
   "scripts": {
-    "dev": "docusaurus start --no-open",
-    "build": "docusaurus build",
+    "dev": "pnpm run build:skills && docusaurus start --no-open",
+    "build": "pnpm run build:skills && docusaurus build",
+    "build:skills": "node ../../scripts/install-skills.mjs --skills-dir static/skills",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
     "lint": "eslint . --max-warnings=0",
