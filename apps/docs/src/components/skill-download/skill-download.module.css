@@ -1,0 +1,107 @@
+.root {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: var(--ifm-leading);
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.filesLabel {
+  color: var(--adr-text-2);
+  font-weight: 600;
+}
+
+/* Choix de la portée : boutons secondaires, le bouton actif prend l'accent doux. */
+
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.scopeButton {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--adr-border);
+  border-radius: var(--adr-radius-sm);
+  background: var(--adr-surface);
+  color: var(--adr-text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  transition:
+    border-color var(--adr-duration) ease,
+    background-color var(--adr-duration) ease;
+}
+
+.scopeButton:hover {
+  border-color: var(--adr-text-2);
+}
+
+.scopeButton[aria-pressed="true"] {
+  border-color: var(--adr-accent-text);
+  background: var(--adr-accent-soft);
+  color: var(--adr-accent-text);
+}
+
+.scopeButton:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--adr-accent-text);
+  outline-offset: 2px;
+}
+
+/* Bloc de commande */
+
+.command {
+  overflow: hidden;
+  border: 1px solid var(--adr-border);
+  border-radius: var(--adr-radius);
+  background: var(--adr-code-bg);
+}
+
+.commandHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border-bottom: 1px solid var(--adr-border);
+  background: var(--adr-muted);
+}
+
+.commandLabel {
+  color: var(--adr-text-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.copy {
+  min-width: 5.5rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--adr-border);
+  border-radius: var(--adr-radius-sm);
+  background: var(--adr-surface);
+  color: var(--adr-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  transition: border-color var(--adr-duration) ease;
+}
+
+.copy:hover {
+  border-color: var(--adr-text-2);
+}
+
+.code {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}

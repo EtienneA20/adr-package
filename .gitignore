@@ -13,6 +13,9 @@ coverage
 # Skills embarqués dans les packages publiés (générés au build)
 packages/*/skills
 
+# Skills servis par la doc (générés au build de apps/docs)
+apps/docs/static/skills
+
 # Claude Code : seuls les réglages locaux sont ignorés, .claude/skills est versionné
 .claude/settings.local.json
 

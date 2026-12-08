@@ -6,6 +6,7 @@
 **/.docusaurus
 packages/*/skills
 packages/*/bin
+apps/docs/static/skills
 
 # Skills Claude Code générés par `pnpm run install:skills`
 .claude/skills
