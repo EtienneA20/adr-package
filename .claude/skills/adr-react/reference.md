@@ -4,7 +4,7 @@
 
 ## Introduction
 
-Bibliothèque de composants et de hooks React (≥ 18) publiée sur GitHub Packages, construite sur
+Bibliothèque de composants et de hooks React (≥ 18) publiée sur npm, construite sur
 MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
 - Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React) : hooks

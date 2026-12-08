@@ -5,15 +5,8 @@ filtrage avancé, export Excel et JSON. Compilé en CommonJS avec les métadonn�
 
 ## Installation
 
-Le package est publié sur GitHub Packages. Dans le projet consommateur, un fichier `.npmrc`
-doit déclarer le registre du scope (voir le README du dépôt) :
-
-```ini
-@etiennea20:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-```
-
-Puis :
+Le package est publié sur [npmjs.com](https://www.npmjs.com/package/@etiennea20/adr-nest) (aucune
+configuration ni token nécessaire) :
 
 ```sh
 pnpm add @etiennea20/adr-nest

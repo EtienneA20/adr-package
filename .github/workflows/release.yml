@@ -12,7 +12,10 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  # Miroir sur GitHub Packages.
   packages: write
+  # Trusted publishing npm (OIDC, sans token stocké) et provenance.
+  id-token: write
 
 jobs:
   release:
@@ -28,9 +31,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          # Écrit un .npmrc pointant le scope vers GitHub Packages, authentifié par NODE_AUTH_TOKEN.
-          registry-url: https://npm.pkg.github.com
-          scope: "@etiennea20"
 
       - run: pnpm install --frozen-lockfile
 
@@ -43,10 +43,22 @@ jobs:
 
       # S'il reste des changesets : ouvre ou met à jour la PR « Version Packages ».
       # Sinon (merge de cette PR) : `pnpm release` construit puis publie les nouvelles versions.
-      - uses: changesets/action@v2
+      - id: changesets
+        uses: changesets/action@v2
         with:
           publish-script: pnpm release
           commit-message: "chore: version des packages"
           pr-title: "chore: version des packages"
+        # Publication sur npmjs.com par trusted publishing : pnpm échange le jeton OIDC du workflow
+        # contre un droit de publication et signe la provenance. Aucun secret npm.
+
+      # Miroir sur GitHub Packages des versions qui viennent d'être publiées sur npmjs.com.
+      # `pnpm publish -r` ignore les packages privés et les versions déjà présentes ; la provenance
+      # n'est pas prise en charge par GitHub Packages.
+      - name: Miroir sur GitHub Packages
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$HOME/.npmrc"
+          pnpm publish -r --filter "./packages/*" --registry https://npm.pkg.github.com --no-git-checks --provenance=false
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

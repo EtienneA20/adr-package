@@ -15,7 +15,7 @@ concerne.
 | `adr-react`     | Utiliser ou faire évoluer les composants, hooks et utilitaires d'adr-react           | `SKILL.md`, `reference.md` |
 | `adr-ui-design` | Concevoir ou relire une interface selon les [conventions d'UI](./conventions-ui.mdx) | `SKILL.md`                 |
 
-Le téléchargement depuis la doc ne demande ni jeton GitHub Packages ni installation du package.
+Le téléchargement depuis la doc ne demande aucune installation du package.
 Les skills correspondent à la version de la doc que vous consultez. Lancer la commande à la
 racine du projet (« Ce projet »), ou n'importe où (« Toute la machine ») ; la relancer pour
 mettre le skill à jour.
@@ -45,7 +45,7 @@ pnpm exec adr-ui-design-skills          # → .claude/skills/adr-ui-design/ du p
 pnpm exec adr-react-skills --global     # → ~/.claude/skills/ (toute la machine)
 ```
 
-Sans ajouter le package au projet (jeton GitHub Packages requis) :
+Sans ajouter le package au projet :
 
 ```sh
 pnpm dlx --package @etiennea20/adr-react adr-react-skills
