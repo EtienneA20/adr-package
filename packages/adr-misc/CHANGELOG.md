@@ -1,5 +1,11 @@
 # @etiennea20/adr-misc
 
+## 0.5.1
+
+### Patch Changes
+
+- [#44](https://github.com/EtienneA20/adr-package/pull/44) [`0a5e3d0`](https://github.com/EtienneA20/adr-package/commit/0a5e3d06f3488b9f3697db1d6ea8a70458b96f78) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Publication publique sous licence MIT : le package est désormais publié sur npmjs.com (installation sans configuration ni token, avec provenance) et reste disponible en miroir sur GitHub Packages.
+
 ## 0.5.0
 
 ### Minor Changes
