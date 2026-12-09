@@ -7,10 +7,17 @@
 Utilitaires sans dépendance d'environnement, utilisables dans le navigateur comme dans Node
 (ESM et CJS). Aucune dépendance React ni NestJS.
 
-- Points d'entrée : `@etiennea20/adr-misc` (tout sauf `contract` et `permissions`),
+- Points d'entrée : `@etiennea20/adr-misc` (tout sauf les sous-chemins),
   `@etiennea20/adr-misc/contract` (contrat de liste et format d'erreur d'API ; exige `zod` ≥ 4,
-  peerDependency optionnelle) et `@etiennea20/adr-misc/permissions` (règles de permission
+  peerDependency optionnelle), `@etiennea20/adr-misc/criteria` (critères de liste neutres
+  vis-à-vis de l'ORM, `toPage`, filtre en mémoire ; `zod`), `@etiennea20/adr-misc/server`
+  (routes HTTP à l'API Fetch standard : `withApiHandler`, `parseJsonBody`, `parseListQuery`,
+  erreurs d'API ; `zod`), `@etiennea20/adr-misc/drizzle` (`toDrizzleWhere`, `toDrizzleOrderBy` ;
+  exige `drizzle-orm`, peerDependency optionnelle) et `@etiennea20/adr-misc/permissions` (règles de permission
   sérialisables et leur évaluation, sans dépendance, identique à celle d'adr-nest).
+- Serveur hors NestJS (Next.js, Hono…) : `/server` produit les mêmes erreurs d'API que
+  adr-nest, `/criteria` la même couche de critères (adr-nest la réexporte) et `/drizzle` la
+  traduit en SQL.
 - `dayjs` est une peerDependency : le projet consommateur l'installe et configure ses plugins
   (`dayjs.extend`) une seule fois ; les fonctions du package utilisent cette même instance.
 - Conventions : fonctions pures et immuables, formats français par défaut (`fr-FR`, `EUR`,
@@ -39,6 +46,9 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getContentDispositionFileName`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
 - [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
+- [criteria](#criteria) : critères de liste neutres vis-à-vis de l'ORM, sous-chemin `/criteria` (`andCriteria`, `applyCriteriaInMemory`, `CriteriaNode`, `CriteriaValue`, `ICriteriaCondition`, `ICriteriaOrder`, `IListCriteria`, `IListCriteriaOptions`, `ListQueryConfigError`, `resolveColumns`, `toListCriteria`, `toPage`)
+- [server](#server) : routes HTTP à l'API Fetch standard au format d'erreur du contrat, sous-chemin `/server` (`createApiError`, `getRequestId`, `IApiHandlerOptions`, `ICreateApiErrorOptions`, `invalidQueryError`, `IProblemResponseOptions`, `ISchemaIssue`, `IUnexpectedErrorContext`, `ListQueryInputSource`, `notFoundError`, `parseJsonBody`, `parseListQuery`, `toApiErrorIssues`, `toProblemResponse`, `validationError`, `withApiHandler`)
+- [drizzle](#drizzle) : adaptateurs Drizzle ORM des critères de liste (SQLite, PostgreSQL), sous-chemin `/drizzle` (`EDrizzleDialect`, `IDrizzleCriteriaOptions`, `toDrizzleOrderBy`, `toDrizzleWhere`)
 - [permissions](#permissions) : règles de permission sérialisables et leur évaluation, sous-chemin `/permissions` (`allowsResource`, `applicableRules`, `canPerform`, `IPermissionRequest`, `IPermissionRule`, `IPermissionsDefinition`, `IPermissionSubject`, `PERMISSION_WILDCARDS`, `PermissionConditionValue`, `SUBJECT_REFERENCE_PREFIX`)
 
 ## core
@@ -11502,6 +11512,1226 @@ const REQUEST_ID_HEADER: "x-request-id";
 import { REQUEST_ID_HEADER } from "@etiennea20/adr-misc/contract";
 
 const requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
+```
+
+## criteria
+
+Critères de liste neutres vis-à-vis de l'ORM, sous-chemin `/criteria` (exige `zod` comme `/contract`). Utilisés par `/server`, `/drizzle` et `@etiennea20/adr-nest` (qui les réexporte).
+
+### `toListCriteria`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `criteria`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                          |
+| Statut         | stable                                                   |
+| Depuis         | 0.6.0                                                    |
+| Source         | `src/criteria/to-list-criteria/to-list-criteria.ts`      |
+| Tests          | `src/criteria/to-list-criteria/to-list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+function toListCriteria<T extends FieldDefinitions>(
+  definition: IListQueryDefinition<T>,
+  query: IListQuery<T>,
+  options?: IListCriteriaOptions<T>,
+): IListCriteria;
+```
+
+**Description** : convertit une requête de liste **déjà validée** en critères : noms publics → chemins de colonnes, dates du contrat → `Date`, `q` → groupe `or` de `contains` insensibles à la casse sur les champs `search: true` (combiné au filtre par `and`), `skip`, `take = pageSize + 1`.
+
+**Paramètres**
+
+- `definition` : contrat de liste.
+- `query` : requête validée par `definition.schema` ou `searchParamsSchema`.
+- `options` : colonnes.
+
+**Retour** : les critères de liste.
+
+**Erreurs** : `ListQueryConfigError` si `columns` cite un champ absent du contrat ou un chemin invalide.
+
+**Exemple**
+
+```ts
+import { toListCriteria } from "@etiennea20/adr-misc/criteria";
+
+const criteria = toListCriteria(bookListQuery, bookListQuery.schema.parse(input), {
+  columns: { authorName: "author.name" },
+});
+```
+
+### `IListCriteriaOptions`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `criteria`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                          |
+| Statut         | stable                                                   |
+| Depuis         | 0.6.0                                                    |
+| Source         | `src/criteria/to-list-criteria/to-list-criteria.ts`      |
+| Tests          | `src/criteria/to-list-criteria/to-list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+interface IListCriteriaOptions<T extends FieldDefinitions = FieldDefinitions> {
+  readonly columns?: Partial<Record<keyof T & string, string>>;
+}
+```
+
+**Description** : options de conversion : chemin de colonne de chaque champ public, déclaré côté serveur (par défaut le nom du champ). Chemins : segments identifiants séparés par des points, sans `__proto__`.
+
+**Exemple**
+
+```ts
+import type { IListCriteriaOptions } from "@etiennea20/adr-misc/criteria";
+
+const options: IListCriteriaOptions = { columns: { authorName: "author.name" } };
+```
+
+### `applyCriteriaInMemory`
+
+| Champ          | Valeur                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| Catégorie      | `criteria`                                                               |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                                          |
+| Statut         | stable                                                                   |
+| Depuis         | 0.6.0                                                                    |
+| Source         | `src/criteria/apply-criteria-in-memory/apply-criteria-in-memory.ts`      |
+| Tests          | `src/criteria/apply-criteria-in-memory/apply-criteria-in-memory.test.ts` |
+
+**Signature**
+
+```ts
+function applyCriteriaInMemory<T>(items: readonly T[], criteria: IListCriteria): IPage<T>;
+```
+
+**Description** : applique des critères à un tableau en mémoire : filtre, tri (valeurs absentes en dernier en ordre croissant et en premier en décroissant, comme PostgreSQL ; texte en français), pagination et total si `withTotal`. Même sémantique que les adaptateurs (texte insensible à la casse par défaut, dates comparées en tant que dates, y compris stockées en texte ISO). `select` n'est pas appliqué. Pour les petites listes, les démonstrations et les tests.
+
+**Paramètres**
+
+- `items` : éléments (non modifiés).
+- `criteria` : critères de la requête.
+
+**Retour** : la page de résultats (`IPage` d'adr-misc).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { applyCriteriaInMemory } from "@etiennea20/adr-misc/criteria";
+
+return applyCriteriaInMemory(this.repository.findAll(), criteria);
+```
+
+### `toPage`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `criteria`                             |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`        |
+| Statut         | stable                                 |
+| Depuis         | 0.6.0                                  |
+| Source         | `src/criteria/to-page/to-page.ts`      |
+| Tests          | `src/criteria/to-page/to-page.test.ts` |
+
+**Signature**
+
+```ts
+function toPage<T>(
+  rows: readonly T[],
+  criteria: Pick<IListCriteria, "page" | "pageSize">,
+  total?: number,
+): IPage<T>;
+```
+
+**Description** : construit la page de résultats (`IPage`, format partagé avec le front) à partir des lignes lues avec `criteria.take` : la ligne en plus est retirée et donne `hasNextPage` ; `total` et `pageCount` seulement si `total` est fourni.
+
+**Paramètres**
+
+- `rows` : lignes lues (au plus `criteria.take`).
+- `criteria` : page et taille de page.
+- `total` : nombre total, si le comptage a été fait.
+
+**Retour** : la page de résultats.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { toPage } from "@etiennea20/adr-misc/criteria";
+
+const [rows, total] = await Promise.all([
+  prisma.book.findMany(args),
+  criteria.withTotal ? prisma.book.count({ where: args.where }) : undefined,
+]);
+return toPage(rows, criteria, total);
+```
+
+### `andCriteria`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `criteria`                                       |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                  |
+| Statut         | stable                                           |
+| Depuis         | 0.6.0                                            |
+| Source         | `src/criteria/and-criteria/and-criteria.ts`      |
+| Tests          | `src/criteria/and-criteria/and-criteria.test.ts` |
+
+**Signature**
+
+```ts
+function andCriteria(criteria: IListCriteria, condition: CriteriaNode): IListCriteria;
+```
+
+**Description** : ajoute une condition **de confiance** du serveur (périmètre de droits, état imposé) aux critères d'une requête client, par `and`. La condition n'est pas soumise à la liste blanche et utilise des chemins de colonnes.
+
+**Paramètres**
+
+- `criteria` : critères de la requête client.
+- `condition` : condition imposée par le serveur.
+
+**Retour** : de nouveaux critères (les originaux ne sont pas modifiés).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { andCriteria } from "@etiennea20/adr-misc/criteria";
+
+const scoped = andCriteria(criteria, {
+  path: "ownerId",
+  op: "eq",
+  value: member.id,
+  caseSensitive: false,
+});
+```
+
+### `ListQueryConfigError`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `criteria`                                                             |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                                        |
+| Statut         | stable                                                                 |
+| Depuis         | 0.6.0                                                                  |
+| Source         | `src/criteria/list-query-config-error/list-query-config-error.ts`      |
+| Tests          | `src/criteria/list-query-config-error/list-query-config-error.test.ts` |
+
+**Signature**
+
+```ts
+class ListQueryConfigError extends Error {
+  readonly name: "ListQueryConfigError";
+}
+```
+
+**Description** : erreur de configuration côté serveur (colonne pour un champ absent du contrat, chemin invalide), levée au démarrage ou au premier appel, jamais à cause d'une requête client.
+
+**Exemple**
+
+```ts
+import { ListQuery } from "@etiennea20/adr-misc/criteria";
+
+// Lève ListQueryConfigError au chargement du contrôleur : « isbn » n'est pas dans le contrat.
+ListQuery(bookListQuery, { columns: { isbn: "isbn13" } });
+```
+
+### `IListCriteria`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `criteria`                                         |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                    |
+| Statut         | stable                                             |
+| Depuis         | 0.6.0                                              |
+| Source         | `src/criteria/list-criteria/list-criteria.ts`      |
+| Tests          | `src/criteria/list-criteria/list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+interface IListCriteria {
+  readonly where?: CriteriaNode | undefined;
+  readonly orderBy: readonly ICriteriaOrder[];
+  readonly select?: readonly string[] | undefined;
+  readonly skip: number;
+  readonly take: number;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly withTotal: boolean;
+}
+```
+
+**Description** : critères de liste, neutres vis-à-vis de l'ORM : filtre et recherche combinés (`where`), tri, colonnes sélectionnées, `skip`, `take` (`pageSize + 1`, la ligne en plus indique la page suivante), page, taille, comptage. Uniquement des chemins issus de la liste blanche du serveur et des valeurs validées.
+
+**Exemple**
+
+```ts
+import type { IListCriteria } from "@etiennea20/adr-misc/criteria";
+
+function offset(criteria: IListCriteria): number {
+  return criteria.skip;
+}
+```
+
+### `CriteriaNode`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `criteria`                                         |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                    |
+| Statut         | stable                                             |
+| Depuis         | 0.6.0                                              |
+| Source         | `src/criteria/list-criteria/list-criteria.ts`      |
+| Tests          | `src/criteria/list-criteria/list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+type CriteriaNode =
+  | ICriteriaCondition
+  | { readonly and: readonly CriteriaNode[] }
+  | { readonly or: readonly CriteriaNode[] }
+  | { readonly not: CriteriaNode };
+```
+
+**Description** : nœud de l'arbre de critères : une condition ou un groupe `and`, `or`, `not`.
+
+**Exemple**
+
+```ts
+import type { CriteriaNode } from "@etiennea20/adr-misc/criteria";
+
+const node: CriteriaNode = { or: [conditionA, { not: conditionB }] };
+```
+
+### `ICriteriaCondition`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `criteria`                                         |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                    |
+| Statut         | stable                                             |
+| Depuis         | 0.6.0                                              |
+| Source         | `src/criteria/list-criteria/list-criteria.ts`      |
+| Tests          | `src/criteria/list-criteria/list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+interface ICriteriaCondition {
+  readonly path: string;
+  readonly op: EFilterOperator;
+  readonly value: CriteriaValue;
+  readonly caseSensitive: boolean;
+}
+```
+
+**Description** : condition de critères : chemin de colonne (serveur), opérateur du contrat, valeur convertie (dates en `Date`), respect de la casse (opérateurs de texte, `false` par défaut).
+
+**Exemple**
+
+```ts
+import type { ICriteriaCondition } from "@etiennea20/adr-misc/criteria";
+
+const condition: ICriteriaCondition = {
+  path: "author.name",
+  op: "contains",
+  value: "zola",
+  caseSensitive: false,
+};
+```
+
+### `ICriteriaOrder`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `criteria`                                         |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                    |
+| Statut         | stable                                             |
+| Depuis         | 0.6.0                                              |
+| Source         | `src/criteria/list-criteria/list-criteria.ts`      |
+| Tests          | `src/criteria/list-criteria/list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+interface ICriteriaOrder {
+  readonly path: string;
+  readonly direction: ISortItem["direction"];
+}
+```
+
+**Description** : critère de tri : chemin de colonne et sens (`asc` ou `desc`).
+
+**Exemple**
+
+```ts
+import type { ICriteriaOrder } from "@etiennea20/adr-misc/criteria";
+
+const order: ICriteriaOrder = { path: "publishedAt", direction: "desc" };
+```
+
+### `CriteriaValue`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `criteria`                                         |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                    |
+| Statut         | stable                                             |
+| Depuis         | 0.6.0                                              |
+| Source         | `src/criteria/list-criteria/list-criteria.ts`      |
+| Tests          | `src/criteria/list-criteria/list-criteria.test.ts` |
+
+**Signature**
+
+```ts
+type CriteriaValue =
+  string | number | boolean | Date | readonly (string | number | boolean | Date)[];
+```
+
+**Description** : valeur d'une condition : simple (dates converties en `Date`), couple `[min, max]` ou liste.
+
+**Exemple**
+
+```ts
+import type { CriteriaValue } from "@etiennea20/adr-misc/criteria";
+
+const value: CriteriaValue = [new Date("2020-01-01"), new Date("2020-12-31")];
+```
+
+### `resolveColumns`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `criteria`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/criteria`                        |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/criteria/resolve-columns/resolve-columns.ts`      |
+| Tests          | `src/criteria/resolve-columns/resolve-columns.test.ts` |
+
+**Signature**
+
+```ts
+function resolveColumns<T extends FieldDefinitions>(
+  definition: IListQueryDefinition<T>,
+  columns?: Readonly<Record<string, string | undefined>>,
+): ReadonlyMap<string, string>;
+```
+
+**Description** : associe chaque champ public d'un contrat à son chemin de colonne côté serveur (par défaut le nom du champ). Les noms du contrat sont publics et stables, les colonnes peuvent changer (renommage, relation) sans casser le front. À appeler au démarrage pour valider la configuration d'une liste avant la première requête (le décorateur `ListQuery` d'adr-nest le fait à sa déclaration) ; `toListCriteria` l'appelle aussi à chaque conversion.
+
+**Paramètres**
+
+- `definition` : contrat de liste.
+- `columns` : chemins de colonnes par nom de champ (facultatif, champ par champ).
+
+**Retour** : le chemin de colonne de chaque champ.
+
+**Erreurs** : `ListQueryConfigError` si un champ est absent du contrat ou si un chemin est invalide (segments identifiants séparés par des points, sans `__proto__`).
+
+**Exemple**
+
+```ts
+import { resolveColumns } from "@etiennea20/adr-misc/criteria";
+
+resolveColumns(bookListQuery, { authorName: "author.name" }).get("authorName"); // "author.name"
+```
+
+## server
+
+Routes HTTP à l'API Fetch standard (`Request` / `Response` : Route Handlers Next.js, Hono, Remix, Bun, Deno) au format d'erreur du contrat, sous-chemin `/server` (exige `zod`).
+
+### `ICreateApiErrorOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/create-api-error/create-api-error.ts`      |
+| Tests          | `src/server/create-api-error/create-api-error.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateApiErrorOptions {
+  detail?: string | undefined;
+  errors?: readonly ApiErrorIssue[] | undefined;
+  type?: string | undefined;
+}
+```
+
+**Description** : options de `createApiError`.
+
+**Paramètres** (membres)
+
+- `detail` (optionnel) : explication propre à cette occurrence, affichée sous le titre.
+- `errors` (optionnel) : problèmes par champ (`path` joint par des points), posés sur le formulaire par le front.
+- `type` (optionnel) : URI qui identifie le type de problème (RFC 9457). Par défaut `about:blank`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { ICreateApiErrorOptions } from "@etiennea20/adr-misc/server";
+
+const options: ICreateApiErrorOptions = { detail: "Le titre « Dune » existe déjà." };
+```
+
+### `createApiError`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/create-api-error/create-api-error.ts`      |
+| Tests          | `src/server/create-api-error/create-api-error.test.ts` |
+
+**Signature**
+
+```ts
+function createApiError(
+  status: number,
+  code: string,
+  title: string,
+  options?: ICreateApiErrorOptions,
+): ApiRequestError;
+```
+
+**Description** : crée une erreur d'API (`ApiRequestError`, format RFC 9457 du contrat) à lever depuis une route : `withApiHandler` la convertit en réponse `application/problem+json` avec ce statut. À utiliser pour une erreur métier attendue (conflit, droit refusé, état invalide). Pour les cas courants, préférer `notFoundError`, `validationError` et `invalidQueryError`. Une erreur qui n'est pas une `ApiRequestError` devient une 500 au message masqué.
+
+**Paramètres**
+
+- `status` : statut HTTP (400 à 599).
+- `code` : code stable lu par le front (`EApiErrorCode` ou code métier).
+- `title` : Résumé lisible, en français.
+- `options` : Détail, problèmes par champ et type.
+
+**Retour** : L'erreur, à lever.
+
+**Erreurs** :
+
+**Exemple**
+
+```ts
+import { createApiError } from "@etiennea20/adr-misc/server";
+
+throw createApiError(409, EApiErrorCode.CONFLICT, "Ce titre existe déjà.", {
+  errors: [{ path: "title", message: "Ce titre existe déjà." }],
+});
+```
+
+### `getRequestId`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `server`                                           |
+| Point d'entrée | `@etiennea20/adr-misc/server`                      |
+| Statut         | stable                                             |
+| Depuis         | 0.6.0                                              |
+| Source         | `src/server/get-request-id/get-request-id.ts`      |
+| Tests          | `src/server/get-request-id/get-request-id.test.ts` |
+
+**Signature**
+
+```ts
+function getRequestId(request: Request): string;
+```
+
+**Description** : renvoie l'identifiant de corrélation d'une requête : l'en-tête `x-request-id` reçu s'il est valide (1 à 128 caractères parmi lettres, chiffres, `_`, `.`, `:` et `-`), sinon un UUID généré. Le même identifiant est renvoyé à chaque appel pour la même requête. À utiliser dans une route enveloppée par `withApiHandler` pour journaliser avec le même identifiant que celui renvoyé au client (en-tête de la réponse et `requestId` des erreurs).
+
+**Paramètres**
+
+- `request` : requête reçue.
+
+**Retour** : L'identifiant de la requête.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { getRequestId } from "@etiennea20/adr-misc/server";
+
+logger.info("Tâche créée", { requestId: getRequestId(request), id: todo.id });
+```
+
+### `invalidQueryError`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `server`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/server`                                |
+| Statut         | stable                                                       |
+| Depuis         | 0.6.0                                                        |
+| Source         | `src/server/invalid-query-error/invalid-query-error.ts`      |
+| Tests          | `src/server/invalid-query-error/invalid-query-error.test.ts` |
+
+**Signature**
+
+```ts
+function invalidQueryError(issues: readonly ISchemaIssue[]): ApiRequestError;
+```
+
+**Description** : crée l'erreur 400 d'une requête de liste refusée par son contrat : `QUERY_LIMIT_EXCEEDED` si une limite est dépassée (taille de page, profondeur de filtre…), sinon `INVALID_QUERY`, avec un problème par paramètre. À lever après la validation d'une requête de liste en échec ; `parseListQuery` le fait déjà. Mêmes codes et titres que le décorateur `ListQuery` d'adr-nest.
+
+**Paramètres**
+
+- `issues` : problèmes du schéma de liste (`result.error.issues`).
+
+**Retour** : L'erreur, à lever.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { invalidQueryError } from "@etiennea20/adr-misc/server";
+
+const result = todoListQuery.schema.safeParse(body);
+if (!result.success) throw invalidQueryError(result.error.issues);
+```
+
+### `notFoundError`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `server`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/server`                        |
+| Statut         | stable                                               |
+| Depuis         | 0.6.0                                                |
+| Source         | `src/server/not-found-error/not-found-error.ts`      |
+| Tests          | `src/server/not-found-error/not-found-error.test.ts` |
+
+**Signature**
+
+```ts
+function notFoundError(resource: string, detail?: string): ApiRequestError;
+```
+
+**Description** : crée l'erreur 404 `NOT_FOUND` d'une ressource absente, titrée « Tâche introuvable. » pour `notFoundError("Tâche")`. À lever quand l'identifiant d'une route ne correspond à aucune entité (ou à une entité que le sujet n'a pas le droit de voir : ne pas révéler son existence).
+
+**Paramètres**
+
+- `resource` : nom de la ressource, avec sa majuscule (`"Tâche"`, `"Livre"`).
+- `detail` : explication facultative.
+
+**Retour** : L'erreur, à lever.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { notFoundError } from "@etiennea20/adr-misc/server";
+
+const todo = await db.query.todos.findFirst({ where: eq(todos.id, id) });
+if (!todo) throw notFoundError("Tâche");
+```
+
+### `parseJsonBody`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `server`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/server`                        |
+| Statut         | stable                                               |
+| Depuis         | 0.6.0                                                |
+| Source         | `src/server/parse-json-body/parse-json-body.ts`      |
+| Tests          | `src/server/parse-json-body/parse-json-body.test.ts` |
+
+**Signature**
+
+```ts
+function parseJsonBody<TSchema extends z.ZodType>(
+  request: Request,
+  schema: TSchema,
+): Promise<z.output<TSchema>>;
+```
+
+**Description** : lit le corps JSON d'une requête et le valide avec un schéma zod. À utiliser au début d'une route d'écriture (`POST`, `PUT`, `PATCH`) enveloppée par `withApiHandler` : les erreurs levées deviennent les réponses attendues par le front (`applyApiErrorToForm` d'adr-react pose les problèmes sur les champs).
+
+**Paramètres**
+
+- `TSchema` (générique) : schéma zod du corps.
+- `request` : requête reçue.
+- `schema` : schéma du corps (ses transformations s'appliquent).
+
+**Retour** : les données validées (sortie du schéma).
+
+**Erreurs** :
+
+**Exemple**
+
+```ts
+import { parseJsonBody } from "@etiennea20/adr-misc/server";
+
+export const POST = withApiHandler(async (request: Request) => {
+  const input = await parseJsonBody(request, createTodoSchema);
+  return Response.json(await createTodo(input), { status: 201 });
+});
+```
+
+### `ListQueryInputSource`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/parse-list-query/parse-list-query.ts`      |
+| Tests          | `src/server/parse-list-query/parse-list-query.test.ts` |
+
+**Signature**
+
+```ts
+type ListQueryInputSource = Request | URL | URLSearchParams | Readonly<Record<string, unknown>>;
+```
+
+**Description** : entrée d'une requête de liste : paramètres d'URL (requête, URL ou `URLSearchParams`, un paramètre par clé comme `toListQuerySearchParams`), ou corps déjà lu (objet, pour `POST …/search`).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { ListQueryInputSource } from "@etiennea20/adr-misc/server";
+
+const input: ListQueryInputSource = new URL(request.url).searchParams;
+```
+
+### `parseListQuery`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/parse-list-query/parse-list-query.ts`      |
+| Tests          | `src/server/parse-list-query/parse-list-query.test.ts` |
+
+**Signature**
+
+```ts
+function parseListQuery<T extends FieldDefinitions>(
+  definition: IListQueryDefinition<T>,
+  input: ListQueryInputSource,
+  options?: IListCriteriaOptions<T>,
+): IListCriteria;
+```
+
+**Description** : valide une requête de liste reçue par une route à l'API Fetch standard et la convertit en critères neutres vis-à-vis de l'ORM (pour `toDrizzleWhere`, `applyCriteriaInMemory`…). À utiliser dans une route de liste enveloppée par `withApiHandler` : paramètres d'URL (requête, URL ou `URLSearchParams`, validés par `definition.searchParamsSchema`, l'inverse exact de `toListQuerySearchParams`) ou corps déjà lu (objet, validé par `definition.schema`). Rien de ce qui vient du client ne devient une requête brute : champs en liste blanche, limites du contrat, valeurs validées. Même comportement que le décorateur `ListQuery` d'adr-nest.
+
+**Paramètres**
+
+- `T` (générique) : Définitions des champs du contrat.
+- `definition` : contrat de liste (`defineListQuery`).
+- `input` : requête, URL, paramètres d'URL ou corps.
+- `options` : chemins de colonnes.
+
+**Retour** : les critères de liste.
+
+**Erreurs** : ;
+
+**Exemple**
+
+```ts
+import { parseListQuery } from "@etiennea20/adr-misc/server";
+
+export const GET = withApiHandler(async (request: Request) => {
+  const criteria = parseListQuery(todoListQuery, request, {
+    columns: { projectName: "project.name" },
+  });
+  return Response.json(await listTodos(criteria));
+});
+```
+
+### `ISchemaIssue`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `server`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/server`                                |
+| Statut         | stable                                                       |
+| Depuis         | 0.6.0                                                        |
+| Source         | `src/server/to-api-error-issues/to-api-error-issues.ts`      |
+| Tests          | `src/server/to-api-error-issues/to-api-error-issues.test.ts` |
+
+**Signature**
+
+```ts
+interface ISchemaIssue {
+  readonly message: string;
+  readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined;
+}
+```
+
+**Description** : problème de validation d'un schéma : forme commune à zod (`error.issues`) et à Standard Schema (valibot, arktype…).
+
+**Paramètres** (membres)
+
+- `message` : message lisible, déjà traduit par le schéma.
+- `path` (optionnel) : chemin de la valeur fautive (`["items", 0, "title"]`), absent pour l'objet entier.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { ISchemaIssue } from "@etiennea20/adr-misc/server";
+
+const issue: ISchemaIssue = { message: "Le titre est obligatoire.", path: ["title"] };
+```
+
+### `toApiErrorIssues`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `server`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/server`                                |
+| Statut         | stable                                                       |
+| Depuis         | 0.6.0                                                        |
+| Source         | `src/server/to-api-error-issues/to-api-error-issues.ts`      |
+| Tests          | `src/server/to-api-error-issues/to-api-error-issues.test.ts` |
+
+**Signature**
+
+```ts
+function toApiErrorIssues(issues: readonly ISchemaIssue[]): ApiErrorIssue[];
+```
+
+**Description** : convertit les problèmes d'un schéma (zod, Standard Schema) en `errors[]` du format d'erreur d'API : chemin joint par des points (`items.0.title`), message, et code s'il existe (code métier posé dans `params.code`, sinon code du problème zod). À utiliser pour une erreur de validation construite à la main ; `validationError`, `invalidQueryError` et `parseJsonBody` l'appellent déjà. Le front (`applyApiErrorToForm` d'adr-react) pose ensuite chaque message sur le champ du même chemin. Même conversion que `ValidationException` d'adr-nest.
+
+**Paramètres**
+
+- `issues` : problèmes du schéma (`result.error.issues`).
+
+**Retour** : les problèmes au format d'API.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { toApiErrorIssues } from "@etiennea20/adr-misc/server";
+
+toApiErrorIssues([{ message: "Trop long.", path: ["items", 0, "title"], code: "too_big" }]);
+// [{ path: "items.0.title", message: "Trop long.", code: "too_big" }]
+```
+
+### `IProblemResponseOptions`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `server`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/server`                                |
+| Statut         | stable                                                       |
+| Depuis         | 0.6.0                                                        |
+| Source         | `src/server/to-problem-response/to-problem-response.ts`      |
+| Tests          | `src/server/to-problem-response/to-problem-response.test.ts` |
+
+**Signature**
+
+```ts
+interface IProblemResponseOptions {
+  request?: Request | undefined;
+  requestId?: string | undefined;
+}
+```
+
+**Description** : options de `toProblemResponse`.
+
+**Paramètres** (membres)
+
+- `request` (optionnel) : requête d'origine : fournit `instance` (chemin, sans paramètres) et l'identifiant.
+- `requestId` (optionnel) : identifiant de corrélation. Par défaut : celui de `request` (`getRequestId`).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IProblemResponseOptions } from "@etiennea20/adr-misc/server";
+
+const options: IProblemResponseOptions = { request };
+```
+
+### `toProblemResponse`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `server`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/server`                                |
+| Statut         | stable                                                       |
+| Depuis         | 0.6.0                                                        |
+| Source         | `src/server/to-problem-response/to-problem-response.ts`      |
+| Tests          | `src/server/to-problem-response/to-problem-response.test.ts` |
+
+**Signature**
+
+```ts
+function toProblemResponse(error: unknown, options: IProblemResponseOptions = {}): Response;
+```
+
+**Description** : convertit une erreur en réponse `application/problem+json` (RFC 9457, format du contrat) : une `ApiRequestError` garde son statut, son code et ses problèmes par champ ; toute autre erreur devient une 500 `INTERNAL_ERROR` dont le message est masqué. La réponse porte l'en-tête `x-request-id` et le corps `requestId` et `instance` (chemin de la requête). À utiliser hors de `withApiHandler` (middleware, gestionnaire d'erreurs d'un framework) ; `withApiHandler` l'appelle déjà.
+
+**Paramètres**
+
+- `error` : erreur levée.
+- `options` : requête d'origine et identifiant.
+
+**Retour** : la réponse d'erreur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { toProblemResponse } from "@etiennea20/adr-misc/server";
+
+app.onError((error, context) => toProblemResponse(error, { request: context.req.raw }));
+```
+
+### `validationError`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/validation-error/validation-error.ts`      |
+| Tests          | `src/server/validation-error/validation-error.test.ts` |
+
+**Signature**
+
+```ts
+function validationError(issues: readonly ISchemaIssue[]): ApiRequestError;
+```
+
+**Description** : crée l'erreur 400 `VALIDATION_FAILED` (« Données invalides ») d'un corps de requête refusé par son schéma, avec un problème par champ. À lever après un `safeParse` en échec ; `parseJsonBody` le fait déjà. Même statut, code et titre que `ValidationException` d'adr-nest : le front traite les deux à l'identique.
+
+**Paramètres**
+
+- `issues` : problèmes du schéma (`result.error.issues`).
+
+**Retour** : L'erreur, à lever.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { validationError } from "@etiennea20/adr-misc/server";
+
+const result = createTodoSchema.safeParse(body);
+if (!result.success) throw validationError(result.error.issues);
+```
+
+### `IUnexpectedErrorContext`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/with-api-handler/with-api-handler.ts`      |
+| Tests          | `src/server/with-api-handler/with-api-handler.test.ts` |
+
+**Signature**
+
+```ts
+interface IUnexpectedErrorContext {
+  request: Request;
+  requestId: string;
+}
+```
+
+**Description** : contexte passé à `onUnexpectedError`.
+
+**Paramètres** (membres)
+
+- `request` : requête en cours.
+- `requestId` : identifiant de corrélation, renvoyé au client.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUnexpectedErrorContext } from "@etiennea20/adr-misc/server";
+
+const context: IUnexpectedErrorContext = { request, requestId: "req-42" };
+```
+
+### `IApiHandlerOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/with-api-handler/with-api-handler.ts`      |
+| Tests          | `src/server/with-api-handler/with-api-handler.test.ts` |
+
+**Signature**
+
+```ts
+interface IApiHandlerOptions {
+  onUnexpectedError?: ((error: unknown, context: IUnexpectedErrorContext) => void) | undefined;
+}
+```
+
+**Description** : options de `withApiHandler`.
+
+**Paramètres** (membres)
+
+- `onUnexpectedError` (optionnel) : appelé avec toute erreur qui n'est pas une `ApiRequestError` (bug, base indisponible), avant l'envoi de la 500 masquée. Par défaut : `console.error` avec l'identifiant de la requête.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IApiHandlerOptions } from "@etiennea20/adr-misc/server";
+
+const options: IApiHandlerOptions = {
+  onUnexpectedError: (error, { requestId }) => logger.error(error, { requestId }),
+};
+```
+
+### `withApiHandler`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `server`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/server`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.6.0                                                  |
+| Source         | `src/server/with-api-handler/with-api-handler.ts`      |
+| Tests          | `src/server/with-api-handler/with-api-handler.test.ts` |
+
+**Signature**
+
+```ts
+function withApiHandler<TRequest extends Request, TContext = unknown>(
+  handler: (request: TRequest, context: TContext) => Response | Promise<Response>,
+  options?: IApiHandlerOptions,
+): (request: TRequest, context: TContext) => Promise<Response>;
+```
+
+**Description** : enveloppe une route HTTP à l'API Fetch standard (Route Handler Next.js, Hono, Remix, Bun, Deno) : pose l'identifiant de corrélation (`x-request-id` reçu ou généré) sur la réponse, convertit toute `ApiRequestError` levée en réponse `application/problem+json`, et masque les erreurs inattendues en 500 `INTERNAL_ERROR` après les avoir signalées à `onUnexpectedError`. À utiliser sur chaque route d'une API qui suit le format d'erreur du contrat : la route lève `notFoundError`, `validationError`… (ou les laisse lever par `parseJsonBody` et `parseListQuery`) au lieu de construire ses réponses d'erreur. La signature de la route est conservée (requête typée, contexte des paramètres).
+
+**Paramètres**
+
+- `TRequest` (générique) : type de la requête (`Request`, `NextRequest`…).
+- `TContext` (générique) : second argument de la route (`{ params }` avec Next.js).
+- `handler` : route à envelopper.
+- `options` : journalisation des erreurs inattendues.
+
+**Retour** : la route enveloppée, qui renvoie toujours une réponse.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { withApiHandler } from "@etiennea20/adr-misc/server";
+
+export const GET = withApiHandler(async (request: NextRequest, { params }: IRouteContext) => {
+  const todo = await findTodo((await params).id);
+  if (!todo) throw notFoundError("Tâche");
+  return Response.json(todo);
+});
+```
+
+## drizzle
+
+Sous-chemin `@etiennea20/adr-misc/drizzle` : adaptateurs des critères de liste (`/criteria`) pour Drizzle ORM (peerDependency optionnelle `drizzle-orm`), SQLite et PostgreSQL.
+
+### `EDrizzleDialect`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `drizzle`                                             |
+| Point d'entrée | `@etiennea20/adr-misc/drizzle`                        |
+| Statut         | stable                                                |
+| Depuis         | 0.6.0                                                 |
+| Source         | `src/drizzle/drizzle-dialect/drizzle-dialect.ts`      |
+| Tests          | `src/drizzle/drizzle-dialect/drizzle-dialect.test.ts` |
+
+**Signature**
+
+```ts
+const EDrizzleDialect = {
+  SQLITE: "sqlite",
+  POSTGRESQL: "postgresql",
+} as const;
+type EDrizzleDialect = (typeof EDrizzleDialect)[keyof typeof EDrizzleDialect];
+```
+
+**Description** : base de données ciblée par les adaptateurs Drizzle : elle décide de la traduction des recherches de texte (`ILIKE` en PostgreSQL ; `LIKE` ou `GLOB` en SQLite).
+
+**Exemple**
+
+```ts
+import { EDrizzleDialect } from "@etiennea20/adr-misc/drizzle";
+
+EDrizzleDialect.SQLITE; // "sqlite"
+```
+
+### `IDrizzleCriteriaOptions`
+
+| Champ          | Valeur                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Catégorie      | `drizzle`                                                               |
+| Point d'entrée | `@etiennea20/adr-misc/drizzle`                                          |
+| Statut         | stable                                                                  |
+| Depuis         | 0.6.0                                                                   |
+| Source         | `src/drizzle/drizzle-criteria-options/drizzle-criteria-options.ts`      |
+| Tests          | `src/drizzle/drizzle-criteria-options/drizzle-criteria-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IDrizzleCriteriaOptions {
+  readonly dialect: EDrizzleDialect;
+  readonly columns: Readonly<Record<string, SQLWrapper>>;
+}
+```
+
+**Description** : configuration Drizzle d'une liste, partagée par `toDrizzleWhere` et `toDrizzleOrderBy` : la base ciblée et l'expression SQL de chaque chemin de colonne des critères. Les chemins sont ceux des critères (nom du champ, ou colonne déclarée par `columns` de `parseListQuery` / `toListCriteria`) ; une colonne de relation (`project.name`) pointe vers la colonne de la table jointe. Une colonne Drizzle applique sa conversion de valeurs (dates en entier, JSON…) ; une expression SQL reçoit la valeur telle quelle.
+
+**Paramètres** (membres)
+
+- `dialect` : base ciblée (traduction des recherches de texte).
+- `columns` : colonne Drizzle ou expression SQL de chaque chemin filtrable ou triable.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IDrizzleCriteriaOptions } from "@etiennea20/adr-misc/drizzle";
+
+const todoSql: IDrizzleCriteriaOptions = {
+  dialect: "sqlite",
+  columns: { title: todos.title, dueDate: todos.dueDate, "project.name": projects.name },
+};
+```
+
+### `toDrizzleOrderBy`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `drizzle`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/drizzle`                                |
+| Statut         | stable                                                        |
+| Depuis         | 0.6.0                                                         |
+| Source         | `src/drizzle/to-drizzle-order-by/to-drizzle-order-by.ts`      |
+| Tests          | `src/drizzle/to-drizzle-order-by/to-drizzle-order-by.test.ts` |
+
+**Signature**
+
+```ts
+function toDrizzleOrderBy(
+  orderBy: readonly ICriteriaOrder[],
+  options: IDrizzleCriteriaOptions,
+): SQL[];
+```
+
+**Description** : traduit le tri de critères de liste (`criteria.orderBy`) en clauses `ORDER BY` de Drizzle. À utiliser avec `toDrizzleWhere` : `.orderBy(...toDrizzleOrderBy(criteria.orderBy, options))`. Les valeurs `NULL` sont placées comme dans `applyCriteriaInMemory` et par défaut en PostgreSQL : en dernier en ordre croissant, en premier en décroissant (`NULLS LAST` / `NULLS FIRST`, explicites pour SQLite qui fait l'inverse). Les textes suivent la collation de la base (binaire par défaut en SQLite), et non `localeCompare("fr")` comme en mémoire.
+
+**Paramètres**
+
+- `orderBy` : tri des critères (`criteria.orderBy`), par ordre de priorité.
+- `options` : base ciblée et colonne de chaque chemin.
+
+**Retour** : les clauses de tri (tableau vide sans tri).
+
+**Erreurs** : `ListQueryConfigError` si un chemin n'a pas de colonne dans `options.columns` (erreur de configuration du serveur, à corriger dans le code).
+
+**Exemple**
+
+```ts
+import { toDrizzleOrderBy } from "@etiennea20/adr-misc/drizzle";
+
+const rows = await db
+  .select()
+  .from(todos)
+  .orderBy(...toDrizzleOrderBy(criteria.orderBy, todoSql))
+  .limit(criteria.take)
+  .offset(criteria.skip);
+```
+
+### `toDrizzleWhere`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `drizzle`                                               |
+| Point d'entrée | `@etiennea20/adr-misc/drizzle`                          |
+| Statut         | stable                                                  |
+| Depuis         | 0.6.0                                                   |
+| Source         | `src/drizzle/to-drizzle-where/to-drizzle-where.ts`      |
+| Tests          | `src/drizzle/to-drizzle-where/to-drizzle-where.test.ts` |
+
+**Signature**
+
+```ts
+function toDrizzleWhere(
+  where: CriteriaNode | undefined,
+  options: IDrizzleCriteriaOptions,
+): SQL | undefined;
+```
+
+**Description** : traduit le filtre de critères de liste (`criteria.where`) en condition `WHERE` de Drizzle, pour SQLite ou PostgreSQL. À utiliser dans une route de liste après `parseListQuery` (ou le décorateur `ListQuery` d'adr-nest) : `.where(toDrizzleWhere(criteria.where, options))`. Même résultat que `applyCriteriaInMemory` et que `toPrismaFindArgs` d'adr-nest : recherche de texte insensible à la casse par défaut, jokers de la saisie échappés, dates comparées en tant que dates (texte ISO pour une colonne texte), groupes `and`, `or` et `not`. Deux écarts avec l'évaluation en mémoire : `ne` et `nin` excluent les valeurs `NULL` (logique SQL), et SQLite n'ignore la casse que des lettres ASCII (`É` et `é` restent distincts).
+
+**Paramètres**
+
+- `where` : filtre des critères (`criteria.where`), absent si la requête n'en a pas.
+- `options` : base ciblée et colonne de chaque chemin.
+
+**Retour** : la condition, ou `undefined` sans filtre (accepté par `.where()`).
+
+**Erreurs** : `ListQueryConfigError` si un chemin n'a pas de colonne dans `options.columns` (erreur de configuration du serveur, à corriger dans le code).
+
+**Exemple**
+
+```ts
+import { toDrizzleWhere } from "@etiennea20/adr-misc/drizzle";
+
+const criteria = parseListQuery(todoListQuery, request);
+const rows = await db.select().from(todos).where(toDrizzleWhere(criteria.where, todoSql));
 ```
 
 ## permissions

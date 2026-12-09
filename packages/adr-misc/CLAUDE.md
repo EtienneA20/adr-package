@@ -25,9 +25,16 @@ serveur.
 - tsup, `platform: "neutral"`, sorties ESM (`dist/index.js`) + CJS (`dist/index.cjs`) + types
   (`.d.ts` / `.d.cts`). Pas de bannière `"use client"`.
 - Points d'entrée : `@etiennea20/adr-misc` (`src/index.ts`), `@etiennea20/adr-misc/contract`
-  (`src/contract/index.ts`, seule catégorie qui dépend de zod) et
+  (`src/contract/index.ts`, zod), `@etiennea20/adr-misc/criteria` (`src/criteria/index.ts`, zod :
+  critères de liste neutres vis-à-vis de l'ORM, réexportés par adr-nest),
+  `@etiennea20/adr-misc/server` (`src/server/index.ts`, zod : routes HTTP à l'API Fetch),
+  `@etiennea20/adr-misc/drizzle` (`src/drizzle/index.ts`, drizzle-orm : adaptateurs des
+  critères) et
   `@etiennea20/adr-misc/permissions` (`src/permissions/index.ts`, sans dépendance : sous-chemin
   pour isoler le contrat de permissions partagé avec adr-nest et adr-react).
+- `splitting: true` (ESM **et** CJS) : le code partagé entre sous-chemins va dans des chunks
+  communs. Sans cela, chaque point d'entrée CJS embarque sa copie des classes
+  (`ApiRequestError`) et `instanceof` échoue d'un sous-chemin à l'autre.
 - **Règle des sous-chemins** (comme adr-react) : une catégorie qui importe une peerDependency
   **optionnelle** a son propre sous-chemin et n'est **jamais** réexportée par `src/index.ts`.
   Ajouter un sous-chemin = modifier **ensemble** `exports` (package.json), `entry` et
@@ -48,8 +55,8 @@ serveur.
 ## zod (sous-chemin `contract`)
 
 - `zod` est une peerDependency **optionnelle** (`^4.0.0`, `peerDependenciesMeta`), en
-  devDependency via le `catalog` pour les tests, `external` dans tsup. Seul `src/contract/**`
-  peut l'importer (ESLint `optionalPeers`).
+  devDependency via le `catalog` pour les tests, `external` dans tsup. Seuls `src/contract/**`,
+  `src/criteria/**` et `src/server/**` peuvent l'importer (ESLint `optionalPeers`).
 - Raison (comme dayjs) : une seule instance de zod partagée avec le projet, qui porte sa
   configuration globale (`z.config(z.locales.fr())`) ; aucun coût pour qui n'utilise que
   l'entrée principale.
@@ -86,6 +93,9 @@ serveur.
 | `src/file/`        | Noms de fichiers et types MIME (aucune API de système de fichiers)            |
 | `src/color/`       | Couleurs hexadécimales, mélange, contraste WCAG                               |
 | `src/contract/`    | Contrat de liste (zod) et format d'erreur d'API, sous-chemin `./contract`     |
+| `src/criteria/`    | Critères de liste neutres vis-à-vis de l'ORM, sous-chemin `./criteria`        |
+| `src/server/`      | Routes HTTP à l'API Fetch (`Request` / `Response`), sous-chemin `./server`    |
+| `src/drizzle/`     | Critères de liste traduits pour Drizzle ORM, sous-chemin `./drizzle`          |
 | `src/permissions/` | Règles de permission sérialisables et évaluation, sous-chemin `./permissions` |
 
 Une catégorie n'est créée (dossier + `index.ts` + réexport dans `src/index.ts`) qu'avec son
@@ -93,12 +103,35 @@ premier élément. Si une catégorie dépasse une quinzaine d'éléments, propos
 
 - **Aucun import entre catégories** (sauf besoin réel, à justifier) : chaque catégorie reste
   autonome et lisible seule. Exception justifiée : `contract` réutilise `ESortDirection`
-  (`enums`) pour garder une seule valeur de sens de tri.
+  (`enums`) pour garder une seule valeur de sens de tri ; `criteria` lit le contrat (`contract`) ;
+  `server` s'appuie sur `contract`, `criteria` et `createUuid` (`random`).
 - Les globales communes au navigateur et à Node mais absentes de la lib ES2022 (minuteries,
   `crypto`) passent par un helper privé typé sur `globalThis` (`src/async/timers/`,
   `src/random/crypto/`), lu à chaque appel pour rester compatible avec `vi.useFakeTimers()`.
 - Ce qui dépend de l'heure courante accepte une date de référence ; ce qui est aléatoire
   accepte un générateur `random: () => number` (défaut `Math.random`).
+
+## API Fetch (sous-chemin `server`)
+
+- `Request`, `Response`, `Headers`, `URL` et `URLSearchParams` sont standard (navigateur, Node ≥ 18,
+  Deno, Bun, edge) mais absents de la lib ES2022 : `src/server/fetch-api.d.ts` déclare le
+  sous-ensemble utilisé, pour la compilation seulement. Les types publiés référencent les
+  globales du projet consommateur (DOM ou `@types/node`), compatibles avec `NextRequest`.
+- ESLint (`no-restricted-globals`) interdit ces globales hors de `src/server/**`.
+- Erreurs identiques à adr-nest (statuts, codes, titres) : modifier les deux ensemble.
+- Ne pas se fier à `instanceof ApiRequestError` pour une erreur venue d'ailleurs : `isApiRequestError`.
+
+## Drizzle (sous-chemin `drizzle`)
+
+- `drizzle-orm` est une peerDependency **optionnelle** (`>=0.40.0 <1.0.0`), `external` dans
+  tsup (`/^drizzle-orm/`) ; chaque sous-module importé (`drizzle-orm/sqlite-core`…) est déclaré
+  dans `optionalPeers`.
+- Tests sur une vraie base SQLite en mémoire (`drizzle-orm/better-sqlite3`, `better-sqlite3`
+  en devDependency, script de build autorisé dans `allowBuilds`) : chaque cas compare le
+  résultat SQL à celui d'`applyCriteriaInMemory`, référence de sémantique. PostgreSQL : texte
+  SQL vérifié avec `PgDialect().sqlToQuery`. Pas de `@types/better-sqlite3` (types Node).
+- Écarts assumés et documentés avec l'évaluation en mémoire : `ne` / `nin` excluent `NULL`,
+  SQLite ne replie la casse qu'en ASCII, tri SQL binaire (et non `localeCompare("fr")`).
 
 ## Permissions (sous-chemin `permissions`)
 

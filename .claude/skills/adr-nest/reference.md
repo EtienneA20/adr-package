@@ -1831,14 +1831,14 @@ const criteria = parseListQuery(bookListQuery, message.payload, { source: "body"
 
 ### `toListCriteria`
 
-| Champ          | Valeur                                                    |
-| -------------- | --------------------------------------------------------- |
-| Catégorie      | `filtering`                                               |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                          |
-| Statut         | stable                                                    |
-| Depuis         | 0.2.0                                                     |
-| Source         | `src/filtering/to-list-criteria/to-list-criteria.ts`      |
-| Tests          | `src/filtering/to-list-criteria/to-list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -1850,7 +1850,7 @@ function toListCriteria<T extends FieldDefinitions>(
 ): IListCriteria;
 ```
 
-**Description** : convertit une requête de liste **déjà validée** en critères : noms publics → chemins de colonnes, dates du contrat → `Date`, `q` → groupe `or` de `contains` insensibles à la casse sur les champs `search: true` (combiné au filtre par `and`), `skip`, `take = pageSize + 1`.
+**Description** : réexport de `toListCriteria` de `@etiennea20/adr-misc/criteria` (même fonction, depuis adr-misc 0.6.0). Convertit une requête de liste **déjà validée** en critères : noms publics → chemins de colonnes, dates du contrat → `Date`, `q` → groupe `or` de `contains` insensibles à la casse sur les champs `search: true` (combiné au filtre par `and`), `skip`, `take = pageSize + 1`.
 
 **Paramètres**
 
@@ -1874,14 +1874,14 @@ const criteria = toListCriteria(bookListQuery, bookListQuery.schema.parse(input)
 
 ### `IListCriteriaOptions`
 
-| Champ          | Valeur                                                    |
-| -------------- | --------------------------------------------------------- |
-| Catégorie      | `filtering`                                               |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                          |
-| Statut         | stable                                                    |
-| Depuis         | 0.2.0                                                     |
-| Source         | `src/filtering/to-list-criteria/to-list-criteria.ts`      |
-| Tests          | `src/filtering/to-list-criteria/to-list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -1891,7 +1891,7 @@ interface IListCriteriaOptions<T extends FieldDefinitions = FieldDefinitions> {
 }
 ```
 
-**Description** : options de conversion : chemin de colonne de chaque champ public, déclaré côté serveur (par défaut le nom du champ). Chemins : segments identifiants séparés par des points, sans `__proto__`.
+**Description** : réexport de `IListCriteriaOptions` de `@etiennea20/adr-misc/criteria` (même type, depuis adr-misc 0.6.0). Options de conversion : chemin de colonne de chaque champ public, déclaré côté serveur (par défaut le nom du champ). Chemins : segments identifiants séparés par des points, sans `__proto__`.
 
 **Exemple**
 
@@ -1903,14 +1903,14 @@ const options: IListCriteriaOptions = { columns: { authorName: "author.name" } }
 
 ### `applyCriteriaInMemory`
 
-| Champ          | Valeur                                                                    |
-| -------------- | ------------------------------------------------------------------------- |
-| Catégorie      | `filtering`                                                               |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                                          |
-| Statut         | stable                                                                    |
-| Depuis         | 0.2.0                                                                     |
-| Source         | `src/filtering/apply-criteria-in-memory/apply-criteria-in-memory.ts`      |
-| Tests          | `src/filtering/apply-criteria-in-memory/apply-criteria-in-memory.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -1918,7 +1918,7 @@ const options: IListCriteriaOptions = { columns: { authorName: "author.name" } }
 function applyCriteriaInMemory<T>(items: readonly T[], criteria: IListCriteria): IPage<T>;
 ```
 
-**Description** : applique des critères à un tableau en mémoire : filtre, tri (valeurs absentes en dernier, texte en français), pagination et total si `withTotal`. Même sémantique que les adaptateurs (texte insensible à la casse par défaut, dates comparées en tant que dates, y compris stockées en texte ISO). `select` n'est pas appliqué. Pour les petites listes, les démonstrations et les tests.
+**Description** : réexport de `applyCriteriaInMemory` de `@etiennea20/adr-misc/criteria` (même fonction, depuis adr-misc 0.6.0). Applique des critères à un tableau en mémoire : filtre, tri (valeurs absentes en dernier en ordre croissant et en premier en décroissant, comme PostgreSQL ; texte en français), pagination et total si `withTotal`. Même sémantique que les adaptateurs (texte insensible à la casse par défaut, dates comparées en tant que dates, y compris stockées en texte ISO). `select` n'est pas appliqué. Pour les petites listes, les démonstrations et les tests.
 
 **Paramètres**
 
@@ -1939,14 +1939,14 @@ return applyCriteriaInMemory(this.repository.findAll(), criteria);
 
 ### `toPage`
 
-| Champ          | Valeur                                  |
-| -------------- | --------------------------------------- |
-| Catégorie      | `filtering`                             |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`        |
-| Statut         | stable                                  |
-| Depuis         | 0.2.0                                   |
-| Source         | `src/filtering/to-page/to-page.ts`      |
-| Tests          | `src/filtering/to-page/to-page.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -1958,7 +1958,7 @@ function toPage<T>(
 ): IPage<T>;
 ```
 
-**Description** : construit la page de résultats (`IPage`, format partagé avec le front) à partir des lignes lues avec `criteria.take` : la ligne en plus est retirée et donne `hasNextPage` ; `total` et `pageCount` seulement si `total` est fourni.
+**Description** : réexport de `toPage` de `@etiennea20/adr-misc/criteria` (même fonction, depuis adr-misc 0.6.0). Construit la page de résultats (`IPage`, format partagé avec le front) à partir des lignes lues avec `criteria.take` : la ligne en plus est retirée et donne `hasNextPage` ; `total` et `pageCount` seulement si `total` est fourni.
 
 **Paramètres**
 
@@ -1984,14 +1984,14 @@ return toPage(rows, criteria, total);
 
 ### `andCriteria`
 
-| Champ          | Valeur                                            |
-| -------------- | ------------------------------------------------- |
-| Catégorie      | `filtering`                                       |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                  |
-| Statut         | stable                                            |
-| Depuis         | 0.2.0                                             |
-| Source         | `src/filtering/and-criteria/and-criteria.ts`      |
-| Tests          | `src/filtering/and-criteria/and-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -1999,7 +1999,7 @@ return toPage(rows, criteria, total);
 function andCriteria(criteria: IListCriteria, condition: CriteriaNode): IListCriteria;
 ```
 
-**Description** : ajoute une condition **de confiance** du serveur (périmètre de droits, état imposé) aux critères d'une requête client, par `and`. La condition n'est pas soumise à la liste blanche et utilise des chemins de colonnes.
+**Description** : réexport de `andCriteria` de `@etiennea20/adr-misc/criteria` (même fonction, depuis adr-misc 0.6.0). Ajoute une condition **de confiance** du serveur (périmètre de droits, état imposé) aux critères d'une requête client, par `and`. La condition n'est pas soumise à la liste blanche et utilise des chemins de colonnes.
 
 **Paramètres**
 
@@ -2025,14 +2025,14 @@ const scoped = andCriteria(criteria, {
 
 ### `ListQueryConfigError`
 
-| Champ          | Valeur                                                                  |
-| -------------- | ----------------------------------------------------------------------- |
-| Catégorie      | `filtering`                                                             |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                                        |
-| Statut         | stable                                                                  |
-| Depuis         | 0.2.0                                                                   |
-| Source         | `src/filtering/list-query-config-error/list-query-config-error.ts`      |
-| Tests          | `src/filtering/list-query-config-error/list-query-config-error.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -2042,7 +2042,7 @@ class ListQueryConfigError extends Error {
 }
 ```
 
-**Description** : erreur de configuration côté serveur (colonne pour un champ absent du contrat, chemin invalide), levée au démarrage ou au premier appel, jamais à cause d'une requête client.
+**Description** : réexport de `ListQueryConfigError` de `@etiennea20/adr-misc/criteria` (même classe, depuis adr-misc 0.6.0). Erreur de configuration côté serveur (colonne pour un champ absent du contrat, chemin invalide), levée au démarrage ou au premier appel, jamais à cause d'une requête client.
 
 **Exemple**
 
@@ -2055,14 +2055,14 @@ ListQuery(bookListQuery, { columns: { isbn: "isbn13" } });
 
 ### `IListCriteria`
 
-| Champ          | Valeur                                              |
-| -------------- | --------------------------------------------------- |
-| Catégorie      | `filtering`                                         |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                    |
-| Statut         | stable                                              |
-| Depuis         | 0.2.0                                               |
-| Source         | `src/filtering/list-criteria/list-criteria.ts`      |
-| Tests          | `src/filtering/list-criteria/list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -2079,7 +2079,7 @@ interface IListCriteria {
 }
 ```
 
-**Description** : critères de liste, neutres vis-à-vis de l'ORM : filtre et recherche combinés (`where`), tri, colonnes sélectionnées, `skip`, `take` (`pageSize + 1`, la ligne en plus indique la page suivante), page, taille, comptage. Uniquement des chemins issus de la liste blanche du serveur et des valeurs validées.
+**Description** : réexport de `IListCriteria` de `@etiennea20/adr-misc/criteria` (même type, depuis adr-misc 0.6.0). Critères de liste, neutres vis-à-vis de l'ORM : filtre et recherche combinés (`where`), tri, colonnes sélectionnées, `skip`, `take` (`pageSize + 1`, la ligne en plus indique la page suivante), page, taille, comptage. Uniquement des chemins issus de la liste blanche du serveur et des valeurs validées.
 
 **Exemple**
 
@@ -2093,14 +2093,14 @@ function offset(criteria: IListCriteria): number {
 
 ### `CriteriaNode`
 
-| Champ          | Valeur                                              |
-| -------------- | --------------------------------------------------- |
-| Catégorie      | `filtering`                                         |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                    |
-| Statut         | stable                                              |
-| Depuis         | 0.2.0                                               |
-| Source         | `src/filtering/list-criteria/list-criteria.ts`      |
-| Tests          | `src/filtering/list-criteria/list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -2112,7 +2112,7 @@ type CriteriaNode =
   | { readonly not: CriteriaNode };
 ```
 
-**Description** : nœud de l'arbre de critères : une condition ou un groupe `and`, `or`, `not`.
+**Description** : réexport de `CriteriaNode` de `@etiennea20/adr-misc/criteria` (même type, depuis adr-misc 0.6.0). Nœud de l'arbre de critères : une condition ou un groupe `and`, `or`, `not`.
 
 **Exemple**
 
@@ -2124,14 +2124,14 @@ const node: CriteriaNode = { or: [conditionA, { not: conditionB }] };
 
 ### `ICriteriaCondition`
 
-| Champ          | Valeur                                              |
-| -------------- | --------------------------------------------------- |
-| Catégorie      | `filtering`                                         |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                    |
-| Statut         | stable                                              |
-| Depuis         | 0.2.0                                               |
-| Source         | `src/filtering/list-criteria/list-criteria.ts`      |
-| Tests          | `src/filtering/list-criteria/list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -2144,7 +2144,7 @@ interface ICriteriaCondition {
 }
 ```
 
-**Description** : condition de critères : chemin de colonne (serveur), opérateur du contrat, valeur convertie (dates en `Date`), respect de la casse (opérateurs de texte, `false` par défaut).
+**Description** : réexport de `ICriteriaCondition` de `@etiennea20/adr-misc/criteria` (même type, depuis adr-misc 0.6.0). Condition de critères : chemin de colonne (serveur), opérateur du contrat, valeur convertie (dates en `Date`), respect de la casse (opérateurs de texte, `false` par défaut).
 
 **Exemple**
 
@@ -2161,14 +2161,14 @@ const condition: ICriteriaCondition = {
 
 ### `ICriteriaOrder`
 
-| Champ          | Valeur                                              |
-| -------------- | --------------------------------------------------- |
-| Catégorie      | `filtering`                                         |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                    |
-| Statut         | stable                                              |
-| Depuis         | 0.2.0                                               |
-| Source         | `src/filtering/list-criteria/list-criteria.ts`      |
-| Tests          | `src/filtering/list-criteria/list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -2179,7 +2179,7 @@ interface ICriteriaOrder {
 }
 ```
 
-**Description** : critère de tri : chemin de colonne et sens (`asc` ou `desc`).
+**Description** : réexport de `ICriteriaOrder` de `@etiennea20/adr-misc/criteria` (même type, depuis adr-misc 0.6.0). Critère de tri : chemin de colonne et sens (`asc` ou `desc`).
 
 **Exemple**
 
@@ -2191,14 +2191,14 @@ const order: ICriteriaOrder = { path: "publishedAt", direction: "desc" };
 
 ### `CriteriaValue`
 
-| Champ          | Valeur                                              |
-| -------------- | --------------------------------------------------- |
-| Catégorie      | `filtering`                                         |
-| Point d'entrée | `@etiennea20/adr-nest/filtering`                    |
-| Statut         | stable                                              |
-| Depuis         | 0.2.0                                               |
-| Source         | `src/filtering/list-criteria/list-criteria.ts`      |
-| Tests          | `src/filtering/list-criteria/list-criteria.test.ts` |
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `filtering`                               |
+| Point d'entrée | `@etiennea20/adr-nest/filtering`          |
+| Statut         | stable                                    |
+| Depuis         | 0.2.0                                     |
+| Source         | `src/filtering/criteria/criteria.ts`      |
+| Tests          | `src/filtering/criteria/criteria.test.ts` |
 
 **Signature**
 
@@ -2207,7 +2207,7 @@ type CriteriaValue =
   string | number | boolean | Date | readonly (string | number | boolean | Date)[];
 ```
 
-**Description** : valeur d'une condition : simple (dates converties en `Date`), couple `[min, max]` ou liste.
+**Description** : réexport de `CriteriaValue` de `@etiennea20/adr-misc/criteria` (même type, depuis adr-misc 0.6.0). Valeur d'une condition : simple (dates converties en `Date`), couple `[min, max]` ou liste.
 
 **Exemple**
 

@@ -34,7 +34,7 @@ adr-react).
   plusieurs catégories : `textFieldPropsOf`, `useTextBuffer`, `textOf`) et `src/test-utils/`
   (réservé aux tests : `renderInForm` rend des champs dans un vrai `RHFForm`). Dans `data-table`,
   seuls `DataTable` et ses types (`data-table-types`) sont publics ; les autres dossiers sont
-  internes (requête, filtre en mémoire aligné sur `matchesCriteria` d'adr-nest, barre d'outils).
+  internes (requête, filtre en mémoire aligné sur `applyCriteriaInMemory` d'adr-misc, barre d'outils).
 - **Règle des sous-chemins** : une catégorie qui importe une peerDependency **optionnelle** a son
   propre sous-chemin et n'est **jamais** réexportée par `src/index.ts`. Sinon, un projet qui
   n'a pas installé cette dépendance casserait dès l'import du point d'entrée principal. ESLint

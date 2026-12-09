@@ -62,7 +62,7 @@ function compare(a: unknown, b: unknown): number {
 }
 
 /**
- * Compare une valeur à une valeur de filtre comme le serveur (`matchesCriteria` d'adr-nest) :
+ * Compare une valeur à une valeur de filtre comme le serveur (`applyCriteriaInMemory` d'adr-misc) :
  * `NaN` pour une valeur absente ou d'un autre type, si bien qu'elle ne satisfait que `ne`,
  * `nin` et `isNull`.
  *

@@ -1,8 +1,8 @@
 import type { FieldDefinitions, IListQueryDefinition } from "@etiennea20/adr-misc/contract";
+import { resolveColumns } from "@etiennea20/adr-misc/criteria";
 import { type ExecutionContext, createParamDecorator } from "@nestjs/common";
 
 import { type IListQueryParamOptions, parseListQuery } from "../parse-list-query";
-import { resolveColumns } from "../resolve-columns";
 
 interface IListRequest {
   readonly query?: unknown;
