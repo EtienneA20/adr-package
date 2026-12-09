@@ -80,14 +80,14 @@ function Demo() {
 ## Props
 
 | Prop                 | Type                       | Défaut  | Description                                                                   |
-| -------------------- | -------------------------- | ------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| -------------------- | -------------------------- | ------- | ----------------------------------------------------------------------------- |
 | `form`               | `UseFormReturn`            |         | Formulaire créé par `useForm` (avec `standardSchemaResolver`).                |
 | `onSubmit`           | `(values) => unknown`      |         | Reçoit les valeurs validées ; une promesse rejetée est reportée.              |
 | `onSuccess`          | `(result, values) => void` |         | Après une soumission réussie.                                                 |
 | `onError`            | `(error) => void`          |         | Toute erreur de `onSubmit`, après son report (notification, journal).         |
 | `apiErrorFields`     | `readonly string[]`        |         | Champs affichés : les problèmes d'autres chemins vont dans l'erreur globale.  |
 | `warnUnsavedChanges` | `boolean`                  | `false` | Confirmation avant de quitter la page avec des modifications.                 |
-| `mode`               | `"edit"                    | "view"` | `edit`                                                                        | Consultation : champs en lecture seule, boutons d'envoi masqués. |
+| `mode`               | `"edit" \| "view"`         | `edit`  | Consultation : champs en lecture seule, boutons d'envoi masqués.              |
 | `fieldDefaults`      | `IRHFFieldDefaults`        |         | Taille, variante, largeur, désactivation ou lecture seule de tous les champs. |
 | `draft`              | `IRHFFormDraftOptions`     |         | Brouillon auto-sauvegardé (voir [`RHFDraftAlert`](./draft-alert.mdx)).        |
 | `label`              | `string`                   |         | Nom accessible du formulaire.                                                 |

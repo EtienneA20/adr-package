@@ -4,7 +4,7 @@ description: >-
   À utiliser pour développer ou utiliser @etiennea20/adr-react : composants React basés sur MUI
   (thème des conventions d'UI adr, affichage de contenu, formulaires react-hook-form), hooks et
   utilitaires front (interface générique, routing TanStack Router, modèles CRUD, fetch avec Axios
-  et TanStack Query, erreurs d'API typées, filtres). Donne l'inventaire des éléments publics,
+  et TanStack Query, erreurs d'API typées). Donne l'inventaire des éléments publics,
   leur signature, leurs props, leur point d'entrée et un exemple d'utilisation.
 ---
 
@@ -24,7 +24,7 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
   - `@etiennea20/adr-react/form-date` : champs de date (en plus : `@mui/x-date-pickers`,
     `dayjs`) ;
   - `@etiennea20/adr-react/fetch` : hooks de requête (`HttpProvider`, `useHttpGet`,
-    `useHttpGetList`, `useHttpPost`, `useHttpCrud`…) et erreurs d'API pour Axios et TanStack
+    `useHttpGetList`, `useHttpPost`, `useHttpCrud`, `useHttpCrudMutations`…) et erreurs d'API pour Axios et TanStack
     Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
     (`@tanstack/react-router`) ;
@@ -41,20 +41,18 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
-- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, provider, brouillon, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFDraftAlertProps`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFieldDefaults`, `IRHFFormActionsProps`, `IRHFFormContext`, `IRHFFormDraftOptions`, `IRHFFormProps`, `IRHFFormProviderProps`, `IRHFFormSectionProps`, `IRHFPendingDraft`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFDraftAlert`, `RHFError`, `RHFFieldArray`, `RHFForm`, `RHFFormActions`, `RHFFormMode`, `RHFFormProvider`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useRHFFieldProps`, `useRHFFormContext`, `useUnsavedChangesWarning`)
+- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, provider, brouillon, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `createRHFFields`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFDraftAlertProps`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFieldComponents`, `IRHFFieldDefaults`, `IRHFFormActionsProps`, `IRHFFormContext`, `IRHFFormDraftOptions`, `IRHFFormProps`, `IRHFFormProviderProps`, `IRHFFormSectionProps`, `IRHFPendingDraft`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFDraftAlert`, `RHFError`, `RHFFieldArray`, `RHFFieldSelection`, `RHFForm`, `RHFFormActions`, `RHFFormMode`, `RHFFormProvider`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useRHFFieldProps`, `useRHFFormContext`, `useUnsavedChangesWarning`)
 - [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`IFieldOption`, `IRHFAsyncAutocompleteFieldProps`, `IRHFAutocompleteFieldProps`, `IRHFCheckboxFieldProps`, `IRHFCheckboxGroupFieldProps`, `IRHFMultiSelectFieldProps`, `IRHFRadioGroupFieldProps`, `IRHFRangeSliderFieldProps`, `IRHFRatingFieldProps`, `IRHFSelectFieldProps`, `IRHFSliderFieldProps`, `IRHFSwitchFieldProps`, `IRHFTagsFieldProps`, `IRHFToggleButtonFieldProps`, `OptionsLoader`, `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFMultiSelectField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSelectField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFToggleButtonField`)
-- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
+- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`createRHFDateFields`, `DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDateFieldComponents`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
 - [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
-- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
+- [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `PasswordStrengthLevels`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
 - [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
-- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
+- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
 - [hooks](#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
 - [crud](#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
-- `crud` : utilitaires de modèle CRUD (aucun élément pour l'instant)
-- `filters` : méthodes de filtre (aucun élément pour l'instant)
 
 ## content-display
 
@@ -2120,6 +2118,132 @@ const props: IRelativeTimeTextProps = { value: null, fallback: "Non renseigné" 
 ## form-core
 
 Point d'entrée `@etiennea20/adr-react/form` : formulaire react-hook-form, soumission et report des erreurs d'API.
+
+### `createRHFFields`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/form-core/create-rhf-fields/create-rhf-fields.ts`       |
+| Tests          | `src/form-core/create-rhf-fields/create-rhf-fields.test.tsx` |
+
+**Signature**
+
+```ts
+function createRHFFields<TValues extends FieldValues>(): <TPicked extends object>(
+  fields: RHFFieldSelection<IRHFFieldComponents<FieldValues>, TPicked>,
+) => Pick<IRHFFieldComponents<TValues>, keyof TPicked & keyof IRHFFieldComponents<TValues>>;
+```
+
+**Description** : crée des champs de formulaire typés une seule fois par les valeurs du formulaire, pour ne plus écrire les génériques à chaque champ (`<RHFTextField<ITodoFormValues, "title"> …>`). À utiliser dans un module de formulaire : on passe **seulement** les champs utilisés (le bundle n'embarque qu'eux) ; ils sont renvoyés tels quels, avec un type où `name` n'accepte que les chemins du formulaire et où `TValue` des champs de choix est déduit des options. Les champs de date se typent avec `createRHFDateFields` (`/form-date`). Les composants `RHF*` restent utilisables directement. Le double appel vient de TypeScript : il ne sait pas déduire les champs passés quand `TValues` est donné explicitement.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+
+**Retour** : une fonction qui reçoit les champs à typer et les renvoie typés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { createRHFFields, RHFSelectField, RHFTextField } from "@etiennea20/adr-react/form";
+
+const { RHFTextField: TextField, RHFSelectField: SelectField } = createRHFFields<ITodoFormValues>()(
+  { RHFTextField, RHFSelectField },
+);
+
+<TextField name="title" label="Titre" />;
+<SelectField name="priority" label="Priorité" options={PRIORITY_OPTIONS} />;
+```
+
+### `IRHFFieldComponents`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/form-core/create-rhf-fields/create-rhf-fields.ts`       |
+| Tests          | `src/form-core/create-rhf-fields/create-rhf-fields.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRHFFieldComponents<TValues extends FieldValues> {
+  RHFTextField: <TName extends FieldPath<TValues>>(
+    props: IRHFTextFieldProps<TValues, TName>,
+  ) => ReactElement;
+  RHFSelectField: <TName extends FieldPath<TValues>, TValue extends string | number>(
+    props: IRHFSelectFieldProps<TValues, TName, TValue>,
+  ) => ReactElement;
+  // … un membre par champ de `/form` (texte, choix, fichier), sous son nom exporté.
+}
+```
+
+**Description** : champs du sous-chemin `@etiennea20/adr-react/form`, typés par les valeurs d'un formulaire : `name` n'accepte que les chemins de `TValues`, et seuls les génériques propres au champ (`TName`, `TValue` des champs de choix) restent à déduire des props. Type de retour de `createRHFFields`.
+
+**Paramètres** (membres)
+
+- un membre par champ de `/form` : `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFileDropzoneField`, `RHFFileField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFImageField`, `RHFMultiSelectField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSearchField`, `RHFSelectField`, `RHFSiretField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFTextAreaField`, `RHFTextField`, `RHFToggleButtonField`, `RHFUrlField`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRHFFieldComponents } from "@etiennea20/adr-react/form";
+
+type TodoTextField = IRHFFieldComponents<ITodoFormValues>["RHFTextField"];
+```
+
+### `RHFFieldSelection`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/form-core/create-rhf-fields/create-rhf-fields.ts`       |
+| Tests          | `src/form-core/create-rhf-fields/create-rhf-fields.test.tsx` |
+
+**Signature**
+
+```ts
+type RHFFieldSelection<TMap, TPicked> = TPicked &
+  Partial<TMap> &
+  Record<Exclude<keyof TPicked, keyof TMap>, never>;
+```
+
+**Description** : sélection de champs passée à la fonction renvoyée par `createRHFFields` (ou `createRHFDateFields`) : uniquement des champs connus de `TMap`, sous leur nom exporté.
+
+**Paramètres**
+
+- `TMap` (générique) : carte des champs typés (`IRHFFieldComponents` ou `IRHFDateFieldComponents`), instanciée avec `FieldValues`.
+- `TPicked` (générique) : champs passés.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRHFFieldComponents, RHFFieldSelection } from "@etiennea20/adr-react/form";
+
+type Picked = RHFFieldSelection<
+  IRHFFieldComponents<FieldValues>,
+  { RHFTextField: typeof RHFTextField }
+>;
+```
 
 ### `applyApiErrorToForm`
 
@@ -4968,6 +5092,87 @@ const props: IRHFToggleButtonFieldProps<IFilters> = {
 
 Point d'entrée `@etiennea20/adr-react/form-date` (en plus : `@mui/x-date-pickers` ≥ 9 et `dayjs`) : champs de date et d'heure en français. Valeurs en texte : `AAAA-MM-JJ` (date), `HH:mm` (heure), ISO 8601 avec décalage (date-heure), comme le contrat de liste.
 
+### `createRHFDateFields`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
+| Statut         | stable                                                                 |
+| Depuis         | 0.4.0                                                                  |
+| Source         | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.ts`       |
+| Tests          | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.test.tsx` |
+
+**Signature**
+
+```ts
+function createRHFDateFields<TValues extends FieldValues>(): <TPicked extends object>(
+  fields: RHFFieldSelection<IRHFDateFieldComponents<FieldValues>, TPicked>,
+) => Pick<IRHFDateFieldComponents<TValues>, keyof TPicked & keyof IRHFDateFieldComponents<TValues>>;
+```
+
+**Description** : crée des champs de date typés une seule fois par les valeurs du formulaire : équivalent de `createRHFFields` (sous-chemin `/form`) pour les champs de `/form-date`. À utiliser à côté de `createRHFFields` dans un module de formulaire qui contient des dates ; on passe seulement les champs utilisés, renvoyés tels quels avec un type où `name` n'accepte que les chemins du formulaire.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+
+**Retour** : une fonction qui reçoit les champs de date à typer et les renvoie typés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { createRHFDateFields, RHFDatePickerField } from "@etiennea20/adr-react/form-date";
+
+const { RHFDatePickerField: DateField } = createRHFDateFields<ITodoFormValues>()({
+  RHFDatePickerField,
+});
+
+<DateField name="dueDate" label="Échéance" />;
+```
+
+### `IRHFDateFieldComponents`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
+| Statut         | stable                                                                 |
+| Depuis         | 0.4.0                                                                  |
+| Source         | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.ts`       |
+| Tests          | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRHFDateFieldComponents<TValues extends FieldValues> {
+  RHFDatePickerField: <TName extends FieldPath<TValues>>(
+    props: IRHFDatePickerFieldProps<TValues, TName>,
+  ) => ReactElement;
+  // … de même pour RHFDateRangePickerField, RHFDateTimePickerField et RHFTimePickerField.
+}
+```
+
+**Description** : champs de date du sous-chemin `@etiennea20/adr-react/form-date`, typés par les valeurs d'un formulaire : `name` n'accepte que les chemins de `TValues`. Type de retour de `createRHFDateFields`.
+
+**Paramètres** (membres)
+
+- `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField` : le champ du même nom, typé par le formulaire.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRHFDateFieldComponents } from "@etiennea20/adr-react/form-date";
+
+type DueDateField = IRHFDateFieldComponents<ITodoFormValues>["RHFDatePickerField"];
+```
+
 ### `DateLocalizationProvider`
 
 | Champ          | Valeur                                                                         |
@@ -6347,6 +6552,37 @@ const props: IRHFOtpFieldProps<IVerifyForm> = {
 };
 ```
 
+### `PasswordStrengthLevels`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `form-text`                                                    |
+| Point d'entrée | `@etiennea20/adr-react/form`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.4.0                                                          |
+| Source         | `src/form-text/rhf-password-field/rhf-password-field.tsx`      |
+| Tests          | `src/form-text/rhf-password-field/rhf-password-field.test.tsx` |
+
+**Signature**
+
+```ts
+type PasswordStrengthLevels = readonly [string, string, string, string, string];
+```
+
+**Description** : libellés des cinq niveaux de robustesse d'un mot de passe, du score 0 (très faible) au score 4 (fort). Prop `strengthLevels` de `RHFPasswordField`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { PasswordStrengthLevels } from "@etiennea20/adr-react/form";
+
+const levels: PasswordStrengthLevels = ["Very weak", "Weak", "Fair", "Good", "Strong"];
+```
+
 ### `RHFPasswordField`
 
 | Champ          | Valeur                                                         |
@@ -6406,6 +6642,10 @@ interface IRHFPasswordFieldProps<
 > extends IFieldBaseProps<TValues, TName> {
   autoComplete?: "new-password" | "current-password" | undefined;
   showStrength?: boolean | IPasswordRules | undefined;
+  toggleLabel?: string | undefined;
+  strengthLabel?: string | undefined;
+  strengthLevels?: PasswordStrengthLevels | undefined;
+  formatStrength?: ((level: string) => string) | undefined;
 }
 ```
 
@@ -6415,6 +6655,10 @@ interface IRHFPasswordFieldProps<
 
 - `autoComplete` (optionnel) : indice de saisie automatique : `new-password` (création, le gestionnaire de mots de passe en propose un) ou `current-password` (connexion). Par défaut : `current-password`.
 - `showStrength` (optionnel) : affiche une jauge de robustesse (`getPasswordStrength` d'adr-misc) : `true` pour les règles par défaut, ou les règles à appliquer. Par défaut `false`.
+- `toggleLabel` (optionnel, depuis 0.4.0) : nom accessible du bouton qui affiche ou masque la saisie (son état est annoncé par `aria-pressed`). Par défaut : « Afficher le mot de passe ».
+- `strengthLabel` (optionnel, depuis 0.4.0) : nom accessible de la jauge. Par défaut : « Robustesse du mot de passe ».
+- `strengthLevels` (optionnel, depuis 0.4.0) : libellés des cinq niveaux de robustesse (score 0 à 4 de `getPasswordStrength`). Par défaut : « Très faible », « Faible », « Moyenne », « Bonne », « Forte ».
+- `formatStrength` (optionnel, depuis 0.4.0) : texte affiché sous la jauge, à partir du libellé du niveau. Par défaut : « Robustesse : » suivi du niveau en minuscules.
 - et les props communes à tous les champs : voir [`IFieldBaseProps`](#ifieldbaseprops).
 
 **Retour** : sans objet (type).
@@ -7863,9 +8107,7 @@ function downloadFile(
 
 **Retour** : le nom sous lequel le fichier a été enregistré.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `ApiRequestError` (ou l'erreur d'origine sans réponse) si la requête échoue.
 
 **Exemple**
 
@@ -8146,9 +8388,7 @@ function useApiMutation<TData, TVariables = void, TContext = unknown>(
 
 **Retour** : le résultat de `useMutation`, erreur typée.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `ApiRequestError` jamais à l'appel : l'erreur convertie est rejetée vers TanStack Query, qui l'expose dans `error`.
 
 **Exemple**
 
@@ -8192,9 +8432,7 @@ function useApiQuery<TData, TQueryKey extends QueryKey = QueryKey>(
 
 **Retour** : le résultat de `useQuery`, erreur typée.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `ApiRequestError` jamais à l'appel : l'erreur convertie est rejetée vers TanStack Query, qui l'expose dans `error`.
 
 **Exemple**
 
@@ -8233,9 +8471,7 @@ function useHttpClient(): AxiosInstance;
 
 **Retour** : L'instance Axios.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8266,7 +8502,7 @@ function useHttpCrud<TItem, TCreate = Partial<TItem>, TUpdate = Partial<TItem>>(
 ): IHttpCrud<TItem, TCreate, TUpdate>;
 ```
 
-**Description** : toutes les opérations d'une ressource REST d'adr-nest à partir de son URL : liste paginée, fiche, création, modification et suppression, avec les conventions des hooks `useHttp*` (erreurs au format d'API, cache rafraîchi après chaque écriture). À utiliser dans une page de gestion d'une entité, avec `useCrudDisclosure` pour la fenêtre de création ou de modification et `RHFForm` pour le formulaire (`create.mutateAsync` comme `onSubmit` : les erreurs de validation du back vont sur les champs).
+**Description** : toutes les opérations d'une ressource REST d'adr-nest à partir de son URL : liste paginée, fiche, création, modification et suppression, avec les conventions des hooks `useHttp*` (erreurs au format d'API, cache rafraîchi après chaque écriture). À utiliser dans une page de gestion d'une entité, avec `useCrudDisclosure` pour la fenêtre de création ou de modification et `RHFForm` pour le formulaire (`create.mutateAsync` comme `onSubmit` : les erreurs de validation du back vont sur les champs). Pour les écritures seules (la liste est chargée ailleurs), utiliser `useHttpCrudMutations`.
 
 **Paramètres**
 
@@ -8278,9 +8514,7 @@ function useHttpCrud<TItem, TCreate = Partial<TItem>, TUpdate = Partial<TItem>>(
 
 **Retour** : les requêtes et écritures.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8318,23 +8552,19 @@ const save = (values: ICreateBook) =>
 **Signature**
 
 ```ts
-interface IUseHttpCrudOptions<TItem> {
+interface IUseHttpCrudOptions<TItem> extends IUseHttpCrudMutationsOptions<TItem> {
   listQuery?: object | null | undefined;
   id?: CrudId | null | undefined;
-  updateMethod?: "patch" | "put" | undefined;
-  parseItem?: ((data: unknown) => TItem) | undefined;
   parsePage?: ((data: unknown) => IPage<TItem>) | undefined;
 }
 ```
 
-**Description** : options de `useHttpCrud`.
+**Description** : options de `useHttpCrud` : celles de `useHttpCrudMutations` (`updateMethod`, `parseItem`), plus la liste et la fiche.
 
 **Paramètres** (membres)
 
 - `listQuery` (optionnel) : requête de la liste ; sans elle (ou `null`), la liste n'est pas chargée.
 - `id` (optionnel) : identifiant de la fiche à charger ; sans lui (ou `null`), la fiche n'est pas chargée.
-- `updateMethod` (optionnel) : méthode de modification. Par défaut `patch` (convention d'adr-nest).
-- `parseItem` (optionnel) : valide une entité reçue (fiche, création, modification).
 - `parsePage` (optionnel) : valide une page reçue.
 
 **Retour** : sans objet (type).
@@ -8351,14 +8581,14 @@ const options: IUseHttpCrudOptions<IBook> = { listQuery: query, id: selectedId }
 
 ### `ICrudUpdateVariables`
 
-| Champ          | Valeur                                           |
-| -------------- | ------------------------------------------------ |
-| Catégorie      | `fetch`                                          |
-| Point d'entrée | `@etiennea20/adr-react/fetch`                    |
-| Statut         | stable                                           |
-| Depuis         | 0.3.0                                            |
-| Source         | `src/fetch/use-http-crud/use-http-crud.ts`       |
-| Tests          | `src/fetch/use-http-crud/use-http-crud.test.tsx` |
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `fetch`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                                        |
+| Statut         | stable                                                               |
+| Depuis         | 0.3.0                                                                |
+| Source         | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.ts`       |
+| Tests          | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.test.tsx` |
 
 **Signature**
 
@@ -8369,7 +8599,7 @@ interface ICrudUpdateVariables<TUpdate> {
 }
 ```
 
-**Description** : variables de la modification de `useHttpCrud` : l'identifiant (dans l'URL) et les champs envoyés.
+**Description** : variables de la modification de `useHttpCrud` et `useHttpCrudMutations` : l'identifiant (dans l'URL) et les champs envoyés.
 
 **Paramètres** (membres)
 
@@ -8402,24 +8632,19 @@ const variables: ICrudUpdateVariables<IUpdateBook> = { id: "b-42", data: { title
 **Signature**
 
 ```ts
-interface IHttpCrud<TItem, TCreate, TUpdate> {
+interface IHttpCrud<TItem, TCreate, TUpdate> extends IHttpCrudMutations<TItem, TCreate, TUpdate> {
   list: UseQueryResult<IPage<TItem>, ApiQueryError>;
   detail: UseQueryResult<TItem, ApiQueryError>;
-  create: UseMutationResult<TItem, ApiQueryError, TCreate>;
-  update: UseMutationResult<TItem, ApiQueryError, ICrudUpdateVariables<TUpdate>>;
-  remove: UseMutationResult<unknown, ApiQueryError, CrudId>;
 }
 ```
 
-**Description** : requêtes et écritures renvoyées par `useHttpCrud`.
+**Description** : requêtes et écritures renvoyées par `useHttpCrud` : la liste, la fiche, et les écritures de `useHttpCrudMutations` (`create`, `update`, `remove`, `pendingIds`, `isPending`).
 
 **Paramètres** (membres)
 
 - `list` : page de la liste (`GET <ressource>`), si `listQuery` est fourni.
 - `detail` : fiche (`GET <ressource>/<id>`), si `id` est fourni.
-- `create` : création (`POST <ressource>`).
-- `update` : modification (`PATCH` ou `PUT <ressource>/<id>`), avec `{ id, data }`.
-- `remove` : suppression (`DELETE <ressource>/<id>`), avec l'identifiant.
+- `create`, `update`, `remove`, `pendingIds`, `isPending` : voir `IHttpCrudMutations`.
 
 **Retour** : sans objet (type).
 
@@ -8432,6 +8657,142 @@ import { useHttpCrud } from "@etiennea20/adr-react/fetch";
 import type { IHttpCrud } from "@etiennea20/adr-react/fetch";
 
 const books: IHttpCrud<IBook, ICreateBook, IUpdateBook> = useHttpCrud("/livres");
+```
+
+### `useHttpCrudMutations`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `fetch`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                                        |
+| Statut         | stable                                                               |
+| Depuis         | 0.4.0                                                                |
+| Source         | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.ts`       |
+| Tests          | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.test.tsx` |
+
+**Signature**
+
+```ts
+function useHttpCrudMutations<TItem, TCreate = Partial<TItem>, TUpdate = Partial<TItem>>(
+  resourceUrl: string,
+  options?: IUseHttpCrudMutationsOptions<TItem>,
+): IHttpCrudMutations<TItem, TCreate, TUpdate>;
+```
+
+**Description** : écritures d'une ressource REST d'adr-nest, sans la liste ni la fiche : création, modification et suppression avec les conventions des hooks `useHttp*` (erreurs au format d'API, cache de la ressource rafraîchi après chaque écriture), et les identifiants en cours d'écriture. À utiliser quand la liste est déjà chargée ailleurs (autre composant, `useHttpGetList` avec des options propres), dans une fenêtre de modification ou dans une ligne de liste qui se désactive pendant l'envoi (`isPending(todo.id)`). Pour une page complète (liste, fiche et écritures), utiliser `useHttpCrud`, qui renvoie les mêmes écritures. Les identifiants en cours sont partagés par tous les hooks CRUD de la même URL de ressource.
+
+**Paramètres**
+
+- `TItem` (générique) : entité de la ressource.
+- `TCreate` (générique) : corps de la création.
+- `TUpdate` (générique) : corps de la modification.
+- `resourceUrl` : URL de la collection (`/livres`).
+- `options` : voir `IUseHttpCrudMutationsOptions`.
+
+**Retour** : les écritures et les identifiants en cours.
+
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
+
+**Exemple**
+
+```tsx
+import { useHttpCrudMutations } from "@etiennea20/adr-react/fetch";
+
+const todos = useHttpCrudMutations<ITodo, ICreateTodo, IUpdateTodo>("/todos");
+
+<Checkbox
+  checked={todo.done}
+  disabled={todos.isPending(todo.id)}
+  onChange={(event) => todos.update.mutate({ id: todo.id, data: { done: event.target.checked } })}
+/>;
+```
+
+### `IUseHttpCrudMutationsOptions`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `fetch`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                                        |
+| Statut         | stable                                                               |
+| Depuis         | 0.4.0                                                                |
+| Source         | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.ts`       |
+| Tests          | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseHttpCrudMutationsOptions<TItem> {
+  updateMethod?: "patch" | "put" | undefined;
+  parseItem?: ((data: unknown) => TItem) | undefined;
+}
+```
+
+**Description** : options de `useHttpCrudMutations` (et de `useHttpCrud`, qui les étend).
+
+**Paramètres** (membres)
+
+- `updateMethod` (optionnel) : méthode de modification. Par défaut `patch` (convention d'adr-nest).
+- `parseItem` (optionnel) : valide une entité reçue (fiche, création, modification).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseHttpCrudMutationsOptions } from "@etiennea20/adr-react/fetch";
+
+const options: IUseHttpCrudMutationsOptions<IBook> = {
+  updateMethod: "put",
+  parseItem: bookSchema.parse,
+};
+```
+
+### `IHttpCrudMutations`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `fetch`                                                              |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                                        |
+| Statut         | stable                                                               |
+| Depuis         | 0.4.0                                                                |
+| Source         | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.ts`       |
+| Tests          | `src/fetch/use-http-crud-mutations/use-http-crud-mutations.test.tsx` |
+
+**Signature**
+
+```ts
+interface IHttpCrudMutations<TItem, TCreate, TUpdate> {
+  create: UseMutationResult<TItem, ApiQueryError, TCreate>;
+  update: UseMutationResult<TItem, ApiQueryError, ICrudUpdateVariables<TUpdate>>;
+  remove: UseMutationResult<unknown, ApiQueryError, CrudId>;
+  pendingIds: ReadonlySet<CrudId>;
+  isPending: (id: CrudId) => boolean;
+}
+```
+
+**Description** : écritures renvoyées par `useHttpCrudMutations` (et par `useHttpCrud`).
+
+**Paramètres** (membres)
+
+- `create` : création (`POST <ressource>`).
+- `update` : modification (`PATCH` ou `PUT <ressource>/<id>`), avec `{ id, data }`.
+- `remove` : suppression (`DELETE <ressource>/<id>`), avec l'identifiant.
+- `pendingIds` : identifiants dont une modification ou une suppression est en cours, tels que passés à `mutate`. Partagé par tous les hooks CRUD de la même URL de ressource, y compris les envois simultanés (contrairement à `update.variables`, qui ne garde que le dernier).
+- `isPending` : indique si une modification ou une suppression de l'entité est en cours (`3` et `"3"` sont le même identifiant). Pratique pour désactiver la ligne d'une liste.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useHttpCrudMutations } from "@etiennea20/adr-react/fetch";
+import type { IHttpCrudMutations } from "@etiennea20/adr-react/fetch";
+
+const books: IHttpCrudMutations<IBook, ICreateBook, IUpdateBook> = useHttpCrudMutations("/livres");
 ```
 
 ### `useHttpDelete`
@@ -8465,9 +8826,7 @@ function useHttpDelete<TResult = unknown, TVariables = void>(
 
 **Retour** : le résultat de `useMutation`.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8509,9 +8868,7 @@ function useHttpDownload(
 
 **Retour** : le résultat de `useMutation`, avec le nom du fichier enregistré.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8556,9 +8913,7 @@ function useHttpGet<T>(
 
 **Retour** : le résultat de `useQuery`, erreur typée.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8645,9 +9000,7 @@ function useHttpGetList<TItem>(
 
 **Retour** : le résultat de `useQuery`, avec la page.
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8743,9 +9096,7 @@ function useHttpPatch<TResult = unknown, TBody = unknown>(
 
 **Retour** : le résultat de `useMutation` (`mutate`, `mutateAsync`, `isPending`, `error`).
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8789,9 +9140,7 @@ function useHttpPost<TResult = unknown, TBody = unknown>(
 
 **Retour** : le résultat de `useMutation` (`mutate`, `mutateAsync`, `isPending`, `error`).
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 
@@ -8835,9 +9184,7 @@ function useHttpPut<TResult = unknown, TBody = unknown>(
 
 **Retour** : le résultat de `useMutation` (`mutate`, `mutateAsync`, `isPending`, `error`).
 
-**Erreurs**
-
-- {.
+**Erreurs** : `Error` si aucun `HttpProvider` n'englobe le composant.
 
 **Exemple**
 

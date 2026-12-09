@@ -73,14 +73,14 @@ adr-react).
 | `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)                           |
 | `src/hooks/`           | Hooks génériques sans dépendance (ouverture, délai, stockage, presse-papiers)         |
 | `src/crud/`            | État des opérations CRUD sans requête (`useCrudDisclosure`, liste, détail)            |
-| `src/filters/`         | Méthodes de filtre (prédicats, tri, recherche) et leurs hooks                         |
 | `src/fetch/`           | Hooks `useHttp*` (Axios + TanStack Query), erreurs d'API (sous-chemin)                |
 | `src/routing/`         | Listes reliées à l'URL avec TanStack Router (`useListQuery`) (sous-chemin)            |
 | `src/permissions/`     | `PermissionsProvider`, `useCan`, `Can` : masquer les actions interdites (sous-chemin) |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
-de `crud` ou `filters` a besoin d'une peerDependency optionnelle, il va dans la catégorie du
-sous-chemin correspondant (ou on crée un sous-chemin, après accord). Si une catégorie dépasse
+de `crud` ou `hooks` a besoin d'une peerDependency optionnelle, il va dans la catégorie du
+sous-chemin correspondant (ou on crée un sous-chemin, après accord) : par exemple
+`useHttpCrudMutations` est dans `fetch`. Si une catégorie dépasse
 une quinzaine d'éléments, proposer de la diviser.
 
 ## Composants : règles

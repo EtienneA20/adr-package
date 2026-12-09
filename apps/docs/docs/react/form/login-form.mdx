@@ -1,0 +1,93 @@
+---
+title: Formulaire de connexion
+sidebar_position: 12
+---
+
+# Formulaire de connexion
+
+Il n'y a pas de composant `LoginForm` : la connexion change trop d'une application à l'autre
+(SSO, double authentification, lien magique…). Les briques existent déjà :
+
+- [`RHFEmailField`](../form-text/email-field.mdx) avec `autoComplete="username"` : le
+  gestionnaire de mots de passe reconnaît l'identifiant ;
+- [`RHFPasswordField`](../form-text/password-field.mdx) : bouton œil pour afficher la saisie,
+  `autoComplete="current-password"` par défaut, sans jauge de robustesse ;
+- [`RHFError`](./form-error-summary.mdx) : affiche l'erreur globale (identifiants refusés) avec
+  sa référence ;
+- [`RHFSubmitButton`](./submit-button.mdx) : désactivé et en cours pendant l'envoi.
+
+```tsx
+import {
+  RHFEmailField,
+  RHFError,
+  RHFForm,
+  RHFPasswordField,
+  RHFSubmitButton,
+  standardSchemaResolver,
+} from "@etiennea20/adr-react/form";
+```
+
+## Démo
+
+Le faux serveur accepte `lea@bibliotheque.fr` avec le mot de passe `bibliotheque`, et refuse les
+autres identifiants avec une `ApiRequestError` 401 sans chemin : l'erreur va dans `RHFError`.
+
+```jsx live
+function Demo() {
+  const loginSchema = z.object({
+    email: z.email("Adresse e-mail invalide."),
+    password: z.string().min(1, "Le mot de passe est obligatoire."),
+  });
+  const form = useForm({
+    resolver: standardSchemaResolver(loginSchema),
+    defaultValues: { email: "lea@bibliotheque.fr", password: "" },
+  });
+  const [user, setUser] = useState("");
+
+  const login = async ({ email, password }) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    if (email !== "lea@bibliotheque.fr" || password !== "bibliotheque") {
+      throw new ApiRequestError({
+        type: "about:blank",
+        title: "Adresse e-mail ou mot de passe incorrect.",
+        status: 401,
+        code: "INVALID_CREDENTIALS",
+        requestId: "req-7a21",
+      });
+    }
+    return { name: "Léa" };
+  };
+
+  return (
+    <RHFForm
+      form={form}
+      label="Connexion"
+      onSubmit={login}
+      onSuccess={(session) => setUser(`Bienvenue, ${session.name}.`)}
+      sx={{ maxWidth: 400 }}
+    >
+      <RHFError />
+      <RHFEmailField name="email" label="Adresse e-mail" autoComplete="username" required />
+      <RHFPasswordField name="password" label="Mot de passe" required />
+      <RHFSubmitButton>Se connecter</RHFSubmitButton>
+      {user ? <Alert severity="success">{user}</Alert> : null}
+    </RHFForm>
+  );
+}
+```
+
+## Points d'attention
+
+- **Pas de jauge** (`showStrength`) à la connexion : elle sert à la création d'un mot de passe
+  (`autoComplete="new-password"`).
+- **Message générique** : le serveur ne dit pas si c'est l'adresse ou le mot de passe qui est
+  faux (pas d'énumération des comptes). Renvoyer l'erreur sans `errors[].path`, pour qu'elle
+  s'affiche dans `RHFError` et non sous un champ.
+- **Pas de validation de robustesse** dans le schéma de connexion : un ancien mot de passe
+  valide, mais devenu faible avec de nouvelles règles, doit toujours permettre de se connecter.
+- **Autres langues** : les libellés du bouton œil se remplacent par `toggleLabel`.
+
+## Quand ne pas l'utiliser
+
+Connexion déléguée (OAuth, SSO, OpenID Connect) : un simple bouton qui redirige vers le
+fournisseur, sans formulaire.

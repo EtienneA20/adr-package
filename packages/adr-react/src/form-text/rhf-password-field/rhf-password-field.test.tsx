@@ -42,4 +42,26 @@ describe("RHFPasswordField", () => {
     await user.type(screen.getByLabelText("Court", { selector: "input" }), "abcd");
     expect(screen.getAllByText(/Robustesse : /)[1]).not.toHaveTextContent("très faible");
   });
+
+  it("utilise les libellés fournis pour le bouton, la jauge et les niveaux", async () => {
+    const { user } = renderInForm(
+      <RHFPasswordField
+        name="password"
+        label="Password"
+        showStrength
+        toggleLabel="Show password"
+        strengthLabel="Password strength"
+        strengthLevels={["Very weak", "Weak", "Fair", "Good", "Strong"]}
+        formatStrength={(level) => `Strength: ${level}`}
+      />,
+      { defaultValues: { password: "" } },
+    );
+    expect(screen.getByRole("button", { name: "Show password" })).toBeInTheDocument();
+    const meter = screen.getByRole("progressbar", { name: "Password strength" });
+    expect(meter).toHaveAttribute("aria-valuetext", "Very weak");
+    expect(screen.getByText("Strength: Very weak")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Password", { selector: "input" }), "Correct-Horse-42!");
+    expect(meter).toHaveAttribute("aria-valuetext", "Strong");
+    expect(screen.getByText("Strength: Strong")).toBeInTheDocument();
+  });
 });

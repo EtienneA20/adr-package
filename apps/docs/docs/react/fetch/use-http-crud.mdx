@@ -72,6 +72,48 @@ function Books() {
 `update.mutate({ id, data })` envoie `data` à `<ressource>/<id>` ; `remove.mutate(id)` supprime.
 Chaque écriture rafraîchit la liste et les fiches de la ressource.
 
+## Écritures seules : `useHttpCrudMutations`
+
+Quand la liste est chargée ailleurs (un autre composant, `useHttpGetList` avec ses propres
+options) ou qu'un composant n'a besoin que d'écrire (fenêtre de modification, ligne de liste),
+`useHttpCrudMutations` renvoie les mêmes écritures, sans liste ni fiche. Il accepte
+`updateMethod` et `parseItem`. Inutile de passer `listQuery: null` à `useHttpCrud`.
+
+```tsx
+import { useHttpCrudMutations } from "@etiennea20/adr-react/fetch";
+
+function TodoRow({ todo }: { todo: ITodo }) {
+  const todos = useHttpCrudMutations<ITodo, ICreateTodo, IUpdateTodo>("/todos");
+  return (
+    <ListItem>
+      <Checkbox
+        checked={todo.done}
+        disabled={todos.isPending(todo.id)}
+        onChange={(event) =>
+          todos.update.mutate({ id: todo.id, data: { done: event.target.checked } })
+        }
+        slotProps={{ input: { "aria-label": `Terminer « ${todo.title} »` } }}
+      />
+      {todo.title}
+    </ListItem>
+  );
+}
+```
+
+## Lignes en cours d'écriture : `pendingIds` et `isPending`
+
+`useHttpCrud` et `useHttpCrudMutations` exposent les identifiants dont une modification ou une
+suppression est en cours :
+
+- `pendingIds` : `ReadonlySet` des identifiants, tels que passés à `mutate` ;
+- `isPending(id)` : `true` si l'entité est en cours d'écriture (`3` et `"3"` sont le même
+  identifiant).
+
+Contrairement à `update.variables`, qui ne garde que le dernier envoi, ils suivent les envois
+simultanés (deux cases cochées coup sur coup). Ils sont **partagés par tous les hooks CRUD de la
+même URL** : une suppression lancée depuis une fenêtre désactive aussi la ligne de la liste.
+Une création n'a pas d'identifiant et n'y figure jamais (voir `create.isPending`).
+
 ## Quand ne pas l'utiliser
 
 Ressource qui ne suit pas les conventions REST (actions comme `/prets/42/annulation`) : les

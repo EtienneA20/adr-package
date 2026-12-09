@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 
+export * from "./create-rhf-date-fields";
 export * from "./date-localization-provider";
 export * from "./rhf-date-picker-field";
 export * from "./rhf-date-range-picker-field";
