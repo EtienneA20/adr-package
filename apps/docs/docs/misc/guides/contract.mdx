@@ -183,6 +183,28 @@ export async function applyApiErrors(response: Response, setError: UseFormSetErr
 }
 ```
 
+## Texte facultatif : optionalTrimmedString
+
+Un champ libre non obligatoire (résumé, commentaire) partagé entre le formulaire et l'API :
+espaces de début et de fin retirés, longueur vérifiée après ce nettoyage, et texte vide converti
+en `null`. Un champ vidé par l'utilisateur est donc enregistré `null`, jamais `""`, et `null`
+reste présent en JSON, ce qui efface bien la valeur lors d'un `PATCH`.
+
+```ts title="src/books/book-schema.ts"
+import { optionalTrimmedString } from "@etiennea20/adr-misc/contract";
+import { z } from "zod";
+
+export const bookSchema = z.object({
+  title: z.string().trim().min(1, "Le titre est obligatoire."),
+  summary: optionalTrimmedString({ max: 2000 }), // entrée string | null | undefined, sortie string | null
+});
+
+bookSchema.parse({ title: "Dune", summary: "   " }); // { title: "Dune", summary: null }
+```
+
+Message par défaut si le texte est trop long : « 2000 caractères au plus. » (`maxMessage` pour
+le remplacer).
+
 ## Messages en français
 
 Les messages propres au contrat (champ non autorisé, limite dépassée, bornes inversées…) sont

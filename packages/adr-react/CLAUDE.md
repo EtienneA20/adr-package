@@ -15,15 +15,15 @@ adr-react).
   `external`.
 - Points d'entrée (`exports` de package.json, `entry` de tsup.config.ts) :
 
-| Spécificateur                       | Source                     | Catégories                                        |
-| ----------------------------------- | -------------------------- | ------------------------------------------------- |
-| `@etiennea20/adr-react`             | `src/index.ts`             | ui, hooks, crud (aucune peerDependency)           |
-| `@etiennea20/adr-react/mui`         | `src/mui/index.ts`         | theme, content-display, value-display, data-table |
-| `@etiennea20/adr-react/form`        | `src/form/index.ts`        | form-core, form-text, form-choice, form-file      |
-| `@etiennea20/adr-react/form-date`   | `src/form-date/index.ts`   | form-date (@mui/x-date-pickers, dayjs)            |
-| `@etiennea20/adr-react/fetch`       | `src/fetch/index.ts`       | fetch (axios, @tanstack/react-query)              |
-| `@etiennea20/adr-react/routing`     | `src/routing/index.ts`     | routing (@tanstack/react-router, contrat)         |
-| `@etiennea20/adr-react/permissions` | `src/permissions/index.ts` | permissions (@etiennea20/adr-misc/permissions)    |
+| Spécificateur                       | Source                     | Catégories                                                 |
+| ----------------------------------- | -------------------------- | ---------------------------------------------------------- |
+| `@etiennea20/adr-react`             | `src/index.ts`             | ui, hooks, crud (aucune peerDependency)                    |
+| `@etiennea20/adr-react/mui`         | `src/mui/index.ts`         | theme, actions, content-display, value-display, data-table |
+| `@etiennea20/adr-react/form`        | `src/form/index.ts`        | form-core, form-text, form-choice, form-file               |
+| `@etiennea20/adr-react/form-date`   | `src/form-date/index.ts`   | form-date (@mui/x-date-pickers, dayjs)                     |
+| `@etiennea20/adr-react/fetch`       | `src/fetch/index.ts`       | fetch (axios, @tanstack/react-query)                       |
+| `@etiennea20/adr-react/routing`     | `src/routing/index.ts`     | routing (@tanstack/react-router, contrat)                  |
+| `@etiennea20/adr-react/permissions` | `src/permissions/index.ts` | permissions (@etiennea20/adr-misc/permissions)             |
 
 - `src/mui/` et `src/form/` ne contiennent que l'`index.ts` du sous-chemin, qui réexporte ses
   catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
@@ -47,7 +47,7 @@ adr-react).
 
 - peerDependencies : `react` et `react-dom` (≥ 18) ; optionnelles : `@mui/material` (^9),
   `@emotion/react` et `@emotion/styled` (^11), `react-hook-form` (^7.55), `@mui/x-date-pickers`
-  (^9), `dayjs` (^1.11), `@etiennea20/adr-misc` (≥ 0.5, < 1) et `zod` (^4, pour
+  (^9), `dayjs` (^1.11), `@etiennea20/adr-misc` (≥ 0.6, < 1) et `zod` (^4, pour
   `@etiennea20/adr-misc/contract`), `axios` (≥ 1), `@tanstack/react-query` (≥ 5),
   `@tanstack/react-router` (^1.120). Toutes sont aussi en devDependencies pour les tests.
 - Import d'un sous-module d'une peerDependency (`@mui/material/styles`) : l'ajouter à
@@ -61,7 +61,8 @@ adr-react).
 
 | Dossier                | Contenu                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------- |
-| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`)                               |
+| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`, `ColorModeToggle`)            |
+| `src/actions/`         | Confirmation (`ConfirmDialog`, `useConfirm`) et actions de ligne (`RowActions`)       |
 | `src/content-display/` | Affichage de contenu (états, listes de description, cartes, en-têtes)                 |
 | `src/value-display/`   | Valeurs formatées par adr-misc (dates, nombres, montants, booléens)                   |
 | `src/data-table/`      | `DataTable` relié au contrat de liste (tri, filtres, pagination…)                     |

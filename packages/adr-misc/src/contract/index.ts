@@ -15,6 +15,7 @@ export * from "./filter-node";
 export * from "./filter-operator";
 export * from "./list-query";
 export * from "./list-query-limits";
+export * from "./optional-trimmed-string";
 export * from "./page";
 export * from "./search-params";
 export * from "./to-api-error";

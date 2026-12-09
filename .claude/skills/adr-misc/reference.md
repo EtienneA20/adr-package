@@ -40,12 +40,12 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [parsing](#parsing) : lecture de saisies : nombres, booléens, dates, durées, JSON, CSV (`IParseCsvOptions`, `IParseNumberOptions`, `IToCsvOptions`, `parseBoolean`, `parseCsv`, `parseDate`, `parseDuration`, `parseInteger`, `parseNumber`, `safeJsonParse`, `toCsv`)
 - [format](#format) : formatage français : nombres, monnaie, dates, durées, tailles (`IFormatBytesOptions`, `IFormatCurrencyOptions`, `IFormatDateOptions`, `IFormatDurationOptions`, `IFormatFullNameOptions`, `IFormatIbanOptions`, `IFormatListOptions`, `IFormatNumberOptions`, `IFormatOrdinalOptions`, `IFormatPercentOptions`, `IFormatPhoneNumberOptions`, `IFormatRelativeTimeOptions`, `IPersonName`, `formatBytes`, `formatCurrency`, `formatDate`, `formatDateTime`, `formatDuration`, `formatFullName`, `formatIban`, `formatList`, `formatNumber`, `formatOrdinal`, `formatPercent`, `formatPhoneNumber`, `formatRelativeTime`)
 - [date](#date) : calculs de dates : jours fériés, jours ouvrés, semaines, âge (`addBusinessDays`, `countBusinessDays`, `getAge`, `getDateRange`, `getEasterDate`, `getIsoWeek`, `getPublicHolidaysFr`, `getSchoolYear`, `IDateBetweenOptions`, `IPublicHoliday`, `IPublicHolidayOptions`, `isBusinessDay`, `ISchoolYearOptions`, `isDateBetween`, `isPublicHolidayFr`, `isWeekend`, `toIsoDate`)
-- [enums](#enums) : énumérations et helpers associés (`EDurationMs`, `EHttpMethod`, `EHttpStatus`, `EMimeType`, `EMonth`, `ESortDirection`, `EWeekDay`, `getEnumKey`, `getEnumKeys`, `getEnumValues`, `isEnumValue`, `MONTH_LABELS`, `WEEK_DAY_LABELS`)
+- [enums](#enums) : énumérations et helpers associés (`COLOR_MODE_KEY`, `defineEnumLabels`, `EColorMode`, `EDurationMs`, `EHttpMethod`, `EHttpStatus`, `EMimeType`, `EMonth`, `ESortDirection`, `EWeekDay`, `getEnumKey`, `getEnumKeys`, `getEnumValues`, `IEnumLabels`, `isEnumValue`, `MONTH_LABELS`, `parseColorMode`, `WEEK_DAY_LABELS`)
 - [validation](#validation) : validation : email, téléphone, SIRET, IBAN, NIR, mot de passe (`EPasswordCriterion`, `getPasswordStrength`, `IIsUrlOptions`, `IPasswordRules`, `IPasswordStrength`, `isEmail`, `isFrenchVatNumber`, `isHexColor`, `isIban`, `isIpv4`, `isLuhnValid`, `isNir`, `isPhoneNumberFr`, `isPostalCodeFr`, `isSiren`, `isSiret`, `isStrongPassword`, `isUrl`, `isUuid`)
 - [url](#url) : URL et query strings (`buildQueryString`, `buildUrl`, `getUrlParts`, `IBuildQueryStringOptions`, `isAbsoluteUrl`, `IUrlParts`, `joinUrl`, `ParsedQueryString`, `parseQueryString`, `QueryParams`, `QueryParamValue`)
 - [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getContentDispositionFileName`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
-- [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
+- [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IOptionalTrimmedStringOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `optionalTrimmedString`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
 - [criteria](#criteria) : critères de liste neutres vis-à-vis de l'ORM, sous-chemin `/criteria` (`andCriteria`, `applyCriteriaInMemory`, `CriteriaNode`, `CriteriaValue`, `ICriteriaCondition`, `ICriteriaOrder`, `IListCriteria`, `IListCriteriaOptions`, `ListQueryConfigError`, `resolveColumns`, `toListCriteria`, `toPage`)
 - [server](#server) : routes HTTP à l'API Fetch standard au format d'erreur du contrat, sous-chemin `/server` (`createApiError`, `getRequestId`, `IApiHandlerOptions`, `ICreateApiErrorOptions`, `invalidQueryError`, `IProblemResponseOptions`, `ISchemaIssue`, `IUnexpectedErrorContext`, `ListQueryInputSource`, `notFoundError`, `parseJsonBody`, `parseListQuery`, `toApiErrorIssues`, `toProblemResponse`, `validationError`, `withApiHandler`)
 - [drizzle](#drizzle) : adaptateurs Drizzle ORM des critères de liste (SQLite, PostgreSQL), sous-chemin `/drizzle` (`EDrizzleDialect`, `IDrizzleCriteriaOptions`, `toDrizzleOrderBy`, `toDrizzleWhere`)
@@ -7726,6 +7726,37 @@ toIsoDate(dayjs("2026-10-29T08:00:00")); // "2026-10-29"
 
 ## enums
 
+### `EColorMode`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `enums`                                   |
+| Point d'entrée | `@etiennea20/adr-misc`                    |
+| Statut         | stable                                    |
+| Depuis         | 0.6.0                                     |
+| Source         | `src/enums/color-mode/color-mode.ts`      |
+| Tests          | `src/enums/color-mode/color-mode.test.ts` |
+
+**Signature**
+
+```ts
+const EColorMode = {
+  LIGHT: "light",
+  DARK: "dark",
+} as const;
+type EColorMode = (typeof EColorMode)[keyof typeof EColorMode];
+```
+
+**Description** : mode d'affichage d'une interface, choisi par l'utilisateur : clair (par défaut) ou sombre. Le thème du système n'est jamais suivi (conventions d'UI adr). À utiliser pour la valeur de l'attribut `data-theme` de `<html>`, et pour celle mémorisée (cookie ou `localStorage`, sous la clé `COLOR_MODE_KEY`).
+
+**Exemple**
+
+```ts
+import { EColorMode } from "@etiennea20/adr-misc";
+
+document.documentElement.dataset.theme = EColorMode.DARK; // "dark"
+```
+
 ### `EDurationMs`
 
 | Champ          | Valeur                                      |
@@ -8003,6 +8034,97 @@ EWeekDay.MONDAY; // 1
 new Date(2026, 9, 31).getDay() === EWeekDay.SATURDAY; // true
 ```
 
+### `defineEnumLabels`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `enums`                                                   |
+| Point d'entrée | `@etiennea20/adr-misc`                                    |
+| Statut         | stable                                                    |
+| Depuis         | 0.6.0                                                     |
+| Source         | `src/enums/define-enum-labels/define-enum-labels.ts`      |
+| Tests          | `src/enums/define-enum-labels/define-enum-labels.test.ts` |
+
+**Signature**
+
+```ts
+function defineEnumLabels<TEnum extends Readonly<Record<string, string | number>>>(
+  enumObject: TEnum,
+  labels: Readonly<Record<TEnum[keyof TEnum], string>>,
+): IEnumLabels<TEnum[keyof TEnum]>;
+```
+
+**Description** : associe un libellé à chaque valeur d'une énumération `as const`, et en déduit les options d'un champ de choix. À utiliser une fois par énumération affichée à l'utilisateur : le type exige un libellé pour **chaque** valeur (une valeur ajoutée à l'énumération sans libellé ne compile pas), et la même déclaration sert à l'affichage (`labelOf`) et aux formulaires (`options`).
+
+**Paramètres**
+
+- `TEnum` (générique) : type de l'objet énumération.
+- `enumObject` : énumération `as const` (valeurs textes ou nombres).
+- `labels` : libellé de chaque valeur.
+
+**Retour** : les libellés, les options et `labelOf`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { defineEnumLabels } from "@etiennea20/adr-misc";
+
+const EBookStatus = { AVAILABLE: "available", LOANED: "loaned" } as const;
+type EBookStatus = (typeof EBookStatus)[keyof typeof EBookStatus];
+
+export const BOOK_STATUS = defineEnumLabels(EBookStatus, {
+  [EBookStatus.AVAILABLE]: "Disponible",
+  [EBookStatus.LOANED]: "Emprunté",
+});
+
+BOOK_STATUS.labelOf(book.status); // "Emprunté"
+BOOK_STATUS.options; // [{ value: "available", label: "Disponible" }, …]
+```
+
+### `IEnumLabels`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `enums`                                                   |
+| Point d'entrée | `@etiennea20/adr-misc`                                    |
+| Statut         | stable                                                    |
+| Depuis         | 0.6.0                                                     |
+| Source         | `src/enums/define-enum-labels/define-enum-labels.ts`      |
+| Tests          | `src/enums/define-enum-labels/define-enum-labels.test.ts` |
+
+**Signature**
+
+```ts
+interface IEnumLabels<TValue extends string | number> {
+  readonly labels: Readonly<Record<TValue, string>>;
+  readonly options: readonly { readonly value: TValue; readonly label: string }[];
+  labelOf(value: TValue): string;
+}
+```
+
+**Description** : libellés d'une énumération, produits par `defineEnumLabels`.
+
+**Paramètres** (membres)
+
+- `labels` : libellé de chaque valeur.
+- `options` : options `{ value, label }` dans l'ordre de déclaration de l'énumération, prêtes pour un champ de choix (`RHFSelectField`, `RHFRadioGroupField` d'adr-react) ou un filtre.
+- `labelOf` : libellé d'une valeur.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IEnumLabels } from "@etiennea20/adr-misc";
+
+const status: IEnumLabels<EBookStatus> = BOOK_STATUS;
+status.labelOf(EBookStatus.LOANED); // "Emprunté"
+```
+
 ### `getEnumKey`
 
 | Champ          | Valeur                                        |
@@ -8155,6 +8277,70 @@ import { ESortDirection, isEnumValue } from "@etiennea20/adr-misc";
 
 const direction = params.get("direction");
 const sortDirection = isEnumValue(ESortDirection, direction) ? direction : ESortDirection.ASC;
+```
+
+### `parseColorMode`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `enums`                                               |
+| Point d'entrée | `@etiennea20/adr-misc`                                |
+| Statut         | stable                                                |
+| Depuis         | 0.6.0                                                 |
+| Source         | `src/enums/parse-color-mode/parse-color-mode.ts`      |
+| Tests          | `src/enums/parse-color-mode/parse-color-mode.test.ts` |
+
+**Signature**
+
+```ts
+function parseColorMode(value: unknown): EColorMode;
+```
+
+**Description** : lit un mode d'affichage mémorisé (cookie, `localStorage`, paramètre) : la valeur si elle est un `EColorMode`, sinon le mode clair. À utiliser au rendu serveur ou au démarrage de l'application, pour ne jamais propager une valeur inconnue (cookie absent ou modifié à la main) dans `data-theme`.
+
+**Paramètres**
+
+- `value` : valeur lue, de n'importe quel type (`undefined` si absente).
+
+**Retour** : le mode, `EColorMode.LIGHT` par défaut.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { parseColorMode } from "@etiennea20/adr-misc";
+
+parseColorMode("dark"); // "dark"
+parseColorMode(undefined); // "light"
+parseColorMode("system"); // "light"
+```
+
+### `COLOR_MODE_KEY`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `enums`                                   |
+| Point d'entrée | `@etiennea20/adr-misc`                    |
+| Statut         | stable                                    |
+| Depuis         | 0.6.0                                     |
+| Source         | `src/enums/color-mode/color-mode.ts`      |
+| Tests          | `src/enums/color-mode/color-mode.test.ts` |
+
+**Signature**
+
+```ts
+const COLOR_MODE_KEY = "theme";
+```
+
+**Description** : nom du cookie et clé `localStorage` qui mémorisent le mode d'affichage (`EColorMode`). À utiliser pour relire le choix de l'utilisateur au rendu serveur (cookie) ou dans le script de tête de page qui pose `data-theme` avant le premier rendu (pas de flash de couleur).
+
+**Exemple**
+
+```ts
+import { COLOR_MODE_KEY, parseColorMode } from "@etiennea20/adr-misc";
+
+const mode = parseColorMode((await cookies()).get(COLOR_MODE_KEY)?.value);
 ```
 
 ### `MONTH_LABELS`
@@ -11127,6 +11313,86 @@ import { z } from "zod";
 
 const bookPageSchema = pageSchema(z.object({ id: z.uuid(), title: z.string() }));
 const page = bookPageSchema.parse(await response.json());
+```
+
+### `IOptionalTrimmedStringOptions`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `contract`                                                             |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                                        |
+| Statut         | stable                                                                 |
+| Depuis         | 0.6.0                                                                  |
+| Source         | `src/contract/optional-trimmed-string/optional-trimmed-string.ts`      |
+| Tests          | `src/contract/optional-trimmed-string/optional-trimmed-string.test.ts` |
+
+**Signature**
+
+```ts
+interface IOptionalTrimmedStringOptions {
+  readonly max?: number | undefined;
+  readonly maxMessage?: string | undefined;
+}
+```
+
+**Description** : options de `optionalTrimmedString`.
+
+**Paramètres** (membres)
+
+- `max` (optionnel) : longueur maximale, comptée après suppression des espaces de début et de fin.
+- `maxMessage` (optionnel) : message si le texte dépasse `max`. Par défaut : « N caractères au plus. », N valant `max`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IOptionalTrimmedStringOptions } from "@etiennea20/adr-misc/contract";
+
+const options: IOptionalTrimmedStringOptions = { max: 500, maxMessage: "500 caractères au plus." };
+```
+
+### `optionalTrimmedString`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `contract`                                                             |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                                        |
+| Statut         | stable                                                                 |
+| Depuis         | 0.6.0                                                                  |
+| Source         | `src/contract/optional-trimmed-string/optional-trimmed-string.ts`      |
+| Tests          | `src/contract/optional-trimmed-string/optional-trimmed-string.test.ts` |
+
+**Signature**
+
+```ts
+function optionalTrimmedString(
+  options?: IOptionalTrimmedStringOptions,
+): z.ZodType<string | null, string | null | undefined>;
+```
+
+**Description** : schéma d'un texte facultatif saisi dans un formulaire : espaces de début et de fin retirés, longueur maximale vérifiée, et texte vide (ou fait d'espaces), `null` ou absent converti en `null`. À utiliser pour un champ libre non obligatoire (description, commentaire) partagé entre le formulaire et l'API : un champ vidé par l'utilisateur est enregistré `null`, jamais `""`, et `null` reste présent en JSON (contrairement à `undefined`), ce qui efface bien la valeur lors d'une modification partielle (`PATCH`).
+
+**Paramètres**
+
+- `options` : longueur maximale et son message.
+
+**Retour** : le schéma : entrée `string | null | undefined`, sortie `string | null`.
+
+**Erreurs** : aucune (un texte trop long ou une valeur qui n'est pas un texte donne un échec de validation zod).
+
+**Exemple**
+
+```ts
+import { optionalTrimmedString } from "@etiennea20/adr-misc/contract";
+
+const bookSchema = z.object({
+  title: z.string().trim().min(1),
+  summary: optionalTrimmedString({ max: 2000 }),
+});
+bookSchema.parse({ title: "Dune", summary: "   " }).summary; // null
 ```
 
 ### `apiErrorSchema`

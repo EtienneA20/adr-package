@@ -1,0 +1,98 @@
+---
+title: useConfirm
+sidebar_position: 2
+---
+
+# useConfirm
+
+Demande une confirmation par une **promesse** : `if (await confirm({ … })) …`, sans gérer
+l'état d'ouverture d'un [`ConfirmDialog`](./confirm-dialog.mdx).
+
+```tsx
+import { useConfirm } from "@etiennea20/adr-react/mui";
+```
+
+Rendre `dialog` une seule fois dans le composant. Avec `action`, la boîte reste ouverte pendant
+l'appel au serveur et affiche son erreur : la promesse ne se résout à `true` qu'après le succès.
+
+## Démo
+
+```jsx live
+function Demo() {
+  const { confirm, dialog } = useConfirm();
+  const [books, setBooks] = useState(["Dune", "Fondation", "Hypérion"]);
+  const remove = async (title) => {
+    await confirm({
+      title: "Supprimer le livre ?",
+      message: `« ${title} » sera retiré du catalogue.`,
+      confirmLabel: "Supprimer",
+      destructive: true,
+      errorTitle: "Suppression impossible",
+      action: () =>
+        new Promise((resolve, reject) =>
+          setTimeout(() => {
+            if (title === "Hypérion") reject(new Error("refus"));
+            else {
+              setBooks((current) => current.filter((book) => book !== title));
+              resolve();
+            }
+          }, 600),
+        ),
+    });
+  };
+  return (
+    <Stack spacing={1}>
+      {books.map((title) => (
+        <Stack key={title} direction="row" spacing={2} sx={{ alignItems: "center" }}>
+          <Typography sx={{ minWidth: 120 }}>{title}</Typography>
+          <Button size="small" color="error" onClick={() => void remove(title)}>
+            Supprimer
+          </Button>
+        </Stack>
+      ))}
+      {dialog}
+    </Stack>
+  );
+}
+```
+
+« Hypérion » refuse d'être supprimé, pour montrer l'erreur.
+
+## Sans action
+
+Sans `action`, la promesse se résout dès le clic : à `true` si l'utilisateur confirme, à
+`false` s'il annule.
+
+```tsx
+const { confirm, dialog } = useConfirm();
+
+const leave = async () => {
+  if (
+    isDirty &&
+    !(await confirm({ title: "Quitter sans enregistrer ?", confirmLabel: "Quitter" }))
+  ) {
+    return;
+  }
+  navigate("/livres");
+};
+```
+
+## Options de `confirm`
+
+| Option         | Type            | Défaut        | Description                                                           |
+| -------------- | --------------- | ------------- | --------------------------------------------------------------------- |
+| `title`        | `string`        |               | Question posée.                                                       |
+| `message`      | `ReactNode`     |               | Conséquences de l'action.                                             |
+| `confirmLabel` | `string`        | « Confirmer » | Libellé du bouton de confirmation.                                    |
+| `cancelLabel`  | `string`        | « Annuler »   | Libellé du bouton d'annulation.                                       |
+| `destructive`  | `boolean`       | `false`       | Bouton de confirmation rouge.                                         |
+| `errorTitle`   | `string`        |               | Titre de l'alerte si `action` échoue.                                 |
+| `action`       | `() => unknown` |               | Lancée à la confirmation ; la boîte attend sa promesse et son erreur. |
+
+Un nouvel appel de `confirm` annule la demande en cours, résolue à `false`.
+
+## Quand ne pas l'utiliser
+
+- Boîte dont le contenu dépend d'un état de l'écran (sélection multiple affichée en direct) :
+  [`ConfirmDialog`](./confirm-dialog.mdx), contrôlé.
+- Action réversible : agir tout de suite et proposer d'annuler.

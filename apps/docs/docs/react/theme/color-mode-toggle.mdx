@@ -1,0 +1,106 @@
+---
+title: ColorModeToggle et useColorMode
+---
+
+# ColorModeToggle et useColorMode
+
+Bascule entre mode clair et mode sombre, à **deux états**, selon les
+[conventions d'UI](../conventions-ui.mdx) : le thème du système n'est jamais suivi. Le mode est
+l'attribut `data-theme` de `<html>`, que suit [`AdrThemeProvider`](./adr-theme-provider.mdx), et
+il est mémorisé dans un cookie (par défaut) ou dans `localStorage`, sous la clé `theme`.
+
+```tsx
+import { ColorModeToggle, EColorModeStorage, useColorMode } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+Cette documentation utilise elle aussi `<html data-theme>` et la clé `theme` de
+`localStorage` : la démo bascule tout le site.
+
+```jsx live
+<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+  <ColorModeToggle storage={EColorModeStorage.LOCAL_STORAGE} />
+  <Typography variant="body2">Bouton bordé, icône du mode courant.</Typography>
+</Stack>
+```
+
+## Avec Next.js (cookie)
+
+Le serveur lit le cookie et pose `data-theme` dans le HTML : la page s'affiche directement dans
+le bon mode, sans flash.
+
+```tsx title="app/layout.tsx"
+import { COLOR_MODE_KEY, parseColorMode } from "@etiennea20/adr-misc";
+import { AdrThemeProvider, ColorModeToggle } from "@etiennea20/adr-react/mui";
+import { cookies } from "next/headers";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const mode = parseColorMode((await cookies()).get(COLOR_MODE_KEY)?.value);
+  return (
+    <html lang="fr" data-theme={mode}>
+      <body>
+        <AdrThemeProvider>
+          <header>
+            <ColorModeToggle initialMode={mode} />
+          </header>
+          {children}
+        </AdrThemeProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+## Sans rendu serveur (localStorage)
+
+Un court script en tête de page pose `data-theme` avant le premier rendu :
+
+```html title="index.html"
+<script>
+  try {
+    if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+  } catch {}
+</script>
+```
+
+```tsx
+<ColorModeToggle storage={EColorModeStorage.LOCAL_STORAGE} />
+```
+
+## useColorMode
+
+Pour une bascule sur mesure (entrée de menu, raccourci clavier). Toutes les bascules de la page
+restent synchronisées.
+
+```tsx
+const { mode, setMode, toggle } = useColorMode({ storage: EColorModeStorage.COOKIE });
+
+<MenuItem onClick={toggle}>{mode === "dark" ? "Mode clair" : "Mode sombre"}</MenuItem>;
+```
+
+| Option        | Type                | Défaut   | Description                                         |
+| ------------- | ------------------- | -------- | --------------------------------------------------- |
+| `storage`     | `EColorModeStorage` | `COOKIE` | Où mémoriser le choix.                              |
+| `initialMode` | `EColorMode`        | `light`  | Mode connu au rendu serveur, jusqu'à l'hydratation. |
+
+## Props de ColorModeToggle
+
+| Prop          | Type                | Défaut                    | Description                              |
+| ------------- | ------------------- | ------------------------- | ---------------------------------------- |
+| `storage`     | `EColorModeStorage` | `COOKIE`                  | Où mémoriser le choix.                   |
+| `initialMode` | `EColorMode`        | `light`                   | Mode lu dans le cookie au rendu serveur. |
+| `darkLabel`   | `string`            | « Passer en mode sombre » | Nom du bouton en mode clair.             |
+| `lightLabel`  | `string`            | « Passer en mode clair »  | Nom du bouton en mode sombre.            |
+| `sx`          | `SxProps<Theme>`    |                           | Styles du bouton.                        |
+
+## Accessibilité
+
+- Le nom accessible et l'infobulle décrivent l'**action** (« Passer en mode sombre »), pas
+  l'état ; l'icône est décorative.
+- Bouton natif, cible de 44 px (thème adr), focus visible.
+
+## Quand ne pas l'utiliser
+
+- Application qui suit le thème du système : hors des conventions d'UI adr.
+- Choix de plus de deux thèmes (contraste élevé) : un menu dédié.

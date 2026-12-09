@@ -10,8 +10,9 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React) : hooks
   génériques (`useDisclosure`, `useLocalStorage`…) et état CRUD (`useCrudDisclosure`…).
 - Les catégories qui dépendent d'une peerDependency optionnelle ont leur propre sous-chemin :
-  - `@etiennea20/adr-react/mui` : thème (`AdrThemeProvider`) et affichage de contenu
-    (`@mui/material`, emotion, `@etiennea20/adr-misc` avec `zod`) ;
+  - `@etiennea20/adr-react/mui` : thème (`AdrThemeProvider`, `ColorModeToggle`), actions
+    (`ConfirmDialog`, `useConfirm`, `RowActions`) et affichage de contenu (`@mui/material`,
+    emotion, `@etiennea20/adr-misc` ≥ 0.6 avec `zod`) ;
   - `@etiennea20/adr-react/form` : formulaires et champs (en plus : `react-hook-form`) ;
   - `@etiennea20/adr-react/form-date` : champs de date (en plus : `@mui/x-date-pickers`,
     `dayjs`) ;
@@ -25,11 +26,13 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
   fetch rejette des `ApiRequestError`, les formulaires posent `errors[].path` sur les champs,
   `ApiErrorAlert` affiche le reste avec le `requestId` copiable.
-- Le mode clair ou sombre suit l'attribut `data-theme` de `<html>`, posé par l'application.
+- Le mode clair ou sombre suit l'attribut `data-theme` de `<html>`, posé par l'application
+  (rendu serveur ou script de tête) puis changé par `ColorModeToggle` / `useColorMode`.
 - Tous les modules sont marqués `"use client"` (compatibles React Server Components).
 
 ## Table des matières
 
+- [actions](#actions) (`@etiennea20/adr-react/mui`) : confirmation et actions de ligne (`ConfirmDialog`, `ERowActionKind`, `IConfirmDialogProps`, `IConfirmOptions`, `IRowAction`, `IRowActionsProps`, `IUseConfirm`, `RowActions`, `useConfirm`)
 - [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
@@ -39,12 +42,419 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
 - [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `PasswordStrengthLevels`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
-- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI (`AdrThemeProvider`, `createAdrTheme`, `EAdrAccent`, `IAdrThemeOptions`, `IAdrThemeProviderProps`)
+- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI et bascule clair / sombre (`AdrThemeProvider`, `ColorModeToggle`, `createAdrTheme`, `EAdrAccent`, `EColorModeStorage`, `IAdrThemeOptions`, `IAdrThemeProviderProps`, `IColorModeState`, `IColorModeToggleProps`, `IUseColorModeOptions`, `useColorMode`)
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
-- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
+- [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiHttpClient`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
 - [hooks](#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
 - [crud](#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
+
+## actions
+
+### `ConfirmDialog`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `actions`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                          |
+| Statut         | stable                                               |
+| Depuis         | 0.4.0                                                |
+| Source         | `src/actions/confirm-dialog/confirm-dialog.tsx`      |
+| Tests          | `src/actions/confirm-dialog/confirm-dialog.test.tsx` |
+
+**Signature**
+
+```ts
+function ConfirmDialog(props: IConfirmDialogProps): ReactElement;
+```
+
+**Description** : boîte de dialogue qui demande de confirmer une action, souvent irréversible (suppression, envoi, archivage) : question, conséquences, boutons « Annuler » et de confirmation, état de chargement et erreur d'API. Composant contrôlé : l'application gère `open`, `pending` et `error` (par exemple avec une mutation TanStack Query). Pour une confirmation en une ligne qui renvoie une promesse, préférer `useConfirm`. Ne pas l'utiliser pour une action réversible (préférer une annulation après coup) ni pour une saisie (préférer un formulaire dans une `Dialog`).
+
+**Paramètres** : `props`, voir [`IConfirmDialogProps`](#iconfirmdialogprops).
+
+**Retour** : la boîte de dialogue.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { ConfirmDialog } from "@etiennea20/adr-react/mui";
+
+<ConfirmDialog
+  open={bookToDelete !== null}
+  title="Supprimer le livre ?"
+  confirmLabel="Supprimer"
+  destructive
+  pending={remove.isPending}
+  error={remove.error}
+  onConfirm={() => remove.mutate(bookToDelete.id, { onSuccess: close })}
+  onClose={close}
+>
+  « {bookToDelete?.title} » sera retiré du catalogue.
+</ConfirmDialog>;
+```
+
+### `IConfirmDialogProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `actions`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                          |
+| Statut         | stable                                               |
+| Depuis         | 0.4.0                                                |
+| Source         | `src/actions/confirm-dialog/confirm-dialog.tsx`      |
+| Tests          | `src/actions/confirm-dialog/confirm-dialog.test.tsx` |
+
+**Signature**
+
+```ts
+interface IConfirmDialogProps {
+  open: boolean;
+  title: string;
+  children?: ReactNode;
+  confirmLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  destructive?: boolean | undefined;
+  pending?: boolean | undefined;
+  error?: unknown;
+  errorTitle?: string | undefined;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+```
+
+**Description** : props de `ConfirmDialog`.
+
+**Paramètres** (props)
+
+- `open` : affiche la boîte de dialogue.
+- `title` : question posée, aussi nom accessible de la boîte (« Supprimer le livre ? »).
+- `children` (optionnel) : conséquences de l'action, sous le titre (« Cette action est définitive. »).
+- `confirmLabel` (optionnel) : libellé du bouton de confirmation. Par défaut : « Confirmer ».
+- `cancelLabel` (optionnel) : libellé du bouton d'annulation. Par défaut : « Annuler ».
+- `destructive` (optionnel) : action destructive (suppression) : bouton de confirmation rouge.
+- `pending` (optionnel) : action en cours : bouton de confirmation en chargement, fermeture impossible.
+- `error` (optionnel) : erreur de la dernière tentative, affichée par `ApiErrorAlert` ; absente si aucune.
+- `errorTitle` (optionnel) : titre de l'alerte d'erreur. Par défaut : celui de l'erreur d'API.
+- `onConfirm` : appelée au clic sur le bouton de confirmation.
+- `onClose` : appelée à l'annulation (bouton, touche Échap, clic hors de la boîte), sauf en cours d'action.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IConfirmDialogProps } from "@etiennea20/adr-react/mui";
+
+const props: IConfirmDialogProps = {
+  open,
+  title: "Supprimer le livre ?",
+  onConfirm: remove,
+  onClose: close,
+};
+```
+
+### `useConfirm`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `actions`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.4.0                                          |
+| Source         | `src/actions/use-confirm/use-confirm.tsx`      |
+| Tests          | `src/actions/use-confirm/use-confirm.test.tsx` |
+
+**Signature**
+
+```ts
+function useConfirm(): IUseConfirm;
+```
+
+**Description** : demande une confirmation par une promesse : `if (await confirm({ … })) …`, sans gérer l'état d'ouverture d'un `ConfirmDialog`. À utiliser pour confirmer une action ponctuelle (suppression depuis une ligne de tableau, départ d'une page modifiée). Avec `action`, la boîte reste ouverte pendant l'appel au serveur et affiche son erreur : la promesse ne se résout à `true` qu'après le succès. Rendre `dialog` une seule fois dans le composant ; un nouvel appel de `confirm` annule la demande en cours (résolue à `false`).
+
+**Retour** : `confirm` et la boîte de dialogue à rendre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useConfirm } from "@etiennea20/adr-react/mui";
+
+const { confirm, dialog } = useConfirm();
+const onDelete = async (book: IBook) => {
+  await confirm({
+    title: "Supprimer le livre ?",
+    message: `« ${book.title} » sera retiré du catalogue.`,
+    confirmLabel: "Supprimer",
+    destructive: true,
+    action: () => books.remove.mutateAsync(book.id),
+  });
+};
+return (
+  <>
+    {rows}
+    {dialog}
+  </>
+);
+```
+
+### `IConfirmOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `actions`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.4.0                                          |
+| Source         | `src/actions/use-confirm/use-confirm.tsx`      |
+| Tests          | `src/actions/use-confirm/use-confirm.test.tsx` |
+
+**Signature**
+
+```ts
+interface IConfirmOptions {
+  title: string;
+  message?: ReactNode;
+  confirmLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  destructive?: boolean | undefined;
+  errorTitle?: string | undefined;
+  action?: (() => unknown) | undefined;
+}
+```
+
+**Description** : demande de confirmation passée à `confirm` (`useConfirm`).
+
+**Paramètres** (membres)
+
+- `title` : question posée (« Supprimer le livre ? »).
+- `message` (optionnel) : conséquences de l'action, sous le titre.
+- `confirmLabel` (optionnel) : libellé du bouton de confirmation. Par défaut : « Confirmer ».
+- `cancelLabel` (optionnel) : libellé du bouton d'annulation. Par défaut : « Annuler ».
+- `destructive` (optionnel) : action destructive : bouton de confirmation rouge.
+- `errorTitle` (optionnel) : titre de l'alerte si `action` échoue.
+- `action` (optionnel) : action lancée à la confirmation. La boîte reste ouverte pendant son exécution (bouton en chargement) ; en cas d'échec, l'erreur s'affiche et l'utilisateur peut réessayer ou annuler.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IConfirmOptions } from "@etiennea20/adr-react/mui";
+
+const options: IConfirmOptions = { title: "Supprimer le livre ?", destructive: true };
+```
+
+### `IUseConfirm`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `actions`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.4.0                                          |
+| Source         | `src/actions/use-confirm/use-confirm.tsx`      |
+| Tests          | `src/actions/use-confirm/use-confirm.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseConfirm {
+  confirm: (options: IConfirmOptions) => Promise<boolean>;
+  dialog: ReactElement;
+}
+```
+
+**Description** : valeur renvoyée par `useConfirm`.
+
+**Paramètres** (membres)
+
+- `confirm` : ouvre la boîte de confirmation.
+- `dialog` : boîte de dialogue à rendre une fois dans le composant.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IUseConfirm } from "@etiennea20/adr-react/mui";
+
+const { confirm, dialog }: IUseConfirm = useConfirm();
+```
+
+### `RowActions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `actions`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.4.0                                          |
+| Source         | `src/actions/row-actions/row-actions.tsx`      |
+| Tests          | `src/actions/row-actions/row-actions.test.tsx` |
+
+**Signature**
+
+```ts
+function RowActions(props: IRowActionsProps): ReactElement;
+```
+
+**Description** : boutons d'action d'une ligne de liste ou de tableau (voir, modifier, supprimer…) : icônes intégrées, infobulles, et nom accessible qui nomme l'élément (« Supprimer « Dune » »), pour qu'un lecteur d'écran distingue les boutons des différentes lignes. À utiliser dans la dernière colonne d'un tableau ou l'action secondaire d'un élément de liste. Au-delà de trois ou quatre actions, préférer un menu.
+
+**Paramètres** : `props`, voir [`IRowActionsProps`](#irowactionsprops).
+
+**Retour** : le groupe de boutons.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { RowActions } from "@etiennea20/adr-react/mui";
+
+<RowActions
+  itemName={book.title}
+  disabled={books.isPending(book.id)}
+  actions={[
+    { kind: ERowActionKind.EDIT, label: "Modifier", onClick: () => edit(book) },
+    { kind: ERowActionKind.DELETE, label: "Supprimer", onClick: () => void remove(book) },
+  ]}
+/>;
+```
+
+### `IRowActionsProps`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `actions`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.4.0                                          |
+| Source         | `src/actions/row-actions/row-actions.tsx`      |
+| Tests          | `src/actions/row-actions/row-actions.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRowActionsProps {
+  itemName: string;
+  actions: readonly IRowAction[];
+  disabled?: boolean | undefined;
+  formatLabel?: ((label: string, itemName: string) => string) | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `RowActions`.
+
+**Paramètres** (props)
+
+- `itemName` : nom de l'élément de la ligne (« Dune »), repris dans le nom accessible de chaque bouton.
+- `actions` : actions, dans l'ordre d'affichage.
+- `disabled` (optionnel) : désactive toutes les actions (élément en cours de modification : `isPending(id)`).
+- `formatLabel` (optionnel) : nom accessible d'un bouton. Par défaut : « Modifier « Dune » ».
+- `sx` (optionnel) : styles supplémentaires du groupe.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IRowActionsProps } from "@etiennea20/adr-react/mui";
+
+const props: IRowActionsProps = { itemName: book.title, actions: [] };
+```
+
+### `IRowAction`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `actions`                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.4.0                                          |
+| Source         | `src/actions/row-actions/row-actions.tsx`      |
+| Tests          | `src/actions/row-actions/row-actions.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRowAction {
+  label: string;
+  onClick: () => void;
+  kind?: ERowActionKind | undefined;
+  icon?: ReactNode;
+  disabled?: boolean | undefined;
+  hidden?: boolean | undefined;
+}
+```
+
+**Description** : action d'une ligne, affichée par `RowActions`.
+
+**Paramètres** (membres)
+
+- `label` : nom de l'action (« Modifier »), affiché en infobulle et repris dans le nom accessible.
+- `onClick` : appelée au clic.
+- `kind` (optionnel) : action courante : icône intégrée, et rouge pour une suppression.
+- `icon` (optionnel) : icône personnalisée, prioritaire sur celle de `kind`. Sans icône, le bouton affiche `label`.
+- `disabled` (optionnel) : bouton désactivé (droit manquant, élément verrouillé).
+- `hidden` (optionnel) : action masquée (préférer `disabled` si l'utilisateur doit savoir qu'elle existe).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRowAction } from "@etiennea20/adr-react/mui";
+
+const action: IRowAction = { kind: ERowActionKind.DELETE, label: "Supprimer", onClick: remove };
+```
+
+### `ERowActionKind`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `actions`                                             |
+| Point d'entrée | `@etiennea20/adr-react/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.4.0                                                 |
+| Source         | `src/actions/row-action-kind/row-action-kind.ts`      |
+| Tests          | `src/actions/row-action-kind/row-action-kind.test.ts` |
+
+**Signature**
+
+```ts
+const ERowActionKind = {
+  VIEW: "view",
+  EDIT: "edit",
+  DUPLICATE: "duplicate",
+  DELETE: "delete",
+} as const;
+type ERowActionKind = (typeof ERowActionKind)[keyof typeof ERowActionKind];
+```
+
+**Description** : action courante d'une ligne (`IRowAction`) : elle choisit l'icône intégrée du bouton (œil, crayon, copie, corbeille), et la couleur rouge pour `DELETE`.
+
+**Exemple**
+
+```tsx
+import { ERowActionKind } from "@etiennea20/adr-react/mui";
+
+const action: IRowAction = { kind: ERowActionKind.EDIT, label: "Modifier", onClick: edit };
+```
 
 ## content-display
 
@@ -7609,6 +8019,236 @@ import type { IAdrThemeProviderProps } from "@etiennea20/adr-react/mui";
 const props: IAdrThemeProviderProps = { accent: EAdrAccent.REACT, children: <App /> };
 ```
 
+### `ColorModeToggle`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `theme`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.4.0                                                    |
+| Source         | `src/theme/color-mode-toggle/color-mode-toggle.tsx`      |
+| Tests          | `src/theme/color-mode-toggle/color-mode-toggle.test.tsx` |
+
+**Signature**
+
+```ts
+function ColorModeToggle(props: IColorModeToggleProps): ReactElement;
+```
+
+**Description** : bouton de bascule entre mode clair et mode sombre, à deux états, selon les conventions d'UI adr : icône du mode courant (soleil ou lune) dans un bouton bordé, nom accessible et infobulle qui décrivent l'action, choix posé sur `<html data-theme>` et mémorisé (voir `useColorMode`). À placer dans la barre de navigation, sous un `AdrThemeProvider`. Avec un rendu serveur, passer le mode lu dans le cookie (`initialMode`) et le poser aussi sur `<html data-theme>`.
+
+**Paramètres** : `props`, voir [`IColorModeToggleProps`](#icolormodetoggleprops).
+
+**Retour** : le bouton de bascule.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { ColorModeToggle } from "@etiennea20/adr-react/mui";
+
+// app/layout.tsx (Next.js)
+const mode = parseColorMode((await cookies()).get(COLOR_MODE_KEY)?.value);
+<html lang="fr" data-theme={mode}>
+  …
+  <ColorModeToggle initialMode={mode} />
+</html>;
+```
+
+### `IColorModeToggleProps`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `theme`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.4.0                                                    |
+| Source         | `src/theme/color-mode-toggle/color-mode-toggle.tsx`      |
+| Tests          | `src/theme/color-mode-toggle/color-mode-toggle.test.tsx` |
+
+**Signature**
+
+```ts
+interface IColorModeToggleProps {
+  storage?: EColorModeStorage | undefined;
+  initialMode?: EColorMode | undefined;
+  darkLabel?: string | undefined;
+  lightLabel?: string | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `ColorModeToggle`.
+
+**Paramètres** (props)
+
+- `storage` (optionnel) : où mémoriser le choix. Par défaut : cookie (lisible au rendu serveur).
+- `initialMode` (optionnel) : mode connu au rendu serveur (cookie lu avec `parseColorMode`). Par défaut : clair.
+- `darkLabel` (optionnel) : nom du bouton en mode clair. Par défaut : « Passer en mode sombre ».
+- `lightLabel` (optionnel) : nom du bouton en mode sombre. Par défaut : « Passer en mode clair ».
+- `sx` (optionnel) : styles supplémentaires du bouton.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IColorModeToggleProps } from "@etiennea20/adr-react/mui";
+
+const props: IColorModeToggleProps = { initialMode: EColorMode.DARK };
+```
+
+### `useColorMode`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `theme`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.4.0                                              |
+| Source         | `src/theme/use-color-mode/use-color-mode.ts`       |
+| Tests          | `src/theme/use-color-mode/use-color-mode.test.tsx` |
+
+**Signature**
+
+```ts
+function useColorMode(options?: IUseColorModeOptions): IColorModeState;
+```
+
+**Description** : lit et change le mode d'affichage (clair ou sombre) selon les conventions d'UI adr : le mode est l'attribut `data-theme` de `<html>` (suivi par `AdrThemeProvider`), mémorisé dans un cookie ou `localStorage` sous la clé `COLOR_MODE_KEY`, et le thème du système n'est jamais suivi. À utiliser pour une bascule sur mesure (menu, raccourci clavier) ; sinon `ColorModeToggle` suffit. Compatible avec le rendu serveur : `initialMode` sert jusqu'à l'hydratation, puis le mode est lu sur `<html>`.
+
+**Paramètres**
+
+- `options` : emplacement de mémorisation et mode connu au rendu serveur.
+
+**Retour** : le mode courant, `setMode` et `toggle`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useColorMode } from "@etiennea20/adr-react/mui";
+
+const { mode, toggle } = useColorMode();
+<MenuItem onClick={toggle}>{mode === EColorMode.DARK ? "Mode clair" : "Mode sombre"}</MenuItem>;
+```
+
+### `IUseColorModeOptions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `theme`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.4.0                                              |
+| Source         | `src/theme/use-color-mode/use-color-mode.ts`       |
+| Tests          | `src/theme/use-color-mode/use-color-mode.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseColorModeOptions {
+  storage?: EColorModeStorage | undefined;
+  initialMode?: EColorMode | undefined;
+}
+```
+
+**Description** : options de `useColorMode`.
+
+**Paramètres** (membres)
+
+- `storage` (optionnel) : où mémoriser le choix. Par défaut : cookie.
+- `initialMode` (optionnel) : mode connu au rendu serveur (lu dans le cookie avec `parseColorMode`), utilisé jusqu'à l'hydratation. Par défaut : clair.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseColorModeOptions } from "@etiennea20/adr-react/mui";
+
+const options: IUseColorModeOptions = { storage: EColorModeStorage.COOKIE, initialMode };
+```
+
+### `IColorModeState`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `theme`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                        |
+| Statut         | stable                                             |
+| Depuis         | 0.4.0                                              |
+| Source         | `src/theme/use-color-mode/use-color-mode.ts`       |
+| Tests          | `src/theme/use-color-mode/use-color-mode.test.tsx` |
+
+**Signature**
+
+```ts
+interface IColorModeState {
+  mode: EColorMode;
+  setMode: (mode: EColorMode) => void;
+  toggle: () => void;
+}
+```
+
+**Description** : mode d'affichage courant et fonctions pour le changer, renvoyés par `useColorMode`.
+
+**Paramètres** (membres)
+
+- `mode` : mode courant, lu sur l'attribut `data-theme` de `<html>`.
+- `setMode` : applique un mode (`data-theme`) et le mémorise.
+- `toggle` : passe au mode opposé.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IColorModeState } from "@etiennea20/adr-react/mui";
+
+const { mode, toggle }: IColorModeState = useColorMode();
+```
+
+### `EColorModeStorage`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `theme`                                                   |
+| Point d'entrée | `@etiennea20/adr-react/mui`                               |
+| Statut         | stable                                                    |
+| Depuis         | 0.4.0                                                     |
+| Source         | `src/theme/color-mode-storage/color-mode-storage.ts`      |
+| Tests          | `src/theme/color-mode-storage/color-mode-storage.test.ts` |
+
+**Signature**
+
+```ts
+const EColorModeStorage = {
+  COOKIE: "cookie",
+  LOCAL_STORAGE: "localStorage",
+} as const;
+type EColorModeStorage = (typeof EColorModeStorage)[keyof typeof EColorModeStorage];
+```
+
+**Description** : où mémoriser le mode d'affichage choisi par l'utilisateur (`useColorMode`, `ColorModeToggle`). `COOKIE` (par défaut) : lisible au rendu serveur (Next.js), qui pose `data-theme` dans le HTML ; la page s'affiche directement dans le bon mode. `LOCAL_STORAGE` : site statique ou application sans rendu serveur, avec un script en tête de page qui pose `data-theme` avant le premier rendu.
+
+**Exemple**
+
+```tsx
+import { EColorModeStorage } from "@etiennea20/adr-react/mui";
+
+<ColorModeToggle storage={EColorModeStorage.LOCAL_STORAGE} />;
+```
+
 ## permissions
 
 Point d'entrée `@etiennea20/adr-react/permissions` (exige `@etiennea20/adr-misc` ≥ 0.5) : masquer les actions interdites avec les règles sérialisables reçues du back et le même évaluateur que lui (`canPerform` d'adr-misc). Le back reste l'autorité.
@@ -7999,6 +8639,48 @@ function shouldRetryApiError(failureCount: number, error: unknown): boolean;
 import { shouldRetryApiError } from "@etiennea20/adr-react/fetch";
 
 useQuery({ queryKey: ["books"], queryFn: fetchBooks, retry: shouldRetryApiError });
+```
+
+### `createApiHttpClient`
+
+| Champ          | Valeur                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| Catégorie      | `fetch`                                                           |
+| Point d'entrée | `@etiennea20/adr-react/fetch`                                     |
+| Statut         | stable                                                            |
+| Depuis         | 0.4.0                                                             |
+| Source         | `src/fetch/create-api-http-client/create-api-http-client.ts`      |
+| Tests          | `src/fetch/create-api-http-client/create-api-http-client.test.ts` |
+
+**Signature**
+
+```ts
+function createApiHttpClient(config?: CreateAxiosDefaults): AxiosInstance;
+```
+
+**Description** : crée le client HTTP Axios d'une application qui appelle une API au format d'erreur du contrat : `axios.create(config)` suivi de `installApiErrorInterceptor`, si bien que toute réponse d'erreur est rejetée avec une `ApiRequestError` typée. À utiliser une fois, au démarrage, pour le client passé à `HttpProvider` (ou utilisé directement dans les fonctions de requête). Pour ajouter d'autres intercepteurs (authentification), les poser sur l'instance renvoyée.
+
+**Paramètres**
+
+- `config` : configuration Axios (`baseURL`, `timeout`, `headers`, `withCredentials`…).
+
+**Retour** : l'instance Axios, avec l'intercepteur d'erreurs d'API.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { createApiHttpClient } from "@etiennea20/adr-react/fetch";
+
+const api = createApiHttpClient({ baseURL: "/api", timeout: 10_000 });
+const queryClient = createApiQueryClient();
+
+<QueryClientProvider client={queryClient}>
+  <HttpProvider client={api}>
+    <App />
+  </HttpProvider>
+</QueryClientProvider>;
 ```
 
 ### `createApiQueryClient`

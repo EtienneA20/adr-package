@@ -11,9 +11,11 @@ const FORM = [
   // Utilitaires de test (jamais exportés) : rendent des champs dans un vrai formulaire.
   "src/test-utils/**",
 ];
-// Catégories qui s'appuient sur MUI : thème et affichage (`/mui`), formulaires, icônes internes.
+// Catégories qui s'appuient sur MUI : thème, actions et affichage (`/mui`), formulaires, icônes
+// internes.
 const MUI = [
   "src/theme/**",
+  "src/actions/**",
   "src/content-display/**",
   "src/value-display/**",
   "src/data-table/**",
