@@ -1,5 +1,32 @@
 # @etiennea20/adr-misc
 
+## 0.6.0
+
+### Minor Changes
+
+- [#48](https://github.com/EtienneA20/adr-package/pull/48) [`b17f9ae`](https://github.com/EtienneA20/adr-package/commit/b17f9aec788491a002ebcb7a6e28b017672a4f61) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute trois sous-chemins pour écrire une API hors NestJS (Next.js, Hono…) avec le même contrat
+  de liste et les mêmes erreurs qu'adr-nest :
+
+  - `@etiennea20/adr-misc/criteria` : la couche de critères de liste, venue d'adr-nest
+    (`toListCriteria`, `toPage`, `applyCriteriaInMemory`, `andCriteria`, `ListQueryConfigError`
+    et leurs types), plus `resolveColumns`, désormais public.
+  - `@etiennea20/adr-misc/server` : routes HTTP à l'API Fetch standard (`withApiHandler`,
+    `parseJsonBody`, `parseListQuery`, `toProblemResponse`, `getRequestId`, `createApiError`,
+    `notFoundError`, `validationError`, `invalidQueryError`, `toApiErrorIssues`), au format
+    d'erreur RFC 9457 du contrat.
+  - `@etiennea20/adr-misc/drizzle` : `toDrizzleWhere` et `toDrizzleOrderBy` traduisent les
+    critères pour Drizzle ORM (SQLite, PostgreSQL). `drizzle-orm` est une peerDependency
+    optionnelle.
+
+  Corrige aussi `applyCriteriaInMemory` : une valeur absente ou illisible satisfaisait `gt` et
+  `gte` face à une date. Enfin, le build CJS partage désormais le code commun entre sous-chemins :
+  `instanceof ApiRequestError` fonctionne d'un sous-chemin à l'autre.
+
+- [#48](https://github.com/EtienneA20/adr-package/pull/48) [`db9d962`](https://github.com/EtienneA20/adr-package/commit/db9d96235cb886bb05d41e2744da96dcdcbf2a43) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute `defineEnumLabels` (libellés, options de champ et `labelOf` d'une énumération, un
+  libellé exigé pour chaque valeur), `EColorMode`, `COLOR_MODE_KEY` et `parseColorMode` (mode
+  d'affichage clair / sombre mémorisé par cookie ou `localStorage`), et `optionalTrimmedString`
+  dans `/contract` (texte facultatif nettoyé, vide converti en `null`).
+
 ## 0.5.1
 
 ### Patch Changes

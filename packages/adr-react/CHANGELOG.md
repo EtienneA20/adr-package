@@ -1,5 +1,38 @@
 # @etiennea20/adr-react
 
+## 0.4.0
+
+### Minor Changes
+
+- [#48](https://github.com/EtienneA20/adr-package/pull/48) [`db9d962`](https://github.com/EtienneA20/adr-package/commit/db9d96235cb886bb05d41e2744da96dcdcbf2a43) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute dans `@etiennea20/adr-react/mui` :
+
+  - `ConfirmDialog` et `useConfirm` : confirmation d'une action (bouton destructif, chargement,
+    erreur d'API), contrôlée ou par une promesse ;
+  - `RowActions` et `ERowActionKind` : boutons d'action d'une ligne avec icônes intégrées et nom
+    accessible qui nomme l'élément ;
+  - `ColorModeToggle`, `useColorMode` et `EColorModeStorage` : bascule clair / sombre à deux
+    états, mémorisée par cookie (rendu serveur) ou `localStorage`.
+
+  Ajoute `createApiHttpClient` dans `/fetch` (`axios.create` + intercepteur d'erreurs d'API).
+
+  La peerDependency `@etiennea20/adr-misc` passe à `>=0.6.0 <1.0.0`.
+
+- [#46](https://github.com/EtienneA20/adr-package/pull/46) [`e517307`](https://github.com/EtienneA20/adr-package/commit/e517307abb70feee63dd0e4fe83c33a8f8a18aaf) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute `useHttpCrudMutations` (écritures d'une ressource REST sans liste ni fiche) et expose
+  `pendingIds` / `isPending(id)` dans `useHttpCrud` et `useHttpCrudMutations` : identifiants en
+  cours de modification ou de suppression, partagés par tous les hooks de la même ressource.
+  `RHFPasswordField` accepte `toggleLabel`, `strengthLabel`, `strengthLevels` et `formatStrength`
+  pour remplacer ses libellés. Nouvelle page de documentation « Formulaire de connexion ».
+
+- [#46](https://github.com/EtienneA20/adr-package/pull/46) [`48ff94d`](https://github.com/EtienneA20/adr-package/commit/48ff94dbcc93e89b9737e6c3655ee2ea191aa09b) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute `createRHFFields` (`/form`) et `createRHFDateFields` (`/form-date`) : les champs `RHF*`
+  utilisés par un formulaire sont typés une seule fois par ses valeurs (`name` vérifié, `TValue`
+  des champs de choix déduit), sans écrire les génériques à chaque champ. Les composants `RHF*`
+  restent inchangés.
+
+### Patch Changes
+
+- Updated dependencies [[`b17f9ae`](https://github.com/EtienneA20/adr-package/commit/b17f9aec788491a002ebcb7a6e28b017672a4f61), [`db9d962`](https://github.com/EtienneA20/adr-package/commit/db9d96235cb886bb05d41e2744da96dcdcbf2a43)]:
+  - @etiennea20/adr-misc@0.6.0
+
 ## 0.3.1
 
 ### Patch Changes
