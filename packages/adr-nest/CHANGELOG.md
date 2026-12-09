@@ -1,5 +1,25 @@
 # @etiennea20/adr-nest
 
+## 0.4.0
+
+### Minor Changes
+
+- [#48](https://github.com/EtienneA20/adr-package/pull/48) [`b17f9ae`](https://github.com/EtienneA20/adr-package/commit/b17f9aec788491a002ebcb7a6e28b017672a4f61) Thanks [@EtienneA20](https://github.com/EtienneA20)! - La couche de critères de liste (`toListCriteria`, `toPage`, `applyCriteriaInMemory`,
+  `andCriteria`, `ListQueryConfigError`, `IListCriteria`, `CriteriaNode` et les autres types)
+  vient désormais de `@etiennea20/adr-misc/criteria`, qui la partage avec les API hors NestJS.
+  `@etiennea20/adr-nest/filtering` la réexporte à l'identique : l'API ne change pas.
+
+  Corrige `applyCriteriaInMemory` : une valeur absente ou illisible satisfaisait `gt` et `gte`
+  face à une date.
+
+  **Migration** : la peerDependency `@etiennea20/adr-misc` passe à `>=0.6.0 <1.0.0`. Mettez à
+  jour `@etiennea20/adr-misc` en même temps qu'adr-nest. Aucun import à modifier.
+
+### Patch Changes
+
+- Updated dependencies [[`b17f9ae`](https://github.com/EtienneA20/adr-package/commit/b17f9aec788491a002ebcb7a6e28b017672a4f61), [`db9d962`](https://github.com/EtienneA20/adr-package/commit/db9d96235cb886bb05d41e2744da96dcdcbf2a43)]:
+  - @etiennea20/adr-misc@0.6.0
+
 ## 0.3.1
 
 ### Patch Changes
