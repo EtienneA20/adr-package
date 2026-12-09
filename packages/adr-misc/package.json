@@ -1,6 +1,6 @@
 {
   "name": "@etiennea20/adr-misc",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Utilitaires TypeScript partagés front et back : assertions, asynchrone, tableaux, objets, chaînes, parsing et formatage français, dates (dayjs), validation, énumérations.",
   "license": "MIT",
   "type": "module",
