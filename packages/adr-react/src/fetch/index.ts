@@ -1,7 +1,8 @@
 /**
  * Sous-chemin `@etiennea20/adr-react/fetch` (exige `axios` ≥ 1, `@tanstack/react-query` ≥ 5 et
  * `@etiennea20/adr-misc` ≥ 0.5 avec `zod`) : erreurs d'API typées pour Axios et TanStack Query,
- * et hooks de requête (`useHttpGet`, `useHttpGetList`, `useHttpPost`, `useHttpCrud`…).
+ * et hooks de requête (`useHttpGet`, `useHttpGetList`, `useHttpPost`, `useHttpCrud`,
+ * `useHttpCrudMutations`…).
  *
  * @packageDocumentation
  */
@@ -18,6 +19,7 @@ export * from "./use-api-mutation";
 export * from "./use-api-query";
 export * from "./use-http-client";
 export * from "./use-http-crud";
+export * from "./use-http-crud-mutations";
 export * from "./use-http-delete";
 export * from "./use-http-download";
 export * from "./use-http-get";

@@ -77,4 +77,11 @@ describe("useHttpCrud", () => {
     });
     expect(http.requests[0]).toMatchObject({ method: "put", url: "/livres/3" });
   });
+
+  it("renvoie aussi les identifiants en cours d'écriture", () => {
+    const http = createTestHttp(books);
+    const { result } = renderHook(() => useHttpCrud<IBook>("/livres"), { wrapper: http.wrapper });
+    expect(result.current.pendingIds.size).toBe(0);
+    expect(result.current.isPending("b 1")).toBe(false);
+  });
 });
