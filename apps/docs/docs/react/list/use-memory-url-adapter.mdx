@@ -1,0 +1,71 @@
+---
+title: useMemoryUrlAdapter
+sidebar_position: 2
+---
+
+# useMemoryUrlAdapter
+
+Adaptateur d'URL **en mémoire** pour [`useUrlListQuery`](./use-url-list-query.mdx) : les
+paramètres vivent dans l'état du composant et l'URL de la page n'est jamais modifiée.
+
+```tsx
+import { useMemoryUrlAdapter, useUrlListQuery } from "@etiennea20/adr-react/list";
+```
+
+## Démo : deux listes sur la même page
+
+Chaque liste garde sa propre requête : trier l'une ne change rien à l'autre.
+
+```jsx live
+function Demo() {
+  const shelfListQuery = defineListQuery({
+    fields: { name: { type: "string", sort: true, search: true } },
+    defaults: { pageSize: 3, sort: [{ field: "name", direction: "asc" }] },
+  });
+  const shelves = ["Romans", "Poésie", "Théâtre", "Essais", "Jeunesse"].map((name, id) => ({
+    id,
+    name,
+  }));
+  const [left, setLeft] = useUrlListQuery(shelfListQuery, useMemoryUrlAdapter());
+  const [right, setRight] = useUrlListQuery(
+    shelfListQuery,
+    useMemoryUrlAdapter({ sort: '[{"field":"name","direction":"desc"}]' }),
+  );
+  return (
+    <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+      <DataTable
+        label="Rayons, salle A"
+        columns={[{ field: "name", header: "Rayon" }]}
+        rows={shelves}
+        definition={shelfListQuery}
+        query={left}
+        onQueryChange={setLeft}
+        toolbar={{ search: false }}
+      />
+      <DataTable
+        label="Rayons, salle B"
+        columns={[{ field: "name", header: "Rayon" }]}
+        rows={shelves}
+        definition={shelfListQuery}
+        query={right}
+        onQueryChange={setRight}
+        toolbar={{ search: false }}
+      />
+    </Stack>
+  );
+}
+```
+
+## Paramètres
+
+| Paramètre       | Type                     | Défaut | Description                                                     |
+| --------------- | ------------------------ | ------ | --------------------------------------------------------------- |
+| `initialParams` | `Record<string, string>` | `{}`   | Paramètres de départ, une valeur texte par clé (premier rendu). |
+
+Retour : un `IUrlAdapter`, stable tant que les paramètres ne changent pas. Sans historique,
+l'option `replace` de `useUrlListQuery` est sans effet.
+
+## Quand l'utiliser
+
+- Liste dans une fenêtre ou un panneau secondaire : l'URL de la page ne doit pas changer.
+- Tests d'un composant de liste écrit pour `useUrlListQuery`, sans routeur.

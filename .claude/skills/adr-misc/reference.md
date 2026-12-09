@@ -45,7 +45,7 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [url](#url) : URL et query strings (`buildQueryString`, `buildUrl`, `getUrlParts`, `IBuildQueryStringOptions`, `isAbsoluteUrl`, `IUrlParts`, `joinUrl`, `ParsedQueryString`, `parseQueryString`, `QueryParams`, `QueryParamValue`)
 - [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getContentDispositionFileName`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
-- [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IOptionalTrimmedStringOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ListQueryInput`, `optionalTrimmedString`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
+- [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `defineSortOptions`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IOptionalTrimmedStringOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ISortOption`, `ISortOptions`, `ListQueryInput`, `optionalTrimmedString`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
 - [criteria](#criteria) : critères de liste neutres vis-à-vis de l'ORM, sous-chemin `/criteria` (`andCriteria`, `applyCriteriaInMemory`, `CriteriaNode`, `CriteriaValue`, `ICriteriaCondition`, `ICriteriaOrder`, `IListCriteria`, `IListCriteriaOptions`, `ListQueryConfigError`, `resolveColumns`, `toListCriteria`, `toPage`)
 - [server](#server) : routes HTTP à l'API Fetch standard au format d'erreur du contrat, sous-chemin `/server` (`createApiError`, `getRequestId`, `IApiHandlerOptions`, `ICreateApiErrorOptions`, `invalidQueryError`, `IProblemResponseOptions`, `ISchemaIssue`, `IUnexpectedErrorContext`, `ListQueryInputSource`, `notFoundError`, `parseJsonBody`, `parseListQuery`, `toApiErrorIssues`, `toProblemResponse`, `validationError`, `withApiHandler`)
 - [drizzle](#drizzle) : adaptateurs Drizzle ORM des critères de liste (SQLite, PostgreSQL), sous-chemin `/drizzle` (`EDrizzleDialect`, `IDrizzleCriteriaOptions`, `toDrizzleOrderBy`, `toDrizzleWhere`)
@@ -10595,6 +10595,141 @@ interface ISortItem<F extends string = string> {
 import type { ISortItem } from "@etiennea20/adr-misc/contract";
 
 const sort: ISortItem<"title">[] = [{ field: "title", direction: "asc" }];
+```
+
+### `ISortOption`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `contract`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                                |
+| Statut         | stable                                                         |
+| Depuis         | 0.6.0                                                          |
+| Source         | `src/contract/define-sort-options/define-sort-options.ts`      |
+| Tests          | `src/contract/define-sort-options/define-sort-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISortOption<F extends string = string> {
+  readonly label: string;
+  readonly sort: readonly ISortItem<F>[];
+}
+```
+
+**Description** : option de tri proposée à l'utilisateur : un libellé et les critères de tri qu'elle applique.
+
+**Paramètres** (membres)
+
+- `label` : libellé affiché dans la liste des tris.
+- `sort` : critères de tri appliqués, dans l'ordre de priorité.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { ISortOption } from "@etiennea20/adr-misc/contract";
+
+const newest: ISortOption<"createdAt"> = {
+  label: "Plus récents",
+  sort: [{ field: "createdAt", direction: "desc" }],
+};
+```
+
+### `ISortOptions`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `contract`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                                |
+| Statut         | stable                                                         |
+| Depuis         | 0.6.0                                                          |
+| Source         | `src/contract/define-sort-options/define-sort-options.ts`      |
+| Tests          | `src/contract/define-sort-options/define-sort-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISortOptions<TKey extends string, F extends string = string> {
+  readonly keys: readonly TKey[];
+  readonly options: readonly { readonly value: TKey; readonly label: string }[];
+  sortOf(key: TKey): ISortItem<F>[];
+  labelOf(key: TKey): string;
+  keyOf(sort: readonly ISortItem[]): TKey | undefined;
+}
+```
+
+**Description** : options de tri produites par `defineSortOptions`.
+
+**Paramètres** (membres)
+
+- `keys` : clés des options, dans l'ordre de déclaration.
+- `options` : options `{ value, label }` dans l'ordre de déclaration, prêtes pour un champ de choix (`RHFSelectField` d'adr-react).
+- `sortOf` : critères de tri d'une option, à placer dans la requête de liste (`sort`).
+- `labelOf` : libellé d'une option.
+- `keyOf` : option qui applique exactement ces critères de tri (mêmes champs, mêmes sens, même ordre).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { ISortOptions } from "@etiennea20/adr-misc/contract";
+
+const sorts: ISortOptions<"newest" | "title", "createdAt" | "title"> = BOOK_SORTS;
+sorts.sortOf("title"); // [{ field: "title", direction: "asc" }]
+```
+
+### `defineSortOptions`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `contract`                                                     |
+| Point d'entrée | `@etiennea20/adr-misc/contract`                                |
+| Statut         | stable                                                         |
+| Depuis         | 0.6.0                                                          |
+| Source         | `src/contract/define-sort-options/define-sort-options.ts`      |
+| Tests          | `src/contract/define-sort-options/define-sort-options.test.ts` |
+
+**Signature**
+
+```ts
+function defineSortOptions<T extends FieldDefinitions, TKey extends string>(
+  definition: IListQueryDefinition<T>,
+  options: Readonly<Record<TKey, ISortOption<SortableField<T>>>>,
+): ISortOptions<TKey, SortableField<T>>;
+```
+
+**Description** : déclare les tris proposés à l'utilisateur pour une liste du contrat (`defineListQuery`) : à chaque clé (« plus récents », « titre »…) son libellé et ses critères de tri. À utiliser quand l'interface propose une liste de tris nommés plutôt que des colonnes triables : la même déclaration fournit les options du champ de choix (`options`), la valeur à placer dans la requête (`sortOf`) et l'option qui correspond à une requête lue dans l'URL (`keyOf`). Les champs sont vérifiés à la compilation et à l'exécution contre le contrat.
+
+**Paramètres**
+
+- `T` (générique) : définitions des champs du contrat.
+- `TKey` (générique) : clés des options.
+- `definition` : contrat de liste partagé avec le back.
+- `options` : libellé et critères de tri de chaque option, dans l'ordre d'affichage.
+
+**Retour** : les clés, les options et les fonctions `sortOf`, `labelOf` et `keyOf`.
+
+**Erreurs** : `RangeError` si aucune option n'est fournie, ou si une option n'a aucun critère, en a plus que `maxSortFields`, répète un champ ou trie un champ non triable.
+
+**Exemple**
+
+```ts
+import { defineSortOptions } from "@etiennea20/adr-misc/contract";
+
+export const BOOK_SORTS = defineSortOptions(bookListQuery, {
+  newest: { label: "Plus récents", sort: [{ field: "createdAt", direction: "desc" }] },
+  title: { label: "Titre", sort: [{ field: "title", direction: "asc" }] },
+});
+
+BOOK_SORTS.options; // [{ value: "newest", label: "Plus récents" }, …]
+const query = { ...filters, sort: BOOK_SORTS.sortOf(values.sort) };
 ```
 
 ### `IFieldDefinition`

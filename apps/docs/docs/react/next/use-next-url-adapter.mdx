@@ -1,0 +1,131 @@
+---
+title: Next.js et useNextUrlAdapter
+sidebar_label: useNextUrlAdapter
+sidebar_position: 1
+---
+
+# Next.js et useNextUrlAdapter
+
+`useNextUrlAdapter` relie [`useUrlListQuery`](../list/use-url-list-query.mdx) à l'URL de
+l'**App Router** de Next.js (`next/navigation`) : une liste paginée, triée et filtrée se partage
+par lien et suit le bouton « Précédent ».
+
+```tsx
+import { useNextUrlAdapter } from "@etiennea20/adr-react/next";
+```
+
+À installer en plus : `next` (≥ 15), et pour `useUrlListQuery` `@etiennea20/adr-misc` et `zod`.
+
+:::note Pas de démo live
+
+Les hooks de ce sous-chemin exigent le routeur de Next.js, absent de cette documentation. La même
+liste est jouable sur la page de [`useUrlListQuery`](../list/use-url-list-query.mdx), avec
+l'adaptateur en mémoire.
+
+:::
+
+## Page de liste
+
+```tsx title="src/app/livres/books.tsx"
+"use client";
+
+import { useUrlListQuery } from "@etiennea20/adr-react/list";
+import { useNextUrlAdapter } from "@etiennea20/adr-react/next";
+import { useHttpGetList } from "@etiennea20/adr-react/fetch";
+import { DataTable } from "@etiennea20/adr-react/mui";
+import { bookListQuery } from "@/shared/books/book-list-query";
+
+export function Books() {
+  const [query, setQuery] = useUrlListQuery(bookListQuery, useNextUrlAdapter());
+  const books = useHttpGetList<IBook>("/api/livres", query);
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      query={query}
+      onQueryChange={setQuery}
+      page={books.data}
+      loading={books.isFetching}
+    />
+  );
+}
+```
+
+```tsx title="src/app/livres/page.tsx"
+import { Suspense } from "react";
+import { LoadingState } from "@etiennea20/adr-react/mui";
+import { Books } from "./books";
+
+export default function BooksPage() {
+  // `useSearchParams` impose une frontière Suspense pour que la page reste prérendue.
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <Books />
+    </Suspense>
+  );
+}
+```
+
+Le Route Handler valide les mêmes paramètres avec `parseListQuery` d'adr-misc (`/server`) : l'URL
+de la page et celle de l'API ont le même format.
+
+## Ce que fait l'adaptateur
+
+| Membre     | Comportement                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `params`   | Paramètres de `useSearchParams()`, même référence tant que l'URL ne change pas.                                                                              |
+| `navigate` | `router.push` (ou `router.replace` avec `replace: true`) vers le chemin courant, avec `scroll: false` : changer de page ou de filtre ne remonte pas en haut. |
+
+## Layout : thème MUI et mode clair / sombre
+
+Le mode est lu **côté serveur** dans le cookie posé par
+[`ColorModeToggle`](../theme/color-mode-toggle.mdx) (stockage par défaut) : la page s'affiche
+directement dans le bon mode, sans flash. La lecture du cookie se fait avec `parseColorMode` et
+`COLOR_MODE_KEY` d'adr-misc : les modules d'adr-react sont tous marqués `"use client"`, aucun ne
+peut être appelé depuis un composant serveur.
+
+```tsx title="src/app/layout.tsx"
+import { COLOR_MODE_KEY, parseColorMode } from "@etiennea20/adr-misc";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import { cookies } from "next/headers";
+import { Providers } from "./providers";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const colorMode = parseColorMode((await cookies()).get(COLOR_MODE_KEY)?.value);
+  return (
+    <html lang="fr" data-theme={colorMode}>
+      <body>
+        <AppRouterCacheProvider>
+          <Providers colorMode={colorMode}>{children}</Providers>
+        </AppRouterCacheProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+```tsx title="src/app/providers.tsx"
+"use client";
+
+import type { EColorMode } from "@etiennea20/adr-misc";
+import { AdrThemeProvider, ColorModeToggle } from "@etiennea20/adr-react/mui";
+
+export function Providers(props: { colorMode: EColorMode; children: React.ReactNode }) {
+  return (
+    <AdrThemeProvider>
+      <ColorModeToggle initialMode={props.colorMode} />
+      {props.children}
+    </AdrThemeProvider>
+  );
+}
+```
+
+`AppRouterCacheProvider` (`@mui/material-nextjs`, à installer par l'application) injecte les
+styles d'emotion dans le HTML rendu par le serveur ; choisir l'import qui correspond à la version
+de Next.js (`v15-appRouter`, `v16-appRouter`).
+
+## Quand ne pas l'utiliser
+
+- Pages Router (`next/router`) : non pris en charge ; écrire un `IUrlAdapter` maison.
+- Liste qui ne doit pas modifier l'URL : [`useMemoryUrlAdapter`](../list/use-memory-url-adapter.mdx).

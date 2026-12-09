@@ -1,0 +1,136 @@
+---
+title: useListState
+sidebar_position: 3
+---
+
+# useListState
+
+État d'une **liste filtrée sans routeur** : formulaire de filtres (react-hook-form), filtres
+appliqués avec un délai par champ (recherche au fil de la frappe), page qui revient à 1 quand les
+filtres changent, et réinitialisation.
+
+```tsx
+import { useListState } from "@etiennea20/adr-react/list";
+```
+
+À installer en plus : `react-hook-form`, `@etiennea20/adr-misc` et `zod`.
+
+## Démo : barre de filtres
+
+La recherche n'est appliquée qu'après 300 ms sans frappe ; le statut et le tri le sont tout de
+suite. Passez en page 2, puis changez un filtre : la liste revient à la page 1. Le tri passe par
+[`defineSortOptions`](../../misc/guides/contract.mdx#define-sort-options) d'adr-misc.
+
+```jsx live
+function Demo() {
+  const bookListQuery = defineListQuery({
+    fields: {
+      title: { type: "string", sort: true, search: true },
+      year: { type: "number", sort: true },
+    },
+  });
+  const BOOK_SORTS = defineSortOptions(bookListQuery, {
+    title: { label: "Titre", sort: [{ field: "title", direction: "asc" }] },
+    newest: { label: "Plus récents", sort: [{ field: "year", direction: "desc" }] },
+  });
+  const books = [
+    { title: "Les Misérables", year: 1862, loaned: false },
+    { title: "Dune", year: 1965, loaned: true },
+    { title: "Germinal", year: 1885, loaned: false },
+    { title: "Madame Bovary", year: 1857, loaned: true },
+    { title: "Le Rouge et le Noir", year: 1830, loaned: false },
+    { title: "Notre-Dame de Paris", year: 1831, loaned: false },
+  ];
+  const DEFAULTS = { q: "", status: "all", sort: "title" };
+  const list = useListState({ defaults: DEFAULTS, debounce: { q: 300 } });
+  const { q, status, sort } = list.filters;
+  const [{ field, direction }] = BOOK_SORTS.sortOf(sort);
+  const matching = books
+    .filter((book) => book.title.toLowerCase().includes(q.trim().toLowerCase()))
+    .filter((book) => status === "all" || book.loaned === (status === "loaned"))
+    .sort((a, b) => (a[field] < b[field] ? -1 : 1) * (direction === "asc" ? 1 : -1));
+  const pageSize = 2;
+  const pageCount = Math.max(1, Math.ceil(matching.length / pageSize));
+  const visible = matching.slice((list.page - 1) * pageSize, list.page * pageSize);
+  return (
+    <Stack spacing={2}>
+      <RHFFormProvider form={list.form}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+          <RHFTextField name="q" label="Rechercher" />
+          <RHFSelectField
+            name="status"
+            label="Statut"
+            options={[
+              { value: "all", label: "Tous" },
+              { value: "available", label: "Disponibles" },
+              { value: "loaned", label: "Empruntés" },
+            ]}
+          />
+          <RHFSelectField name="sort" label="Tri" options={BOOK_SORTS.options} />
+        </Stack>
+      </RHFFormProvider>
+      {visible.length === 0 ? (
+        <EmptyState
+          title="Aucun livre ne correspond"
+          action={
+            list.hasActiveFilters ? (
+              <Button variant="outlined" color="inherit" onClick={list.reset}>
+                Réinitialiser les filtres
+              </Button>
+            ) : null
+          }
+        />
+      ) : (
+        <ul>
+          {visible.map((book) => (
+            <li key={book.title}>
+              {book.title} ({book.year})
+            </li>
+          ))}
+        </ul>
+      )}
+      <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+        <Pagination
+          count={pageCount}
+          page={list.page}
+          onChange={(_event, page) => list.setPage(page)}
+          aria-label="Pages de la liste"
+        />
+        {list.hasActiveFilters ? (
+          <Button size="small" onClick={list.reset}>
+            Réinitialiser
+          </Button>
+        ) : null}
+      </Stack>
+    </Stack>
+  );
+}
+```
+
+## Options
+
+| Option     | Type                             | Défaut | Description                                                            |
+| ---------- | -------------------------------- | ------ | ---------------------------------------------------------------------- |
+| `defaults` | `TFilters`                       |        | Valeurs sans filtrage : départ du formulaire et de `reset()`.          |
+| `debounce` | `Partial<Record<champ, number>>` | `{}`   | Délai d'application par champ de premier niveau, en ms (`{ q: 300 }`). |
+
+## Retour
+
+| Membre             | Type                      | Description                                                              |
+| ------------------ | ------------------------- | ------------------------------------------------------------------------ |
+| `form`             | `UseFormReturn<TFilters>` | Formulaire des filtres, à passer à `RHFFormProvider` ou aux champs.      |
+| `filters`          | `TFilters`                | Filtres appliqués (champs retardés compris, une fois leur délai écoulé). |
+| `page`             | `number`                  | Page courante, à partir de 1 ; revient à 1 quand les filtres changent.   |
+| `setPage`          | `(page: number) => void`  | Change de page.                                                          |
+| `hasActiveFilters` | `boolean`                 | Les filtres appliqués diffèrent de `defaults`.                           |
+| `reset`            | `() => void`              | Remet les filtres à `defaults` sans attendre et revient à la page 1.     |
+
+Traduire ensuite `filters` et `page` en requête de liste (`IListQuery`) pour l'API, par exemple
+avec `BOOK_SORTS.sortOf(filters.sort)` pour le tri.
+
+## Quand ne pas l'utiliser
+
+- L'état doit survivre à un rechargement ou se partager par lien :
+  [`useUrlListQuery`](./use-url-list-query.mdx) (ou `useListQuery` avec TanStack Router).
+- Filtres déjà gérés par le `DataTable` (recherche, panneau de filtres) : passer `rows` ou
+  `query` au tableau suffit.

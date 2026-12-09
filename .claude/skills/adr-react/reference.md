@@ -21,6 +21,10 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
     Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
     (`@tanstack/react-router`) ;
+  - `@etiennea20/adr-react/list` : `useUrlListQuery` (liste reliée à l'URL avec n'importe quel
+    routeur, par un adaptateur), `useMemoryUrlAdapter` et `useListState` (barre de filtres sans
+    routeur) (`@etiennea20/adr-misc` avec `zod`, `react-hook-form` pour `useListState`) ;
+  - `@etiennea20/adr-react/next` : `useNextUrlAdapter` pour l'App Router (`next`) ;
   - `@etiennea20/adr-react/permissions` : `PermissionsProvider`, `useCan`, `Can`
     (`@etiennea20/adr-misc`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
@@ -46,6 +50,8 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
 - [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiHttpClient`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
+- [list](#list) (`@etiennea20/adr-react/list`) : listes reliées à l'URL quel que soit le routeur et état d'une liste filtrée (`IListState`, `IUrlAdapter`, `IUrlNavigateOptions`, `IUseListStateOptions`, `IUseUrlListQueryOptions`, `useListState`, `useMemoryUrlAdapter`, `useUrlListQuery`)
+- [next](#next) (`@etiennea20/adr-react/next`) : intégration à Next.js (`useNextUrlAdapter`)
 - [hooks](#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
 - [crud](#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
 
@@ -10046,6 +10052,431 @@ interface IUseListQueryOptions {
 import type { IUseListQueryOptions } from "@etiennea20/adr-react/routing";
 
 const options: IUseListQueryOptions = { replace: true };
+```
+
+## list
+
+Point d'entrée `@etiennea20/adr-react/list` : listes reliées à l'URL quel que soit le routeur (`useUrlListQuery` et ses adaptateurs) et état d'une liste filtrée sans routeur (`useListState`).
+
+### `IUrlNavigateOptions`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `list`                                     |
+| Point d'entrée | `@etiennea20/adr-react/list`               |
+| Statut         | stable                                     |
+| Depuis         | 0.4.0                                      |
+| Source         | `src/list/url-adapter/url-adapter.ts`      |
+| Tests          | `src/list/url-adapter/url-adapter.test.ts` |
+
+**Signature**
+
+```ts
+interface IUrlNavigateOptions {
+  replace: boolean;
+}
+```
+
+**Description** : options d'une navigation demandée à un `IUrlAdapter`.
+
+**Paramètres** (membres)
+
+- `replace` : remplacer l'entrée de l'historique au lieu d'en ajouter une.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUrlNavigateOptions } from "@etiennea20/adr-react/list";
+
+adapter.navigate({ page: "2" }, { replace: false } satisfies IUrlNavigateOptions);
+```
+
+### `IUrlAdapter`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `list`                                     |
+| Point d'entrée | `@etiennea20/adr-react/list`               |
+| Statut         | stable                                     |
+| Depuis         | 0.4.0                                      |
+| Source         | `src/list/url-adapter/url-adapter.ts`      |
+| Tests          | `src/list/url-adapter/url-adapter.test.ts` |
+
+**Signature**
+
+```ts
+interface IUrlAdapter {
+  readonly params: Readonly<Record<string, string>>;
+  readonly navigate: (
+    params: Readonly<Record<string, string>>,
+    options: IUrlNavigateOptions,
+  ) => void;
+}
+```
+
+**Description** : accès aux paramètres d'URL de la page, indépendant du routeur : c'est tout ce dont `useUrlListQuery` a besoin pour relier une liste à l'URL. À obtenir d'un hook adaptateur, appelé dans le composant : `useNextUrlAdapter()` (`@etiennea20/adr-react/next`), `useMemoryUrlAdapter()` (liste sans URL, tests). Pour un autre routeur, écrire un hook qui renvoie cet objet. `params` doit garder la même référence tant que l'URL ne change pas (`useMemo`).
+
+**Paramètres** (membres)
+
+- `params` : paramètres d'URL courants, une valeur texte (non encodée) par clé.
+- `navigate` : remplace les paramètres d'URL de la page courante : reçoit les nouveaux paramètres (une valeur texte non encodée par clé) et les options de navigation (`IUrlNavigateOptions`).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUrlAdapter } from "@etiennea20/adr-react/list";
+
+function useHashUrlAdapter(): IUrlAdapter {
+  const hash = useSyncExternalStore(subscribeToHash, () => location.hash.slice(1));
+  const params = useMemo(() => Object.fromEntries(new URLSearchParams(hash)), [hash]);
+  return useMemo(
+    () => ({
+      params,
+      navigate: (next) => {
+        location.hash = new URLSearchParams(next).toString();
+      },
+    }),
+    [params],
+  );
+}
+```
+
+### `IUseListStateOptions`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `list`                                            |
+| Point d'entrée | `@etiennea20/adr-react/list`                      |
+| Statut         | stable                                            |
+| Depuis         | 0.4.0                                             |
+| Source         | `src/list/use-list-state/use-list-state.ts`       |
+| Tests          | `src/list/use-list-state/use-list-state.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseListStateOptions<TFilters extends FieldValues> {
+  defaults: TFilters;
+  debounce?: Readonly<Partial<Record<keyof TFilters & string, number>>> | undefined;
+}
+```
+
+**Description** : options de `useListState`.
+
+**Paramètres** (membres)
+
+- `defaults` : valeurs des filtres sans filtrage : valeurs de départ du formulaire et de `reset()`.
+- `debounce` (optionnel) : délai d'application de certains filtres, en millisecondes, par nom de champ (premier niveau). Par exemple `{ q: 300 }` : la recherche n'est appliquée qu'après une pause de saisie, les autres filtres le sont tout de suite.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseListStateOptions } from "@etiennea20/adr-react/list";
+
+const options: IUseListStateOptions<IBookFilters> = {
+  defaults: { q: "", status: "all", sort: "newest" },
+  debounce: { q: 300 },
+};
+```
+
+### `IListState`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `list`                                            |
+| Point d'entrée | `@etiennea20/adr-react/list`                      |
+| Statut         | stable                                            |
+| Depuis         | 0.4.0                                             |
+| Source         | `src/list/use-list-state/use-list-state.ts`       |
+| Tests          | `src/list/use-list-state/use-list-state.test.tsx` |
+
+**Signature**
+
+```ts
+interface IListState<TFilters extends FieldValues> {
+  form: UseFormReturn<TFilters>;
+  filters: TFilters;
+  page: number;
+  setPage: (page: number) => void;
+  hasActiveFilters: boolean;
+  reset: () => void;
+}
+```
+
+**Description** : état d'une liste filtrée renvoyé par `useListState`.
+
+**Paramètres** (membres)
+
+- `form` : formulaire react-hook-form des filtres, à passer aux champs (`control`) ou à `RHFForm`.
+- `filters` : filtres appliqués : valeurs du formulaire, champs retardés compris une fois leur délai écoulé.
+- `page` : page courante, à partir de 1 ; revient à 1 dès que les filtres appliqués changent.
+- `setPage` : change de page (sans effet sur les filtres).
+- `hasActiveFilters` : les filtres appliqués diffèrent-ils de `defaults` (message de liste vide, bouton de réinitialisation).
+- `reset` : remet le formulaire à `defaults`, applique aussitôt les filtres et revient à la page 1.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IListState } from "@etiennea20/adr-react/list";
+
+const { form, filters, page, setPage }: IListState<IBookFilters> = useListState({ defaults });
+```
+
+### `useListState`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `list`                                            |
+| Point d'entrée | `@etiennea20/adr-react/list`                      |
+| Statut         | stable                                            |
+| Depuis         | 0.4.0                                             |
+| Source         | `src/list/use-list-state/use-list-state.ts`       |
+| Tests          | `src/list/use-list-state/use-list-state.test.tsx` |
+
+**Signature**
+
+```ts
+function useListState<TFilters extends FieldValues>(
+  options: IUseListStateOptions<TFilters>,
+): IListState<TFilters>;
+```
+
+**Description** : état d'une liste filtrée sans routeur : formulaire de filtres (react-hook-form), filtres appliqués avec un délai par champ (recherche au fil de la frappe), page qui revient à 1 quand les filtres changent, et réinitialisation. À utiliser pour une barre de filtres au-dessus d'une liste dont l'état n'a pas besoin d'être dans l'URL ; traduire ensuite `filters` et `page` en requête de liste (`defineSortOptions` d'adr-misc pour le tri). Pour un état partageable par lien, préférer `useUrlListQuery`.
+
+**Paramètres**
+
+- `TFilters` (générique) : valeurs du formulaire de filtres.
+- `options` : voir `IUseListStateOptions`.
+
+**Retour** : le formulaire, les filtres appliqués, la page et `reset`. Voir `IListState`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useListState } from "@etiennea20/adr-react/list";
+
+const DEFAULTS = { q: "", status: "all", sort: "newest" } satisfies IBookFilters;
+
+function Books() {
+  const list = useListState({ defaults: DEFAULTS, debounce: { q: 300 } });
+  const books = useHttpGetList<IBook>("/livres", toBookListQuery(list.filters, list.page));
+  return (
+    <>
+      <RHFFormProvider form={list.form}>
+        <RHFTextField name="q" label="Rechercher" />
+      </RHFFormProvider>
+      <BookList books={books.data?.items ?? []} />
+      <Pagination
+        count={books.data?.pageCount ?? 1}
+        page={list.page}
+        onChange={(_event, page) => list.setPage(page)}
+      />
+    </>
+  );
+}
+```
+
+### `useMemoryUrlAdapter`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `list`                                                           |
+| Point d'entrée | `@etiennea20/adr-react/list`                                     |
+| Statut         | stable                                                           |
+| Depuis         | 0.4.0                                                            |
+| Source         | `src/list/use-memory-url-adapter/use-memory-url-adapter.ts`      |
+| Tests          | `src/list/use-memory-url-adapter/use-memory-url-adapter.test.ts` |
+
+**Signature**
+
+```ts
+function useMemoryUrlAdapter(initialParams?: Readonly<Record<string, string>>): IUrlAdapter;
+```
+
+**Description** : adaptateur d'URL en mémoire : les paramètres vivent dans l'état du composant, l'URL de la page n'est jamais modifiée. À utiliser avec `useUrlListQuery` pour une liste qui ne doit pas être reliée à l'URL (liste dans une boîte de dialogue, deux listes sur la même page) et dans les tests. Sans historique, l'option `replace` est sans effet.
+
+**Paramètres**
+
+- `initialParams` (optionnel, `{}` par défaut) : paramètres de départ, une valeur texte par clé. Lus au premier rendu seulement.
+
+**Retour** : l'adaptateur, stable tant que les paramètres ne changent pas.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { useMemoryUrlAdapter } from "@etiennea20/adr-react/list";
+
+function BookPicker() {
+  const [query, setQuery] = useUrlListQuery(bookListQuery, useMemoryUrlAdapter());
+  const books = useHttpGetList<IBook>("/livres", query);
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      query={query}
+      onQueryChange={setQuery}
+      page={books.data}
+    />
+  );
+}
+```
+
+### `IUseUrlListQueryOptions`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `list`                                                   |
+| Point d'entrée | `@etiennea20/adr-react/list`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.4.0                                                    |
+| Source         | `src/list/use-url-list-query/use-url-list-query.ts`      |
+| Tests          | `src/list/use-url-list-query/use-url-list-query.test.ts` |
+
+**Signature**
+
+```ts
+interface IUseUrlListQueryOptions {
+  replace?: boolean | undefined;
+}
+```
+
+**Description** : options de `useUrlListQuery`.
+
+**Paramètres** (membres)
+
+- `replace` (optionnel) : remplace l'entrée de l'historique au lieu d'en ajouter une. Par défaut `false` : le bouton « Précédent » du navigateur revient à la page ou au filtre d'avant.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IUseUrlListQueryOptions } from "@etiennea20/adr-react/list";
+
+const options: IUseUrlListQueryOptions = { replace: true };
+```
+
+### `useUrlListQuery`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `list`                                                   |
+| Point d'entrée | `@etiennea20/adr-react/list`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.4.0                                                    |
+| Source         | `src/list/use-url-list-query/use-url-list-query.ts`      |
+| Tests          | `src/list/use-url-list-query/use-url-list-query.test.ts` |
+
+**Signature**
+
+```ts
+function useUrlListQuery<T extends FieldDefinitions>(
+  definition: IListQueryDefinition<T>,
+  adapter: IUrlAdapter,
+  options?: IUseUrlListQueryOptions,
+): readonly [IListQuery<T>, (next: ListQueryInput<T>) => void];
+```
+
+**Description** : lit et modifie une requête de liste dans l'URL, quel que soit le routeur, comme un `useState` partageable : un lien copié, un rechargement ou le bouton « Précédent » retrouvent la même page, le même tri et les mêmes filtres. À utiliser hors de TanStack Router (qui a `useListQuery` dans `@etiennea20/adr-react/routing`), avec l'adaptateur du routeur : `useNextUrlAdapter()` (`@etiennea20/adr-react/next`), `useMemoryUrlAdapter()` pour une liste sans URL, ou un `IUrlAdapter` maison. Les paramètres sont validés par le contrat (une URL invalide donne la requête par défaut), encodés comme le lit l'API (`toListQuerySearchParams`) et les valeurs par défaut sont retirées de l'URL. Les paramètres qui n'appartiennent pas à la liste sont conservés. La fonction de mise à jour valide la requête avec `definition.schema` et lève son erreur zod si elle est invalide.
+
+**Paramètres**
+
+- `T` (générique) : définitions des champs du contrat.
+- `definition` : contrat de liste partagé avec le back.
+- `adapter` : accès aux paramètres d'URL, renvoyé par un hook adaptateur.
+- `options` (optionnel) : voir `IUseUrlListQueryOptions`.
+
+**Retour** : la requête courante (valeurs par défaut appliquées) et la fonction qui la remplace.
+
+**Erreurs** : aucune au rendu. La fonction de mise à jour lève une `ZodError` si la requête est invalide pour le contrat (aucune navigation n'a lieu).
+
+**Exemple**
+
+```tsx
+"use client";
+
+import { useUrlListQuery } from "@etiennea20/adr-react/list";
+import { useNextUrlAdapter } from "@etiennea20/adr-react/next";
+
+export function Books() {
+  const [query, setQuery] = useUrlListQuery(bookListQuery, useNextUrlAdapter());
+  const books = useHttpGetList<IBook>("/api/livres", query);
+  return (
+    <DataTable
+      label="Livres"
+      columns={columns}
+      definition={bookListQuery}
+      query={query}
+      onQueryChange={setQuery}
+      page={books.data}
+      loading={books.isFetching}
+    />
+  );
+}
+```
+
+## next
+
+Point d'entrée `@etiennea20/adr-react/next` : intégration à Next.js (App Router).
+
+### `useNextUrlAdapter`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `next`                                                       |
+| Point d'entrée | `@etiennea20/adr-react/next`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/next/use-next-url-adapter/use-next-url-adapter.ts`      |
+| Tests          | `src/next/use-next-url-adapter/use-next-url-adapter.test.ts` |
+
+**Signature**
+
+```ts
+function useNextUrlAdapter(): IUrlAdapter;
+```
+
+**Description** : adaptateur d'URL pour l'App Router de Next.js (`next/navigation`) : lit les paramètres de la page courante et navigue avec `router.push` (ou `router.replace`), sans remonter en haut de la page. À passer à `useUrlListQuery` (`@etiennea20/adr-react/list`) dans un composant client. Comme tout composant qui lit `useSearchParams`, la page doit l'envelopper dans un `<Suspense>` pour rester prérendue statiquement (sinon Next.js la rend entièrement côté client).
+
+**Retour** : l'adaptateur, stable tant que l'URL ne change pas.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+"use client";
+
+import { useUrlListQuery } from "@etiennea20/adr-react/list";
+import { useNextUrlAdapter } from "@etiennea20/adr-react/next";
+
+export function Books() {
+  const [query, setQuery] = useUrlListQuery(bookListQuery, useNextUrlAdapter());
+  // …
+}
 ```
 
 ## hooks

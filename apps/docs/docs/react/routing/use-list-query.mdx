@@ -54,5 +54,7 @@ function Books() {
 
 ## Quand ne pas l'utiliser
 
-Liste dans une fenêtre ou un panneau secondaire : l'URL de la page ne doit pas changer, garder
-la requête dans un `useState`.
+- Liste dans une fenêtre ou un panneau secondaire : l'URL de la page ne doit pas changer, utiliser
+  [`useUrlListQuery`](../list/use-url-list-query.mdx) avec `useMemoryUrlAdapter()`.
+- Application sans TanStack Router (Next.js…) : [`useUrlListQuery`](../list/use-url-list-query.mdx)
+  avec l'adaptateur du routeur.

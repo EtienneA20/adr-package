@@ -1,6 +1,6 @@
 ---
 name: adr-react
-description: "À utiliser pour développer ou utiliser @etiennea20/adr-react : composants React basés sur MUI (thème des conventions d'UI adr, bascule clair / sombre, confirmation et actions de ligne, affichage de contenu, formulaires react-hook-form), hooks et utilitaires front (interface générique, routing TanStack Router, modèles CRUD, fetch avec Axios et TanStack Query, erreurs d'API typées). Donne l'inventaire des éléments publics, leur signature, leurs props, leur point d'entrée et un exemple d'utilisation."
+description: "À utiliser pour développer ou utiliser @etiennea20/adr-react : composants React basés sur MUI (thème des conventions d'UI adr, bascule clair / sombre, confirmation et actions de ligne, affichage de contenu, formulaires react-hook-form), hooks et utilitaires front (interface générique, routing TanStack Router, listes reliées à l'URL avec Next.js ou sans routeur, filtres de liste, modèles CRUD, fetch avec Axios et TanStack Query, erreurs d'API typées). Donne l'inventaire des éléments publics, leur signature, leurs props, leur point d'entrée et un exemple d'utilisation."
 metadata:
   generated-by: adr-package/install-skills
   source: packages/adr-react/SKILLS.md
@@ -27,6 +27,10 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
     Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
     (`@tanstack/react-router`) ;
+  - `@etiennea20/adr-react/list` : `useUrlListQuery` (liste reliée à l'URL avec n'importe quel
+    routeur, par un adaptateur), `useMemoryUrlAdapter` et `useListState` (barre de filtres sans
+    routeur) (`@etiennea20/adr-misc` avec `zod`, `react-hook-form` pour `useListState`) ;
+  - `@etiennea20/adr-react/next` : `useNextUrlAdapter` pour l'App Router (`next`) ;
   - `@etiennea20/adr-react/permissions` : `PermissionsProvider`, `useCan`, `Can`
     (`@etiennea20/adr-misc`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
@@ -52,6 +56,8 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [permissions](reference.md#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
 - [fetch](reference.md#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiHttpClient`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
 - [routing](reference.md#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
+- [list](reference.md#list) (`@etiennea20/adr-react/list`) : listes reliées à l'URL quel que soit le routeur et état d'une liste filtrée (`IListState`, `IUrlAdapter`, `IUrlNavigateOptions`, `IUseListStateOptions`, `IUseUrlListQueryOptions`, `useListState`, `useMemoryUrlAdapter`, `useUrlListQuery`)
+- [next](reference.md#next) (`@etiennea20/adr-react/next`) : intégration à Next.js (`useNextUrlAdapter`)
 - [hooks](reference.md#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
 - [crud](reference.md#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
 
