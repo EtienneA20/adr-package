@@ -1,5 +1,13 @@
 # @etiennea20/adr-misc
 
+## 0.7.0
+
+### Minor Changes
+
+- [#49](https://github.com/EtienneA20/adr-package/pull/49) [`37f5481`](https://github.com/EtienneA20/adr-package/commit/37f5481a9554814c5d6a575582ae0678592e6056) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute `defineSortOptions` (et les types `ISortOption`, `ISortOptions`) dans
+  `@etiennea20/adr-misc/contract` : tris nommés proposés à l'utilisateur, vérifiés contre le
+  contrat de liste, avec les options du champ de choix, `sortOf`, `labelOf` et `keyOf`.
+
 ## 0.6.0
 
 ### Minor Changes

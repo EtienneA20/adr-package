@@ -1,5 +1,29 @@
 # @etiennea20/adr-react
 
+## 0.5.0
+
+### Minor Changes
+
+- [#49](https://github.com/EtienneA20/adr-package/pull/49) [`37f5481`](https://github.com/EtienneA20/adr-package/commit/37f5481a9554814c5d6a575582ae0678592e6056) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute le sous-chemin `@etiennea20/adr-react/list` (exige `@etiennea20/adr-misc` avec `zod`, et
+  `react-hook-form` pour `useListState`) :
+
+  - `useUrlListQuery(definition, adapter)` : requête de liste lue et écrite dans l'URL quel que
+    soit le routeur, validée par le contrat, valeurs par défaut retirées de l'URL ;
+  - `IUrlAdapter` et `useMemoryUrlAdapter` : adaptateur d'URL et sa version en mémoire (liste sans
+    URL, tests) ;
+  - `useListState({ defaults, debounce })` : formulaire de filtres, filtres appliqués avec un délai
+    par champ, page qui revient à 1 quand les filtres changent, `hasActiveFilters` et `reset`.
+
+  Ajoute le sous-chemin `@etiennea20/adr-react/next` (peerDependency optionnelle `next` ≥ 15) :
+  `useNextUrlAdapter`, adaptateur de l'App Router pour `useUrlListQuery`.
+
+  `useListQuery` (`/routing`, TanStack Router) est inchangé.
+
+### Patch Changes
+
+- Updated dependencies [[`37f5481`](https://github.com/EtienneA20/adr-package/commit/37f5481a9554814c5d6a575582ae0678592e6056)]:
+  - @etiennea20/adr-misc@0.7.0
+
 ## 0.4.0
 
 ### Minor Changes
