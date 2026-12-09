@@ -123,23 +123,65 @@ export function describeLoanStatus(status: ELoanStatus): string {
 }
 ```
 
+## Libellés et options : defineEnumLabels
+
+`defineEnumLabels` associe un libellé à **chaque** valeur (le type refuse une valeur oubliée) et
+en déduit les options d'un champ de choix, dans l'ordre de déclaration de l'énumération. Une
+seule déclaration sert à l'affichage et aux formulaires.
+
+```ts title="src/loans/loan-status-labels.ts"
+import { defineEnumLabels } from "@etiennea20/adr-misc";
+
+import { ELoanStatus } from "./loan-status";
+
+export const LOAN_STATUS = defineEnumLabels(ELoanStatus, {
+  [ELoanStatus.IN_PROGRESS]: "En cours",
+  [ELoanStatus.RETURNED]: "Rendu",
+  [ELoanStatus.LATE]: "En retard",
+});
+
+LOAN_STATUS.labelOf(loan.status); // "En retard"
+LOAN_STATUS.options; // [{ value: "in-progress", label: "En cours" }, …]
+```
+
+Avec adr-react : `<RHFSelectField name="status" label="Statut" options={LOAN_STATUS.options} />`.
+
+## Mode d'affichage : EColorMode
+
+`EColorMode` (`light`, `dark`) est la valeur de l'attribut `data-theme` de `<html>` selon les
+conventions d'UI adr ; `COLOR_MODE_KEY` (`"theme"`) est le nom du cookie ou la clé
+`localStorage` qui la mémorise, et `parseColorMode` relit une valeur non fiable (mode clair par
+défaut). Côté front, la bascule est `ColorModeToggle` d'adr-react.
+
+```ts title="app/layout.tsx (Next.js)"
+import { COLOR_MODE_KEY, parseColorMode } from "@etiennea20/adr-misc";
+import { cookies } from "next/headers";
+
+const mode = parseColorMode((await cookies()).get(COLOR_MODE_KEY)?.value); // "light" | "dark"
+// <html lang="fr" data-theme={mode}>
+```
+
 ## Récapitulatif
 
-| Élément           | Rôle                                                      |
-| ----------------- | --------------------------------------------------------- |
-| `EDurationMs`     | Seconde, minute, heure, jour, semaine en millisecondes    |
-| `EHttpMethod`     | Méthodes HTTP (`GET`, `POST`…)                            |
-| `EHttpStatus`     | Codes de statut HTTP courants                             |
-| `EMimeType`       | Types MIME courants (JSON, CSV, PDF, XLSX, PNG…)          |
-| `EMonth`          | Mois, janvier = 0                                         |
-| `ESortDirection`  | Sens de tri, `"asc"` ou `"desc"`                          |
-| `EWeekDay`        | Jours de la semaine, dimanche = 0                         |
-| `MONTH_LABELS`    | Libellés français des mois                                |
-| `WEEK_DAY_LABELS` | Libellés français des jours                               |
-| `getEnumKeys`     | Clés d'une énumération, typées                            |
-| `getEnumValues`   | Valeurs d'une énumération, typées                         |
-| `getEnumKey`      | Clé qui porte une valeur (recherche inverse)              |
-| `isEnumValue`     | Garde de type : la valeur appartient-elle à l'énumération |
+| Élément            | Rôle                                                      |
+| ------------------ | --------------------------------------------------------- |
+| `EDurationMs`      | Seconde, minute, heure, jour, semaine en millisecondes    |
+| `EHttpMethod`      | Méthodes HTTP (`GET`, `POST`…)                            |
+| `EHttpStatus`      | Codes de statut HTTP courants                             |
+| `EMimeType`        | Types MIME courants (JSON, CSV, PDF, XLSX, PNG…)          |
+| `EMonth`           | Mois, janvier = 0                                         |
+| `ESortDirection`   | Sens de tri, `"asc"` ou `"desc"`                          |
+| `EWeekDay`         | Jours de la semaine, dimanche = 0                         |
+| `MONTH_LABELS`     | Libellés français des mois                                |
+| `WEEK_DAY_LABELS`  | Libellés français des jours                               |
+| `EColorMode`       | Mode d'affichage, `"light"` ou `"dark"`                   |
+| `COLOR_MODE_KEY`   | Cookie ou clé `localStorage` du mode d'affichage          |
+| `parseColorMode`   | Relit un mode mémorisé, clair par défaut                  |
+| `defineEnumLabels` | Libellés, options de champ et `labelOf` d'une énumération |
+| `getEnumKeys`      | Clés d'une énumération, typées                            |
+| `getEnumValues`    | Valeurs d'une énumération, typées                         |
+| `getEnumKey`       | Clé qui porte une valeur (recherche inverse)              |
+| `isEnumValue`      | Garde de type : la valeur appartient-elle à l'énumération |
 
 ## Points d'attention
 

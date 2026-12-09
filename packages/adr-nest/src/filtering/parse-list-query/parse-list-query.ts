@@ -1,8 +1,7 @@
 import type { FieldDefinitions, IListQueryDefinition } from "@etiennea20/adr-misc/contract";
 
 import { EApiErrorCode, ValidationException } from "../../common";
-import type { IListCriteria } from "../list-criteria";
-import { type IListCriteriaOptions, toListCriteria } from "../to-list-criteria";
+import { type IListCriteria, type IListCriteriaOptions, toListCriteria } from "../criteria";
 
 /**
  * Options de `parseListQuery` et du décorateur `ListQuery`.

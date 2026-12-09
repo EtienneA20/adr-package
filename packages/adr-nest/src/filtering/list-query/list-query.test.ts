@@ -5,8 +5,7 @@ import { Test } from "@nestjs/testing";
 import { describe, expect, it } from "vitest";
 
 import { ValidationException } from "../../common";
-import type { IListCriteria } from "../list-criteria";
-import { ListQueryConfigError } from "../list-query-config-error";
+import { type IListCriteria, ListQueryConfigError } from "../criteria";
 import { ListQuery } from "./list-query";
 
 const bookListQuery = defineListQuery({

@@ -10,7 +10,11 @@ Les hooks `useHttpGet`, `useHttpGetList`, `useHttpPost`, `useHttpPut`, `useHttpP
 mettent en cache avec **TanStack Query**. `HttpProvider` leur fournit l'instance Axios.
 
 ```tsx
-import { createApiQueryClient, HttpProvider } from "@etiennea20/adr-react/fetch";
+import {
+  createApiHttpClient,
+  createApiQueryClient,
+  HttpProvider,
+} from "@etiennea20/adr-react/fetch";
 ```
 
 À installer en plus : `axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` et `zod`.
@@ -19,9 +23,9 @@ import { createApiQueryClient, HttpProvider } from "@etiennea20/adr-react/fetch"
 
 ```tsx title="src/main.tsx"
 import { QueryClientProvider } from "@tanstack/react-query";
-import axios from "axios";
 
-const api = axios.create({ baseURL: "/api", withCredentials: true });
+// axios.create + installApiErrorInterceptor : erreurs d'API typées, aussi pour les appels directs.
+const api = createApiHttpClient({ baseURL: "/api", withCredentials: true });
 const queryClient = createApiQueryClient(); // pas de nouvel essai sur une erreur 4xx
 
 <QueryClientProvider client={queryClient}>
@@ -31,8 +35,9 @@ const queryClient = createApiQueryClient(); // pas de nouvel essai sur une erreu
 </QueryClientProvider>;
 ```
 
-- Les hooks convertissent eux-mêmes les réponses d'erreur en `ApiRequestError` : pas besoin
-  d'`installApiErrorInterceptor` pour eux (il reste utile pour les appels Axios directs).
+- Les hooks convertissent eux-mêmes les réponses d'erreur en `ApiRequestError`.
+  `createApiHttpClient(config)` (`axios.create` suivi d'`installApiErrorInterceptor`) fait de
+  même pour les appels Axios directs ; une instance créée avec `axios.create` convient aussi.
 - Deux API : deux `HttpProvider` imbriqués, le plus proche l'emporte.
 
 ## useHttpClient

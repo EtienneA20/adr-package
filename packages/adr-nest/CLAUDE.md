@@ -67,14 +67,14 @@ générée depuis le TSDoc.
 
 ## Catégories
 
-| Dossier            | Contenu                                                                  |
-| ------------------ | ------------------------------------------------------------------------ |
-| `src/common/`      | Erreurs d'API, validation, filtre, journalisation, modules configurables |
-| `src/permissions/` | Permissions : refus par défaut, règles sérialisables, guard, module      |
-| `src/filtering/`   | Sous-chemin `./filtering` : requête de liste → critères neutres          |
-| `src/prisma/`      | Sous-chemin `./prisma` : critères → arguments Prisma (sans import)       |
-| `src/export/`      | Sous-chemin `./export` : JSON, NDJSON, CSV, réponse de téléchargement    |
-| `src/excel/`       | Sous-chemin `./excel` : XLSX en flux (writer interne sur fflate)         |
+| Dossier            | Contenu                                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/common/`      | Erreurs d'API, validation, filtre, journalisation, modules configurables                                                                                                                                                  |
+| `src/permissions/` | Permissions : refus par défaut, règles sérialisables, guard, module                                                                                                                                                       |
+| `src/filtering/`   | Sous-chemin `./filtering` : `ListQuery`, `parseListQuery` ; la couche de critères (`toListCriteria`, `toPage`…) vient de `@etiennea20/adr-misc/criteria`, réexportée par des alias documentés (`src/filtering/criteria/`) |
+| `src/prisma/`      | Sous-chemin `./prisma` : critères → arguments Prisma (sans import)                                                                                                                                                        |
+| `src/export/`      | Sous-chemin `./export` : JSON, NDJSON, CSV, réponse de téléchargement                                                                                                                                                     |
+| `src/excel/`       | Sous-chemin `./excel` : XLSX en flux (writer interne sur fflate)                                                                                                                                                          |
 
 Une catégorie n'est réexportée par `src/index.ts` qu'avec son premier élément. Si une catégorie
 dépasse une quinzaine d'éléments, proposer de la diviser.

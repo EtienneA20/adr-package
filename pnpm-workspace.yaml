@@ -6,6 +6,8 @@ packages:
 # N'autoriser que les scripts de build strictement nécessaires, paquet par paquet.
 allowBuilds:
   esbuild: true
+  # Binaire SQLite natif, pour les tests de `@etiennea20/adr-misc/drizzle` (devDependency).
+  better-sqlite3: true
   # Binaire natif déjà fourni par les dépendances optionnelles : le script de repli est inutile.
   unrs-resolver: false
   "@swc/core": false

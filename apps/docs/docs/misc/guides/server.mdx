@@ -1,0 +1,90 @@
+---
+title: Routes HTTP (API Fetch)
+sidebar_label: Routes HTTP
+sidebar_position: 23
+---
+
+# Routes HTTP à l'API Fetch
+
+Le sous-chemin `@etiennea20/adr-misc/server` sert les API écrites avec l'API Fetch standard
+(`Request` / `Response`) : Route Handlers de Next.js, Hono, Remix, Bun, Deno. Il produit les
+**mêmes erreurs qu'adr-nest** (format RFC 9457 du [contrat](./contract.mdx)) : le front
+(`ApiErrorAlert`, `applyApiErrorToForm` d'adr-react) les affiche sans distinction.
+
+```sh
+pnpm add @etiennea20/adr-misc zod
+```
+
+## Une route
+
+`withApiHandler` enveloppe la route : identifiant de corrélation (`x-request-id` reçu ou
+généré) sur la réponse, `ApiRequestError` convertie en réponse `application/problem+json`, et
+toute autre erreur masquée en 500 (signalée à `onUnexpectedError`, `console.error` par défaut).
+
+```ts title="app/api/books/[id]/route.ts"
+import { notFoundError, parseJsonBody, withApiHandler } from "@etiennea20/adr-misc/server";
+import type { NextRequest } from "next/server";
+
+interface IRouteContext {
+  params: Promise<{ id: string }>;
+}
+
+export const GET = withApiHandler(async (_request: NextRequest, { params }: IRouteContext) => {
+  const book = await findBook((await params).id);
+  if (!book) throw notFoundError("Livre");
+  return Response.json(book);
+});
+
+export const PATCH = withApiHandler(async (request: NextRequest, { params }: IRouteContext) => {
+  const input = await parseJsonBody(request, updateBookSchema);
+  return Response.json(await updateBook((await params).id, input));
+});
+```
+
+## Erreurs
+
+| Fonction                  | Statut | Code                                     | Quand                                   |
+| ------------------------- | ------ | ---------------------------------------- | --------------------------------------- |
+| `parseJsonBody`           | 400    | `BAD_REQUEST`                            | Corps qui n'est pas un JSON valide      |
+| `parseJsonBody`           | 400    | `VALIDATION_FAILED`                      | Corps refusé par le schéma (par champ)  |
+| `parseListQuery`          | 400    | `INVALID_QUERY` / `QUERY_LIMIT_EXCEEDED` | Requête de liste refusée par le contrat |
+| `notFoundError("Livre")`  | 404    | `NOT_FOUND`                              | « Livre introuvable. »                  |
+| `validationError(issues)` | 400    | `VALIDATION_FAILED`                      | Validation faite à la main              |
+| `createApiError(…)`       | libre  | libre                                    | Erreur métier (conflit, droit refusé…)  |
+| toute autre erreur        | 500    | `INTERNAL_ERROR`                         | Bug, base indisponible : message masqué |
+
+Le front pose chaque `errors[].path` sur le champ du même nom.
+
+## Une liste
+
+`parseListQuery` lit les paramètres d'URL (un par clé, comme `toListQuerySearchParams` côté
+front) ou un corps déjà lu, les valide avec le contrat et renvoie les [critères](./criteria.mdx),
+que [`/drizzle`](./drizzle.mdx) traduit en SQL (`bookSql` : colonne de chaque chemin).
+
+```ts title="app/api/books/route.ts"
+import { toPage } from "@etiennea20/adr-misc/criteria";
+import { toDrizzleOrderBy, toDrizzleWhere } from "@etiennea20/adr-misc/drizzle";
+import { parseListQuery, withApiHandler } from "@etiennea20/adr-misc/server";
+
+export const GET = withApiHandler(async (request: Request) => {
+  const criteria = parseListQuery(bookListQuery, request, { columns });
+  const where = toDrizzleWhere(criteria.where, bookSql);
+  const rows = await db
+    .select()
+    .from(books)
+    .where(where)
+    .orderBy(...toDrizzleOrderBy(criteria.orderBy, bookSql))
+    .limit(criteria.take)
+    .offset(criteria.skip);
+  const total = criteria.withTotal ? await db.$count(books, where) : undefined;
+  return Response.json(toPage(rows, criteria, total));
+});
+```
+
+## Hors d'une route
+
+`toProblemResponse(error, { request })` construit la réponse d'erreur dans un gestionnaire
+global (`app.onError` de Hono, middleware) ; `getRequestId(request)` donne l'identifiant de
+corrélation pour les journaux.
+
+Référence complète : [API `server`](/misc/api/server).

@@ -1,0 +1,106 @@
+---
+title: Listes avec Drizzle ORM
+sidebar_label: Drizzle ORM
+sidebar_position: 24
+---
+
+# Listes avec Drizzle ORM
+
+Le sous-chemin `@etiennea20/adr-misc/drizzle` traduit les [critères de liste](./criteria.mdx)
+en SQL pour [Drizzle ORM](https://orm.drizzle.team), sur SQLite ou PostgreSQL : le filtre en
+condition `WHERE` (`toDrizzleWhere`), le tri en clauses `ORDER BY` (`toDrizzleOrderBy`). Une
+route de liste n'a plus à écrire de SQL à la main.
+
+```sh
+pnpm add @etiennea20/adr-misc zod drizzle-orm
+```
+
+## Déclarer les colonnes
+
+Les critères portent des **chemins** (`title`, `author.name`), jamais du SQL. Une seule
+configuration par liste indique la base et la colonne Drizzle de chaque chemin filtrable ou
+triable. Une colonne de relation pointe vers la table jointe ; une expression `sql` est
+acceptée aussi.
+
+```ts title="server/books/book-sql.ts"
+import type { IDrizzleCriteriaOptions } from "@etiennea20/adr-misc/drizzle";
+import { sql } from "drizzle-orm";
+
+import { authors, books } from "../db/schema";
+
+export const bookSql: IDrizzleCriteriaOptions = {
+  dialect: "sqlite", // ou "postgresql"
+  columns: {
+    title: books.title,
+    publishedAt: books.publishedAt,
+    available: books.available,
+    "author.name": authors.name,
+    titleLength: sql`length(${books.title})`,
+  },
+};
+```
+
+Un chemin absent de `columns` lève `ListQueryConfigError` (erreur de configuration du serveur, 500) : le contrat n'accepte que des champs déclarés, l'erreur signale donc un oubli dans
+`bookSql`.
+
+## Une route de liste
+
+```ts title="app/api/books/route.ts"
+import { toPage } from "@etiennea20/adr-misc/criteria";
+import { toDrizzleOrderBy, toDrizzleWhere } from "@etiennea20/adr-misc/drizzle";
+import { parseListQuery, withApiHandler } from "@etiennea20/adr-misc/server";
+import { eq } from "drizzle-orm";
+
+import { authors, books, db } from "../../../server/db";
+import { bookSql } from "../../../server/books/book-sql";
+import { bookListQuery } from "../../../shared/books/book-list-query";
+
+export const GET = withApiHandler(async (request: Request) => {
+  const criteria = parseListQuery(bookListQuery, request);
+  const where = toDrizzleWhere(criteria.where, bookSql);
+  const rows = await db
+    .select({ id: books.id, title: books.title, author: { name: authors.name } })
+    .from(books)
+    .leftJoin(authors, eq(books.authorId, authors.id))
+    .where(where)
+    .orderBy(...toDrizzleOrderBy(criteria.orderBy, bookSql))
+    .limit(criteria.take)
+    .offset(criteria.skip);
+  const total = criteria.withTotal ? await db.$count(books, where) : undefined;
+  return Response.json(toPage(rows, criteria, total));
+});
+```
+
+`criteria.take` vaut `pageSize + 1` : `toPage` en déduit `hasNextPage` sans requête de comptage.
+Avec un filtre sur une table jointe, comptez avec la même jointure
+(`db.select({ count: count() }).from(books).leftJoin(…).where(where)`).
+
+## Traduction
+
+| Critère                       | SQLite                        | PostgreSQL               |
+| ----------------------------- | ----------------------------- | ------------------------ |
+| `contains`, sans la casse     | `LIKE '%…%' ESCAPE '\'`       | `ILIKE '%…%' ESCAPE '\'` |
+| `contains`, avec la casse     | `GLOB '*…*'`                  | `LIKE '%…%' ESCAPE '\'`  |
+| `eq`, `gt`, `between`, `in`…  | `=`, `>`, `BETWEEN`, `IN`…    | identique                |
+| `isNull`                      | `IS NULL` / `IS NOT NULL`     | identique                |
+| groupe `and` vide / `or` vide | toujours vrai / toujours faux | identique                |
+| tri croissant / décroissant   | `NULLS LAST` / `NULLS FIRST`  | identique                |
+
+Les jokers saisis par l'utilisateur (`%`, `_`, `*`…) sont échappés : « 100% » cherche le texte
+« 100% ». Une date du contrat est liée comme une `Date` pour une colonne de date de Drizzle
+(qui la convertit elle-même), et en texte ISO pour une colonne texte ou une expression `sql`
+(`AAAA-MM-JJ` pour une date sans heure) : l'ordre des textes ISO est l'ordre chronologique.
+
+## Différences avec l'évaluation en mémoire
+
+Les tests du package jouent chaque cas sur une vraie base SQLite et avec
+`applyCriteriaInMemory` : les résultats sont identiques, à trois écarts près, propres au SQL.
+
+- `ne` et `nin` excluent les lignes dont la valeur est `NULL` (logique SQL à trois valeurs) ;
+  l'évaluation en mémoire les retient. Ajoutez un groupe `or` avec `isNull` si besoin.
+- SQLite n'ignore la casse que des lettres ASCII : « école » ne trouve pas « École ». Stockez
+  une colonne normalisée (minuscules, sans accents) pour une recherche tolérante.
+- Le tri des textes suit la collation de la base (binaire par défaut en SQLite), et non
+  l'ordre alphabétique français de `localeCompare`.
+
+Référence complète : [API `drizzle`](/misc/api/drizzle).

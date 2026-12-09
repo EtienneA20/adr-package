@@ -127,8 +127,10 @@ html[data-adr-section="react"] {
   Les palettes d'accent ont leurs deux versions, l'accent courant suit sans code supplémentaire.
 - La bascule n'a que deux états. Valeur par défaut : `light`. Ne jamais lire
   `prefers-color-scheme`.
-- Le choix est mémorisé (`localStorage`, protégé par `try`/`catch`) et appliqué **avant** le
-  rendu, par un court script en tête de page, pour éviter un flash de la mauvaise couleur.
+- Le choix est mémorisé sous la clé `theme` et appliqué **avant** le rendu, pour éviter un flash
+  de la mauvaise couleur : avec un rendu serveur, dans un cookie que le serveur relit pour poser
+  `data-theme` dans le HTML ; sinon dans `localStorage` (protégé par `try`/`catch`), relu par un
+  court script en tête de page.
 - Le bouton est une icône (soleil en clair, lune en sombre) dans un `<button>` bordé, avec un
   `aria-label` qui décrit l'action.
 
@@ -183,8 +185,12 @@ import { AdrThemeProvider, EAdrAccent } from "@etiennea20/adr-react/mui";
 </AdrThemeProvider>;
 ```
 
-- Le mode suit `html[data-theme]` (script en tête de page et bascule ci-dessus) : le
-  fournisseur ne lit ni le système ni `localStorage`, et n'écrit jamais l'attribut.
+- Le mode suit `html[data-theme]` (posé par le serveur ou le script de tête, puis par la
+  bascule) : le fournisseur ne lit ni le système ni le stockage, et n'écrit jamais l'attribut.
+- Bascule prête à l'emploi : `ColorModeToggle` (ou `useColorMode`) de
+  `@etiennea20/adr-react/mui`, cookie par défaut, `storage={EColorModeStorage.LOCAL_STORAGE}`
+  sans rendu serveur ; côté serveur, `parseColorMode` et `COLOR_MODE_KEY` de
+  `@etiennea20/adr-misc`.
 - Dans les composants : `sx` et palette du thème (`primary`, `divider`, `text.secondary`), jamais
   de couleur en dur ni de test de `theme.palette.mode`.
 - Composants prêts à l'emploi (formulaires, affichage) : skill `adr-react`.

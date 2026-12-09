@@ -9,6 +9,7 @@ export default defineAdrConfig({
   optionalPeers: [
     { name: "zod", allowedIn: "src/filtering/**" },
     { name: "@etiennea20/adr-misc/contract", allowedIn: "src/filtering/**" },
+    { name: "@etiennea20/adr-misc/criteria", allowedIn: "src/filtering/**" },
     { name: "@etiennea20/adr-misc", allowedIn: ["src/export/**", "src/excel/**"] },
     { name: "fflate", allowedIn: "src/excel/**" },
   ],

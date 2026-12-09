@@ -6,6 +6,9 @@ export default defineConfig((options) => ({
     index: "src/index.ts",
     "contract/index": "src/contract/index.ts",
     "permissions/index": "src/permissions/index.ts",
+    "criteria/index": "src/criteria/index.ts",
+    "server/index": "src/server/index.ts",
+    "drizzle/index": "src/drizzle/index.ts",
   },
   format: ["esm", "cjs"],
   platform: "neutral",
@@ -15,5 +18,9 @@ export default defineConfig((options) => ({
   // lancés en parallèle, continuent de résoudre les points d'entrée pendant la recompilation.
   clean: !options.watch,
   sourcemap: true,
-  external: ["dayjs", "zod"],
+  // Code partagé entre sous-chemins dans des chunks communs, en CJS aussi : sans cela, chaque
+  // point d'entrée CJS embarque sa copie de `ApiRequestError` et `instanceof` échoue entre
+  // `/server` et `/contract`.
+  splitting: true,
+  external: ["dayjs", "zod", /^drizzle-orm/],
 }));

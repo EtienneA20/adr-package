@@ -1,0 +1,128 @@
+---
+title: ConfirmDialog
+sidebar_position: 1
+---
+
+# ConfirmDialog
+
+Boîte de dialogue qui demande de confirmer une action, souvent irréversible : question,
+conséquences, boutons « Annuler » et de confirmation, état de chargement et erreur d'API.
+
+```tsx
+import { ConfirmDialog } from "@etiennea20/adr-react/mui";
+```
+
+Composant **contrôlé** : l'application gère `open`, `pending` et `error`, par exemple avec une
+mutation TanStack Query. Pour une confirmation en une ligne, préférer
+[`useConfirm`](./use-confirm.mdx).
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(null);
+  const [deleted, setDeleted] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setError(null);
+  };
+  const remove = () => {
+    setPending(true);
+    setTimeout(() => {
+      setPending(false);
+      if (Math.random() < 0.5) {
+        setError(
+          new ApiRequestError({
+            type: "about:blank",
+            title: "Conflit avec l'état de la ressource",
+            status: 409,
+            detail: "Ce livre est en cours d'emprunt.",
+            code: "CONFLICT",
+          }),
+        );
+        return;
+      }
+      setDeleted(true);
+      close();
+    }, 800);
+  };
+  return (
+    <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+      <Button variant="outlined" color="error" onClick={() => setOpen(true)} disabled={deleted}>
+        Supprimer « Dune »
+      </Button>
+      {deleted ? <Typography variant="body2">Livre supprimé.</Typography> : null}
+      <ConfirmDialog
+        open={open}
+        title="Supprimer le livre ?"
+        confirmLabel="Supprimer"
+        destructive
+        pending={pending}
+        error={error}
+        errorTitle="Suppression impossible"
+        onConfirm={remove}
+        onClose={close}
+      >
+        « Dune » sera retiré du catalogue. Cette action est définitive.
+      </ConfirmDialog>
+    </Stack>
+  );
+}
+```
+
+La démo échoue une fois sur deux, pour montrer l'erreur affichée dans la boîte.
+
+## Avec une mutation
+
+```tsx
+const remove = useHttpDelete<IBook>("/livres");
+const [book, setBook] = useState<IBook | null>(null);
+const close = () => {
+  setBook(null);
+  remove.reset();
+};
+
+<ConfirmDialog
+  open={book !== null}
+  title="Supprimer le livre ?"
+  confirmLabel="Supprimer"
+  destructive
+  pending={remove.isPending}
+  error={remove.error}
+  onConfirm={() => book && remove.mutate(book.id, { onSuccess: close })}
+  onClose={close}
+>
+  « {book?.title} » sera retiré du catalogue.
+</ConfirmDialog>;
+```
+
+## Props
+
+| Prop           | Type         | Défaut        | Description                                                       |
+| -------------- | ------------ | ------------- | ----------------------------------------------------------------- |
+| `open`         | `boolean`    |               | Affiche la boîte.                                                 |
+| `title`        | `string`     |               | Question posée, aussi nom accessible de la boîte.                 |
+| `children`     | `ReactNode`  |               | Conséquences de l'action, sous le titre (description accessible). |
+| `confirmLabel` | `string`     | « Confirmer » | Libellé du bouton de confirmation.                                |
+| `cancelLabel`  | `string`     | « Annuler »   | Libellé du bouton d'annulation.                                   |
+| `destructive`  | `boolean`    | `false`       | Bouton de confirmation rouge.                                     |
+| `pending`      | `boolean`    | `false`       | Bouton en chargement, fermeture impossible.                       |
+| `error`        | `unknown`    |               | Erreur de la dernière tentative, affichée par `ApiErrorAlert`.    |
+| `errorTitle`   | `string`     |               | Titre de l'alerte d'erreur.                                       |
+| `onConfirm`    | `() => void` |               | Clic sur le bouton de confirmation.                               |
+| `onClose`      | `() => void` |               | Annulation (bouton, Échap, clic hors de la boîte), sauf en cours. |
+
+## Accessibilité
+
+- Rôle `dialog`, nommé par le titre et décrit par le message ; le focus reste dans la boîte.
+- En cours d'action, les deux boutons sont désactivés et Échap est sans effet : l'utilisateur
+  ne peut ni fermer la boîte ni confirmer deux fois.
+- L'erreur a le rôle `alert` : elle est annoncée dès son apparition.
+
+## Quand ne pas l'utiliser
+
+- Action réversible (marquer comme lu, archiver) : agir tout de suite et proposer d'annuler.
+- Saisie de données : un formulaire dans une `Dialog`.
+- Confirmation ponctuelle sans état à gérer : [`useConfirm`](./use-confirm.mdx).

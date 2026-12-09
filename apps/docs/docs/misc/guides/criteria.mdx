@@ -1,0 +1,78 @@
+---
+title: Critères de liste
+sidebar_label: Critères de liste
+sidebar_position: 22
+---
+
+# Critères de liste
+
+Le sous-chemin `@etiennea20/adr-misc/criteria` traduit une requête de liste **validée** par le
+[contrat](./contract.mdx) en critères neutres vis-à-vis de l'ORM : un arbre de conditions sur
+des **chemins de colonnes** (jamais sur ce que le client a écrit), un tri, et la fenêtre de
+pagination. Un adaptateur les traduit ensuite pour la base : `toDrizzleWhere`
+([`@etiennea20/adr-misc/drizzle`](./drizzle.mdx)), `toPrismaFindArgs` (`@etiennea20/adr-nest/prisma`), ou
+`applyCriteriaInMemory` pour un tableau.
+
+```sh
+pnpm add @etiennea20/adr-misc zod
+```
+
+C'est la même couche que celle d'adr-nest : `@etiennea20/adr-nest/filtering` la réexporte. Une
+API NestJS et une API Next.js donnent donc exactement les mêmes résultats pour la même requête.
+
+## De la requête aux critères
+
+```ts title="server/books/list-books.ts"
+import { applyCriteriaInMemory, toListCriteria, toPage } from "@etiennea20/adr-misc/criteria";
+
+import { bookListQuery } from "../../shared/books/book-list-query";
+
+// Le nom public « author.name » est stable ; la colonne peut changer côté serveur.
+const columns = { "author.name": "authorName" };
+
+export function listBooks(input: unknown) {
+  const query = bookListQuery.schema.parse(input);
+  const criteria = toListCriteria(bookListQuery, query, { columns });
+  // criteria.where   : { and: [{ path: "title", op: "contains", value: "dune", caseSensitive: false }, …] }
+  // criteria.orderBy : [{ path: "publishedAt", direction: "desc" }]
+  // criteria.skip / criteria.take : (page - 1) × pageSize / pageSize + 1
+  return applyCriteriaInMemory(catalog, criteria);
+}
+```
+
+Dans une route HTTP, `parseListQuery` de [`/server`](./server.mdx) fait la validation et la
+conversion en une étape, avec les erreurs d'API attendues par le front.
+
+## Pagination : `take` et `toPage`
+
+`criteria.take` vaut `pageSize + 1` : la ligne en plus indique s'il existe une page suivante,
+sans compter toute la table. `toPage` la retire et construit l'`IPage` attendue par le front ;
+`total` et `pageCount` ne sont calculés que si le client l'a demandé (`criteria.withTotal`).
+
+```ts
+const rows = await db.select().from(books).where(where).limit(criteria.take).offset(criteria.skip);
+const total = criteria.withTotal ? await db.$count(books, where) : undefined;
+return toPage(rows, criteria, total);
+```
+
+## Restreindre ce que le client voit
+
+`andCriteria` ajoute une condition **de confiance**, écrite par le serveur avec des chemins de
+colonnes : périmètre des droits, éléments non supprimés…
+
+```ts
+const visible = andCriteria(criteria, {
+  path: "deletedAt",
+  op: "isNull",
+  value: true,
+  caseSensitive: false,
+});
+```
+
+## Configuration invalide
+
+Une colonne associée à un champ absent du contrat, ou un chemin invalide, lève
+`ListQueryConfigError` : c'est une erreur du code serveur, pas du client. `resolveColumns` la
+détecte au démarrage, avant la première requête.
+
+Référence complète : [API `criteria`](/misc/api/criteria).

@@ -1,0 +1,111 @@
+---
+title: RowActions
+sidebar_position: 3
+---
+
+# RowActions
+
+Boutons d'action d'une ligne de liste ou de tableau (voir, modifier, dupliquer, supprimer) :
+icônes intégrées, infobulles, et **nom accessible qui nomme l'élément** (« Supprimer « Dune » »),
+pour qu'un lecteur d'écran distingue les boutons des différentes lignes.
+
+```tsx
+import { ERowActionKind, RowActions } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const { confirm, dialog } = useConfirm();
+  const [log, setLog] = useState("Aucune action.");
+  const books = [
+    { id: 1, title: "Dune", locked: false },
+    { id: 2, title: "Fondation", locked: true },
+  ];
+  return (
+    <Stack spacing={1}>
+      {books.map((book) => (
+        <Stack key={book.id} direction="row" spacing={2} sx={{ alignItems: "center" }}>
+          <Typography sx={{ minWidth: 120 }}>{book.title}</Typography>
+          <RowActions
+            itemName={book.title}
+            actions={[
+              {
+                kind: ERowActionKind.VIEW,
+                label: "Voir",
+                onClick: () => setLog(`Voir ${book.title}`),
+              },
+              {
+                kind: ERowActionKind.EDIT,
+                label: "Modifier",
+                onClick: () => setLog(`Modifier ${book.title}`),
+              },
+              {
+                kind: ERowActionKind.DELETE,
+                label: "Supprimer",
+                disabled: book.locked,
+                onClick: async () => {
+                  const ok = await confirm({
+                    title: `Supprimer « ${book.title} » ?`,
+                    destructive: true,
+                  });
+                  setLog(ok ? `${book.title} supprimé` : "Suppression annulée");
+                },
+              },
+              { label: "Exporter", onClick: () => setLog(`Exporter ${book.title}`) },
+            ]}
+          />
+        </Stack>
+      ))}
+      <Typography variant="body2">{log}</Typography>
+      {dialog}
+    </Stack>
+  );
+}
+```
+
+Une action sans icône (`kind` ou `icon`) s'affiche en texte.
+
+## Avec useHttpCrud
+
+`isPending(id)` désactive les actions d'une ligne en cours de modification ou de suppression :
+
+```tsx
+const books = useHttpCrud<IBook>("/livres");
+
+<RowActions
+  itemName={book.title}
+  disabled={books.isPending(book.id)}
+  actions={[
+    { kind: ERowActionKind.EDIT, label: "Modifier", onClick: () => openEditor(book) },
+    { kind: ERowActionKind.DELETE, label: "Supprimer", onClick: () => void remove(book) },
+  ]}
+/>;
+```
+
+## Props
+
+| Prop          | Type                          | Défaut                | Description                                         |
+| ------------- | ----------------------------- | --------------------- | --------------------------------------------------- |
+| `itemName`    | `string`                      |                       | Nom de l'élément, repris dans chaque nom de bouton. |
+| `actions`     | `IRowAction[]`                |                       | Actions, dans l'ordre d'affichage.                  |
+| `disabled`    | `boolean`                     | `false`               | Désactive toutes les actions.                       |
+| `formatLabel` | `(label, itemName) => string` | « Modifier « Dune » » | Nom accessible d'un bouton.                         |
+| `sx`          | `SxProps<Theme>`              |                       | Styles du groupe.                                   |
+
+Une action (`IRowAction`) : `label`, `onClick`, et en option `kind` (`VIEW`, `EDIT`,
+`DUPLICATE`, `DELETE` : icône intégrée, rouge pour `DELETE`), `icon` (icône personnalisée),
+`disabled` et `hidden`.
+
+## Accessibilité
+
+- Le groupe a le rôle `group`, nommé « Actions « Dune » ».
+- Chaque bouton icône a un nom accessible complet et une infobulle avec le nom de l'action.
+- Un bouton désactivé garde son infobulle (enveloppe `span`), pour expliquer qu'il existe.
+
+## Quand ne pas l'utiliser
+
+- Plus de trois ou quatre actions : un menu (`Menu` de MUI) derrière un bouton « Plus
+  d'actions ».
+- Action principale de la ligne (ouvrir la fiche) : rendre la ligne elle-même cliquable.

@@ -39,6 +39,36 @@
         "default": "./dist/permissions/index.cjs"
       }
     },
+    "./criteria": {
+      "import": {
+        "types": "./dist/criteria/index.d.ts",
+        "default": "./dist/criteria/index.js"
+      },
+      "require": {
+        "types": "./dist/criteria/index.d.cts",
+        "default": "./dist/criteria/index.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server/index.d.ts",
+        "default": "./dist/server/index.js"
+      },
+      "require": {
+        "types": "./dist/server/index.d.cts",
+        "default": "./dist/server/index.cjs"
+      }
+    },
+    "./drizzle": {
+      "import": {
+        "types": "./dist/drizzle/index.d.ts",
+        "default": "./dist/drizzle/index.js"
+      },
+      "require": {
+        "types": "./dist/drizzle/index.d.cts",
+        "default": "./dist/drizzle/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {
@@ -60,17 +90,23 @@
   },
   "peerDependencies": {
     "dayjs": "^1.11.0",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "drizzle-orm": ">=0.40.0 <1.0.0"
   },
   "peerDependenciesMeta": {
     "zod": {
+      "optional": true
+    },
+    "drizzle-orm": {
       "optional": true
     }
   },
   "devDependencies": {
     "@etiennea20/config": "workspace:*",
     "@vitest/coverage-v8": "catalog:",
+    "better-sqlite3": "^13.2.0",
     "dayjs": "^1.11.23",
+    "drizzle-orm": "^0.45.4",
     "eslint": "catalog:",
     "tsup": "^9.0.0",
     "typescript": "catalog:",
