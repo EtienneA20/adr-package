@@ -79,6 +79,26 @@
         "default": "./dist/permissions/index.cjs"
       }
     },
+    "./list": {
+      "import": {
+        "types": "./dist/list/index.d.ts",
+        "default": "./dist/list/index.js"
+      },
+      "require": {
+        "types": "./dist/list/index.d.cts",
+        "default": "./dist/list/index.cjs"
+      }
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next/index.d.ts",
+        "default": "./dist/next/index.js"
+      },
+      "require": {
+        "types": "./dist/next/index.d.cts",
+        "default": "./dist/next/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {
@@ -109,6 +129,7 @@
     "@tanstack/react-router": "^1.120.0",
     "axios": ">=1",
     "dayjs": "^1.11.0",
+    "next": ">=15",
     "react": ">=18",
     "react-dom": ">=18",
     "react-hook-form": "^7.55.0",
@@ -142,6 +163,9 @@
     "dayjs": {
       "optional": true
     },
+    "next": {
+      "optional": true
+    },
     "react-hook-form": {
       "optional": true
     },
@@ -169,6 +193,7 @@
     "dayjs": "^1.11.23",
     "eslint": "catalog:",
     "jsdom": "^31.0.1",
+    "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",

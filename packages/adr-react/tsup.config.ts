@@ -10,6 +10,8 @@ export default defineConfig((options) => ({
     "fetch/index": "src/fetch/index.ts",
     "routing/index": "src/routing/index.ts",
     "permissions/index": "src/permissions/index.ts",
+    "list/index": "src/list/index.ts",
+    "next/index": "src/next/index.ts",
   },
   format: ["esm", "cjs"],
   target: "es2022",
@@ -32,6 +34,7 @@ export default defineConfig((options) => ({
     "axios",
     "@tanstack/react-query",
     "@tanstack/react-router",
+    /^next(\/|$)/,
   ],
   banner: { js: '"use client";' },
 }));

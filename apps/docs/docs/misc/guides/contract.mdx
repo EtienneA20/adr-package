@@ -128,6 +128,40 @@ export async function fetchBooks(query: z.input<typeof bookListQuery.schema>) {
 `bookListQuery.fields` décrit chaque champ résolu (type, opérateurs permis, triable…) : de quoi
 construire les menus de filtre et de tri d'un tableau MUI sans répéter la liste blanche.
 
+Hors de TanStack Router (Next.js, liste sans URL), `useUrlListQuery` d'adr-react
+(`@etiennea20/adr-react/list`) lit et écrit la requête dans l'URL avec ces mêmes schémas et le
+même encodage, par un adaptateur d'URL (`useNextUrlAdapter` de `@etiennea20/adr-react/next`).
+
+## Tris nommés : defineSortOptions {#define-sort-options}
+
+Quand l'interface propose une liste de tris nommés (« Plus récents », « Titre ») plutôt que des
+colonnes triables, `defineSortOptions` associe à chaque clé son libellé et ses critères de tri.
+Les champs sont vérifiés contre le contrat, à la compilation (champs triables uniquement) et à
+l'exécution (`RangeError` pour une option vide, trop longue, répétée ou sur un champ non triable).
+
+```ts title="src/shared/books/book-sorts.ts"
+import { defineSortOptions } from "@etiennea20/adr-misc/contract";
+import { bookListQuery } from "./book-list-query";
+
+export const BOOK_SORTS = defineSortOptions(bookListQuery, {
+  title: { label: "Titre", sort: [{ field: "title", direction: "asc" }] },
+  newest: {
+    label: "Plus récents",
+    sort: [
+      { field: "publishedAt", direction: "desc" },
+      { field: "title", direction: "asc" },
+    ],
+  },
+});
+
+BOOK_SORTS.options; // [{ value: "title", label: "Titre" }, { value: "newest", label: "Plus récents" }]
+BOOK_SORTS.sortOf("newest"); // critères à placer dans la requête (`sort`)
+BOOK_SORTS.keyOf(query.sort); // "newest", ou undefined si le tri de l'URL n'est pas une option
+```
+
+`options` alimente directement un `RHFSelectField` d'adr-react ; `keyOf` retrouve l'option
+sélectionnée à partir d'une requête lue dans l'URL.
+
 ## Côté serveur : valider les paramètres d'URL
 
 `searchParamsSchema` accepte l'objet des paramètres d'URL (`req.query`). Chaque paramètre est

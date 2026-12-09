@@ -9,6 +9,7 @@
 export * from "./api-error";
 export * from "./api-error-code";
 export * from "./api-request-error";
+export * from "./define-sort-options";
 export type * from "./field-definition";
 export * from "./field-type";
 export * from "./filter-node";

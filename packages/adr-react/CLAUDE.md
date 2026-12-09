@@ -24,10 +24,12 @@ adr-react).
 | `@etiennea20/adr-react/fetch`       | `src/fetch/index.ts`       | fetch (axios, @tanstack/react-query)                       |
 | `@etiennea20/adr-react/routing`     | `src/routing/index.ts`     | routing (@tanstack/react-router, contrat)                  |
 | `@etiennea20/adr-react/permissions` | `src/permissions/index.ts` | permissions (@etiennea20/adr-misc/permissions)             |
+| `@etiennea20/adr-react/list`        | `src/list/index.ts`        | list (contrat, react-hook-form pour `useListState`)        |
+| `@etiennea20/adr-react/next`        | `src/next/index.ts`        | next (`next/navigation`, App Router)                       |
 
 - `src/mui/` et `src/form/` ne contiennent que l'`index.ts` du sous-chemin, qui réexporte ses
   catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
-  et sous-chemin.
+  et sous-chemin, comme `list` et `next`.
 - Catégories **privées** (jamais réexportées par un point d'entrée, éléments `@internal`) :
   `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`), `src/mui-shared/`
   (helpers MUI communs : `mergeSx`), `src/form-shared/` (logique commune aux champs de
@@ -49,7 +51,7 @@ adr-react).
   `@emotion/react` et `@emotion/styled` (^11), `react-hook-form` (^7.55), `@mui/x-date-pickers`
   (^9), `dayjs` (^1.11), `@etiennea20/adr-misc` (≥ 0.6, < 1) et `zod` (^4, pour
   `@etiennea20/adr-misc/contract`), `axios` (≥ 1), `@tanstack/react-query` (≥ 5),
-  `@tanstack/react-router` (^1.120). Toutes sont aussi en devDependencies pour les tests.
+  `@tanstack/react-router` (^1.120), `next` (≥ 15). Toutes sont aussi en devDependencies pour les tests.
 - Import d'un sous-module d'une peerDependency (`@mui/material/styles`) : l'ajouter à
   `optionalPeers` (ESLint compare le spécificateur exact). Préférer le barrel `@mui/material`.
 - Pas de `@mui/icons-material` (19 Mo) ni de `@hookform/resolvers` : icônes dans `src/icons/`,
@@ -76,6 +78,8 @@ adr-react).
 | `src/crud/`            | État des opérations CRUD sans requête (`useCrudDisclosure`, liste, détail)            |
 | `src/fetch/`           | Hooks `useHttp*` (Axios + TanStack Query), erreurs d'API (sous-chemin)                |
 | `src/routing/`         | Listes reliées à l'URL avec TanStack Router (`useListQuery`) (sous-chemin)            |
+| `src/list/`            | `useUrlListQuery` et ses adaptateurs d'URL, `useListState` (sous-chemin)              |
+| `src/next/`            | Intégration à Next.js : `useNextUrlAdapter` (sous-chemin)                             |
 | `src/permissions/`     | `PermissionsProvider`, `useCan`, `Can` : masquer les actions interdites (sous-chemin) |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
@@ -129,7 +133,11 @@ une quinzaine d'éléments, proposer de la diviser.
 
 ## Pièges connus
 
-- La bannière `"use client"` est ajoutée par tsup : ne pas l'écrire dans les sources.
+- La bannière `"use client"` est ajoutée par tsup : ne pas l'écrire dans les sources. Elle
+  s'applique à **tous** les sous-chemins, `/next` compris : une fonction destinée aux composants
+  serveur de Next.js (layout, lecture des cookies) n'a pas sa place ici, elle deviendrait une
+  référence client impossible à appeler côté serveur. Le layout lit le mode avec `parseColorMode`
+  et `COLOR_MODE_KEY` d'adr-misc.
 - `clip` est déprécié dans les types CSS : utiliser `clipPath`.
 - `react.configs.flat` de eslint-plugin-react et jsx-a11y imposent ESLint 9 (pas 10).
 - `AdrThemeProvider` passe `colorSchemeNode={null}` à MUI : sans cela, MUI réécrit lui-même
