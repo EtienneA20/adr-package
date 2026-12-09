@@ -1,0 +1,95 @@
+---
+title: createRHFFields
+sidebar_position: 13
+---
+
+# createRHFFields
+
+Les champs `RHF*` sont génériques : pour que `name` n'accepte que les chemins du formulaire, il
+faut écrire les génériques à chaque champ.
+
+```tsx
+<RHFTextField<ITodoFormValues, "title"> name="title" label="Titre" />
+<RHFToggleButtonField<ITodoFilters, "status", ITodoFilters["status"]> name="status" … />
+```
+
+`createRHFFields` type une seule fois les champs utilisés par un formulaire. Les génériques
+propres au champ (`TName`, et `TValue` des champs de choix) sont ensuite déduits des props.
+
+```tsx
+import {
+  createRHFFields,
+  RHFSelectField,
+  RHFTextField,
+  RHFToggleButtonField,
+} from "@etiennea20/adr-react/form";
+
+// todo-form-fields.ts : une fois par formulaire.
+export const { RHFTextField: TextField, RHFSelectField: SelectField } =
+  createRHFFields<ITodoFormValues>()({ RHFTextField, RHFSelectField });
+
+// Dans le formulaire : name vérifié ("titre" serait une erreur de compilation).
+<TextField name="title" label="Titre" />;
+<SelectField name="priority" label="Priorité" options={PRIORITY_OPTIONS} />;
+```
+
+- **À la carte** : on ne passe que les champs utilisés, et le bundle n'embarque qu'eux.
+- **Mêmes composants** : ils sont renvoyés tels quels, seul leur type change.
+- **Double appel** : TypeScript ne sait pas déduire les champs passés quand `TValues` est donné
+  explicitement. D'où `createRHFFields<TValues>()({ … })`.
+- **Champs de date** : `createRHFDateFields` de `@etiennea20/adr-react/form-date`, sur le même
+  modèle.
+
+```tsx
+import { createRHFDateFields, RHFDatePickerField } from "@etiennea20/adr-react/form-date";
+
+export const { RHFDatePickerField: DateField } = createRHFDateFields<ITodoFormValues>()({
+  RHFDatePickerField,
+});
+```
+
+## Démo
+
+Le typage ne se voit pas à l'exécution : la démo montre que les champs renvoyés sont les
+composants habituels.
+
+```jsx live
+function Demo() {
+  const { RHFTextField: TextField, RHFToggleButtonField: ToggleField } = createRHFFields()({
+    RHFTextField,
+    RHFToggleButtonField,
+  });
+  return (
+    <DemoForm defaultValues={{ title: "Acheter du pain", priority: "LOW" }}>
+      <TextField name="title" label="Titre" />
+      <ToggleField
+        name="priority"
+        label="Priorité"
+        options={[
+          { value: "LOW", label: "Basse" },
+          { value: "HIGH", label: "Haute" },
+        ]}
+      />
+    </DemoForm>
+  );
+}
+```
+
+## API
+
+| Élément                            | Rôle                                                                  |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `createRHFFields<TValues>()`       | Renvoie une fonction qui reçoit les champs de `/form` et les type.    |
+| `createRHFDateFields<TValues>()`   | Idem pour les champs de `/form-date`.                                 |
+| `IRHFFieldComponents<TValues>`     | Type des champs de `/form` typés par le formulaire.                   |
+| `IRHFDateFieldComponents<TValues>` | Type des champs de `/form-date` typés par le formulaire.              |
+| `RHFFieldSelection<TMap, TPicked>` | Champs acceptés : seulement des champs connus, sous leur nom exporté. |
+
+Un objet qui contient autre chose qu'un champ connu (`{ Autre: … }`) est refusé à la compilation.
+
+## Quand ne pas l'utiliser
+
+- Formulaire d'un ou deux champs : les génériques explicites (ou aucun, si le typage de `name`
+  importe peu) suffisent.
+- Composant de champ générique réutilisé par plusieurs formulaires : garder le composant `RHF*`
+  et ses génériques.

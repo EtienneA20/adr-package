@@ -33,9 +33,9 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
-- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, provider, brouillon, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFDraftAlertProps`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFieldDefaults`, `IRHFFormActionsProps`, `IRHFFormContext`, `IRHFFormDraftOptions`, `IRHFFormProps`, `IRHFFormProviderProps`, `IRHFFormSectionProps`, `IRHFPendingDraft`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFDraftAlert`, `RHFError`, `RHFFieldArray`, `RHFForm`, `RHFFormActions`, `RHFFormMode`, `RHFFormProvider`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useRHFFieldProps`, `useRHFFormContext`, `useUnsavedChangesWarning`)
+- [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, provider, brouillon, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `createRHFFields`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFDraftAlertProps`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFieldComponents`, `IRHFFieldDefaults`, `IRHFFormActionsProps`, `IRHFFormContext`, `IRHFFormDraftOptions`, `IRHFFormProps`, `IRHFFormProviderProps`, `IRHFFormSectionProps`, `IRHFPendingDraft`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFDraftAlert`, `RHFError`, `RHFFieldArray`, `RHFFieldSelection`, `RHFForm`, `RHFFormActions`, `RHFFormMode`, `RHFFormProvider`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useRHFFieldProps`, `useRHFFormContext`, `useUnsavedChangesWarning`)
 - [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`IFieldOption`, `IRHFAsyncAutocompleteFieldProps`, `IRHFAutocompleteFieldProps`, `IRHFCheckboxFieldProps`, `IRHFCheckboxGroupFieldProps`, `IRHFMultiSelectFieldProps`, `IRHFRadioGroupFieldProps`, `IRHFRangeSliderFieldProps`, `IRHFRatingFieldProps`, `IRHFSelectFieldProps`, `IRHFSliderFieldProps`, `IRHFSwitchFieldProps`, `IRHFTagsFieldProps`, `IRHFToggleButtonFieldProps`, `OptionsLoader`, `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFMultiSelectField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSelectField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFToggleButtonField`)
-- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
+- [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`createRHFDateFields`, `DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDateFieldComponents`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
 - [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
 - [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `PasswordStrengthLevels`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
 - [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
@@ -2110,6 +2110,132 @@ const props: IRelativeTimeTextProps = { value: null, fallback: "Non renseigné" 
 ## form-core
 
 Point d'entrée `@etiennea20/adr-react/form` : formulaire react-hook-form, soumission et report des erreurs d'API.
+
+### `createRHFFields`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/form-core/create-rhf-fields/create-rhf-fields.ts`       |
+| Tests          | `src/form-core/create-rhf-fields/create-rhf-fields.test.tsx` |
+
+**Signature**
+
+```ts
+function createRHFFields<TValues extends FieldValues>(): <TPicked extends object>(
+  fields: RHFFieldSelection<IRHFFieldComponents<FieldValues>, TPicked>,
+) => Pick<IRHFFieldComponents<TValues>, keyof TPicked & keyof IRHFFieldComponents<TValues>>;
+```
+
+**Description** : crée des champs de formulaire typés une seule fois par les valeurs du formulaire, pour ne plus écrire les génériques à chaque champ (`<RHFTextField<ITodoFormValues, "title"> …>`). À utiliser dans un module de formulaire : on passe **seulement** les champs utilisés (le bundle n'embarque qu'eux) ; ils sont renvoyés tels quels, avec un type où `name` n'accepte que les chemins du formulaire et où `TValue` des champs de choix est déduit des options. Les champs de date se typent avec `createRHFDateFields` (`/form-date`). Les composants `RHF*` restent utilisables directement. Le double appel vient de TypeScript : il ne sait pas déduire les champs passés quand `TValues` est donné explicitement.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+
+**Retour** : une fonction qui reçoit les champs à typer et les renvoie typés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { createRHFFields, RHFSelectField, RHFTextField } from "@etiennea20/adr-react/form";
+
+const { RHFTextField: TextField, RHFSelectField: SelectField } = createRHFFields<ITodoFormValues>()(
+  { RHFTextField, RHFSelectField },
+);
+
+<TextField name="title" label="Titre" />;
+<SelectField name="priority" label="Priorité" options={PRIORITY_OPTIONS} />;
+```
+
+### `IRHFFieldComponents`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/form-core/create-rhf-fields/create-rhf-fields.ts`       |
+| Tests          | `src/form-core/create-rhf-fields/create-rhf-fields.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRHFFieldComponents<TValues extends FieldValues> {
+  RHFTextField: <TName extends FieldPath<TValues>>(
+    props: IRHFTextFieldProps<TValues, TName>,
+  ) => ReactElement;
+  RHFSelectField: <TName extends FieldPath<TValues>, TValue extends string | number>(
+    props: IRHFSelectFieldProps<TValues, TName, TValue>,
+  ) => ReactElement;
+  // … un membre par champ de `/form` (texte, choix, fichier), sous son nom exporté.
+}
+```
+
+**Description** : champs du sous-chemin `@etiennea20/adr-react/form`, typés par les valeurs d'un formulaire : `name` n'accepte que les chemins de `TValues`, et seuls les génériques propres au champ (`TName`, `TValue` des champs de choix) restent à déduire des props. Type de retour de `createRHFFields`.
+
+**Paramètres** (membres)
+
+- un membre par champ de `/form` : `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFileDropzoneField`, `RHFFileField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFImageField`, `RHFMultiSelectField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSearchField`, `RHFSelectField`, `RHFSiretField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFTextAreaField`, `RHFTextField`, `RHFToggleButtonField`, `RHFUrlField`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRHFFieldComponents } from "@etiennea20/adr-react/form";
+
+type TodoTextField = IRHFFieldComponents<ITodoFormValues>["RHFTextField"];
+```
+
+### `RHFFieldSelection`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `form-core`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/form`                                 |
+| Statut         | stable                                                       |
+| Depuis         | 0.4.0                                                        |
+| Source         | `src/form-core/create-rhf-fields/create-rhf-fields.ts`       |
+| Tests          | `src/form-core/create-rhf-fields/create-rhf-fields.test.tsx` |
+
+**Signature**
+
+```ts
+type RHFFieldSelection<TMap, TPicked> = TPicked &
+  Partial<TMap> &
+  Record<Exclude<keyof TPicked, keyof TMap>, never>;
+```
+
+**Description** : sélection de champs passée à la fonction renvoyée par `createRHFFields` (ou `createRHFDateFields`) : uniquement des champs connus de `TMap`, sous leur nom exporté.
+
+**Paramètres**
+
+- `TMap` (générique) : carte des champs typés (`IRHFFieldComponents` ou `IRHFDateFieldComponents`), instanciée avec `FieldValues`.
+- `TPicked` (générique) : champs passés.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRHFFieldComponents, RHFFieldSelection } from "@etiennea20/adr-react/form";
+
+type Picked = RHFFieldSelection<
+  IRHFFieldComponents<FieldValues>,
+  { RHFTextField: typeof RHFTextField }
+>;
+```
 
 ### `applyApiErrorToForm`
 
@@ -4957,6 +5083,87 @@ const props: IRHFToggleButtonFieldProps<IFilters> = {
 ## form-date
 
 Point d'entrée `@etiennea20/adr-react/form-date` (en plus : `@mui/x-date-pickers` ≥ 9 et `dayjs`) : champs de date et d'heure en français. Valeurs en texte : `AAAA-MM-JJ` (date), `HH:mm` (heure), ISO 8601 avec décalage (date-heure), comme le contrat de liste.
+
+### `createRHFDateFields`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
+| Statut         | stable                                                                 |
+| Depuis         | 0.4.0                                                                  |
+| Source         | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.ts`       |
+| Tests          | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.test.tsx` |
+
+**Signature**
+
+```ts
+function createRHFDateFields<TValues extends FieldValues>(): <TPicked extends object>(
+  fields: RHFFieldSelection<IRHFDateFieldComponents<FieldValues>, TPicked>,
+) => Pick<IRHFDateFieldComponents<TValues>, keyof TPicked & keyof IRHFDateFieldComponents<TValues>>;
+```
+
+**Description** : crée des champs de date typés une seule fois par les valeurs du formulaire : équivalent de `createRHFFields` (sous-chemin `/form`) pour les champs de `/form-date`. À utiliser à côté de `createRHFFields` dans un module de formulaire qui contient des dates ; on passe seulement les champs utilisés, renvoyés tels quels avec un type où `name` n'accepte que les chemins du formulaire.
+
+**Paramètres**
+
+- `TValues` (générique) : valeurs du formulaire.
+
+**Retour** : une fonction qui reçoit les champs de date à typer et les renvoie typés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { createRHFDateFields, RHFDatePickerField } from "@etiennea20/adr-react/form-date";
+
+const { RHFDatePickerField: DateField } = createRHFDateFields<ITodoFormValues>()({
+  RHFDatePickerField,
+});
+
+<DateField name="dueDate" label="Échéance" />;
+```
+
+### `IRHFDateFieldComponents`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `form-date`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/form-date`                                      |
+| Statut         | stable                                                                 |
+| Depuis         | 0.4.0                                                                  |
+| Source         | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.ts`       |
+| Tests          | `src/form-date/create-rhf-date-fields/create-rhf-date-fields.test.tsx` |
+
+**Signature**
+
+```ts
+interface IRHFDateFieldComponents<TValues extends FieldValues> {
+  RHFDatePickerField: <TName extends FieldPath<TValues>>(
+    props: IRHFDatePickerFieldProps<TValues, TName>,
+  ) => ReactElement;
+  // … de même pour RHFDateRangePickerField, RHFDateTimePickerField et RHFTimePickerField.
+}
+```
+
+**Description** : champs de date du sous-chemin `@etiennea20/adr-react/form-date`, typés par les valeurs d'un formulaire : `name` n'accepte que les chemins de `TValues`. Type de retour de `createRHFDateFields`.
+
+**Paramètres** (membres)
+
+- `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField` : le champ du même nom, typé par le formulaire.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IRHFDateFieldComponents } from "@etiennea20/adr-react/form-date";
+
+type DueDateField = IRHFDateFieldComponents<ITodoFormValues>["RHFDatePickerField"];
+```
 
 ### `DateLocalizationProvider`
 
