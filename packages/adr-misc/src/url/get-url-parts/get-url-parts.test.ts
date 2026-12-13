@@ -81,4 +81,13 @@ describe("getUrlParts", () => {
   it("ne garde que le premier ? et le premier # comme séparateurs", () => {
     expect(getUrlParts("/recherche?q=a?b#x#y")).toMatchObject({ query: "q=a?b", hash: "x#y" });
   });
+
+  it("traite en temps linéaire une autorité faite d'une longue suite de @ (ReDoS)", () => {
+    const start = Date.now();
+    expect(getUrlParts(`http://${"@".repeat(100_000)}::`)).toMatchObject({
+      hostname: "",
+      port: "",
+    });
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

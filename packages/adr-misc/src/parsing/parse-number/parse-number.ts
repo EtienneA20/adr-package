@@ -19,8 +19,12 @@ export interface IParseNumberOptions {
   readonly decimalSeparator?: "," | ".";
 }
 
-/** Signe, corps (chiffres et séparateurs) et pourcentage facultatif. */
-const NUMBER_PATTERN = /^([+\-\u2212]?)([\d.,]*\d[\d.,]*)(%?)$/;
+/**
+ * Signe, corps (chiffres et séparateurs) et pourcentage facultatif. Le corps n'exige pas de
+ * chiffre : `[\d.,]*\d[\d.,]*` serait quadratique (ReDoS). Un corps sans chiffre est rejeté
+ * par `parseBody`.
+ */
+const NUMBER_PATTERN = /^([+\-\u2212]?)([\d.,]+)(%?)$/;
 
 /** Espaces à ignorer : `\s` couvre aussi les espaces insécables (U+00A0, U+202F) de `Intl`. */
 const SPACES_PATTERN = /\s/g;

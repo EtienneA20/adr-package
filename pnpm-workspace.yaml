@@ -34,10 +34,22 @@ overrides:
   # inactif ici). À retirer quand les versions parentes incluent le correctif.
   # Restent signalés, sans correctif applicable et non exploitables ici :
   # - deepmerge (GHSA-gcqx-w48m-w2h4, faible) : aucune version corrigée publiée ;
-  # - minimatch 10 (GHSA-g3hv-75wg-m249, modérée) : typedoc 0.28 et eslint-plugin-import-x 4.18
-  #   cassent avec minimatch 11 (API retirée) ; ils ne reçoivent que les motifs de notre
-  #   configuration, au build et au lint (pas d'entrée externe).
+  # - minimatch 10 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, modérées) : typedoc 0.28 casse avec
+  #   minimatch 11 (API retirée) ; il ne reçoit que les motifs de notre configuration, au build
+  #   de la doc (pas d'entrée externe) ;
+  # - css-what 6 (GHSA-4x64-245j-54h4 et suivantes, modérées) : la version corrigée (8) est
+  #   ESM uniquement et css-select 5 attend `^6.1.0` ; chaîne svgo de cssnano, tirée par
+  #   unplugin-swc dans apps/example-nest mais jamais exécutée (aucune minification CSS).
   "@docusaurus/core>tinypool": ^2.2.0
   "sockjs>uuid": ^11.1.1
   serialize-javascript: ^7.1.4
   joi: ^17.13.9
+  # Serveur de dev de la doc (webpack-dev-server, webpack-bundle-analyzer) : DoS réseau.
+  "websocket-driver@<0.8.3": ^0.8.3
+  "ws@>=7 <7.5.14": ^7.5.14
+  "ws@>=8 <8.23.0": ^8.23.0
+  "http-proxy-middleware@>=2 <2.0.12": ^2.0.12
+  # Outillage (ESLint, Vitest) : injection de commande sous Windows, fuite de sources, ReDoS.
+  "cross-spawn@>=7 <7.1.1": ^7.1.1
+  "terser@>=5 <5.51.3": ^5.51.3
+  "minimatch@>=11 <11.0.10": ^11.0.10

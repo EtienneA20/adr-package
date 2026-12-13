@@ -45,4 +45,11 @@ describe("joinUrl", () => {
     expect(joinUrl("livres")).toBe("livres");
     expect(joinUrl("", "")).toBe("");
   });
+
+  it("traite en temps linéaire une longue suite de / non finale (ReDoS)", () => {
+    const base = `${"/".repeat(100_000)}a`;
+    const start = Date.now();
+    expect(joinUrl(base, "b")).toBe(`${base}/b`);
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

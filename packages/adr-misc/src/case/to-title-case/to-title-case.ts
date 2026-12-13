@@ -1,6 +1,5 @@
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const FIRST_WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
-const LAST_WORD = /[\p{L}\p{M}\p{N}]+$/u;
 const APOSTROPHES = new Set(["'", "’"]);
 // Mots élidés devant une apostrophe : le mot qui suit est un vrai mot (« l’Île », « d’Artagnan »).
 const ELISIONS = new Set([
@@ -77,16 +76,24 @@ export interface IToTitleCaseOptions {
  * Indique si un mot prolonge le mot précédent après une apostrophe qui n'est pas une élision
  * (« aujourd’hui », « prud’hommes ») : il ne doit alors pas prendre de majuscule.
  *
+ * Le mot précédent est mémorisé pendant le parcours plutôt que recherché par
+ * `/[\p{L}\p{M}\p{N}]+$/u` dans le texte qui précède : cette recherche est quadratique sur un
+ * long mot suivi d'une ponctuation (ReDoS).
+ *
  * @param value - Texte complet.
  * @param offset - Position du mot dans le texte.
+ * @param previous - Mot précédent et position de sa fin, ou `undefined` pour le premier mot.
  * @returns `true` si le mot prolonge le mot précédent.
  */
-function continuesPreviousWord(value: string, offset: number): boolean {
-  if (!APOSTROPHES.has(value.charAt(offset - 1))) {
+function continuesPreviousWord(
+  value: string,
+  offset: number,
+  previous: { word: string; end: number } | undefined,
+): boolean {
+  if (previous?.end !== offset - 1 || !APOSTROPHES.has(value.charAt(offset - 1))) {
     return false;
   }
-  const previous = LAST_WORD.exec(value.slice(0, offset - 1));
-  return previous !== null && !ELISIONS.has(previous[0].toLowerCase());
+  return !ELISIONS.has(previous.word.toLowerCase());
 }
 
 /**
@@ -119,10 +126,12 @@ export function toTitleCase(value: string, options: IToTitleCaseOptions = {}): s
   const { lowercaseMinorWords = false, minorWords = FRENCH_MINOR_WORDS } = options;
   const minor = new Set(lowercaseMinorWords ? minorWords.map((word) => word.toLowerCase()) : []);
   const firstIndex = value.search(FIRST_WORD_CHAR);
+  let previous: { word: string; end: number } | undefined;
   return value.replace(WORD, (word: string, offset: number) => {
     const lower = word.toLowerCase();
     const keepLower =
-      offset !== firstIndex && (continuesPreviousWord(value, offset) || minor.has(lower));
+      offset !== firstIndex && (continuesPreviousWord(value, offset, previous) || minor.has(lower));
+    previous = { word, end: offset + word.length };
     return keepLower ? lower : lower.charAt(0).toUpperCase() + lower.slice(1);
   });
 }

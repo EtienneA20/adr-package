@@ -59,4 +59,14 @@ describe("toTitleCase", () => {
     expect(toTitleCase("")).toBe("");
     expect(toTitleCase(" — ")).toBe(" — ");
   });
+
+  it("met une majuscule après une apostrophe qui ne suit pas directement un mot", () => {
+    expect(toTitleCase("rock -’n roll")).toBe("Rock -’N Roll");
+  });
+
+  it("traite en temps linéaire un long mot suivi d'une ponctuation (ReDoS)", () => {
+    const start = Date.now();
+    expect(toTitleCase(`${"a".repeat(100_000)}-’b`)).toBe(`A${"a".repeat(99_999)}-’B`);
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

@@ -1,5 +1,5 @@
 // Ponctuation et espaces à ne pas laisser juste avant le suffixe (« Bonjour, … »).
-const TRAILING_SEPARATORS = /[\s,;:\-–—]+$/u;
+const TRAILING_SEPARATOR = /[\s,;:\-–—]/u;
 const WHITESPACE = /\s/u;
 
 /**
@@ -97,5 +97,15 @@ export function truncate(text: string, maxLength: number, options: ITruncateOpti
     return suffix.slice(0, maxLength);
   }
   const kept = text.slice(0, cutIndex(text, available, wordBoundary));
-  return kept.replace(TRAILING_SEPARATORS, "") + suffix;
+  return trimTrailingSeparators(kept) + suffix;
+}
+
+// Boucle plutôt que `replace(/[…]+$/u, "")` : cette expression est quadratique sur une longue
+// suite de séparateurs suivie d'un autre caractère (ReDoS).
+function trimTrailingSeparators(value: string): string {
+  let end = value.length;
+  while (end > 0 && TRAILING_SEPARATOR.test(value.charAt(end - 1))) {
+    end -= 1;
+  }
+  return value.slice(0, end);
 }

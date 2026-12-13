@@ -27,6 +27,16 @@ export function joinUrl(...segments: string[]): string {
     }
     const tail = segment.replace(/^\/+/, "");
     // Base réduite à un protocole (`https://`) : ses `/` ne sont pas une jonction.
-    return url.endsWith("://") ? `${url}${tail}` : `${url.replace(/\/+$/, "")}/${tail}`;
+    return url.endsWith("://") ? `${url}${tail}` : `${trimTrailingSlashes(url)}/${tail}`;
   }, "");
+}
+
+// Boucle plutôt que `replace(/\/+$/, "")` : cette expression est quadratique sur une longue
+// suite de `/` suivie d'un autre caractère (ReDoS).
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charAt(end - 1) === "/") {
+    end -= 1;
+  }
+  return value.slice(0, end);
 }

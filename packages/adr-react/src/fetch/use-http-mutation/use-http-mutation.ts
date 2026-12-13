@@ -35,7 +35,13 @@ function resolveUrl<TVariables>(url: HttpMutationUrl<TVariables>, variables: TVa
 function collectionOf(url: string, method: HttpWriteMethod): string {
   if (method === "post") return url;
   const [path = ""] = url.split("?");
-  const cut = path.replace(/\/+$/, "").lastIndexOf("/");
+  // Boucle plutôt que `replace(/\/+$/, "")`, quadratique sur une longue suite de `/` suivie
+  // d'un autre caractère (ReDoS).
+  let end = path.length;
+  while (end > 0 && path.charAt(end - 1) === "/") {
+    end -= 1;
+  }
+  const cut = path.lastIndexOf("/", end - 1);
   return cut > 0 ? path.slice(0, cut) : path;
 }
 
