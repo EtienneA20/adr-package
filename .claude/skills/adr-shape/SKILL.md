@@ -43,6 +43,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [path](reference.md#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
 - [create](reference.md#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
 - [measure](reference.md#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
+- [validate](reference.md#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 
 ## Retrouver un élément
 

@@ -4,14 +4,17 @@ import type { ICubicBezier } from "../../bezier";
 import type { IVec2 } from "../../vector";
 
 /**
- * Coordonnée de pièce réaliste : jusqu'à ± 1 m, en millimètres.
+ * Coordonnée de pièce réaliste : jusqu'à ± 1 m, en millimètres, arrondie au nanomètre (pas de
+ * nombre sous-normal, sans signification physique et source de faux contre-exemples).
  *
  * @param max - Valeur absolue maximale (défaut 1000 mm).
  * @returns Un générateur de nombres finis.
  * @internal
  */
 export function coordinateArbitrary(max = 1000): fc.Arbitrary<number> {
-  return fc.double({ min: -max, max, noNaN: true, noDefaultInfinity: true });
+  return fc
+    .double({ min: -max, max, noNaN: true, noDefaultInfinity: true })
+    .map((value) => Math.round(value * 1e6) / 1e6);
 }
 
 /**

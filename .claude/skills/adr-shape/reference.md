@@ -37,6 +37,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [path](#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
 - [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
 - [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
+- [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 
 ## errors
 
@@ -3698,4 +3699,214 @@ function contourArea(contour: IContour): number;
 
 ```ts
 contourArea(createContour(plate, [hole])); // aire de la plaque percée
+```
+
+## validate
+
+### `EIssueSeverity`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `validate`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/validate/issue-severity/issue-severity.ts`      |
+| Tests          | `src/validate/issue-severity/issue-severity.test.ts` |
+
+**Signature**
+
+```ts
+const EIssueSeverity = {
+  ERROR: "error",
+  WARNING: "warning",
+} as const;
+```
+
+**Description** : gravité d'un problème de validation : une erreur rend le contour inutilisable (export, volume) ; un avertissement est toléré et souvent corrigible automatiquement.
+
+**Valeurs**
+
+- `ERROR` (`"error"`) : problème bloquant.
+- `WARNING` (`"warning"`) : problème toléré (orientation, segment court, origine d'arc incohérente).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const blocking = issues.some((issue) => issue.severity === EIssueSeverity.ERROR);
+```
+
+### `validateContour`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `validate`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/validate/validate-contour/validate-contour.ts`      |
+| Tests          | `src/validate/validate-contour/validate-contour.test.ts` |
+
+**Signature**
+
+```ts
+function validateContour(
+  contour: IContour,
+  options: IValidateOptions = {},
+): readonly IValidationIssue[];
+```
+
+**Description** : valide un contour et renvoie la liste de ses problèmes localisés, affichables dans l'éditeur. Un contour invalide ne lève pas d'erreur : liste vide = contour valide. Contrôles, dans l'ordre : structure (tracé ouvert, trop peu d'ancres, coordonnée non finie, identifiant en double), points nommés et plages de bord, segments (trop courts, origine d'arc incohérente), puis géométrie (aire nulle, sens de parcours, intersections, trous hors de l'extérieur ou imbriqués). Les contrôles géométriques sont sautés si la structure les rend impossibles (coordonnée non finie, tracé ouvert, trop peu d'ancres).
+
+**Paramètres**
+
+- `contour` : contour à valider.
+- `options` : tolérance d'aplatissement, longueur minimale de segment, points nommés et plages de bord à vérifier.
+
+**Retour** : les problèmes, erreurs et avertissements mêlés (voir `EIssueSeverity`).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la tolérance n'est pas strictement positive (erreur de programmation, pas de géométrie).
+
+**Exemple**
+
+```ts
+const issues = validateContour(contour, { edgeRanges: part.edgeRanges });
+const valid = issues.every((issue) => issue.severity !== EIssueSeverity.ERROR);
+```
+
+### `EValidationIssueCode`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `validate`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/validate/validation-issue-code/validation-issue-code.ts`      |
+| Tests          | `src/validate/validation-issue-code/validation-issue-code.test.ts` |
+
+**Signature**
+
+```ts
+const EValidationIssueCode = {
+  NON_FINITE_COORDINATE: "non-finite-coordinate",
+  DUPLICATE_ANCHOR_ID: "duplicate-anchor-id",
+  OPEN_PATH: "open-path",
+  TOO_FEW_ANCHORS: "too-few-anchors",
+  ZERO_AREA: "zero-area",
+  SELF_INTERSECTION: "self-intersection",
+  PATHS_INTERSECT: "paths-intersect",
+  HOLE_OUTSIDE: "hole-outside",
+  NESTED_HOLE: "nested-hole",
+  WRONG_ORIENTATION: "wrong-orientation",
+  SHORT_SEGMENT: "short-segment",
+  ARC_ORIGIN_MISMATCH: "arc-origin-mismatch",
+  UNKNOWN_LOCATION: "unknown-location",
+} as const;
+```
+
+**Description** : codes stables des problèmes détectés par `validateContour`, pour traduire, trier ou corriger un problème dans l'application.
+
+**Valeurs**
+
+- `NON_FINITE_COORDINATE` (`"non-finite-coordinate"`) : coordonnée d'ancre ou de poignée `NaN` ou infinie.
+- `DUPLICATE_ANCHOR_ID` (`"duplicate-anchor-id"`) : identifiant d'ancre porté par plusieurs ancres du contour.
+- `OPEN_PATH` (`"open-path"`) : tracé du contour non fermé.
+- `TOO_FEW_ANCHORS` (`"too-few-anchors"`) : moins de 2 ancres, ou moins de 3 pour un polygone sans poignée.
+- `ZERO_AREA` (`"zero-area"`) : surface d'aire nulle.
+- `SELF_INTERSECTION` (`"self-intersection"`) : tracé qui se coupe ou se touche lui-même.
+- `PATHS_INTERSECT` (`"paths-intersect"`) : deux tracés du contour qui se coupent (extérieur / trou ou trou / trou).
+- `HOLE_OUTSIDE` (`"hole-outside"`) : trou hors de l'extérieur.
+- `NESTED_HOLE` (`"nested-hole"`) : trou à l'intérieur d'un autre trou.
+- `WRONG_ORIENTATION` (`"wrong-orientation"`) : extérieur parcouru dans le sens horaire, ou trou dans le sens trigonométrique.
+- `SHORT_SEGMENT` (`"short-segment"`) : segment plus court que la longueur minimale.
+- `ARC_ORIGIN_MISMATCH` (`"arc-origin-mismatch"`) : origine d'arc (`IArcOrigin`) incohérente avec la géométrie du segment.
+- `UNKNOWN_LOCATION` (`"unknown-location"`) : point nommé ou plage de bord sur une ancre absente du contour.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const crossings = issues.filter((issue) => issue.code === EValidationIssueCode.SELF_INTERSECTION);
+```
+
+### `IValidationIssue`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `validate`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/validate/validation-issue/validation-issue.ts`      |
+| Tests          | `src/validate/validation-issue/validation-issue.test.ts` |
+
+**Signature**
+
+```ts
+interface IValidationIssue {
+  readonly code: EValidationIssueCode;
+  readonly severity: EIssueSeverity;
+  readonly message: string;
+  readonly location?: IPathLocation;
+  readonly point?: IVec2;
+}
+```
+
+**Description** : problème localisé détecté par `validateContour`, affichable dans l'éditeur.
+
+**Membres**
+
+- `code` : code stable du problème.
+- `severity` : gravité.
+- `message` : message en français, prêt à afficher.
+- `location` : position du problème sur un tracé, quand elle existe.
+- `point` : point du problème (intersection…), en mm.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const issue of validateContour(contour)) console.warn(issue.message, issue.point);
+```
+
+### `IValidateOptions`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `validate`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/validate/validation-issue/validation-issue.ts`      |
+| Tests          | `src/validate/validation-issue/validation-issue.test.ts` |
+
+**Signature**
+
+```ts
+interface IValidateOptions extends IFlattenOptions {
+  readonly minSegmentLength?: number;
+  readonly namedPoints?: readonly INamedPoint[];
+  readonly edgeRanges?: readonly IEdgeRange[];
+}
+```
+
+**Description** : options de `validateContour`. `tolerance` (aplatissement, défaut `DEFAULT_FLATTEN_TOLERANCE`) borne l'erreur de détection des intersections : deux courbes plus proches que cette tolérance peuvent être signalées comme sécantes. C'est aussi l'écart admis entre une origine d'arc et son segment.
+
+**Membres**
+
+- `minSegmentLength` : longueur sous laquelle un segment est signalé (mm, défaut `DEFAULT_MIN_SEGMENT_LENGTH`).
+- `namedPoints` : points nommés dont on vérifie que l'ancre existe.
+- `edgeRanges` : plages de bord dont on vérifie les ancres (sur un même tracé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+validateContour(contour, { tolerance: 0.001, minSegmentLength: 0.1 });
 ```
