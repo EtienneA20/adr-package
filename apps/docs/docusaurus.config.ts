@@ -20,7 +20,7 @@ function withBackground(theme: PrismTheme, backgroundColor: string): PrismTheme 
  * Le résultat (`docs/<section>/api/`) est généré à chaque démarrage et ignoré par Git.
  */
 function typedocPlugin(
-  section: "nest" | "misc",
+  section: "nest" | "misc" | "shape",
   subpaths: readonly string[] = [],
 ): [string, Record<string, unknown>] {
   const packageDir = `../../packages/adr-${section}`;
@@ -53,7 +53,7 @@ function typedocPlugin(
 
 const config: Config = {
   title: "adr-package",
-  tagline: "Documentation des packages @etiennea20 : adr-react, adr-nest, adr-misc",
+  tagline: "Documentation des packages @etiennea20 : adr-react, adr-nest, adr-misc, adr-shape",
   favicon: "img/favicon.svg",
   url: "http://localhost",
   baseUrl: "/",
@@ -78,6 +78,8 @@ const config: Config = {
   plugins: [
     typedocPlugin("nest", ["filtering", "prisma", "export", "excel"]),
     typedocPlugin("misc", ["contract", "criteria", "server", "drizzle", "permissions"]),
+    // Sous-chemins non React d'adr-shape (les composants ont leurs pages avec démo live).
+    typedocPlugin("shape", ["schema", "mesh", "texture", "texture-node", "three"]),
   ],
 
   themeConfig: {
@@ -111,6 +113,13 @@ const config: Config = {
           className: "navbar-package navbar-package--misc",
         },
         {
+          type: "docSidebar",
+          sidebarId: "shape",
+          position: "left",
+          label: "adr-shape",
+          className: "navbar-package navbar-package--shape",
+        },
+        {
           href: REPOSITORY_URL,
           position: "right",
           className: "header-github-link",
@@ -126,6 +135,7 @@ const config: Config = {
             { label: "adr-react", to: "/react" },
             { label: "adr-nest", to: "/nest" },
             { label: "adr-misc", to: "/misc" },
+            { label: "adr-shape", to: "/shape" },
           ],
         },
         {
@@ -133,6 +143,7 @@ const config: Config = {
           items: [
             { label: "adr-nest", to: "/nest/api" },
             { label: "adr-misc", to: "/misc/api" },
+            { label: "adr-shape", to: "/shape/api" },
           ],
         },
         {

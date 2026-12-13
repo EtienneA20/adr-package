@@ -3,7 +3,8 @@
  *
  * - Neutres chauds communs à tout le site (blanc beige en clair, brun très sombre en sombre).
  * - Une palette par section, choisie par `html[data-adr-section]` (posé par src/theme/Root) :
- *   corail pour l'accueil, bleu pour adr-react, rouge pour adr-nest, vert pour adr-misc.
+ *   corail pour l'accueil, bleu pour adr-react, rouge pour adr-nest, vert pour adr-misc,
+ *   violet pour adr-shape.
  * - Interface épurée : aplats de couleur, bordures fines, aucun dégradé ni ombre portée
  *   décorative, aucune animation d'apparition.
  */
@@ -44,6 +45,12 @@
   --adr-misc-soft: #e2f1e6;
   --adr-misc-contrast: #fff;
 
+  --adr-shape: #6b3fb0;
+  --adr-shape-text: #6b3fb0;
+  --adr-shape-hover: #5c3598;
+  --adr-shape-soft: #ece4f6;
+  --adr-shape-contrast: #fff;
+
   --adr-radius: 0.625rem;
   --adr-radius-sm: 0.4rem;
   --adr-duration: 150ms;
@@ -83,6 +90,12 @@ html[data-theme="dark"] {
   --adr-misc-hover: #85cfa1;
   --adr-misc-soft: #1d3326;
   --adr-misc-contrast: #171412;
+
+  --adr-shape: #b69cf2;
+  --adr-shape-text: #b69cf2;
+  --adr-shape-hover: #c4aff5;
+  --adr-shape-soft: #2a2238;
+  --adr-shape-contrast: #171412;
 }
 
 /* 3. Accent courant : corail par défaut, palette du package dans sa section. */
@@ -117,6 +130,14 @@ html[data-adr-section="misc"] {
   --adr-accent-hover: var(--adr-misc-hover);
   --adr-accent-soft: var(--adr-misc-soft);
   --adr-accent-contrast: var(--adr-misc-contrast);
+}
+
+html[data-adr-section="shape"] {
+  --adr-accent: var(--adr-shape);
+  --adr-accent-text: var(--adr-shape-text);
+  --adr-accent-hover: var(--adr-shape-hover);
+  --adr-accent-soft: var(--adr-shape-soft);
+  --adr-accent-contrast: var(--adr-shape-contrast);
 }
 
 /* 4. Variables Infima dérivées des tokens (même spécificité que celles d'Infima en sombre). */
@@ -249,6 +270,10 @@ body {
   --adr-package-color: var(--adr-misc);
 }
 
+.navbar-package--shape {
+  --adr-package-color: var(--adr-shape);
+}
+
 .navbar-package::before {
   display: inline-block;
   width: 0.45rem;
@@ -331,6 +356,10 @@ html[data-adr-section="nest"] .theme-doc-markdown::before {
 
 html[data-adr-section="misc"] .theme-doc-markdown::before {
   content: "@etiennea20/adr-misc";
+}
+
+html[data-adr-section="shape"] .theme-doc-markdown::before {
+  content: "@etiennea20/adr-shape";
 }
 
 .theme-doc-markdown::before {

@@ -3,8 +3,9 @@ skill: adr-ui-design
 description: >-
   À utiliser pour concevoir, styliser ou relire une interface (application React, page de
   documentation, tableau de bord) selon les conventions d'UI adr : palette à neutres chauds,
-  accent corail et une couleur par section (bleu, rouge, vert), mode clair et sombre à deux
-  états sans suivi du système, interface épurée sans dégradés, responsive mobile et accessible.
+  accent corail et une couleur par section (bleu, rouge, vert, violet), mode clair et sombre à
+  deux états sans suivi du système, interface épurée sans dégradés, responsive mobile et
+  accessible.
   Donne les tokens CSS (couleurs, rayons, typographie), le thème par section, les règles des
   composants (navbar, barre latérale, boutons, cartes, badges, code, tableaux) et une checklist.
 ---
@@ -63,6 +64,8 @@ l'aplat).
 | `nest`  |                     | sombre | `#f26d73` | `#f26d73` | `#f5868b` | `#3a1e21` | `#171412`   |
 | `misc`  | Section adr-misc    | clair  | `#2b7548` | `#2b7548` | `#24653e` | `#e2f1e6` | `#fff`      |
 | `misc`  |                     | sombre | `#6cc48e` | `#6cc48e` | `#85cfa1` | `#1d3326` | `#171412`   |
+| `shape` | Section adr-shape   | clair  | `#6b3fb0` | `#6b3fb0` | `#5c3598` | `#ece4f6` | `#fff`      |
+| `shape` |                     | sombre | `#b69cf2` | `#b69cf2` | `#c4aff5` | `#2a2238` | `#171412`   |
 
 Points d'attention :
 
@@ -72,6 +75,8 @@ Points d'attention :
   blanc, plus clair sous du texte sombre) : le contraste ne baisse jamais au survol.
 - Corail et rouge restent distincts : le corail tire vers l'orange, le rouge de nest vers le
   carmin. Ne pas les rapprocher.
+- Violet et bleu restent distincts : le violet de shape tire vers le pourpre (teinte ~265°), le
+  bleu de react vers l'azur (~217°). Ne pas les rapprocher.
 - Pour une nouvelle section : une teinte nouvelle, déclinée dans les cinq rôles et pour les deux
   modes, avec un contraste du texte vérifié (≥ 4,5:1 sur `--adr-bg` et sur `--adr-*-soft`).
 

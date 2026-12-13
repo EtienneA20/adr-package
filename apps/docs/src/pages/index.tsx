@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { FeatureGrid, HomeHero, PackageGrid } from "../components";
 
-/** Page d'accueil de la documentation : présentation des trois packages publiés. */
+/** Page d'accueil de la documentation : présentation des packages. */
 export default function Home(): ReactNode {
   return (
     <Layout>

@@ -1,0 +1,44 @@
+---
+title: Skill Claude Code
+---
+
+import { SkillDownload } from "@site/src/components";
+
+# Skill Claude Code
+
+Le skill **`adr-shape`** donne à Claude Code l'inventaire des éléments publics de
+`@etiennea20/adr-shape` (tracés, mesures, document, volume, composants) : signature, erreurs et
+exemple d'utilisation de chaque élément. Claude le charge de lui-même quand la tâche concerne
+`@etiennea20/adr-shape`.
+
+| Fichier        | Contenu                                                             |
+| -------------- | ------------------------------------------------------------------- |
+| `SKILL.md`     | Résumé court : rôle du package, points d'entrée, catégories         |
+| `reference.md` | Inventaire complet, lu à la demande : une entrée par élément public |
+
+:::info En développement
+
+Le package n'exporte encore aucun élément : le skill ne contient pour l'instant que sa
+présentation. Il s'enrichit à chaque phase.
+
+:::
+
+## Télécharger depuis la doc
+
+Aucune installation du package n'est nécessaire. Le skill correspond à la version de la doc
+que vous consultez.
+
+<SkillDownload skill="adr-shape" />
+
+Lancer la commande à la racine du projet (« Ce projet »), ou n'importe où (« Toute la
+machine »). Relancer la même commande pour mettre le skill à jour.
+
+## Installer depuis le package
+
+Une fois le package publié, il embarquera le même skill. Dans un projet qui dépend de
+`@etiennea20/adr-shape` :
+
+```sh
+pnpm exec adr-shape-skills            # → .claude/skills/adr-shape/ du projet
+pnpm exec adr-shape-skills --global   # → ~/.claude/skills/ (toute la machine)
+```

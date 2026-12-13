@@ -83,12 +83,12 @@ const theme = createAdrTheme({
 
 ## Props de AdrThemeProvider
 
-| Prop          | Type         | Défaut  | Description                                                                |
-| ------------- | ------------ | ------- | -------------------------------------------------------------------------- |
-| `children`    | `ReactNode`  |         | Application ou zone à thémer.                                              |
-| `accent`      | `EAdrAccent` | `coral` | Palette d'accent (`coral`, `react`, `nest`, `misc`), ignorée avec `theme`. |
-| `theme`       | `Theme`      |         | Thème créé par `createAdrTheme`, prioritaire sur `accent`.                 |
-| `cssBaseline` | `boolean`    | `true`  | Ajoute le `CssBaseline` de MUI. `false` si le site a ses styles globaux.   |
+| Prop          | Type         | Défaut  | Description                                                                         |
+| ------------- | ------------ | ------- | ----------------------------------------------------------------------------------- |
+| `children`    | `ReactNode`  |         | Application ou zone à thémer.                                                       |
+| `accent`      | `EAdrAccent` | `coral` | Palette d'accent (`coral`, `react`, `nest`, `misc`, `shape`), ignorée avec `theme`. |
+| `theme`       | `Theme`      |         | Thème créé par `createAdrTheme`, prioritaire sur `accent`.                          |
+| `cssBaseline` | `boolean`    | `true`  | Ajoute le `CssBaseline` de MUI. `false` si le site a ses styles globaux.            |
 
 ## Dans vos composants
 

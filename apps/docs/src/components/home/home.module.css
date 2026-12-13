@@ -124,6 +124,12 @@
   --card-accent: var(--adr-misc);
 }
 
+.card[data-package="shape"] {
+  --card-text: var(--adr-shape-text);
+  --card-soft: var(--adr-shape-soft);
+  --card-accent: var(--adr-shape);
+}
+
 .card {
   display: flex;
   height: 100%;

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "cœur (@etiennea20/adr-shape)",
+    "path": "dist/index.js",
+    "limit": "25 kB",
+    "gzip": true
+  },
+  {
+    "name": "/schema",
+    "path": "dist/schema/index.js",
+    "limit": "10 kB",
+    "gzip": true,
+    "ignore": ["zod"]
+  },
+  {
+    "name": "/mesh",
+    "path": "dist/mesh/index.js",
+    "limit": "30 kB",
+    "gzip": true
+  },
+  {
+    "name": "/texture",
+    "path": "dist/texture/index.js",
+    "limit": "10 kB",
+    "gzip": true
+  },
+  {
+    "name": "/three",
+    "path": "dist/three/index.js",
+    "limit": "10 kB",
+    "gzip": true,
+    "ignore": ["three"]
+  },
+  {
+    "name": "/react",
+    "path": "dist/react/index.js",
+    "limit": "15 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom"]
+  },
+  {
+    "name": "/react-konva",
+    "path": "dist/react-konva/index.js",
+    "limit": "25 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom", "konva", "react-konva"]
+  },
+  {
+    "name": "/react-three",
+    "path": "dist/react-three/index.js",
+    "limit": "15 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom", "three", "@react-three/fiber", "@react-three/drei"]
+  },
+  {
+    "name": "/mui",
+    "path": "dist/mui/index.js",
+    "limit": "40 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "konva",
+      "react-konva",
+      "@mui/material",
+      "@emotion/react",
+      "@emotion/styled",
+      "@etiennea20/adr-react"
+    ]
+  }
+]

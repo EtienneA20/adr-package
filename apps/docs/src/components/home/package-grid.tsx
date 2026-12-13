@@ -5,7 +5,7 @@ import styles from "./home.module.css";
 
 interface IPackageCard {
   /** Section de la doc : choisit la palette de la carte (`data-package`). */
-  section: "react" | "nest" | "misc";
+  section: "react" | "nest" | "misc" | "shape";
   description: string;
   tags: readonly string[];
   icon: ReactNode;
@@ -57,14 +57,28 @@ const PACKAGES: readonly IPackageCard[] = [
       </svg>
     ),
   },
+  {
+    section: "shape",
+    description:
+      "Conception d'objets à partir de profils 2D : tracés précis, volume, 3D et exports (en développement).",
+    tags: ["Tracés", "Mesures", "3D", "Fabrication"],
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M4 18C4 9 11 5 20 6" />
+        <circle cx="4" cy="18" r="1.6" />
+        <circle cx="20" cy="6" r="1.6" />
+        <path d="M4 18l5-9M20 6l-6 4" />
+      </svg>
+    ),
+  },
 ];
 
-/** Section listant les trois packages publiés, chacun dans la couleur de sa section. */
+/** Section listant les packages, chacun dans la couleur de sa section. */
 export function PackageGrid(): ReactNode {
   return (
     <section className={styles.section}>
       <div className="container">
-        <h2 className={styles.sectionTitle}>Trois packages, une seule doc</h2>
+        <h2 className={styles.sectionTitle}>Quatre packages, une seule doc</h2>
         <div className={styles.grid}>
           {PACKAGES.map((item) => (
             <Link

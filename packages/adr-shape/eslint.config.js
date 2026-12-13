@@ -1,0 +1,76 @@
+import { defineAdrConfig } from "@etiennea20/config/eslint";
+
+/** Catégories des sous-chemins React (jsdom, `"use client"`). */
+const REACT = ["src/react/**", "src/react-konva/**", "src/react-three/**", "src/mui/**"];
+/** Catégories qui utilisent three.js : conversion (`/three`) et visionneuse (`/react-three`). */
+const THREE = ["src/three/**", "src/react-three/**"];
+
+/**
+ * Catégories pures (cœur, `/schema`, `/mesh`, `/texture`) : utilisables dans un Web Worker et
+ * sous Node, donc sans accès au DOM, à `window` ni au réseau (CLAUDE.md, « Géométrie »).
+ * `src/texture-node/` est exclu : il lit et écrit des fichiers.
+ */
+const PURE = [
+  "units",
+  "vector",
+  "path",
+  "measure",
+  "validate",
+  "edit",
+  "snap",
+  "document",
+  "command",
+  "io-svg",
+  "io-dxf",
+  "io-print",
+  "material",
+  "schema",
+  "mesh",
+  "texture",
+];
+
+const BROWSER_GLOBALS = [
+  "window",
+  "document",
+  "navigator",
+  "location",
+  "localStorage",
+  "sessionStorage",
+  "fetch",
+  "XMLHttpRequest",
+  "WebSocket",
+  "requestAnimationFrame",
+].map((name) => ({
+  name,
+  message: `${name} est interdit dans une catégorie pure (cœur, /schema, /mesh, /texture).`,
+}));
+
+export default [
+  ...defineAdrConfig({
+    tsconfigRootDir: import.meta.dirname,
+    preset: "react",
+    // Chaque peerDependency optionnelle reste dans les catégories de son sous-chemin `exports`.
+    // `react` est lui aussi optionnel : le point d'entrée principal ne l'importe jamais.
+    optionalPeers: [
+      { name: "react", allowedIn: REACT },
+      { name: "react-dom", allowedIn: REACT },
+      { name: "zod", allowedIn: "src/schema/**" },
+      { name: "sharp", allowedIn: "src/texture-node/**" },
+      { name: "three", allowedIn: THREE },
+      { name: "konva", allowedIn: "src/react-konva/**" },
+      { name: "react-konva", allowedIn: "src/react-konva/**" },
+      { name: "@react-three/fiber", allowedIn: "src/react-three/**" },
+      { name: "@react-three/drei", allowedIn: "src/react-three/**" },
+      { name: "@mui/material", allowedIn: "src/mui/**" },
+      { name: "@mui/material/styles", allowedIn: "src/mui/**" },
+      { name: "@etiennea20/adr-react", allowedIn: "src/mui/**" },
+      { name: "@etiennea20/adr-react/mui", allowedIn: "src/mui/**" },
+      { name: "@etiennea20/adr-react/form", allowedIn: "src/mui/**" },
+    ],
+  }),
+  {
+    files: PURE.map((category) => `src/${category}/**/*.{ts,tsx}`),
+    ignores: ["**/*.test.{ts,tsx}", "**/*.bench.ts"],
+    rules: { "no-restricted-globals": ["error", ...BROWSER_GLOBALS] },
+  },
+];

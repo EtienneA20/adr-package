@@ -33,6 +33,7 @@ qui **complète** celui-ci sans le répéter.
 │   ├── adr-react/       # @etiennea20/adr-react : composants et hooks React
 │   ├── adr-nest/        # @etiennea20/adr-nest : utilitaires NestJS
 │   ├── adr-misc/        # @etiennea20/adr-misc : utilitaires partagés front et back
+│   ├── adr-shape/       # @etiennea20/adr-shape : objets à partir de profils 2D (en développement)
 │   └── config/          # @etiennea20/config : ESLint, Vitest, TSDoc partagés (privé)
 ├── scripts/             # check-skills, install-skills, sync-doc-snippets, templates/
 ├── eslint.config.js     # lint des fichiers de la racine
@@ -304,6 +305,9 @@ Rôle du package, périmètre (court : repris dans SKILL.md, limité à 150 lign
 Choix du type de changeset : `patch` pour un correctif, `minor` pour un ajout rétrocompatible,
 `major` pour toute rupture de l'API publique (renommage, suppression, changement de signature
 ou de comportement documenté).
+
+Exception : adr-shape n'est pas publié avant sa phase 8. Il figure dans `ignore` de
+`.changeset/config.json` et ses PR portent un changeset vide (voir son `CLAUDE.md`).
 
 ## Définition de « terminé »
 
