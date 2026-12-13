@@ -29,7 +29,52 @@ aucun élément, et le package n'est pas encore publié sur npm.
 
 ## Catégories
 
-Aucun élément public pour l'instant.
+- [errors](reference.md#errors) : erreurs levées par la bibliothèque et leurs codes stables
+  - [`EShapeErrorCode`](reference.md#eshapeerrorcode)
+  - [`ShapeError`](reference.md#shapeerror)
+- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances
+  - [`degreesToRadians`](reference.md#degreestoradians)
+  - [`radiansToDegrees`](reference.md#radianstodegrees)
+  - [`IUnitOptions`](reference.md#iunitoptions)
+  - [`convertLength`](reference.md#convertlength)
+  - [`toMillimeters`](reference.md#tomillimeters)
+  - [`fromMillimeters`](reference.md#frommillimeters)
+  - [`ELengthUnit`](reference.md#elengthunit)
+  - [`DEFAULT_DPI`](reference.md#default_dpi)
+  - [`nearlyEqual`](reference.md#nearlyequal)
+  - [`EPSILON`](reference.md#epsilon)
+  - [`DEFAULT_PRECISION`](reference.md#default_precision)
+  - [`DEFAULT_FLATTEN_TOLERANCE`](reference.md#default_flatten_tolerance)
+  - [`DEFAULT_MIN_SEGMENT_LENGTH`](reference.md#default_min_segment_length)
+- [vector](reference.md#vector) : vecteurs et points 2D et leurs opérations
+  - [`vec2Add`](reference.md#vec2add)
+  - [`vec2Sub`](reference.md#vec2sub)
+  - [`vec2Scale`](reference.md#vec2scale)
+  - [`vec2Lerp`](reference.md#vec2lerp)
+  - [`vec2Length`](reference.md#vec2length)
+  - [`vec2Distance`](reference.md#vec2distance)
+  - [`vec2Normalize`](reference.md#vec2normalize)
+  - [`vec2Angle`](reference.md#vec2angle)
+  - [`vec2Dot`](reference.md#vec2dot)
+  - [`vec2Cross`](reference.md#vec2cross)
+  - [`vec2Perp`](reference.md#vec2perp)
+  - [`vec2Rotate`](reference.md#vec2rotate)
+  - [`IVec2`](reference.md#ivec2)
+  - [`vec2`](reference.md#vec2)
+  - [`vec2Equals`](reference.md#vec2equals)
+- [transform](reference.md#transform) : matrices affines 2D (translation, rotation, échelle, symétrie)
+  - [`applyToPoint`](reference.md#applytopoint)
+  - [`applyToVector`](reference.md#applytovector)
+  - [`IMatrix2D`](reference.md#imatrix2d)
+  - [`IDENTITY_MATRIX`](reference.md#identity_matrix)
+  - [`ILine`](reference.md#iline)
+  - [`translationMatrix`](reference.md#translationmatrix)
+  - [`rotationMatrix`](reference.md#rotationmatrix)
+  - [`scalingMatrix`](reference.md#scalingmatrix)
+  - [`mirrorMatrix`](reference.md#mirrormatrix)
+  - [`multiplyMatrices`](reference.md#multiplymatrices)
+  - [`invertMatrix`](reference.md#invertmatrix)
+  - [`isMirroring`](reference.md#ismirroring)
 
 ## Retrouver un élément
 

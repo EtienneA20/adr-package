@@ -1,0 +1,50 @@
+/**
+ * Seuil d'égalité des coordonnées, en millimètres (1e-9 mm). Sous ce seuil, deux points sont
+ * confondus et un vecteur est considéré comme nul.
+ *
+ * Choisi très en dessous de la précision exigée (0,01 mm) mais au-dessus du bruit des calculs
+ * en double précision sur des pièces de 2 m (ordre de 1e-13 mm).
+ *
+ * @example
+ * ```ts
+ * nearlyEqual(0.1 + 0.2, 0.3, EPSILON); // true
+ * ```
+ * @since 0.1.0
+ */
+export const EPSILON = 1e-9;
+
+/**
+ * Précision visée par défaut des calculs itératifs (longueur d'arc, point le plus proche),
+ * en millimètres (1e-4 mm, cent fois mieux que la précision exigée de 0,01 mm).
+ *
+ * @example
+ * ```ts
+ * pathLength(path, { precision: DEFAULT_PRECISION });
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_PRECISION = 1e-4;
+
+/**
+ * Écart maximal par défaut entre une courbe et sa polyligne d'aplatissement, en millimètres
+ * (0,01 mm : la précision exigée, suffisante pour l'affichage et la validation).
+ *
+ * @example
+ * ```ts
+ * flattenPath(path, { tolerance: DEFAULT_FLATTEN_TOLERANCE });
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_FLATTEN_TOLERANCE = 0.01;
+
+/**
+ * Longueur de segment sous laquelle la validation émet un avertissement, en millimètres
+ * (0,01 mm : un segment plus court n'est pas fabricable et fausse les tangentes).
+ *
+ * @example
+ * ```ts
+ * validateContour(contour, { minSegmentLength: DEFAULT_MIN_SEGMENT_LENGTH });
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_MIN_SEGMENT_LENGTH = 0.01;

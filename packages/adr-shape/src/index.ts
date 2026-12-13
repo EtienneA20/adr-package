@@ -3,10 +3,11 @@
  * mesures, validation, édition, document, commandes, import / export, matériaux), sans
  * peerDependency, utilisable sous Node, dans un Web Worker ou un composant serveur.
  *
- * Phase 0 : point d'entrée réservé, encore sans élément public (voir docs/plan.md).
- *
  * @packageDocumentation
  * @module adr-shape
  */
 
-export {};
+export * from "./errors";
+export * from "./units";
+export * from "./vector";
+export * from "./transform";
