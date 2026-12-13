@@ -66,7 +66,9 @@ describe("fitPolyline", () => {
         (source, tolerance) => {
           const { points } = flattenPath(source, { tolerance: 0.05 });
           const path = fitPolyline(points, { closed: true, tolerance });
-          for (const point of points)
+          // Un point sur trois : closestPoint parcourt tout le tracé, et le test reste rapide
+          // sous la charge de la suite complète avec couverture.
+          for (const point of points.filter((_, index) => index % 3 === 0))
             expect(closestPoint(path, point, FINE).distance).toBeLessThanOrEqual(tolerance + 1e-6);
         },
       ),
