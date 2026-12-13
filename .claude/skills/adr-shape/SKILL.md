@@ -36,7 +36,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 ## Catégories
 
 - [errors](reference.md#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
-- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`)
+- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`)
 - [vector](reference.md#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
 - [transform](reference.md#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](reference.md#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
@@ -45,6 +45,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [measure](reference.md#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 - [validate](reference.md#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 - [edit](reference.md#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
+- [fit](reference.md#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 
 ## Retrouver un élément
 

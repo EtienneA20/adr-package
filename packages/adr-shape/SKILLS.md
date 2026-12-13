@@ -42,7 +42,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 ## Table des matières
 
 - [errors](#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
-- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`)
+- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`)
 - [vector](#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
 - [transform](#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
@@ -51,6 +51,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 - [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
+- [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 
 ## errors
 
@@ -612,6 +613,37 @@ const DEFAULT_ARC_TOLERANCE = 0.001;
 
 ```ts
 createCirclePath(vec2(0, 0), 10, { tolerance: DEFAULT_ARC_TOLERANCE });
+```
+
+### `DEFAULT_FIT_TOLERANCE`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `units`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/units/tolerances/tolerances.ts`      |
+| Tests          | `src/units/tolerances/tolerances.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_FIT_TOLERANCE = 0.1;
+```
+
+**Description** : écart maximal par défaut entre une polyligne saisie (main levée, import) et les cubiques qui l'approchent, en millimètres. Plus large que la précision exigée : il lisse le bruit de saisie au lieu de le reproduire.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+fitPolyline(stroke, { tolerance: DEFAULT_FIT_TOLERANCE });
 ```
 
 ## vector
@@ -3310,7 +3342,7 @@ const { location, distance } = closestPoint(path, pointer);
 function closestPoint(path: IPath, point: IVec2, options: IPrecisionOptions = {}): IClosestPoint;
 ```
 
-**Description** : point d'un tracé le plus proche d'un point donné, à `precision` près (accrochage d'un pointeur, insertion d'ancre au clic, distance d'un point à un bord). Méthode : estimation sur l'aplatissement mis en cache (`flattenPath`, tolérance `DEFAULT_FLATTEN_TOLERANCE`), puis raffinement de Newton de chaque côté de la polyligne qui peut contenir le minimum (distance au plus deux tolérances de la meilleure) : un minimum proche d'un autre, ailleurs sur le tracé, n'est pas manqué.
+**Description** : point d'un tracé le plus proche d'un point donné, à `precision` près (accrochage d'un pointeur, insertion d'ancre au clic, distance d'un point à un bord). Méthode : estimation sur l'aplatissement mis en cache (`flattenPath`, tolérance `DEFAULT_FLATTEN_TOLERANCE`), puis minimisation par section dorée sur l'intervalle de paramètre de chaque côté de la polyligne qui peut contenir le minimum (distance au plus deux tolérances de la meilleure) : un minimum proche d'un autre, ailleurs sur le tracé, n'est pas manqué.
 
 **Paramètres**
 
@@ -4494,4 +4526,111 @@ const flipped = transformContour(
   contour,
   mirrorMatrix({ point: vec2(0, 0), direction: vec2(0, 1) }),
 );
+```
+
+## fit
+
+### `IFitOptions`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `fit`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/fit/fit-options/fit-options.ts`      |
+| Tests          | `src/fit/fit-options/fit-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IFitOptions extends IIdOptions {
+  readonly tolerance?: number;
+  readonly cornerAngle?: number;
+  readonly closed?: boolean;
+}
+```
+
+**Description** : options de `fitPolyline`.
+
+**Membres**
+
+- `tolerance` : écart maximal entre les points et la courbe (mm, défaut 0,1), strictement positif.
+- `cornerAngle` : déviation (radians) au-delà de laquelle un point devient un coin (défaut π / 4) : entre 0 (chaque point est un coin) et π (aucun coin).
+- `closed` : polyligne fermée : le dernier point est relié au premier (défaut `false`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IFitOptions = { tolerance: 0.05, cornerAngle: Math.PI / 3, closed: true };
+```
+
+### `fitPolyline`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `fit`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                     |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/fit/fit-polyline/fit-polyline.ts`      |
+| Tests          | `src/fit/fit-polyline/fit-polyline.test.ts` |
+
+**Signature**
+
+```ts
+function fitPolyline(points: readonly IVec2[], options: IFitOptions = {}): IPath;
+```
+
+**Description** : ajuste une polyligne (tracé à main levée, import de points) en tracé de cubiques (P. J. Schneider, « An Algorithm for Automatically Fitting Digitized Curves », Graphics Gems, 1990) : la polyligne est coupée aux coins (déviation supérieure à `cornerAngle`), puis chaque portion est approchée par des cubiques raccordées en tangence, découpées tant que l'écart dépasse `tolerance`. Chaque point d'entrée est à moins de `tolerance` du résultat.
+
+**Paramètres**
+
+- `points` : polyligne (les doublons consécutifs sont ignorés).
+- `options` : tolérance, angle de coin, fermeture et générateur d'identifiants.
+
+**Retour** : le tracé ajusté.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la polyligne a moins de deux points distincts (trois si elle est fermée), si la tolérance n'est pas strictement positive ou si l'angle de coin n'est pas fini.
+
+**Exemple**
+
+```ts
+const path = fitPolyline(pointerSamples, { tolerance: 0.2 });
+```
+
+### `simplifyPolyline`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `fit`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/fit/simplify-polyline/simplify-polyline.ts`      |
+| Tests          | `src/fit/simplify-polyline/simplify-polyline.test.ts` |
+
+**Signature**
+
+```ts
+function simplifyPolyline(points: readonly IVec2[], tolerance: number): readonly IVec2[];
+```
+
+**Description** : retire d'une polyligne les points inutiles à `tolerance` près (algorithme de Ramer-Douglas-Peucker) : chaque point retiré est à moins de `tolerance` de la polyligne simplifiée. Les extrémités sont toujours gardées. Version itérative (pile explicite), sans risque de débordement de pile sur une longue saisie.
+
+**Paramètres**
+
+- `points` : polyligne.
+- `tolerance` : écart maximal (mm), positif ou nul (0 : ne retire que les points exactement alignés).
+
+**Retour** : les points gardés, dans l'ordre.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la tolérance est négative ou non finie.
+
+**Exemple**
+
+```ts
+simplifyPolyline([vec2(0, 0), vec2(5, 0.01), vec2(10, 0)], 0.1); // [vec2(0, 0), vec2(10, 0)]
 ```

@@ -17,3 +17,4 @@ export * from "./create";
 export * from "./measure";
 export * from "./validate";
 export * from "./edit";
+export * from "./fit";

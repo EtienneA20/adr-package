@@ -61,3 +61,16 @@ export const DEFAULT_MIN_SEGMENT_LENGTH = 0.01;
  * @since 0.1.0
  */
 export const DEFAULT_ARC_TOLERANCE = 0.001;
+
+/**
+ * Écart maximal par défaut entre une polyligne saisie (main levée, import) et les cubiques
+ * qui l'approchent, en millimètres. Plus large que la précision exigée : il lisse le bruit de
+ * saisie au lieu de le reproduire.
+ *
+ * @example
+ * ```ts
+ * fitPolyline(stroke, { tolerance: DEFAULT_FIT_TOLERANCE });
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_FIT_TOLERANCE = 0.1;
