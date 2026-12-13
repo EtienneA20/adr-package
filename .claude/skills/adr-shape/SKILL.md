@@ -14,8 +14,14 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement** (phase 0 du plan) : les points d'entrée existent mais n'exportent encore
-aucun élément, et le package n'est pas encore publié sur npm.
+**En développement**, pas encore publié sur npm. Phase 1 (cœur géométrique) : le point
+d'entrée principal exporte les erreurs, unités, vecteurs, matrices, segments de Bézier, tracés,
+leur création et les mesures ; les sous-chemins sont encore vides.
+
+- Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
+  sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
+  garde son origine (`IArcOrigin`), effacée dès qu'une ancre de l'arc change.
+- Les erreurs sont des `ShapeError` au `code` stable (`EShapeErrorCode`), message en français.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -29,98 +35,14 @@ aucun élément, et le package n'est pas encore publié sur npm.
 
 ## Catégories
 
-- [errors](reference.md#errors) : erreurs levées par la bibliothèque et leurs codes stables
-  - [`EShapeErrorCode`](reference.md#eshapeerrorcode)
-  - [`ShapeError`](reference.md#shapeerror)
-- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances
-  - [`degreesToRadians`](reference.md#degreestoradians)
-  - [`radiansToDegrees`](reference.md#radianstodegrees)
-  - [`IUnitOptions`](reference.md#iunitoptions)
-  - [`convertLength`](reference.md#convertlength)
-  - [`toMillimeters`](reference.md#tomillimeters)
-  - [`fromMillimeters`](reference.md#frommillimeters)
-  - [`ELengthUnit`](reference.md#elengthunit)
-  - [`DEFAULT_DPI`](reference.md#default_dpi)
-  - [`nearlyEqual`](reference.md#nearlyequal)
-  - [`EPSILON`](reference.md#epsilon)
-  - [`DEFAULT_PRECISION`](reference.md#default_precision)
-  - [`DEFAULT_FLATTEN_TOLERANCE`](reference.md#default_flatten_tolerance)
-  - [`DEFAULT_MIN_SEGMENT_LENGTH`](reference.md#default_min_segment_length)
-  - [`DEFAULT_ARC_TOLERANCE`](reference.md#default_arc_tolerance)
-- [vector](reference.md#vector) : vecteurs et points 2D et leurs opérations
-  - [`vec2Add`](reference.md#vec2add)
-  - [`vec2Sub`](reference.md#vec2sub)
-  - [`vec2Scale`](reference.md#vec2scale)
-  - [`vec2Lerp`](reference.md#vec2lerp)
-  - [`vec2Length`](reference.md#vec2length)
-  - [`vec2Distance`](reference.md#vec2distance)
-  - [`vec2Normalize`](reference.md#vec2normalize)
-  - [`vec2Angle`](reference.md#vec2angle)
-  - [`vec2Dot`](reference.md#vec2dot)
-  - [`vec2Cross`](reference.md#vec2cross)
-  - [`vec2Perp`](reference.md#vec2perp)
-  - [`vec2Rotate`](reference.md#vec2rotate)
-  - [`IVec2`](reference.md#ivec2)
-  - [`vec2`](reference.md#vec2)
-  - [`vec2Equals`](reference.md#vec2equals)
-- [transform](reference.md#transform) : matrices affines 2D (translation, rotation, échelle, symétrie)
-  - [`applyToPoint`](reference.md#applytopoint)
-  - [`applyToVector`](reference.md#applytovector)
-  - [`IMatrix2D`](reference.md#imatrix2d)
-  - [`IDENTITY_MATRIX`](reference.md#identity_matrix)
-  - [`ILine`](reference.md#iline)
-  - [`translationMatrix`](reference.md#translationmatrix)
-  - [`rotationMatrix`](reference.md#rotationmatrix)
-  - [`scalingMatrix`](reference.md#scalingmatrix)
-  - [`mirrorMatrix`](reference.md#mirrormatrix)
-  - [`multiplyMatrices`](reference.md#multiplymatrices)
-  - [`invertMatrix`](reference.md#invertmatrix)
-  - [`isMirroring`](reference.md#ismirroring)
-- [bezier](reference.md#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement
-  - [`ICurveSample`](reference.md#icurvesample)
-  - [`bezierPoint`](reference.md#bezierpoint)
-  - [`bezierDerivative`](reference.md#bezierderivative)
-  - [`bezierSample`](reference.md#beziersample)
-  - [`ICubicBezier`](reference.md#icubicbezier)
-  - [`IFlattenOptions`](reference.md#iflattenoptions)
-  - [`IFlattenedBezier`](reference.md#iflattenedbezier)
-  - [`flattenBezier`](reference.md#flattenbezier)
-  - [`isBezierLinear`](reference.md#isbezierlinear)
-  - [`splitBezier`](reference.md#splitbezier)
-  - [`bezierSlice`](reference.md#bezierslice)
-- [path](reference.md#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord
-  - [`anchorIndex`](reference.md#anchorindex)
-  - [`EAnchorKind`](reference.md#eanchorkind)
-  - [`IArcOrigin`](reference.md#iarcorigin)
-  - [`IAnchor`](reference.md#ianchor)
-  - [`arcOriginDeviation`](reference.md#arcorigindeviation)
-  - [`findPathOfAnchor`](reference.md#findpathofanchor)
-  - [`IFlattenedPath`](reference.md#iflattenedpath)
-  - [`flattenPath`](reference.md#flattenpath)
-  - [`IPathLocation`](reference.md#ipathlocation)
-  - [`INamedPoint`](reference.md#inamedpoint)
-  - [`IEdgeRange`](reference.md#iedgerange)
-  - [`IPath`](reference.md#ipath)
-  - [`IContour`](reference.md#icontour)
-  - [`segmentCount`](reference.md#segmentcount)
-  - [`pathSegments`](reference.md#pathsegments)
-  - [`pathSegment`](reference.md#pathsegment)
-  - [`IResolvedLocation`](reference.md#iresolvedlocation)
-  - [`resolveLocation`](reference.md#resolvelocation)
-  - [`samplePath`](reference.md#samplepath)
-- [create](reference.md#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles
-  - [`ICreateAnchorOptions`](reference.md#icreateanchoroptions)
-  - [`createAnchor`](reference.md#createanchor)
-  - [`IArcPathOptions`](reference.md#iarcpathoptions)
-  - [`createArcPath`](reference.md#createarcpath)
-  - [`createCirclePath`](reference.md#createcirclepath)
-  - [`createPath`](reference.md#createpath)
-  - [`createContour`](reference.md#createcontour)
-  - [`IPolylinePathOptions`](reference.md#ipolylinepathoptions)
-  - [`createPolylinePath`](reference.md#createpolylinepath)
-  - [`IRectanglePathOptions`](reference.md#irectanglepathoptions)
-  - [`createRectanglePath`](reference.md#createrectanglepath)
-  - [`IIdOptions`](reference.md#iidoptions)
+- [errors](reference.md#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
+- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`)
+- [vector](reference.md#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
+- [transform](reference.md#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
+- [bezier](reference.md#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
+- [path](reference.md#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
+- [create](reference.md#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
+- [measure](reference.md#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 
 ## Retrouver un élément
 
