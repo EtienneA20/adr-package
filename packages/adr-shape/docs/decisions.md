@@ -70,3 +70,31 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Seul le budget du cœur est fixé par la spécification (< 25 kB minifié + gzip). Les autres
   budgets de `.size-limit.json` (sous-chemins) sont provisoires, à confirmer à la fin de la
   phase qui remplit chaque sous-chemin.
+
+## D-011 : positions sur un tracé par id d'ancre (2026-12-13, validée)
+
+- Choix : `IPathLocation = { anchorId, t }` (segment sortant de l'ancre). Chaque ancre a un id
+  stable, unique dans son contour. Les opérations qui changent la topologie renvoient
+  `remapLocation` pour reporter points nommés, plages et cotes.
+- Alternatives écartées : index de segment + t (renumérotation à chaque insertion) ; abscisse
+  curviligne (tout glisse à la moindre modification de forme).
+
+## D-012 : cubiques seules, avec origine d'arc (2026-12-13, validée)
+
+- Choix : les tracés ne contiennent que des Bézier cubiques. Les fonctions qui créent un arc ou
+  un cercle posent sur chaque segment concerné une métadonnée `IArcOrigin` (centre, rayon,
+  angles) ; l'export DXF s'en sert pour sortir de vrais ARC / CIRCLE, sans détection
+  heuristique. Toute modification d'une ancre ou d'une poignée de ces segments supprime la
+  métadonnée : le segment redevient une cubique ordinaire (SPLINE ou polyligne à l'export).
+- Test par propriétés exigé : quand la métadonnée est présente, elle correspond à la géométrie
+  à la tolérance près.
+- Alternative écartée : arcs natifs (deux types de segment dans tous les algorithmes).
+
+## D-013 : phase 1 en une seule PR (2026-12-13, validée)
+
+- Une PR, découpée en commits par catégorie (limite de lint-staged sous Windows).
+
+## D-014 : relecture de l'API dans un fichier du dépôt (2026-12-13, validée)
+
+- La proposition d'API de chaque phase est écrite dans `docs/api/phase-<n>.md`, relue dans la
+  PR, puis conservée comme trace de conception.
