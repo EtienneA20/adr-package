@@ -98,3 +98,23 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 
 - La proposition d'API de chaque phase est écrite dans `docs/api/phase-<n>.md`, relue dans la
   PR, puis conservée comme trace de conception.
+
+## D-015 : catégorie `create` séparée de `path` (2026-12-13, à valider dans la PR)
+
+- Choix : les fabriques (`createAnchor`, `createPath`, `createContour`, `createPolylinePath`,
+  `createRectanglePath`, `createArcPath`, `createCirclePath` et leurs options) forment la
+  catégorie `src/create/`. `path` garde le modèle, les positions et l'échantillonnage.
+- Raison : `path` aurait compté plus de trente exports ; il en garde 19, et `measure` 18. Les
+  deux dépassent encore la quinzaine du `CLAUDE.md` : une division plus fine reste à trancher
+  (voir `docs/api/phase-1.md`, § 16).
+
+## D-016 : benchmarks sur le code construit (2026-12-13, à valider dans la PR)
+
+- Choix : les `*.bench.ts` importent le package par son nom, donc `dist/` (`pnpm bench`
+  construit d'abord avec tsup). `paths` de `tsconfig.json` ramène ce nom aux sources pour le
+  typage et le lint, sans build préalable. Chaque benchmark vérifie son budget.
+- Raison : sur les sources, le module runner de Vitest 5 passe chaque appel entre modules par
+  un accesseur ; les temps mesurés étaient 2 à 5 fois ceux du code réellement publié.
+- Alternatives écartées : désactiver `experimental.viteModuleRunner` (Node natif ne résout pas
+  les imports sans extension des sources) ; copier chaque fonction dans une variable locale
+  (ne supprime que l'accesseur de l'appel de tête, pas ceux des appels internes).

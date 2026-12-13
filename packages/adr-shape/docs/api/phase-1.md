@@ -1,8 +1,9 @@
 # Proposition d'API : phase 1 (cœur géométrique)
 
-Statut : **à valider** (relecture dans la PR de la phase 1, commentaires ligne à ligne).
-Rien n'est codé avant validation. Les TSDoc ci-dessous sont résumés : le code aura le TSDoc
-complet exigé par le `CLAUDE.md` racine (`@param`, `@returns`, `@throws`, `@example`,
+Statut : **implémentée**, relecture finale dans la PR de la phase 1 (commentaires ligne à
+ligne). Les écarts entre cette proposition et le code sont listés au § 16 ; l'inventaire exact
+des exports est `SKILLS.md`. Les TSDoc ci-dessous sont résumés : le code a le TSDoc complet
+exigé par le `CLAUDE.md` racine (`@param`, `@returns`, `@throws`, `@example`,
 `@since 0.1.0`).
 
 Tout est exporté par le point d'entrée principal `@etiennea20/adr-shape` (pur, sans
@@ -646,3 +647,69 @@ Pour un tracé fermé de 500 ancres (machine de développement, Node) :
    caractères aléatoires) ?
 3. Nouvelles catégories du § 1 (`errors`, `transform`, `bezier`, `offset`, `fit`).
 4. Budgets du § 14.
+
+## 16. Écarts de l'implémentation
+
+Constatés en codant la phase ; à valider avec le reste dans la PR.
+
+### Catégories et nombre d'exports
+
+Le tableau du § 1 donnait des estimations ; la colonne « Ajouts » compare aux sections 2 à 12.
+
+| Dossier          | Exports | Ajouts par rapport à la proposition                                          |
+| ---------------- | ------- | ---------------------------------------------------------------------------- |
+| `src/errors/`    | 2       |                                                                              |
+| `src/units/`     | 15      | `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`                             |
+| `src/vector/`    | 15      |                                                                              |
+| `src/transform/` | 12      |                                                                              |
+| `src/bezier/`    | 11      |                                                                              |
+| `src/path/`      | 19      | `anchorIndex`, `arcOriginDeviation`, `resolveLocation`, `IResolvedLocation`  |
+| `src/create/`    | 12      | **nouvelle** catégorie (création sortie de `path`), avec ses types d'options |
+| `src/measure/`   | 18      | `IExtent` (retour de `measureExtent`)                                        |
+| `src/validate/`  | 5       |                                                                              |
+| `src/edit/`      | 16      | `IScaleToSizeOptions` (options de `scaleToSize` nommées)                     |
+| `src/offset/`    | 3       |                                                                              |
+| `src/fit/`       | 3       |                                                                              |
+
+`path` (19) et `measure` (18) dépassent la quinzaine d'éléments du `CLAUDE.md` du package :
+une division est possible (par exemple `location` pour les positions et l'échantillonnage,
+`length` pour les longueurs), à trancher dans la relecture.
+
+Catégories privées (`@internal`, non réexportées, dans la liste `PURE` d'ESLint) :
+
+- `assert` : contrôles de paramètres (`assertFinite`, `assertPositive`, `assertParameter`) et
+  accès sûrs (`itemAt`, `valueOf`), qui remplacent les assertions non nulles interdites ;
+- `least-squares` : moindres carrés de Schneider (`fitCubic`, `fitError`,
+  `chordLengthParams`), partagés par `removeAnchor` et `fitPolyline` ;
+- `polygon` : géométrie des polygones (intersections de segments par balayage, enroulement,
+  aire), partagée par `validate` et `offset` ;
+- `test-utils` : générateurs fast-check et données de test, exclus de la couverture.
+
+### Changements d'API ou d'algorithme
+
+- `IEditResult.remapLocation` est une **propriété** fonction
+  (`readonly remapLocation: (location) => …`) et non une méthode : passée seule
+  (`locations.map(result.remapLocation)`), elle ne dépend pas de `this` (règle
+  `unbound-method`).
+- `closestPoint` : le raffinement de Newton (§ 8) est remplacé par une **recherche par section
+  dorée** (J. Kiefer, 1953) sur l'intervalle encadrant le meilleur point de l'aplatissement.
+  Newton stagnait là où la vitesse de la courbe s'annule (segment droit à poignées nulles) ;
+  la section dorée converge toujours sur une fonction unimodale, ce qu'est la distance sur un
+  intervalle assez court.
+- `fitPolyline` : tangentes aux points de découpe estimées par la méthode de **Bessel**
+  (dérivée de la parabole par trois points, paramétrée par la corde), exacte au second ordre
+  sur des points inégalement espacés ; la différence centrale de Schneider multipliait les
+  cubiques sur la polyligne d'un décalage.
+- `offsetContour` : les coins rentrants passent par l'intersection des côtés décalés tant que
+  le recul ne dépasse pas la moitié des côtés voisins, et par le sommet sinon (un côté qui
+  s'inverserait laisserait une boucle de même orientation, que les nombres d'enroulement ne
+  pourraient pas éliminer).
+
+### Benchmarks
+
+Budgets du § 14 tenus et reportés dans `docs/specification.md` (§ 11). Vitest 5 n'a plus de
+`bench` global : chaque `*.bench.ts` est un test qui reçoit `bench` du contexte et vérifie
+son budget. Les benchmarks importent le package **par son nom** (donc `dist/`, construit par
+`pnpm bench`) : sur les sources, le module runner de Vitest passe chaque appel entre modules
+par un accesseur, ce qui multipliait les temps par 2 à 5. `tsconfig.json` ramène ce nom aux
+sources (`paths`) pour le typage et le lint.

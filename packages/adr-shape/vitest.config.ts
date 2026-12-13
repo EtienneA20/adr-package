@@ -3,12 +3,21 @@ import { defineConfig, mergeConfig } from "vitest/config";
 
 /** Catégories géométriques et de schéma : couverture exigée à 100 % (CLAUDE.md, « Tests »). */
 const STRICT_COVERAGE = [
+  "src/errors/**",
   "src/units/**",
   "src/vector/**",
+  "src/transform/**",
+  "src/bezier/**",
   "src/path/**",
+  "src/create/**",
   "src/measure/**",
   "src/validate/**",
   "src/edit/**",
+  "src/offset/**",
+  "src/fit/**",
+  "src/assert/**",
+  "src/least-squares/**",
+  "src/polygon/**",
   "src/schema/**",
   "src/mesh/**",
 ];
@@ -23,8 +32,8 @@ export default mergeConfig(
       // (projets Vitest par motif) arrive avec la phase 3, qui installe jsdom.
       environment: "node",
       coverage: {
-        // Générateurs de tests, jamais publiés.
-        exclude: ["src/test-utils/**"],
+        // Générateurs de tests et benchmarks (exécutés par `pnpm bench`), jamais publiés.
+        exclude: ["src/test-utils/**", "src/**/*.bench.ts"],
         thresholds: Object.fromEntries(STRICT_COVERAGE.map((glob) => [glob, FULL])),
       },
       // Benchmarks (`pnpm bench`) : ils importent le package par son nom, donc dist/ (voir
