@@ -40,6 +40,7 @@ aucun élément, et le package n'est pas encore publié sur npm.
   - [`DEFAULT_PRECISION`](#default_precision)
   - [`DEFAULT_FLATTEN_TOLERANCE`](#default_flatten_tolerance)
   - [`DEFAULT_MIN_SEGMENT_LENGTH`](#default_min_segment_length)
+  - [`DEFAULT_ARC_TOLERANCE`](#default_arc_tolerance)
 - [vector](#vector) : vecteurs et points 2D et leurs opérations
   - [`vec2Add`](#vec2add)
   - [`vec2Sub`](#vec2sub)
@@ -69,6 +70,51 @@ aucun élément, et le package n'est pas encore publié sur npm.
   - [`multiplyMatrices`](#multiplymatrices)
   - [`invertMatrix`](#invertmatrix)
   - [`isMirroring`](#ismirroring)
+- [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement
+  - [`ICurveSample`](#icurvesample)
+  - [`bezierPoint`](#bezierpoint)
+  - [`bezierDerivative`](#bezierderivative)
+  - [`bezierSample`](#beziersample)
+  - [`ICubicBezier`](#icubicbezier)
+  - [`IFlattenOptions`](#iflattenoptions)
+  - [`IFlattenedBezier`](#iflattenedbezier)
+  - [`flattenBezier`](#flattenbezier)
+  - [`isBezierLinear`](#isbezierlinear)
+  - [`splitBezier`](#splitbezier)
+  - [`bezierSlice`](#bezierslice)
+- [path](#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord
+  - [`anchorIndex`](#anchorindex)
+  - [`EAnchorKind`](#eanchorkind)
+  - [`IArcOrigin`](#iarcorigin)
+  - [`IAnchor`](#ianchor)
+  - [`arcOriginDeviation`](#arcorigindeviation)
+  - [`findPathOfAnchor`](#findpathofanchor)
+  - [`IFlattenedPath`](#iflattenedpath)
+  - [`flattenPath`](#flattenpath)
+  - [`IPathLocation`](#ipathlocation)
+  - [`INamedPoint`](#inamedpoint)
+  - [`IEdgeRange`](#iedgerange)
+  - [`IPath`](#ipath)
+  - [`IContour`](#icontour)
+  - [`segmentCount`](#segmentcount)
+  - [`pathSegments`](#pathsegments)
+  - [`pathSegment`](#pathsegment)
+  - [`IResolvedLocation`](#iresolvedlocation)
+  - [`resolveLocation`](#resolvelocation)
+  - [`samplePath`](#samplepath)
+- [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles
+  - [`ICreateAnchorOptions`](#icreateanchoroptions)
+  - [`createAnchor`](#createanchor)
+  - [`IArcPathOptions`](#iarcpathoptions)
+  - [`createArcPath`](#createarcpath)
+  - [`createCirclePath`](#createcirclepath)
+  - [`createPath`](#createpath)
+  - [`createContour`](#createcontour)
+  - [`IPolylinePathOptions`](#ipolylinepathoptions)
+  - [`createPolylinePath`](#createpolylinepath)
+  - [`IRectanglePathOptions`](#irectanglepathoptions)
+  - [`createRectanglePath`](#createrectanglepath)
+  - [`IIdOptions`](#iidoptions)
 
 ## errors
 
@@ -599,6 +645,37 @@ const DEFAULT_MIN_SEGMENT_LENGTH = 0.01;
 
 ```ts
 validateContour(contour, { minSegmentLength: DEFAULT_MIN_SEGMENT_LENGTH });
+```
+
+### `DEFAULT_ARC_TOLERANCE`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `units`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/units/tolerances/tolerances.ts`      |
+| Tests          | `src/units/tolerances/tolerances.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_ARC_TOLERANCE = 0.001;
+```
+
+**Description** : écart radial maximal par défaut entre un arc ou un cercle et ses cubiques, en millimètres (0,001 mm : dix fois mieux que la précision exigée, avec peu d'ancres ; quatre pour un cercle jusqu'à 3,7 mm de rayon, neuf vers 500 mm). L'export réutilise l'arc exact.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createCirclePath(vec2(0, 0), 10, { tolerance: DEFAULT_ARC_TOLERANCE });
 ```
 
 ## vector
@@ -1533,4 +1610,1532 @@ function isMirroring(matrix: IMatrix2D): boolean;
 ```ts
 isMirroring(scalingMatrix(-1, 1)); // true
 isMirroring(rotationMatrix(Math.PI)); // false
+```
+
+## bezier
+
+### `ICurveSample`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `bezier`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/bezier/bezier-evaluation/bezier-evaluation.ts`      |
+| Tests          | `src/bezier/bezier-evaluation/bezier-evaluation.test.ts` |
+
+**Signature**
+
+```ts
+interface ICurveSample {
+  readonly point: IVec2;
+  readonly tangent: IVec2;
+  readonly normal: IVec2;
+  readonly curvature: number;
+}
+```
+
+**Description** : point, tangente, normale et courbure d'une courbe en un paramètre.
+
+**Membres**
+
+- `point` : point de la courbe (mm).
+- `tangent` : tangente unitaire, dans le sens de parcours.
+- `normal` : normale unitaire, à gauche de la tangente.
+- `curvature` : courbure signée (1/mm) : positive si la courbe tourne à gauche, 0 sur une droite.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { point, normal } = bezierSample(curve, 0.5);
+```
+
+### `bezierPoint`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `bezier`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/bezier/bezier-evaluation/bezier-evaluation.ts`      |
+| Tests          | `src/bezier/bezier-evaluation/bezier-evaluation.test.ts` |
+
+**Signature**
+
+```ts
+function bezierPoint(curve: ICubicBezier, t: number): IVec2;
+```
+
+**Description** : point d'un segment au paramètre `t` (polynômes de Bernstein).
+
+**Paramètres**
+
+- `curve` : segment.
+- `t` : paramètre dans [0, 1].
+
+**Retour** : le point B(t).
+
+**Erreurs** : `ShapeError` `INVALID_PARAMETER` si `t` n'est pas dans [0, 1].
+
+**Exemple**
+
+```ts
+bezierPoint(curve, 0); // curve.p0
+bezierPoint(curve, 1); // curve.p3
+```
+
+### `bezierDerivative`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `bezier`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/bezier/bezier-evaluation/bezier-evaluation.ts`      |
+| Tests          | `src/bezier/bezier-evaluation/bezier-evaluation.test.ts` |
+
+**Signature**
+
+```ts
+function bezierDerivative(curve: ICubicBezier, t: number): IVec2;
+```
+
+**Description** : dérivée première d'un segment au paramètre `t` (vecteur vitesse, en mm par unité de t).
+
+**Paramètres**
+
+- `curve` : segment.
+- `t` : paramètre dans [0, 1].
+
+**Retour** : le vecteur B'(t) ; nul au départ d'un segment dont la poignée sortante est nulle.
+
+**Erreurs** : `ShapeError` `INVALID_PARAMETER` si `t` n'est pas dans [0, 1].
+
+**Exemple**
+
+```ts
+bezierDerivative(curve, 0); // 3 × (curve.p1 − curve.p0)
+```
+
+### `bezierSample`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `bezier`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/bezier/bezier-evaluation/bezier-evaluation.ts`      |
+| Tests          | `src/bezier/bezier-evaluation/bezier-evaluation.test.ts` |
+
+**Signature**
+
+```ts
+function bezierSample(curve: ICubicBezier, t: number): ICurveSample;
+```
+
+**Description** : point, tangente, normale et courbure d'un segment au paramètre `t`. Aux points singuliers (dérivée nulle : poignée nulle, rebroussement), la tangente est la direction limite de la courbe et la courbure vaut 0.
+
+**Paramètres**
+
+- `curve` : segment.
+- `t` : paramètre dans [0, 1].
+
+**Retour** : le point, la tangente et la normale unitaires, et la courbure signée.
+
+**Erreurs** : `ShapeError` `INVALID_PARAMETER` si `t` n'est pas dans [0, 1].
+
+**Exemple**
+
+```ts
+const { tangent, curvature } = bezierSample(curve, 0.5);
+const radius = curvature === 0 ? Infinity : 1 / Math.abs(curvature);
+```
+
+### `ICubicBezier`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `bezier`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/bezier/cubic-bezier/cubic-bezier.ts`      |
+| Tests          | `src/bezier/cubic-bezier/cubic-bezier.test.ts` |
+
+**Signature**
+
+```ts
+interface ICubicBezier {
+  readonly p0: IVec2;
+  readonly p1: IVec2;
+  readonly p2: IVec2;
+  readonly p3: IVec2;
+}
+```
+
+**Description** : segment de Bézier cubique en coordonnées absolues (mm). Forme de travail des algorithmes sur un segment isolé ; un tracé (`IPath`) stocke des ancres à poignées relatives et fournit ses segments sous cette forme (`pathSegments`).
+
+**Membres**
+
+- `p0` : point de départ.
+- `p1` : point de contrôle de départ (extrémité de la poignée sortante).
+- `p2` : point de contrôle d'arrivée (extrémité de la poignée entrante).
+- `p3` : point d'arrivée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const curve: ICubicBezier = {
+  p0: vec2(0, 0),
+  p1: vec2(0, 10),
+  p2: vec2(20, 10),
+  p3: vec2(20, 0),
+};
+```
+
+### `IFlattenOptions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `bezier`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/bezier/flatten-bezier/flatten-bezier.ts`      |
+| Tests          | `src/bezier/flatten-bezier/flatten-bezier.test.ts` |
+
+**Signature**
+
+```ts
+interface IFlattenOptions {
+  readonly tolerance?: number;
+}
+```
+
+**Description** : options d'aplatissement d'une courbe en polyligne.
+
+**Membres**
+
+- `tolerance` : écart maximal entre la courbe et la polyligne, en mm (défaut `DEFAULT_FLATTEN_TOLERANCE`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IFlattenOptions = { tolerance: 0.05 };
+```
+
+### `IFlattenedBezier`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `bezier`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/bezier/flatten-bezier/flatten-bezier.ts`      |
+| Tests          | `src/bezier/flatten-bezier/flatten-bezier.test.ts` |
+
+**Signature**
+
+```ts
+interface IFlattenedBezier {
+  readonly points: readonly IVec2[];
+  readonly params: readonly number[];
+}
+```
+
+**Description** : polyligne issue de l'aplatissement d'un segment.
+
+**Membres**
+
+- `points` : points de la polyligne, extrémités du segment comprises.
+- `params` : paramètre t de chaque point, croissant de 0 à 1.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { points, params } = flattenBezier(curve);
+```
+
+### `flattenBezier`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `bezier`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/bezier/flatten-bezier/flatten-bezier.ts`      |
+| Tests          | `src/bezier/flatten-bezier/flatten-bezier.test.ts` |
+
+**Signature**
+
+```ts
+function flattenBezier(curve: ICubicBezier, options: IFlattenOptions = {}): IFlattenedBezier;
+```
+
+**Description** : aplatit un segment en polyligne, à une tolérance garantie. Le nombre de points vient de la formule de Wang (borne garantie, sans récursion) ; un segment droit donne ses deux extrémités. À utiliser pour le rendu, la validation ou tout calcul sur polyligne.
+
+**Paramètres**
+
+- `curve` : segment.
+- `options` : tolérance d'aplatissement.
+
+**Retour** : les points (extrémités exactes) et leurs paramètres t.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la tolérance n'est pas strictement positive.
+
+**Exemple**
+
+```ts
+const { points } = flattenBezier(curve, { tolerance: 0.01 });
+```
+
+### `isBezierLinear`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `bezier`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/bezier/is-bezier-linear/is-bezier-linear.ts`      |
+| Tests          | `src/bezier/is-bezier-linear/is-bezier-linear.test.ts` |
+
+**Signature**
+
+```ts
+function isBezierLinear(curve: ICubicBezier, epsilon: number = EPSILON): boolean;
+```
+
+**Description** : indique si un segment est droit : sa forme est exactement la corde [p0, p3]. Vrai quand les deux points de contrôle sont sur la corde, entre ses extrémités (une poignée nulle en est le cas le plus courant). Un segment droit s'aplatit en deux points et s'exporte comme une ligne.
+
+**Paramètres**
+
+- `curve` : segment.
+- `epsilon` : écart toléré (défaut `EPSILON`).
+
+**Retour** : `true` si le segment est droit à `epsilon` près.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+isBezierLinear({ p0: vec2(0, 0), p1: vec2(0, 0), p2: vec2(10, 0), p3: vec2(10, 0) }); // true
+```
+
+### `splitBezier`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `bezier`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/bezier/split-bezier/split-bezier.ts`      |
+| Tests          | `src/bezier/split-bezier/split-bezier.test.ts` |
+
+**Signature**
+
+```ts
+function splitBezier(curve: ICubicBezier, t: number): readonly [ICubicBezier, ICubicBezier];
+```
+
+**Description** : coupe un segment en deux au paramètre `t`, sans changer sa forme. Algorithme de de Casteljau : interpolations successives entre points de contrôle, numériquement stable (seulement des combinaisons convexes pour t dans [0, 1]).
+
+**Paramètres**
+
+- `curve` : segment à couper.
+- `t` : paramètre de coupe dans [0, 1].
+
+**Retour** : les deux segments `[avant, après]`, qui se rejoignent en B(t).
+
+**Erreurs** : `ShapeError` `INVALID_PARAMETER` si `t` n'est pas dans [0, 1].
+
+**Exemple**
+
+```ts
+const [before, after] = splitBezier(curve, 0.25);
+before.p3; // = after.p0 = bezierPoint(curve, 0.25)
+```
+
+### `bezierSlice`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `bezier`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/bezier/split-bezier/split-bezier.ts`      |
+| Tests          | `src/bezier/split-bezier/split-bezier.test.ts` |
+
+**Signature**
+
+```ts
+function bezierSlice(curve: ICubicBezier, t0: number, t1: number): ICubicBezier;
+```
+
+**Description** : portion d'un segment entre deux paramètres.
+
+**Paramètres**
+
+- `curve` : segment.
+- `t0` : paramètre de début dans [0, 1].
+- `t1` : paramètre de fin dans [t0, 1].
+
+**Retour** : le segment qui parcourt la même courbe de B(t0) à B(t1).
+
+**Erreurs** : `ShapeError` `INVALID_PARAMETER` si un paramètre n'est pas dans [0, 1] ou si `t0` est supérieur à `t1`.
+
+**Exemple**
+
+```ts
+const middle = bezierSlice(curve, 0.25, 0.75);
+```
+
+## path
+
+### `anchorIndex`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `path`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/path/anchor-index/anchor-index.ts`      |
+| Tests          | `src/path/anchor-index/anchor-index.test.ts` |
+
+**Signature**
+
+```ts
+function anchorIndex(path: IPath, anchorId: string): number;
+```
+
+**Description** : position d'une ancre dans un tracé, à partir de son identifiant (en temps constant après le premier appel sur ce tracé).
+
+**Paramètres**
+
+- `path` : tracé.
+- `anchorId` : identifiant de l'ancre.
+
+**Retour** : l'index de l'ancre dans `path.anchors`.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si aucune ancre ne porte cet identifiant.
+
+**Exemple**
+
+```ts
+const index = anchorIndex(path, "a3");
+path.anchors[index]; // l'ancre « a3 »
+```
+
+### `EAnchorKind`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `path`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/path/anchor-kind/anchor-kind.ts`      |
+| Tests          | `src/path/anchor-kind/anchor-kind.test.ts` |
+
+**Signature**
+
+```ts
+const EAnchorKind = {
+  CORNER: "corner",
+  SMOOTH: "smooth",
+  SYMMETRIC: "symmetric",
+  SHARP: "sharp",
+} as const;
+```
+
+**Description** : type d'une ancre : contrainte appliquée à ses poignées pendant l'édition (`setHandle`, `setAnchorKind`).
+
+**Valeurs**
+
+- `CORNER` (`"corner"`) : poignées indépendantes : coin entre deux courbes.
+- `SMOOTH` (`"smooth"`) : poignées alignées (tangente continue), longueurs libres.
+- `SYMMETRIC` (`"symmetric"`) : poignées alignées et de même longueur.
+- `SHARP` (`"sharp"`) : sans poignées : coin vif entre deux droites.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createAnchor(vec2(0, 0), {
+  kind: EAnchorKind.SMOOTH,
+  handleIn: vec2(-5, 0),
+  handleOut: vec2(8, 0),
+});
+```
+
+### `IArcOrigin`
+
+| Champ          | Valeur                           |
+| -------------- | -------------------------------- |
+| Catégorie      | `path`                           |
+| Point d'entrée | `@etiennea20/adr-shape`          |
+| Statut         | stable                           |
+| Depuis         | 0.1.0                            |
+| Source         | `src/path/anchor/anchor.ts`      |
+| Tests          | `src/path/anchor/anchor.test.ts` |
+
+**Signature**
+
+```ts
+interface IArcOrigin {
+  readonly center: IVec2;
+  readonly radius: number;
+  readonly startAngle: number;
+  readonly sweepAngle: number;
+}
+```
+
+**Description** : origine circulaire du segment qui part d'une ancre. Posée par `createCirclePath`, `createArcPath` et `createRectanglePath` (coins arrondis) : l'export s'en sert pour écrire de vrais arcs (DXF ARC / CIRCLE, SVG `A`) sans détection heuristique. Toute modification d'une des deux ancres du segment, ou d'une de leurs poignées, la supprime ; une transformation qui conserve les cercles (translation, rotation, échelle uniforme, symétrie) la transforme.
+
+**Membres**
+
+- `center` : centre du cercle (mm).
+- `radius` : rayon (mm), strictement positif.
+- `startAngle` : angle polaire du départ du segment (radians).
+- `sweepAngle` : balayage signé du segment (radians) : positif dans le sens trigonométrique.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const quarter: IArcOrigin = {
+  center: vec2(0, 0),
+  radius: 10,
+  startAngle: 0,
+  sweepAngle: Math.PI / 2,
+};
+```
+
+### `IAnchor`
+
+| Champ          | Valeur                           |
+| -------------- | -------------------------------- |
+| Catégorie      | `path`                           |
+| Point d'entrée | `@etiennea20/adr-shape`          |
+| Statut         | stable                           |
+| Depuis         | 0.1.0                            |
+| Source         | `src/path/anchor/anchor.ts`      |
+| Tests          | `src/path/anchor/anchor.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchor {
+  readonly id: string;
+  readonly position: IVec2;
+  readonly handleIn: IVec2;
+  readonly handleOut: IVec2;
+  readonly kind: EAnchorKind;
+  readonly arc?: IArcOrigin;
+}
+```
+
+**Description** : ancre d'un tracé : point de passage et ses deux poignées de Bézier. Les poignées sont **relatives** à la position : déplacer l'ancre les emporte. Une poignée nulle donne un départ ou une arrivée en ligne droite.
+
+**Membres**
+
+- `id` : identifiant stable, unique dans son contour : les positions (`IPathLocation`) s'y réfèrent.
+- `position` : position (mm).
+- `handleIn` : poignée entrante, relative à `position`.
+- `handleOut` : poignée sortante, relative à `position`.
+- `kind` : contrainte des poignées pendant l'édition.
+- `arc` : origine circulaire du segment qui part de cette ancre, s'il en a une.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const anchor: IAnchor = {
+  id: "a1",
+  position: vec2(10, 0),
+  handleIn: vec2(0, -5),
+  handleOut: vec2(0, 5),
+  kind: EAnchorKind.SYMMETRIC,
+};
+```
+
+### `arcOriginDeviation`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `path`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                                      |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/path/arc-origin-deviation/arc-origin-deviation.ts`      |
+| Tests          | `src/path/arc-origin-deviation/arc-origin-deviation.test.ts` |
+
+**Signature**
+
+```ts
+function arcOriginDeviation(segment: ICubicBezier, arc: IArcOrigin): number;
+```
+
+**Description** : écart entre un segment et l'arc qu'il est censé représenter : distance maximale des points du segment à l'arc, extrémités comprises (la cubique doit commencer et finir aux extrémités de l'arc). À utiliser pour vérifier qu'une origine d'arc (`IAnchor.arc`) décrit encore la géométrie : `validateContour` signale un écart supérieur à la tolérance.
+
+**Paramètres**
+
+- `segment` : segment cubique.
+- `arc` : arc d'origine supposé.
+
+**Retour** : l'écart maximal (mm), mesuré sur 33 points du segment.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const anchor = path.anchors[0];
+if (anchor.arc) arcOriginDeviation(pathSegment(path, anchor.id), anchor.arc); // ≈ 1e-6
+```
+
+### `findPathOfAnchor`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `path`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/path/find-path-of-anchor/find-path-of-anchor.ts`      |
+| Tests          | `src/path/find-path-of-anchor/find-path-of-anchor.test.ts` |
+
+**Signature**
+
+```ts
+function findPathOfAnchor(contour: IContour, anchorId: string): IPath | undefined;
+```
+
+**Description** : tracé d'un contour (extérieur ou trou) qui contient une ancre. À utiliser pour résoudre une position (`IPathLocation`) exprimée sur un contour entier, comme celles des points nommés et des plages de bord.
+
+**Paramètres**
+
+- `contour` : contour.
+- `anchorId` : identifiant de l'ancre.
+
+**Retour** : le tracé qui contient l'ancre, ou `undefined`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const path = findPathOfAnchor(contour, range.start.anchorId);
+```
+
+### `IFlattenedPath`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `path`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/path/flatten-path/flatten-path.ts`      |
+| Tests          | `src/path/flatten-path/flatten-path.test.ts` |
+
+**Signature**
+
+```ts
+interface IFlattenedPath {
+  readonly points: readonly IVec2[];
+  readonly locations: readonly IPathLocation[];
+  readonly closed: boolean;
+}
+```
+
+**Description** : polyligne issue de l'aplatissement d'un tracé ; chaque point garde sa position sur le tracé, pour localiser un problème ou retrouver un paramètre.
+
+**Membres**
+
+- `points` : points de la polyligne. Pour un tracé fermé, le premier point n'est pas répété à la fin.
+- `locations` : position sur le tracé de chaque point (même longueur que `points`).
+- `closed` : fermé : un dernier côté relie le dernier point au premier.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { points, locations } = flattenPath(path);
+```
+
+### `flattenPath`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `path`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/path/flatten-path/flatten-path.ts`      |
+| Tests          | `src/path/flatten-path/flatten-path.test.ts` |
+
+**Signature**
+
+```ts
+function flattenPath(path: IPath, options: IFlattenOptions = {}): IFlattenedPath;
+```
+
+**Description** : aplatit un tracé en polyligne, à une tolérance garantie (voir `flattenBezier`). Résultat mis en cache par segment : rappeler la fonction sur un tracé modifié ne recalcule que les segments dont une ancre a changé.
+
+**Paramètres**
+
+- `path` : tracé.
+- `options` : tolérance d'aplatissement.
+
+**Retour** : les points, leurs positions sur le tracé et l'indicateur de fermeture.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la tolérance n'est pas strictement positive.
+
+**Exemple**
+
+```ts
+const { points } = flattenPath(path, { tolerance: 0.05 });
+context.moveTo(points[0].x, points[0].y);
+```
+
+### `IPathLocation`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `path`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/path/path-location/path-location.ts`      |
+| Tests          | `src/path/path-location/path-location.test.ts` |
+
+**Signature**
+
+```ts
+interface IPathLocation {
+  readonly anchorId: string;
+  readonly t: number;
+}
+```
+
+**Description** : position sur un tracé : sur le segment qui part de l'ancre `anchorId`, au paramètre `t`. Reste valable quand on ajoute ou retire des ancres ailleurs ; les opérations qui touchent le segment fournissent `remapLocation` pour la reporter. `t = 0` désigne l'ancre elle-même (seule position valable pour la dernière ancre d'un tracé ouvert).
+
+**Membres**
+
+- `anchorId` : identifiant de l'ancre de départ du segment.
+- `t` : paramètre sur le segment, dans [0, 1].
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const middle: IPathLocation = { anchorId: "a1", t: 0.5 };
+samplePath(path, middle).point;
+```
+
+### `INamedPoint`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `path`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/path/path-location/path-location.ts`      |
+| Tests          | `src/path/path-location/path-location.test.ts` |
+
+**Signature**
+
+```ts
+interface INamedPoint {
+  readonly name: string;
+  readonly location: IPathLocation;
+}
+```
+
+**Description** : repère nommé attaché à un tracé (point de jonction, début d'un bord…), utilisé pour assembler des pièces et poser des cotes.
+
+**Membres**
+
+- `name` : nom du repère, unique dans la pièce.
+- `location` : position sur le tracé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const junction: INamedPoint = { name: "junction", location: { anchorId: "a4", t: 0 } };
+```
+
+### `IEdgeRange`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `path`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/path/path-location/path-location.ts`      |
+| Tests          | `src/path/path-location/path-location.test.ts` |
+
+**Signature**
+
+```ts
+interface IEdgeRange {
+  readonly name: string;
+  readonly start: IPathLocation;
+  readonly end: IPathLocation;
+}
+```
+
+**Description** : portion nommée d'un tracé (un bord travaillé, une zone décorée…) entre deux positions, dans le sens de parcours. Sur un tracé fermé, la portion peut passer par la fermeture (`end` avant `start`). Les deux positions sont sur le même tracé.
+
+**Membres**
+
+- `name` : nom de la portion, unique dans la pièce.
+- `start` : début, inclus.
+- `end` : fin, incluse.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const edge: IEdgeRange = {
+  name: "edge",
+  start: { anchorId: "a2", t: 0 },
+  end: { anchorId: "a5", t: 0.5 },
+};
+```
+
+### `IPath`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `path`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/path/path-model/path-model.ts`      |
+| Tests          | `src/path/path-model/path-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IPath {
+  readonly anchors: readonly IAnchor[];
+  readonly closed: boolean;
+}
+```
+
+**Description** : tracé : suite d'ancres reliées par des segments de Bézier cubiques. Le segment `i` va de l'ancre `i` à l'ancre `i + 1` ; un tracé fermé a en plus un segment de la dernière ancre à la première. Une droite est un segment à poignées nulles.
+
+**Membres**
+
+- `anchors` : ancres, dans le sens de parcours.
+- `closed` : fermé : un segment relie la dernière ancre à la première.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const triangle = createPolylinePath([vec2(0, 0), vec2(10, 0), vec2(0, 10)]);
+triangle.closed; // true
+```
+
+### `IContour`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `path`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/path/path-model/path-model.ts`      |
+| Tests          | `src/path/path-model/path-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IContour {
+  readonly outer: IPath;
+  readonly holes: readonly IPath[];
+}
+```
+
+**Description** : contour de pièce : un tracé extérieur fermé et des trous (tracés intérieurs fermés : perçages, cavités, logements). Orientation normalisée : extérieur dans le sens trigonométrique, trous dans le sens horaire (voir `normalizeOrientation`). Les identifiants d'ancre sont uniques dans tout le contour.
+
+**Membres**
+
+- `outer` : tracé extérieur, fermé.
+- `holes` : trous, tracés fermés strictement intérieurs à `outer`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const plate = createContour(createRectanglePath(vec2(0, 0), 100, 50), [
+  reversePath(createCirclePath(vec2(20, 25), 4)),
+]);
+```
+
+### `segmentCount`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `path`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/path/path-segments/path-segments.ts`      |
+| Tests          | `src/path/path-segments/path-segments.test.ts` |
+
+**Signature**
+
+```ts
+function segmentCount(path: IPath): number;
+```
+
+**Description** : nombre de segments d'un tracé : `n − 1` pour un tracé ouvert de `n` ancres, `n` pour un tracé fermé (0 sans ancre).
+
+**Paramètres**
+
+- `path` : tracé.
+
+**Retour** : le nombre de segments.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+segmentCount(createPolylinePath([vec2(0, 0), vec2(1, 0), vec2(0, 1)])); // 3 (fermé)
+```
+
+### `pathSegments`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `path`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/path/path-segments/path-segments.ts`      |
+| Tests          | `src/path/path-segments/path-segments.test.ts` |
+
+**Signature**
+
+```ts
+function pathSegments(path: IPath): readonly ICubicBezier[];
+```
+
+**Description** : tous les segments d'un tracé, dans l'ordre, en coordonnées absolues. Le segment `i` part de l'ancre `i`. Le résultat est mis en cache pour ce tracé.
+
+**Paramètres**
+
+- `path` : tracé.
+
+**Retour** : les segments cubiques.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const total = pathSegments(path).reduce((sum, segment) => sum + bezierLength(segment), 0);
+```
+
+### `pathSegment`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `path`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/path/path-segments/path-segments.ts`      |
+| Tests          | `src/path/path-segments/path-segments.test.ts` |
+
+**Signature**
+
+```ts
+function pathSegment(path: IPath, anchorId: string): ICubicBezier;
+```
+
+**Description** : segment qui part d'une ancre, en coordonnées absolues.
+
+**Paramètres**
+
+- `path` : tracé.
+- `anchorId` : identifiant de l'ancre de départ.
+
+**Retour** : le segment cubique.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'existe pas ; `INVALID_PATH` si c'est la dernière ancre d'un tracé ouvert (aucun segment n'en part).
+
+**Exemple**
+
+```ts
+const segment = pathSegment(path, "a1");
+bezierPoint(segment, 0.5);
+```
+
+### `IResolvedLocation`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `path`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/path/resolve-location/resolve-location.ts`      |
+| Tests          | `src/path/resolve-location/resolve-location.test.ts` |
+
+**Signature**
+
+```ts
+interface IResolvedLocation {
+  readonly index: number;
+  readonly t: number;
+  readonly segment: ICubicBezier;
+}
+```
+
+**Description** : position résolue sur un segment précis du tracé.
+
+**Membres**
+
+- `index` : index du segment dans `pathSegments(path)`.
+- `t` : paramètre sur ce segment, dans [0, 1].
+- `segment` : le segment, en coordonnées absolues.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { segment, t } = resolveLocation(path, location);
+bezierPoint(segment, t);
+```
+
+### `resolveLocation`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `path`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/path/resolve-location/resolve-location.ts`      |
+| Tests          | `src/path/resolve-location/resolve-location.test.ts` |
+
+**Signature**
+
+```ts
+function resolveLocation(path: IPath, location: IPathLocation): IResolvedLocation;
+```
+
+**Description** : résout une position en segment et paramètre. La dernière ancre d'un tracé ouvert (`t = 0`) devient la fin de l'avant-dernier segment.
+
+**Paramètres**
+
+- `path` : tracé.
+- `location` : position sur le tracé.
+
+**Retour** : le segment, son index et le paramètre.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'existe pas ; `INVALID_PARAMETER` si `t` n'est pas dans [0, 1], ou n'est pas 0 sur la dernière ancre d'un tracé ouvert ; `INVALID_PATH` si le tracé n'a aucun segment.
+
+**Exemple**
+
+```ts
+resolveLocation(path, { anchorId: "a1", t: 0.25 }); // { index: 0, t: 0.25, segment }
+```
+
+### `samplePath`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `path`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/path/sample-path/sample-path.ts`      |
+| Tests          | `src/path/sample-path/sample-path.test.ts` |
+
+**Signature**
+
+```ts
+function samplePath(path: IPath, location: IPathLocation): ICurveSample;
+```
+
+**Description** : point, tangente, normale et courbure d'un tracé à une position.
+
+**Paramètres**
+
+- `path` : tracé.
+- `location` : position sur le tracé.
+
+**Retour** : l'échantillon (voir `bezierSample` pour les points singuliers).
+
+**Erreurs** : `ShapeError` Voir `resolveLocation`.
+
+**Exemple**
+
+```ts
+const { point, normal } = samplePath(path, { anchorId: "a2", t: 0.5 });
+```
+
+## create
+
+### `ICreateAnchorOptions`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `create`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/create/create-anchor/create-anchor.ts`      |
+| Tests          | `src/create/create-anchor/create-anchor.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateAnchorOptions extends IIdOptions {
+  readonly id?: string;
+  readonly handleIn?: IVec2;
+  readonly handleOut?: IVec2;
+  readonly kind?: EAnchorKind;
+  readonly arc?: IArcOrigin;
+}
+```
+
+**Description** : options de `createAnchor`.
+
+**Membres**
+
+- `id` : identifiant imposé (sinon produit par `createId`).
+- `handleIn` : poignée entrante, relative (défaut : nulle).
+- `handleOut` : poignée sortante, relative (défaut : nulle).
+- `kind` : type (défaut : `SHARP` sans poignée, `CORNER` sinon).
+- `arc` : origine circulaire du segment sortant.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateAnchorOptions = { handleOut: vec2(5, 0), kind: EAnchorKind.CORNER };
+```
+
+### `createAnchor`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `create`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/create/create-anchor/create-anchor.ts`      |
+| Tests          | `src/create/create-anchor/create-anchor.test.ts` |
+
+**Signature**
+
+```ts
+function createAnchor(position: IVec2, options: ICreateAnchorOptions = {}): IAnchor;
+```
+
+**Description** : crée une ancre. Le type n'est pas vérifié contre les poignées : il ne contraint que l'édition (`setHandle`, `setAnchorKind`).
+
+**Paramètres**
+
+- `position` : position (mm).
+- `options` : identifiant, poignées, type, origine d'arc.
+
+**Retour** : l'ancre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createAnchor(vec2(0, 0)); // ancre SHARP à poignées nulles, identifiant UUID
+createAnchor(vec2(10, 0), { id: "tip", handleIn: vec2(-4, 2) }); // ancre CORNER
+```
+
+### `IArcPathOptions`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `create`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/create/create-arc-path/create-arc-path.ts`      |
+| Tests          | `src/create/create-arc-path/create-arc-path.test.ts` |
+
+**Signature**
+
+```ts
+interface IArcPathOptions extends IIdOptions {
+  readonly tolerance?: number;
+}
+```
+
+**Description** : options des fonctions qui créent des arcs et des cercles.
+
+**Membres**
+
+- `tolerance` : écart radial maximal entre les cubiques et l'arc exact, en mm (défaut `DEFAULT_ARC_TOLERANCE`). Fixe le nombre de segments : au moins un par quart de tour.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IArcPathOptions = { tolerance: 0.001 };
+```
+
+### `createArcPath`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `create`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/create/create-arc-path/create-arc-path.ts`      |
+| Tests          | `src/create/create-arc-path/create-arc-path.test.ts` |
+
+**Signature**
+
+```ts
+function createArcPath(arc: IArcOrigin, options: IArcPathOptions = {}): IPath;
+```
+
+**Description** : crée un arc de cercle ouvert, dont chaque segment porte son origine d'arc (exportable en vrai arc).
+
+**Paramètres**
+
+- `arc` : centre, rayon, angle de départ et balayage signé (positif : sens trigonométrique).
+- `options` : tolérance et générateur d'identifiants.
+
+**Retour** : le tracé ouvert, du départ à la fin du balayage.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le rayon ou la tolérance n'est pas strictement positif, si le balayage est nul ou si une valeur n'est pas finie.
+
+**Exemple**
+
+```ts
+// Demi-cercle de rayon 20 mm, de 0 à π :
+createArcPath({ center: vec2(0, 0), radius: 20, startAngle: 0, sweepAngle: Math.PI });
+```
+
+### `createCirclePath`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `create`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/create/create-arc-path/create-arc-path.ts`      |
+| Tests          | `src/create/create-arc-path/create-arc-path.test.ts` |
+
+**Signature**
+
+```ts
+function createCirclePath(center: IVec2, radius: number, options: IArcPathOptions = {}): IPath;
+```
+
+**Description** : crée un cercle fermé, parcouru dans le sens trigonométrique depuis l'angle 0, dont chaque segment porte son origine d'arc (exportable en vrai cercle).
+
+**Paramètres**
+
+- `center` : centre (mm).
+- `radius` : rayon (mm).
+- `options` : tolérance et générateur d'identifiants.
+
+**Retour** : le tracé fermé (au moins 4 ancres `SYMMETRIC`).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le rayon ou la tolérance n'est pas strictement positif, ou si une valeur n'est pas finie.
+
+**Exemple**
+
+```ts
+const hole = createCirclePath(vec2(20, 25), 4); // perçage de 8 mm
+```
+
+### `createPath`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `create`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/create/create-path/create-path.ts`      |
+| Tests          | `src/create/create-path/create-path.test.ts` |
+
+**Signature**
+
+```ts
+function createPath(anchors: readonly IAnchor[], closed: boolean): IPath;
+```
+
+**Description** : crée un tracé à partir d'ancres.
+
+**Paramètres**
+
+- `anchors` : ancres, dans le sens de parcours.
+- `closed` : fermé : un segment relie la dernière ancre à la première.
+
+**Retour** : le tracé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si deux ancres ont le même identifiant.
+
+**Exemple**
+
+```ts
+const path = createPath([createAnchor(vec2(0, 0)), createAnchor(vec2(10, 0))], false);
+```
+
+### `createContour`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `create`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/create/create-path/create-path.ts`      |
+| Tests          | `src/create/create-path/create-path.test.ts` |
+
+**Signature**
+
+```ts
+function createContour(outer: IPath, holes: readonly IPath[] = []): IContour;
+```
+
+**Description** : crée un contour : un tracé extérieur et ses trous. L'orientation n'est pas corrigée ici (voir `normalizeOrientation`) et la géométrie n'est pas validée (voir `validateContour`).
+
+**Paramètres**
+
+- `outer` : tracé extérieur, fermé.
+- `holes` : trous, fermés (défaut : aucun).
+
+**Retour** : le contour.
+
+**Erreurs** : `ShapeError` `INVALID_PATH` si un tracé est ouvert ; `INVALID_ARGUMENT` si un identifiant d'ancre apparaît deux fois dans le contour.
+
+**Exemple**
+
+```ts
+const ring = createContour(createCirclePath(vec2(0, 0), 20), [
+  reversePath(createCirclePath(vec2(0, 0), 10)),
+]);
+```
+
+### `IPolylinePathOptions`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `create`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                                        |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/create/create-polyline-path/create-polyline-path.ts`      |
+| Tests          | `src/create/create-polyline-path/create-polyline-path.test.ts` |
+
+**Signature**
+
+```ts
+interface IPolylinePathOptions extends IIdOptions {
+  readonly closed?: boolean;
+}
+```
+
+**Description** : options de `createPolylinePath`.
+
+**Membres**
+
+- `closed` : fermé (défaut : `true`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IPolylinePathOptions = { closed: false };
+```
+
+### `createPolylinePath`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `create`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                                        |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/create/create-polyline-path/create-polyline-path.ts`      |
+| Tests          | `src/create/create-polyline-path/create-polyline-path.test.ts` |
+
+**Signature**
+
+```ts
+function createPolylinePath(points: readonly IVec2[], options: IPolylinePathOptions = {}): IPath;
+```
+
+**Description** : crée un tracé fait de droites (polygone ou ligne brisée) : une ancre `SHARP` par point.
+
+**Paramètres**
+
+- `points` : sommets, dans le sens de parcours.
+- `options` : fermeture et générateur d'identifiants.
+
+**Retour** : le tracé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le générateur produit deux fois le même identifiant.
+
+**Exemple**
+
+```ts
+const triangle = createPolylinePath([vec2(0, 0), vec2(30, 0), vec2(0, 20)]);
+const polyline = createPolylinePath([vec2(0, 0), vec2(5, 5)], { closed: false });
+```
+
+### `IRectanglePathOptions`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `create`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/create/create-rectangle-path/create-rectangle-path.ts`      |
+| Tests          | `src/create/create-rectangle-path/create-rectangle-path.test.ts` |
+
+**Signature**
+
+```ts
+interface IRectanglePathOptions extends IArcPathOptions {
+  readonly cornerRadius?: number;
+}
+```
+
+**Description** : options de `createRectanglePath`.
+
+**Membres**
+
+- `cornerRadius` : rayon des coins arrondis, en mm (défaut 0 : coins vifs), au plus la moitié du petit côté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IRectanglePathOptions = { cornerRadius: 3 };
+```
+
+### `createRectanglePath`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `create`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/create/create-rectangle-path/create-rectangle-path.ts`      |
+| Tests          | `src/create/create-rectangle-path/create-rectangle-path.test.ts` |
+
+**Signature**
+
+```ts
+function createRectanglePath(
+  origin: IVec2,
+  width: number,
+  height: number,
+  options: IRectanglePathOptions = {},
+): IPath;
+```
+
+**Description** : crée un rectangle aligné sur les axes, parcouru dans le sens trigonométrique depuis le coin inférieur gauche. Les coins arrondis sont de vrais arcs (origine d'arc sur leurs segments).
+
+**Paramètres**
+
+- `origin` : coin inférieur gauche (mm, repère y vers le haut).
+- `width` : largeur (mm).
+- `height` : hauteur (mm).
+- `options` : rayon des coins, tolérance des arcs et générateur d'identifiants.
+
+**Retour** : le tracé fermé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si une dimension n'est pas strictement positive, si l'origine n'est pas finie, ou si le rayon dépasse la moitié du petit côté.
+
+**Exemple**
+
+```ts
+const plate = createRectanglePath(vec2(0, 0), 100, 50, { cornerRadius: 5 });
+```
+
+### `IIdOptions`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `create`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/create/id-options/id-options.ts`      |
+| Tests          | `src/create/id-options/id-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IIdOptions {
+  readonly createId?: () => string;
+}
+```
+
+**Description** : option commune aux fonctions qui créent des ancres : la façon de produire leurs identifiants.
+
+**Membres**
+
+- `createId` : générateur d'identifiants uniques (défaut : `crypto.randomUUID()`). À fournir pour des identifiants courts ou déterministes (tests, documents reproductibles).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+let next = 0;
+createCirclePath(vec2(0, 0), 5, { createId: () => `a${String(next++)}` });
 ```

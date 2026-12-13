@@ -11,3 +11,6 @@ export * from "./errors";
 export * from "./units";
 export * from "./vector";
 export * from "./transform";
+export * from "./bezier";
+export * from "./path";
+export * from "./create";
