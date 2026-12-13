@@ -1,5 +1,12 @@
 # @etiennea20/adr-react
 
+## 0.6.0
+
+### Minor Changes
+
+- [#54](https://github.com/EtienneA20/adr-package/pull/54) [`e4ba133`](https://github.com/EtienneA20/adr-package/commit/e4ba133b5063818acbdcd0d0059c5f5090b7e4ad) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Ajoute l'accent violet `EAdrAccent.SHAPE` (section adr-shape) aux conventions d'UI adr : palette
+  claire et sombre dans le thème MUI et dans le skill `adr-ui-design`.
+
 ## 0.5.1
 
 ### Patch Changes
