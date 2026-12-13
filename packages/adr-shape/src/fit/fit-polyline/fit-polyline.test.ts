@@ -41,6 +41,23 @@ describe("fitPolyline", () => {
       expect(closestPoint(path, point, FINE).distance).toBeLessThanOrEqual(0.05 + 1e-6);
   });
 
+  it("reste sobre sur des points inégalement espacés (tangentes de Bessel)", () => {
+    // Pas alternés de 0,4° et 2°, comme une polyligne issue d'un décalage : la différence
+    // centrale fausserait les tangentes aux découpes et multiplierait les cubiques.
+    const angles = Array.from(
+      { length: 300 },
+      (_, index) => (index >> 1) * 2.4 + (index % 2) * 0.4,
+    );
+    const circle = angles.map((degrees) => {
+      const angle = (degrees * Math.PI) / 180;
+      return vec2(12 * Math.cos(angle), 12 * Math.sin(angle));
+    });
+    const path = fitPolyline(circle, { closed: true, tolerance: 0.0025 });
+    expect(path.anchors.length).toBeLessThan(16);
+    for (const point of circle)
+      expect(closestPoint(path, point, FINE).distance).toBeLessThanOrEqual(0.0025 + 1e-6);
+  });
+
   it("laisse chaque point d'un contour échantillonné à moins de la tolérance", () => {
     fc.assert(
       fc.property(

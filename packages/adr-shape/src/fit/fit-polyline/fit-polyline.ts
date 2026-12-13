@@ -6,6 +6,7 @@ import { fitCubic, fitError } from "../../least-squares";
 import { EAnchorKind, type IAnchor, type IPath } from "../../path";
 import { DEFAULT_FIT_TOLERANCE, EPSILON } from "../../units";
 import {
+  vec2Add,
   vec2Cross,
   vec2Length,
   vec2Distance,
@@ -71,6 +72,30 @@ function cornerIndices(points: readonly IVec2[], closed: boolean, cornerAngle: n
 }
 
 /**
+ * Tangente unitaire en un point, de son prédécesseur vers son successeur, par la méthode de
+ * Bessel : dérivée de la parabole qui passe par les trois points, paramétrée par la longueur de
+ * corde. Contrairement à la différence centrale `next − previous`, elle reste exacte au second
+ * ordre quand les points sont inégalement espacés (une polyligne issue d'un décalage alterne
+ * segments longs et arcs de raccord courts) ; une tangente fausse aux points de découpe
+ * imposerait des cubiques très courtes pour rester sous la tolérance.
+ *
+ * @param previous - Point précédent.
+ * @param point - Point.
+ * @param next - Point suivant.
+ * @returns La direction unitaire ; pour un demi-tour exact (tangente nulle), la direction
+ * d'arrivée.
+ */
+function besselTangent(previous: IVec2, point: IVec2, next: IVec2): IVec2 {
+  const before = vec2Distance(previous, point);
+  const after = vec2Distance(point, next);
+  const total = before + after;
+  const incoming = vec2Scale(vec2Sub(point, previous), after / (before * total));
+  const outgoing = vec2Scale(vec2Sub(next, point), before / (after * total));
+  const tangent = vec2Normalize(vec2Add(incoming, outgoing));
+  return vec2Length(tangent) === 0 ? vec2Normalize(vec2Sub(point, previous)) : tangent;
+}
+
+/**
  * Ajuste récursivement une suite de points (Schneider) : une cubique si l'écart reste sous la
  * tolérance, sinon découpe au point le plus éloigné, où la tangente commune est la direction
  * centrale (continuité de tangente entre les deux moitiés).
@@ -89,11 +114,10 @@ function fitRun(
   const { distance, index } = fitError(curve, run, params);
   if (run.length <= 2 || distance <= tolerance) return [curve];
   const split = Math.min(run.length - 2, Math.max(1, index));
-  const central = vec2Normalize(vec2Sub(itemAt(run, split - 1), itemAt(run, split + 1)));
-  const center =
-    vec2Length(central) === 0
-      ? vec2Normalize(vec2Sub(itemAt(run, split - 1), itemAt(run, split)))
-      : central;
+  const center = vec2Scale(
+    besselTangent(itemAt(run, split - 1), itemAt(run, split), itemAt(run, split + 1)),
+    -1,
+  );
   return [
     ...fitRun(run.slice(0, split + 1), [tangents[0], center], tolerance),
     ...fitRun(run.slice(split), [vec2Scale(center, -1), tangents[1]], tolerance),
@@ -118,7 +142,7 @@ function fitRuns(
 ): IFittedCurve[] {
   const count = points.length;
   if (corners.length === 0) {
-    const tangent = vec2Normalize(vec2Sub(itemAt(points, 1), itemAt(points, -1)));
+    const tangent = besselTangent(itemAt(points, -1), itemAt(points, 0), itemAt(points, 1));
     const run = [...points, itemAt(points, 0)];
     return fitRun(run, [tangent, vec2Scale(tangent, -1)], tolerance).map((curve) => ({
       curve,
