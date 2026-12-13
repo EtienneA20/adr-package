@@ -1,0 +1,157 @@
+{
+  "name": "@etiennea20/adr-shape",
+  "version": "0.0.0",
+  "description": "Conception d'objets à partir de profils 2D : tracés précis en millimètres, mesures et cotes, assemblage, volume (épaisseur, profils de bord), matériaux, aperçu 3D, configurateur et exports de fabrication (SVG, DXF, gabarit, STL / GLB).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./schema": {
+      "import": {
+        "types": "./dist/schema/index.d.ts",
+        "default": "./dist/schema/index.js"
+      },
+      "require": {
+        "types": "./dist/schema/index.d.cts",
+        "default": "./dist/schema/index.cjs"
+      }
+    },
+    "./mesh": {
+      "import": {
+        "types": "./dist/mesh/index.d.ts",
+        "default": "./dist/mesh/index.js"
+      },
+      "require": {
+        "types": "./dist/mesh/index.d.cts",
+        "default": "./dist/mesh/index.cjs"
+      }
+    },
+    "./texture": {
+      "import": {
+        "types": "./dist/texture/index.d.ts",
+        "default": "./dist/texture/index.js"
+      },
+      "require": {
+        "types": "./dist/texture/index.d.cts",
+        "default": "./dist/texture/index.cjs"
+      }
+    },
+    "./texture-node": {
+      "import": {
+        "types": "./dist/texture-node/index.d.ts",
+        "default": "./dist/texture-node/index.js"
+      },
+      "require": {
+        "types": "./dist/texture-node/index.d.cts",
+        "default": "./dist/texture-node/index.cjs"
+      }
+    },
+    "./three": {
+      "import": {
+        "types": "./dist/three/index.d.ts",
+        "default": "./dist/three/index.js"
+      },
+      "require": {
+        "types": "./dist/three/index.d.cts",
+        "default": "./dist/three/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "require": {
+        "types": "./dist/react/index.d.cts",
+        "default": "./dist/react/index.cjs"
+      }
+    },
+    "./react-konva": {
+      "import": {
+        "types": "./dist/react-konva/index.d.ts",
+        "default": "./dist/react-konva/index.js"
+      },
+      "require": {
+        "types": "./dist/react-konva/index.d.cts",
+        "default": "./dist/react-konva/index.cjs"
+      }
+    },
+    "./react-three": {
+      "import": {
+        "types": "./dist/react-three/index.d.ts",
+        "default": "./dist/react-three/index.js"
+      },
+      "require": {
+        "types": "./dist/react-three/index.d.cts",
+        "default": "./dist/react-three/index.cjs"
+      }
+    },
+    "./mui": {
+      "import": {
+        "types": "./dist/mui/index.d.ts",
+        "default": "./dist/mui/index.js"
+      },
+      "require": {
+        "types": "./dist/mui/index.d.cts",
+        "default": "./dist/mui/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "adr-shape-skills": "./bin/install-skills.mjs"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "bin"
+  ],
+  "scripts": {
+    "build": "pnpm run clean && tsup && node scripts/check-dist.mjs && size-limit && pnpm run build:skills",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "bench": "vitest bench --run --passWithNoTests",
+    "size": "size-limit",
+    "build:skills": "node ../../scripts/install-skills.mjs --package adr-shape --skills-dir skills"
+  },
+  "devDependencies": {
+    "@etiennea20/config": "workspace:*",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "^4.11.0",
+    "size-limit": "^14.3.0",
+    "tsup": "^9.0.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EtienneA20/adr-package.git",
+    "directory": "packages/adr-shape"
+  },
+  "homepage": "https://github.com/EtienneA20/adr-package/tree/main/packages/adr-shape#readme",
+  "bugs": {
+    "url": "https://github.com/EtienneA20/adr-package/issues"
+  }
+}

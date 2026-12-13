@@ -1,0 +1,204 @@
+# CLAUDE.md : `@etiennea20/adr-shape`
+
+Complète le `CLAUDE.md` racine (à lire d'abord), puis lire `SKILLS.md` de ce package.
+Besoin complet : `docs/specification.md`. Découpage en phases : `docs/plan.md`.
+Décisions prises en cours de route : `docs/decisions.md` (une entrée datée par décision).
+
+## Rôle
+
+Bibliothèque pour **concevoir des objets à partir de profils 2D** dans une application web :
+édition précise de tracés en millimètres, mesures et cotes, assemblage de pièces, volume
+(épaisseur, profils de bord, sections), matériaux, aperçu 3D, configurateur par étapes et exports
+de fabrication (SVG 1:1, DXF, gabarit imprimable, STL / GLB).
+
+Elle est **générique** : aucune notion métier (couteau, lame, manche, émouture, guitare…) dans
+`src/`. Les cas d'usage concrets n'existent que dans les démos et les guides de `apps/docs`.
+Face à un besoin qui semble spécifique, chercher le concept générique sous-jacent (« émouture »
+→ profil de bord appliqué à une plage de contour) ; si aucun n'existe, le besoin reste dans
+l'application consommatrice.
+
+Priorité : la qualité (API claire et stable, précision, performance, documentation). Le temps
+n'est pas une contrainte.
+
+## Build et points d'entrée
+
+- tsup : ESM + CJS + types, `sideEffects: false`, peerDependencies `external`, comme
+  `adr-react`.
+- **Bannière `"use client"` uniquement sur les sous-chemins React** (`/react`, `/react-konva`,
+  `/react-three`, `/mui`). Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three`
+  n'en ont pas : ils doivent rester appelables depuis un composant serveur, une Server Action,
+  un Web Worker ou Node (ex. export SVG côté serveur). Deux configurations dans `tsup.config.ts`.
+- Points d'entrée prévus (`exports` de package.json, `entry` de tsup.config.ts) :
+
+| Spécificateur                        | Source                      | peerDependencies optionnelles                      |
+| ------------------------------------ | --------------------------- | -------------------------------------------------- |
+| `@etiennea20/adr-shape`              | `src/index.ts`              | aucune                                             |
+| `@etiennea20/adr-shape/schema`       | `src/schema/index.ts`       | `zod`                                              |
+| `@etiennea20/adr-shape/mesh`         | `src/mesh/index.ts`         | aucune                                             |
+| `@etiennea20/adr-shape/texture`      | `src/texture/index.ts`      | aucune                                             |
+| `@etiennea20/adr-shape/texture-node` | `src/texture-node/index.ts` | `sharp`                                            |
+| `@etiennea20/adr-shape/three`        | `src/three/index.ts`        | `three`                                            |
+| `@etiennea20/adr-shape/react`        | `src/react/index.ts`        | (`react` obligatoire pour ce sous-chemin)          |
+| `@etiennea20/adr-shape/react-konva`  | `src/react-konva/index.ts`  | `konva`, `react-konva`                             |
+| `@etiennea20/adr-shape/react-three`  | `src/react-three/index.ts`  | `three`, `@react-three/fiber`, `@react-three/drei` |
+| `@etiennea20/adr-shape/mui`          | `src/mui/index.ts`          | `@mui/material`, emotion, `@etiennea20/adr-react`  |
+
+- Les dix sous-chemins existent dès la phase 0, vides (`export {}`) jusqu'à la phase qui les
+  remplit (D-007). Chaque point d'entrée porte `@packageDocumentation` + `@module <nom>`.
+- `pnpm build` enchaîne : `clean` (vide `dist/` : les deux configurations tsup tournent en
+  parallèle, `clean: true` effacerait la sortie de l'autre), tsup, `scripts/check-dist.mjs`
+  (chargement ESM et CJS de chaque sous-chemin, bannière `"use client"` présente uniquement
+  sur les sous-chemins React, aucune peerDependency non prévue dans un sous-chemin pur),
+  `size-limit` (budgets dans `.size-limit.json`, peers ignorées), puis `build:skills`.
+- **Règle des sous-chemins** (identique à `adr-react`) : une catégorie qui importe une
+  peerDependency optionnelle n'est jamais réexportée par `src/index.ts`. `react` est lui aussi
+  optionnel ici : le point d'entrée principal ne l'importe jamais. Imposé par `optionalPeers`
+  dans `eslint.config.js`.
+- Ajouter, renommer ou supprimer un sous-chemin = modifier ensemble `exports`, `entry`,
+  `optionalPeers`, ce fichier, `SKILLS.md`, la portée des démos de `apps/docs` et
+  `typedocPlugin`. Demander avant.
+
+## Catégories prévues
+
+| Dossier             | Sous-chemin     | Contenu                                                                          |
+| ------------------- | --------------- | -------------------------------------------------------------------------------- |
+| `src/units/`        | principal       | Unités, conversions, tolérances (`EPSILON`, tolérance d'aplatissement)           |
+| `src/vector/`       | principal       | Vecteurs et transformations 2D                                                   |
+| `src/path/`         | principal       | Ancres, segments de Bézier, tracés, contours avec trous, évaluation, découpe     |
+| `src/measure/`      | principal       | Longueurs, aires, boîtes englobantes, distances, angles, plages de bord          |
+| `src/validate/`     | principal       | Auto-intersections, orientation, trous, problèmes localisés                      |
+| `src/edit/`         | principal       | Opérations d'édition pures (insertion, suppression, symétrie, échelle, offset…)  |
+| `src/snap/`         | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
+| `src/document/`     | principal       | Pièces, assemblage, document, sérialisation déterministe                         |
+| `src/command/`      | principal       | Commandes sérialisables et historique                                            |
+| `src/io-svg/`       | principal       | Import / export SVG                                                              |
+| `src/io-dxf/`       | principal       | Import / export DXF                                                              |
+| `src/io-print/`     | principal       | Gabarit imprimable multipage avec calibration                                    |
+| `src/material/`     | principal       | Description des matériaux et motifs de surface, interface de catalogue           |
+| `src/schema/`       | `/schema`       | Schémas Zod, validation, migrations                                              |
+| `src/mesh/`         | `/mesh`         | Triangulation, épaisseur, profils de bord, loft, exports STL / GLB               |
+| `src/texture/`      | `/texture`      | Algorithmes sur tampons de pixels (raccord, normales, rugosité)                  |
+| `src/texture-node/` | `/texture-node` | Lecture / écriture de fichiers image avec `sharp`                                |
+| `src/three/`        | `/three`        | `BufferGeometry`, matériaux PBR                                                  |
+| `src/react/`        | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
+| `src/react-konva/`  | `/react-konva`  | `ShapeCanvas` et rendus 2D substituables                                         |
+| `src/react-three/`  | `/react-three`  | `ShapeViewer`                                                                    |
+| `src/mui/`          | `/mui`          | `ShapeEditor`, barres d'outils, panneaux, `ConfiguratorStepper`                  |
+
+Ce découpage est une proposition : il se valide en début de phase (voir `docs/plan.md`) et ses
+évolutions sont notées dans `docs/decisions.md`. Si une catégorie dépasse une quinzaine
+d'éléments, proposer de la diviser.
+
+## Dépendances
+
+Aucune n'est installée sans accord explicite (règle racine). Liste validée (D-006), **installée
+au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien avant.
+
+| Paquet                                                                   | Rôle                                                                          | Phase |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----- |
+| `fast-check`, `size-limit`, `@size-limit/preset-small-lib`               | devDependencies (propriétés, tailles)                                         | 0 ✓   |
+| `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                        | 2     |
+| `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3     |
+| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.5, < 1) | peer optionnelles (`/mui`)                                                    | 4     |
+| `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5     |
+| `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`)                                  | 5     |
+| `sharp`                                                                  | peer optionnelle (`/texture-node`), binaire natif à régler dans `allowBuilds` | 6     |
+
+Toute peerDependency est aussi en devDependency pour les tests. Un paquet absent de cette liste
+se demande, comme ailleurs dans le monorepo.
+
+- Comme `adr-react` : pas de `@mui/icons-material` (icônes SVG embarquées dans une catégorie
+  privée `src/icons/`).
+- Pour l'interface MUI, réutiliser d'abord `@etiennea20/adr-react/mui` et `/form` (thème,
+  champs numériques, confirmation, états vides…). Un manque générique y est signalé plutôt que
+  recodé ici.
+
+## Règles propres au package
+
+### Géométrie
+
+- **Unité interne unique : le millimètre.** Les conversions (pouces, pixels, points) ne se font
+  qu'aux frontières (affichage, import, export).
+- Repère mathématique (y vers le haut) ; la conversion vers le repère écran est faite
+  uniquement dans `react-konva` et les exports qui l'exigent.
+- Tolérances centralisées dans `src/units/`, jamais de valeur magique dispersée.
+- Le cœur, `/schema`, `/mesh` et `/texture` sont **purs** : aucune mutation des entrées, aucun
+  accès au DOM, à `window` ou au réseau ; utilisables dans un Web Worker et sous Node.
+- Documents et pièces immuables : toute modification produit un nouvel objet (partage
+  structurel des parties inchangées).
+- Énumérations au format du monorepo : `EAnchorKind.CORNER`, `EEdgeProfileKind.CONCAVE`…
+
+### Algorithmes et règles ESLint
+
+- Complexité ≤ 10 et 60 lignes par fonction : découper les algorithmes géométriques en
+  fonctions privées nommées et testées (un dossier `@internal` par sous-algorithme si besoin).
+- Chaque algorithme non trivial cite sa référence (article, livre, nom de la méthode) dans un
+  commentaire qui explique le **pourquoi** des choix (précision, stabilité numérique).
+
+### Composants
+
+- Headless dans `/react` et `/react-konva` : état exposé par des hooks, rendus substituables
+  (fonctions de rendu par élément), apparence fournie par un objet de thème du canevas
+  (`ICanvasTheme`) ; aucune couleur en dur.
+- `/mui` : style par le thème MUI et `sx` uniquement, thème du canevas **dérivé** du thème MUI,
+  mode clair / sombre via les variables du thème (règles d'`adr-react`). Lire le skill
+  `adr-ui-design` avant tout travail sur `/mui`.
+- Textes affichés : français par défaut (comme `adr-react`), via un objet de locale complet et
+  surchargeable ; une locale anglaise est fournie.
+- Pas d'accès à `window` / `document` au chargement d'un module (SSR).
+- Pureté imposée par ESLint : `no-restricted-globals` (`window`, `document`, `fetch`…) dans les
+  catégories pures (liste `PURE` de `eslint.config.js`, à compléter avec toute nouvelle
+  catégorie pure).
+
+## Publication retenue jusqu'à la phase 8
+
+Décision D-008 : le package n'est pas publié pendant le développement, mais il n'est **pas**
+`private` (les scripts de skills et la CI l'ignoreraient).
+
+- `@etiennea20/adr-shape` figure dans `ignore` de `.changeset/config.json` : la PR « chore:
+  version des packages » ne le versionne pas.
+- Chaque PR qui touche `packages/adr-shape` porte un changeset **vide**
+  (`pnpm exec changeset --empty`) qui décrit la phase.
+- Phase 8 : retirer `ignore`, ajouter le changeset `minor` de la première version publiée.
+
+### Erreurs
+
+- Classes d'erreurs exportées avec un `code` stable (`EShapeErrorCode`) pour que l'application
+  puisse les traduire ; message en français.
+- La validation géométrique ne lève pas d'erreur : elle renvoie une liste de problèmes
+  localisés (`IValidationIssue`) affichables dans l'éditeur.
+
+## Tests
+
+- Règles racine (Vitest, noms en français, un fichier à côté de chaque élément, seuil 90 %).
+- Seuil relevé à **100 %** (lignes, fonctions, branches) pour `src/units`, `src/vector`,
+  `src/path`, `src/measure`, `src/validate`, `src/edit`, `src/schema` et `src/mesh` (surcharge
+  de `thresholds` par motif dans `vitest.config.ts`).
+- **Tests par propriétés** (`fast-check`) obligatoires pour la géométrie : invariants listés
+  dans `docs/specification.md` (§ 13).
+- Environnements : `node` pour les catégories pures, `jsdom` pour `/react`, `/react-konva` et
+  `/mui` (configuration par motif). Le rendu Konva et WebGL réel est testé en e2e dans
+  `apps/docs` (Playwright, captures de référence).
+- Benchmarks `vitest bench` pour l'aplatissement, la validation et le maillage, avec budgets
+  documentés dans `docs/specification.md` (§ 11).
+
+## Documentation (`apps/docs`)
+
+- Couleur de la section : violet (`EAdrAccent.SHAPE`, tokens `--adr-shape*`, D-009).
+- Section `docs/shape/` : présentation, guides par concept, une page par composant avec démo
+  live (comme adr-react), référence API générée par typedoc pour les sous-chemins non React,
+  page « Skill Claude Code ».
+- Ajouter chaque sous-chemin d'`adr-shape` à `src/theme/ReactLiveScope` (sauf `/texture-node`)
+  dans la phase où il exporte son premier élément : un module vide y fait échouer ESLint
+  (`import-x/namespace`).
+- Konva et WebGL ne s'exécutent pas au rendu serveur de Docusaurus : envelopper les démos dans
+  `BrowserOnly`.
+- Démos de référence : couteau, corps de guitare, plaque découpée (`docs/specification.md`,
+  § 1). Ce sont les **seuls** endroits où apparaît du vocabulaire métier.
+
+## Élément de référence
+
+À créer en phase 1 : `src/path/` (premier élément pur, modèle pour le cœur) et, en phase 3,
+`src/react-konva/shape-canvas/` (modèle pour les composants). En attendant, suivre
+`packages/adr-misc` pour le code pur et `src/ui/visually-hidden/` d'adr-react pour les
+composants.

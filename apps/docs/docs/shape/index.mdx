@@ -1,0 +1,57 @@
+---
+slug: /shape
+title: adr-shape
+sidebar_position: 1
+---
+
+# @etiennea20/adr-shape
+
+:::info En développement
+
+Le package n'est pas encore publié : ses points d'entrée existent mais n'exportent encore aucun
+élément. Cette section se remplit phase par phase (voir
+[le plan de réalisation](https://github.com/EtienneA20/adr-package/blob/main/packages/adr-shape/docs/plan.md)).
+
+:::
+
+Bibliothèque pour **concevoir des objets à partir de profils 2D** dans une application web :
+édition précise de tracés en millimètres, mesures et cotes, assemblage de pièces, volume
+(épaisseur, profils de bord, sections), matériaux, aperçu 3D, configurateur par étapes et
+exports de fabrication (SVG 1:1, DXF, gabarit imprimable, STL / GLB).
+
+## Principes
+
+- **Générique** : aucune notion métier dans l'API. Un besoin concret s'exprime avec un concept
+  générique (une « émouture » de couteau est un profil de bord appliqué à une plage de contour).
+- **Précis** : unité interne unique, le millimètre ; erreurs de calcul inférieures à
+  0,01 mm sur des pièces jusqu'à 2 m ; arrondis uniquement à l'affichage et à l'export.
+- **Pur et immuable** : le cœur ne modifie jamais ses entrées et n'accède ni au DOM ni au
+  réseau. Il fonctionne sous Node, dans un Web Worker ou un composant serveur.
+- **Headless puis prêt à l'emploi** : des hooks et un canevas sans style imposé, puis une
+  interface MUI cohérente avec `adr-react`.
+- **Français par défaut** : textes affichés via une locale surchargeable, locale anglaise
+  fournie.
+
+## Points d'entrée
+
+| Spécificateur                        | Contenu                                         | peerDependencies optionnelles                      |
+| ------------------------------------ | ----------------------------------------------- | -------------------------------------------------- |
+| `@etiennea20/adr-shape`              | Cœur géométrique pur, document, import / export | aucune                                             |
+| `@etiennea20/adr-shape/schema`       | Schémas, validation, migrations                 | `zod`                                              |
+| `@etiennea20/adr-shape/mesh`         | Épaisseur, profils de bord, loft, STL / GLB     | aucune                                             |
+| `@etiennea20/adr-shape/texture`      | Algorithmes sur tampons de pixels               | aucune                                             |
+| `@etiennea20/adr-shape/texture-node` | Lecture / écriture d'images (Node)              | `sharp`                                            |
+| `@etiennea20/adr-shape/three`        | `BufferGeometry`, matériaux PBR                 | `three`                                            |
+| `@etiennea20/adr-shape/react`        | Hooks headless                                  | `react`                                            |
+| `@etiennea20/adr-shape/react-konva`  | Canevas 2D `ShapeCanvas`                        | `konva`, `react-konva`                             |
+| `@etiennea20/adr-shape/react-three`  | Visionneuse 3D `ShapeViewer`                    | `three`, `@react-three/fiber`, `@react-three/drei` |
+| `@etiennea20/adr-shape/mui`          | Éditeur et configurateur prêts à l'emploi       | `@mui/material`, emotion, `@etiennea20/adr-react`  |
+
+Les quatre derniers sous-chemins portent `"use client"` (Next.js App Router) ; les autres
+restent appelables côté serveur.
+
+## Cas d'usage de référence
+
+Trois démos complètes viendront illustrer la bibliothèque : un **couteau** (profils de lame et
+de manche, épaisseur variable, section interpolée), un **corps de guitare** (contour avec
+cavités, bords arrondis) et une **pièce découpée au laser** (plaque percée, export DXF).

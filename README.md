@@ -8,6 +8,7 @@ Monorepo des packages npm personnels du scope `@etiennea20`, publiés en public 
 | [`@etiennea20/adr-react`](packages/adr-react)   | Composants et hooks React catégorisés (ESM + CJS, `"use client"`)            |
 | [`@etiennea20/adr-nest`](packages/adr-nest)     | Utilitaires NestJS : droits, filtrage, export Excel et JSON (CJS)            |
 | [`@etiennea20/adr-misc`](packages/adr-misc)     | Utilitaires partagés front et back : parsing, base, énumérations (ESM + CJS) |
+| [`@etiennea20/adr-shape`](packages/adr-shape)   | Conception d'objets à partir de profils 2D (en développement, non publié)    |
 | [`@etiennea20/config`](packages/config) (privé) | Configuration ESLint, Vitest et TSDoc partagée                               |
 | [`apps/docs`](apps/docs) (privé)                | Documentation Docusaurus : démos live adr-react, guides et référence API     |
 

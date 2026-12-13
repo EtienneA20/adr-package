@@ -5,7 +5,7 @@ import { AdrThemeProvider, EAdrAccent } from "@etiennea20/adr-react/mui";
 import type { ReactNode } from "react";
 
 /** Sections de la doc qui ont leur propre palette (le reste du site reste en corail). */
-const SECTIONS = ["react", "nest", "misc"] as const;
+const SECTIONS = ["react", "nest", "misc", "shape"] as const;
 
 type Section = (typeof SECTIONS)[number];
 
@@ -25,6 +25,7 @@ const ACCENTS: Record<Section | "home", EAdrAccent> = {
   react: EAdrAccent.REACT,
   nest: EAdrAccent.NEST,
   misc: EAdrAccent.MISC,
+  shape: EAdrAccent.SHAPE,
 };
 
 /**

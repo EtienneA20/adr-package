@@ -4,15 +4,16 @@ Complète le `CLAUDE.md` racine (à lire d'abord).
 
 ## Rôle
 
-Application Docusaurus **privée** (jamais publiée sur npm) : documentation des trois packages
-dans une seule interface, avec un playground live pour `adr-react`.
+Application Docusaurus **privée** (jamais publiée sur npm) : documentation des packages
+dans une seule interface, avec un playground live pour `adr-react` (et les composants d'`adr-shape`).
 
-| Section   | Dossier       | Contenu                                                                    |
-| --------- | ------------- | -------------------------------------------------------------------------- |
-| Accueil   | `src/pages/`  | `index.tsx` (page React), composants dans `src/components/home/`           |
-| adr-react | `docs/react/` | Une page `.mdx` par composant / hook, rangée par catégorie, avec démo live |
-| adr-nest  | `docs/nest/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré  |
-| adr-misc  | `docs/misc/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré  |
+| Section   | Dossier       | Contenu                                                                               |
+| --------- | ------------- | ------------------------------------------------------------------------------------- |
+| Accueil   | `src/pages/`  | `index.tsx` (page React), composants dans `src/components/home/`                      |
+| adr-react | `docs/react/` | Une page `.mdx` par composant / hook, rangée par catégorie, avec démo live            |
+| adr-nest  | `docs/nest/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré             |
+| adr-misc  | `docs/misc/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré             |
+| adr-shape | `docs/shape/` | Présentation, skill, `api/` généré (sous-chemins non React) ; guides et démos à venir |
 
 ## Commandes
 
@@ -47,6 +48,12 @@ dans une seule interface, avec un playground live pour `adr-react`.
   précède le bloc de code ; `pnpm run sync:snippets` le remplit (ne pas l'éditer à la main),
   `--check` tourne en CI. Les pages sont commitées : le build (local, Docker) n'a pas besoin
   de l'exemple.
+- **adr-shape** : règles dans `packages/adr-shape/CLAUDE.md` (« Documentation »). Chaque sous-chemin
+  (sauf `/texture-node`) entre dans la portée des blocs live avec son premier export (un
+  module vide fait échouer `import-x/namespace`) ; la référence API
+  (`docs/shape/api/`) couvre les sous-chemins non React. Konva et WebGL ne s'exécutent pas au
+  rendu serveur : démos dans `BrowserOnly`, et un sous-chemin importé dans la portée ne doit
+  rien exécuter de navigateur au chargement (à revérifier en phase 3 avec konva).
 - **Sous-chemins d'un package backend** (`@etiennea20/adr-misc/contract`) : les déclarer dans
   `typedocPlugin(section, subpaths)` ; chaque point d'entrée porte un commentaire de fichier
   `@packageDocumentation` + `@module <nom>` (tag déclaré dans `@etiennea20/config/tsdoc.json`),
@@ -57,6 +64,7 @@ dans une seule interface, avec un playground live pour `adr-react`.
   les packages publiés dans `static/skills/<skill>/` (ignoré par Git et Prettier), servis sous
   `/skills/` (nginx : `text/markdown`, `no-cache`). Pages : `docs/react/skills-claude-code.mdx`
   (adr-react et adr-ui-design), `docs/nest/skill-claude-code.mdx`, `docs/misc/skill-claude-code.mdx`,
+  `docs/shape/skill-claude-code.mdx`,
   avec le composant `SkillDownload` (`src/components/skill-download`, liens et commandes curl /
   PowerShell construites sur l'origine réelle du site). Un nouveau skill additionnel s'ajoute à
   la page de sa section.
@@ -65,9 +73,9 @@ dans une seule interface, avec un playground live pour `adr-react`.
   toute évolution de la DA modifie les deux ensemble. Tokens et surcharges globales dans
   `src/css/custom.css` (préfixe `--adr-` pour les tokens, `--ifm-` pour Infima, dérivé des
   tokens) ; styles de composant en module CSS (`*.module.css`), sans couleur en dur.
-  - Palette par section : `src/theme/Root` pose `<html data-adr-section="home|react|nest|misc">`
+  - Palette par section : `src/theme/Root` pose `<html data-adr-section="home|react|nest|misc|shape">`
     via `<Head>` (présent dans le HTML généré, pas de flash) ; `custom.css` remappe
-    `--adr-accent*` (corail, bleu, rouge, vert).
+    `--adr-accent*` (corail, bleu, rouge, vert, violet).
   - Mode clair / sombre à deux états, clair par défaut, système ignoré
     (`respectPrefersColorScheme: false`). Fond des blocs de code : `CODE_BACKGROUND` dans
     `docusaurus.config.ts` (Prism l'applique en style inline).

@@ -1,7 +1,7 @@
 {
   "name": "adr-package",
   "private": true,
-  "description": "Monorepo des packages npm @etiennea20 (adr-react, adr-nest, adr-misc).",
+  "description": "Monorepo des packages npm @etiennea20 (adr-react, adr-nest, adr-misc, adr-shape).",
   "type": "module",
   "packageManager": "pnpm@12.16.1",
   "engines": {
