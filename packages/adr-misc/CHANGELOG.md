@@ -1,5 +1,11 @@
 # @etiennea20/adr-misc
 
+## 0.7.1
+
+### Patch Changes
+
+- [#52](https://github.com/EtienneA20/adr-package/pull/52) [`14adf2b`](https://github.com/EtienneA20/adr-package/commit/14adf2b5425be7b6ebfe2a4cbcf996f1811c1337) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Corrige des expressions régulières au coût quadratique (ReDoS, alertes CodeQL « Polynomial regular expression ») : `joinUrl`, `getUrlParts`, `parseNumber`, `sanitizeFileName`, `toTitleCase`, `truncate` et les fonctions de la catégorie `file` (adr-misc), ainsi que le rafraîchissement du cache après une écriture des hooks `useHttp*` (adr-react). Une longue saisie piégée bloquait le thread plusieurs secondes, voire plusieurs minutes ; le traitement est désormais linéaire, sans changement de comportement.
+
 ## 0.7.0
 
 ### Minor Changes
