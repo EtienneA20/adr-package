@@ -1,3 +1,4 @@
 // Catégorie privée : contrôles de paramètres partagés, jamais réexportés par src/index.ts.
 export * from "./assert-argument";
 export * from "./item-at";
+export * from "./value-of";

@@ -3,3 +3,5 @@
 export * from "./edge-sweep";
 export * from "./segment-intersection";
 export * from "./winding-number";
+export * from "./polygon-area";
+export * from "./winding-index";

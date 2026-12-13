@@ -39,6 +39,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 - [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
+- [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 
 ## errors
@@ -4514,6 +4515,121 @@ const flipped = transformContour(
   contour,
   mirrorMatrix({ point: vec2(0, 0), direction: vec2(0, 1) }),
 );
+```
+
+## offset
+
+### `offsetContour`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `offset`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/offset/offset-contour/offset-contour.ts`      |
+| Tests          | `src/offset/offset-contour/offset-contour.test.ts` |
+
+**Signature**
+
+```ts
+function offsetContour(
+  contour: IContour,
+  distance: number,
+  options: IOffsetOptions = {},
+): readonly IContour[];
+```
+
+**Description** : décale un contour : vers l'extérieur de la matière pour une distance positive (la pièce grossit, les trous rétrécissent), vers l'intérieur pour une distance négative. Usages : marge de découpe, épaisseur de paroi, gabarit agrandi. Méthode (Chen et McMains, « Polygon offsetting by computing winding numbers », 2005) : les tracés, orientés selon la convention (`normalizeOrientation`), sont aplatis, chaque côté est décalé avec une jointure aux coins saillants, puis la frontière de la région d'enroulement positif est extraite. Le résultat peut compter plusieurs contours (un étranglement se sépare) ou aucun (le contour disparaît). L'écart au décalage exact est borné par `tolerance` (moitié pour l'aplatissement et les arcs de coin, moitié pour le réajustement éventuel en cubiques). Pas d'opération booléenne générale.
+
+**Paramètres**
+
+- `contour` : contour à décaler.
+- `distance` : distance (mm) : positive vers l'extérieur, négative vers l'intérieur.
+- `options` : jointure, limite d'onglet, tolérance, réajustement et identifiants.
+
+**Retour** : les contours décalés (polygones, ou cubiques avec `fit`), du plus grand au plus petit ; le contour d'origine pour une distance nulle.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la distance n'est pas finie, la tolérance pas strictement positive ou la limite d'onglet inférieure à 1 ; `INVALID_PATH` si un tracé est ouvert.
+
+**Exemple**
+
+```ts
+const [withMargin] = offsetContour(part, 3, { join: EOffsetJoin.ROUND, fit: true });
+```
+
+### `EOffsetJoin`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `offset`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/offset/offset-join/offset-join.ts`      |
+| Tests          | `src/offset/offset-join/offset-join.test.ts` |
+
+**Signature**
+
+```ts
+const EOffsetJoin = {
+  ROUND: "round",
+  MITER: "miter",
+  BEVEL: "bevel",
+} as const;
+```
+
+**Description** : forme des coins saillants d'un contour décalé.
+
+**Valeurs**
+
+- `ROUND` (`"round"`) : arc de cercle de rayon `|distance|` : distance constante au contour d'origine.
+- `MITER` (`"miter"`) : prolongement des deux côtés jusqu'à leur intersection (biseau au-delà de la limite).
+- `BEVEL` (`"bevel"`) : segment droit entre les deux côtés décalés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+offsetContour(contour, 2, { join: EOffsetJoin.MITER, miterLimit: 3 });
+```
+
+### `IOffsetOptions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `offset`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/offset/offset-options/offset-options.ts`      |
+| Tests          | `src/offset/offset-options/offset-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IOffsetOptions extends IFlattenOptions, IIdOptions {
+  readonly join?: EOffsetJoin;
+  readonly miterLimit?: number;
+  readonly fit?: boolean;
+}
+```
+
+**Description** : options de `offsetContour`. `tolerance` (défaut `DEFAULT_FLATTEN_TOLERANCE`) borne l'écart entre le résultat et le décalage exact.
+
+**Membres**
+
+- `join` : forme des coins saillants (défaut `ROUND`).
+- `miterLimit` : longueur maximale d'un coin `MITER`, en multiples de `|distance|` (défaut 4, au moins 1).
+- `fit` : réajuste le résultat en cubiques (`fitPolyline`) au lieu de rendre des polygones.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IOffsetOptions = { join: EOffsetJoin.ROUND, tolerance: 0.005, fit: true };
 ```
 
 ## fit
