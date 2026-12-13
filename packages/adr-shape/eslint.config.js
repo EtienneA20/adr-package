@@ -24,6 +24,7 @@ const PURE = [
   "edit",
   "offset",
   "fit",
+  "least-squares",
   "snap",
   "document",
   "command",

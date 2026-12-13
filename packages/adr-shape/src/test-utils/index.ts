@@ -2,3 +2,4 @@
 export * from "./geometry-arbitraries";
 export * from "./path-arbitraries";
 export * from "./contour-fixtures";
+export * from "./arc-arbitraries";

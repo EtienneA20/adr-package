@@ -38,6 +38,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
 - [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 - [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
+- [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 
 ## errors
 
@@ -3909,4 +3910,576 @@ interface IValidateOptions extends IFlattenOptions {
 
 ```ts
 validateContour(contour, { tolerance: 0.001, minSegmentLength: 0.1 });
+```
+
+## edit
+
+### `EAxis`
+
+| Champ          | Valeur                       |
+| -------------- | ---------------------------- |
+| Catégorie      | `edit`                       |
+| Point d'entrée | `@etiennea20/adr-shape`      |
+| Statut         | stable                       |
+| Depuis         | 0.1.0                        |
+| Source         | `src/edit/axis/axis.ts`      |
+| Tests          | `src/edit/axis/axis.test.ts` |
+
+**Signature**
+
+```ts
+const EAxis = {
+  X: "x",
+  Y: "y",
+} as const;
+```
+
+**Description** : axe du repère, pour une dimension (largeur selon x, hauteur selon y).
+
+**Valeurs**
+
+- `X` (`"x"`) : axe des abscisses (largeur).
+- `Y` (`"y"`) : axe des ordonnées (hauteur).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+scaleToSize(contour, { axis: EAxis.X, size: 210 });
+```
+
+### `IEditResult`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `edit`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/edit/edit-result/edit-result.ts`      |
+| Tests          | `src/edit/edit-result/edit-result.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditResult {
+  readonly path: IPath;
+  readonly remapLocation: (location: IPathLocation) => IPathLocation | undefined;
+}
+```
+
+**Description** : résultat d'une opération qui change les ancres d'un tracé (insertion, retrait) : le nouveau tracé et de quoi y reporter les positions de l'ancien (points nommés, plages de bord, sélection).
+
+**Membres**
+
+- `path` : nouveau tracé.
+- `remapLocation` : reporte une position de l'ancien tracé sur le nouveau : renvoie la position équivalente, ou `undefined` si elle a disparu (segment supprimé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { path: next, remapLocation } = insertAnchor(path, hit.location);
+const ranges = part.edgeRanges.map((range) => ({
+  ...range,
+  start: remapLocation(range.start) ?? range.start,
+}));
+```
+
+### `EHandleSide`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `edit`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/edit/handle-side/handle-side.ts`      |
+| Tests          | `src/edit/handle-side/handle-side.test.ts` |
+
+**Signature**
+
+```ts
+const EHandleSide = {
+  IN: "in",
+  OUT: "out",
+} as const;
+```
+
+**Description** : poignée d'une ancre : entrante (vers l'ancre précédente) ou sortante (vers la suivante).
+
+**Valeurs**
+
+- `IN` (`"in"`) : poignée entrante (`handleIn`).
+- `OUT` (`"out"`) : poignée sortante (`handleOut`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+setHandle(path, "a2", EHandleSide.OUT, vec2(5, 0));
+```
+
+### `insertAnchor`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `edit`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/edit/insert-anchor/insert-anchor.ts`      |
+| Tests          | `src/edit/insert-anchor/insert-anchor.test.ts` |
+
+**Signature**
+
+```ts
+function insertAnchor(
+  path: IPath,
+  location: IPathLocation,
+  options: IIdOptions = {},
+): IEditResult & {
+  readonly anchorId: string;
+};
+```
+
+**Description** : insère une ancre sur un segment sans changer la forme du tracé (découpe de de Casteljau) : la courbe et son paramétrage sont conservés exactement. La nouvelle ancre est `SMOOTH` (`CORNER` sur un segment droit). Les poignées des deux voisines sur ce segment sont raccourcies ; une voisine `SYMMETRIC` devient `SMOOTH`. Une origine d'arc du segment est découpée en deux arcs, un par moitié.
+
+**Paramètres**
+
+- `path` : tracé.
+- `location` : position d'insertion, strictement à l'intérieur d'un segment.
+- `options` : générateur de l'identifiant de la nouvelle ancre.
+
+**Retour** : le nouveau tracé, l'identifiant de l'ancre insérée et le report des positions.
+
+**Erreurs** : `ShapeError` `INVALID_PARAMETER` si la position est sur une ancre existante (`t` vaut 0 ou 1) ; voir aussi `resolveLocation`.
+
+**Exemple**
+
+```ts
+const { path: next, anchorId } = insertAnchor(path, closestPoint(path, pointer).location);
+```
+
+### `mirrorComplete`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `edit`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/edit/mirror-complete/mirror-complete.ts`      |
+| Tests          | `src/edit/mirror-complete/mirror-complete.test.ts` |
+
+**Signature**
+
+```ts
+function mirrorComplete(halfPath: IPath, axis: ILine, options: IIdOptions = {}): IPath;
+```
+
+**Description** : complète un demi-tracé ouvert par son symétrique par rapport à un axe, pour dessiner une pièce symétrique en n'éditant qu'une moitié. Les extrémités du demi-tracé doivent être sur l'axe (à `DEFAULT_PRECISION` près) : elles deviennent les deux ancres de jonction, dont la poignée manquante est le symétrique de l'autre. Les ancres intérieures symétriques reçoivent de nouveaux identifiants ; les origines d'arc sont reportées sur la moitié symétrique.
+
+**Paramètres**
+
+- `halfPath` : demi-tracé ouvert, d'au moins 2 ancres.
+- `axis` : axe de symétrie.
+- `options` : générateur des identifiants des ancres symétriques.
+
+**Retour** : le tracé fermé complet.
+
+**Erreurs** : `ShapeError` `INVALID_PATH` si le demi-tracé est fermé, a moins de 2 ancres, ou si une extrémité n'est pas sur l'axe ; `INVALID_ARGUMENT` si la direction de l'axe est nulle.
+
+**Exemple**
+
+```ts
+const full = mirrorComplete(half, { point: vec2(0, 0), direction: vec2(1, 0) });
+```
+
+### `moveAnchor`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `edit`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/edit/move-anchor/move-anchor.ts`      |
+| Tests          | `src/edit/move-anchor/move-anchor.test.ts` |
+
+**Signature**
+
+```ts
+function moveAnchor(path: IPath, anchorId: string, position: IVec2): IPath;
+```
+
+**Description** : déplace une ancre ; ses poignées, relatives, la suivent. Les deux segments qui la touchent perdent leur origine d'arc.
+
+**Paramètres**
+
+- `path` : tracé.
+- `anchorId` : identifiant de l'ancre.
+- `position` : nouvelle position (mm).
+
+**Retour** : le nouveau tracé (les autres ancres sont partagées).
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'existe pas.
+
+**Exemple**
+
+```ts
+const next = moveAnchor(path, "a2", snapped);
+```
+
+### `removeAnchor`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `edit`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/edit/remove-anchor/remove-anchor.ts`      |
+| Tests          | `src/edit/remove-anchor/remove-anchor.test.ts` |
+
+**Signature**
+
+```ts
+function removeAnchor(path: IPath, anchorId: string, options: IPrecisionOptions = {}): IEditResult;
+```
+
+**Description** : retire une ancre d'un tracé. Une extrémité d'un tracé ouvert part avec son segment. Une autre ancre fusionne ses deux segments en une seule cubique : une droite si les deux étaient droits, sinon la cubique la plus proche au sens des moindres carrés, aux tangentes extrêmes conservées (Schneider, Graphics Gems, 1990). Les positions sur les segments fusionnés sont reportées par projection sur la nouvelle cubique.
+
+**Paramètres**
+
+- `path` : tracé d'au moins 3 ancres.
+- `anchorId` : identifiant de l'ancre à retirer.
+- `options` : précision du report des positions (voir `closestPoint`).
+
+**Retour** : le nouveau tracé et le report des positions (`undefined` pour une position d'un segment disparu).
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'existe pas ; `INVALID_PATH` si le tracé n'a que 2 ancres ou moins.
+
+**Exemple**
+
+```ts
+const { path: next, remapLocation } = removeAnchor(path, selectedId);
+```
+
+### `reversePath`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `edit`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/edit/reverse-path/reverse-path.ts`      |
+| Tests          | `src/edit/reverse-path/reverse-path.test.ts` |
+
+**Signature**
+
+```ts
+function reversePath(path: IPath): IPath;
+```
+
+**Description** : inverse le sens de parcours d'un tracé : ancres en ordre inverse, poignées entrante et sortante échangées. La forme est inchangée ; chaque origine d'arc est inversée et passe à l'ancre qui commence désormais son segment.
+
+**Paramètres**
+
+- `path` : tracé.
+
+**Retour** : le tracé inversé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const clockwise = reversePath(createCirclePath(vec2(0, 0), 10));
+```
+
+### `normalizeOrientation`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `edit`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/edit/reverse-path/reverse-path.ts`      |
+| Tests          | `src/edit/reverse-path/reverse-path.test.ts` |
+
+**Signature**
+
+```ts
+function normalizeOrientation(contour: IContour): IContour;
+```
+
+**Description** : oriente les tracés d'un contour selon la convention de la bibliothèque : extérieur dans le sens trigonométrique, trous dans le sens horaire. Les tracés d'aire nulle et ceux déjà bien orientés sont gardés tels quels.
+
+**Paramètres**
+
+- `contour` : contour.
+
+**Retour** : le contour orienté.
+
+**Erreurs** : `ShapeError` `INVALID_PATH` si un tracé est ouvert.
+
+**Exemple**
+
+```ts
+const ready = normalizeOrientation(imported);
+```
+
+### `IScaleToSizeOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `edit`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/edit/scale-to-size/scale-to-size.ts`      |
+| Tests          | `src/edit/scale-to-size/scale-to-size.test.ts` |
+
+**Signature**
+
+```ts
+interface IScaleToSizeOptions {
+  readonly axis: EAxis;
+  readonly size: number;
+  readonly origin?: IVec2;
+  readonly proportional?: boolean;
+}
+```
+
+**Description** : options de `scaleToSize`.
+
+**Membres**
+
+- `axis` : dimension imposée : largeur (`X`) ou hauteur (`Y`) de l'extérieur.
+- `size` : taille visée (mm), strictement positive.
+- `origin` : point fixe (défaut : coin inférieur gauche de la boîte englobante de l'extérieur).
+- `proportional` : garder les proportions (défaut `true`) ; sinon seule la dimension visée change.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IScaleToSizeOptions = { axis: EAxis.X, size: 210, proportional: true };
+```
+
+### `scaleToSize`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `edit`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/edit/scale-to-size/scale-to-size.ts`      |
+| Tests          | `src/edit/scale-to-size/scale-to-size.test.ts` |
+
+**Signature**
+
+```ts
+function scaleToSize(contour: IContour, options: IScaleToSizeOptions): IContour;
+```
+
+**Description** : met un contour à l'échelle pour qu'une de ses dimensions atteigne une taille donnée (« longueur totale = 210 mm »). La dimension est mesurée sur la boîte englobante exacte de l'extérieur. Une échelle non proportionnelle supprime les origines d'arc (voir `transformPath`).
+
+**Paramètres**
+
+- `contour` : contour.
+- `options` : axe, taille, point fixe et proportionnalité.
+
+**Retour** : le contour mis à l'échelle.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la taille n'est pas strictement positive ; `INVALID_PATH` si la dimension actuelle est nulle ou si l'extérieur n'a aucune ancre.
+
+**Exemple**
+
+```ts
+const resized = scaleToSize(contour, { axis: EAxis.X, size: 210 });
+```
+
+### `setAnchorKind`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `edit`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/edit/set-anchor-kind/set-anchor-kind.ts`      |
+| Tests          | `src/edit/set-anchor-kind/set-anchor-kind.test.ts` |
+
+**Signature**
+
+```ts
+function setAnchorKind(path: IPath, anchorId: string, kind: EAnchorKind): IPath;
+```
+
+**Description** : change le type d'une ancre et ajuste ses poignées : `SMOOTH` les aligne sur la bissectrice (longueurs gardées), `SYMMETRIC` les aligne et leur donne leur longueur moyenne, `SHARP` les annule, `CORNER` les laisse telles quelles. Les segments dont une poignée change perdent leur origine d'arc.
+
+**Paramètres**
+
+- `path` : tracé.
+- `anchorId` : identifiant de l'ancre.
+- `kind` : nouveau type.
+
+**Retour** : le nouveau tracé.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'existe pas.
+
+**Exemple**
+
+```ts
+const next = setAnchorKind(path, "a3", EAnchorKind.SMOOTH);
+```
+
+### `setHandle`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `edit`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/edit/set-handle/set-handle.ts`      |
+| Tests          | `src/edit/set-handle/set-handle.test.ts` |
+
+**Signature**
+
+```ts
+function setHandle(path: IPath, anchorId: string, side: EHandleSide, handle: IVec2): IPath;
+```
+
+**Description** : modifie une poignée en respectant le type de l'ancre : `SMOOTH` reporte la direction opposée sur l'autre poignée (longueur gardée), `SYMMETRIC` reporte direction et longueur, `CORNER` ne touche que cette poignée, et `SHARP` passe en `CORNER` dès qu'une poignée n'est plus nulle. Les segments dont une poignée change perdent leur origine d'arc.
+
+**Paramètres**
+
+- `path` : tracé.
+- `anchorId` : identifiant de l'ancre.
+- `side` : poignée modifiée.
+- `handle` : nouvelle poignée, relative à l'ancre (mm).
+
+**Retour** : le nouveau tracé.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'existe pas.
+
+**Exemple**
+
+```ts
+const next = setHandle(path, "a1", EHandleSide.OUT, vec2Sub(pointer, anchor.position));
+```
+
+### `smoothAnchors`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `edit`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/edit/smooth-anchors/smooth-anchors.ts`      |
+| Tests          | `src/edit/smooth-anchors/smooth-anchors.test.ts` |
+
+**Signature**
+
+```ts
+function smoothAnchors(path: IPath, anchorIds: readonly string[]): IPath;
+```
+
+**Description** : lisse des ancres : poignées de type Catmull-Rom, parallèles à la corde entre les ancres voisines et longues du sixième de cette corde (conversion classique d'une spline de Catmull-Rom uniforme en Bézier) ; les ancres passent en `SMOOTH`. Une extrémité de tracé ouvert prend sa propre position à la place de la voisine absente.
+
+**Paramètres**
+
+- `path` : tracé.
+- `anchorIds` : identifiants des ancres à lisser.
+
+**Retour** : le nouveau tracé.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si une ancre n'existe pas.
+
+**Exemple**
+
+```ts
+const next = smoothAnchors(path, selection);
+```
+
+### `transformPath`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `edit`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/edit/transform-path/transform-path.ts`      |
+| Tests          | `src/edit/transform-path/transform-path.test.ts` |
+
+**Signature**
+
+```ts
+function transformPath(path: IPath, matrix: IMatrix2D): IPath;
+```
+
+**Description** : applique une transformation affine à un tracé (positions et poignées). Une similitude transforme les origines d'arc ; toute autre matrice (échelle non uniforme, cisaillement) les supprime, puisque l'image d'un cercle n'est plus un cercle. Le sens de parcours n'est pas corrigé (voir `transformContour`).
+
+**Paramètres**
+
+- `path` : tracé.
+- `matrix` : transformation.
+
+**Retour** : le tracé transformé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const turned = transformPath(path, rotationMatrix(Math.PI / 2, pivot));
+```
+
+### `transformContour`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `edit`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/edit/transform-path/transform-path.ts`      |
+| Tests          | `src/edit/transform-path/transform-path.test.ts` |
+
+**Signature**
+
+```ts
+function transformContour(contour: IContour, matrix: IMatrix2D): IContour;
+```
+
+**Description** : applique une transformation affine à un contour, puis rétablit l'orientation des tracés si la matrice inverse les sens (miroir) : un contour bien orienté le reste.
+
+**Paramètres**
+
+- `contour` : contour.
+- `matrix` : transformation.
+
+**Retour** : le contour transformé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const flipped = transformContour(
+  contour,
+  mirrorMatrix({ point: vec2(0, 0), direction: vec2(0, 1) }),
+);
 ```
