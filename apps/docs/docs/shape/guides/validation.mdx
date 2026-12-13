@@ -1,0 +1,78 @@
+---
+title: Validation
+sidebar_position: 3
+---
+
+# Validation géométrique
+
+Avant d'exporter une pièce ou de calculer son volume, il faut savoir si son contour est
+fabricable. `validateContour` ne lève **jamais** d'erreur pour un défaut géométrique : il
+renvoie la liste des problèmes trouvés, chacun **localisé** pour que l'éditeur puisse le
+montrer à l'utilisateur.
+
+```ts
+interface IValidationIssue {
+  readonly code: EValidationIssueCode; // code stable, à traduire par l'application
+  readonly severity: EIssueSeverity; // ERROR (bloquant) ou WARNING
+  readonly message: string; // message en français
+  readonly location?: IPathLocation; // où sur le tracé
+  readonly point?: IVec2; // point précis (croisement…)
+}
+```
+
+Une liste vide signifie un contour valide.
+
+## Ce qui est contrôlé
+
+| Code (`EValidationIssueCode`)               | Gravité       | Problème                                                   |
+| ------------------------------------------- | ------------- | ---------------------------------------------------------- |
+| `NON_FINITE_COORDINATE`                     | erreur        | coordonnée `NaN` ou infinie                                |
+| `DUPLICATE_ANCHOR_ID`                       | erreur        | deux ancres du contour portent le même id                  |
+| `OPEN_PATH`, `TOO_FEW_ANCHORS`, `ZERO_AREA` | erreur        | tracé ouvert, trop court ou sans surface                   |
+| `SELF_INTERSECTION`                         | erreur        | un tracé se coupe lui-même                                 |
+| `PATHS_INTERSECT`                           | erreur        | l'extérieur et un trou, ou deux trous, se coupent          |
+| `HOLE_OUTSIDE`, `NESTED_HOLE`               | erreur        | trou hors de la matière, ou dans un autre trou             |
+| `WRONG_ORIENTATION`                         | avertissement | extérieur non trigonométrique ou trou non horaire          |
+| `SHORT_SEGMENT`                             | avertissement | segment plus court que `minSegmentLength`                  |
+| `ARC_ORIGIN_MISMATCH`                       | avertissement | origine d'arc qui ne correspond plus à la cubique          |
+| `UNKNOWN_LOCATION`                          | erreur        | point nommé ou plage de bord qui désigne une ancre absente |
+
+Les croisements sont cherchés sur le tracé aplati (`tolerance`, comme `flattenPath`) par un
+balayage des segments : le coût reste raisonnable sur des contours de plusieurs centaines
+d'ancres.
+
+## Afficher les problèmes dans un éditeur
+
+```ts title="src/plate/check-plate.ts"
+import {
+  EIssueSeverity,
+  validateContour,
+  type IContour,
+  type IEdgeRange,
+} from "@etiennea20/adr-shape";
+
+/** Problèmes à afficher, et si l'export doit être bloqué. */
+export function checkPlate(plate: IContour, edgeRanges: readonly IEdgeRange[]) {
+  const issues = validateContour(plate, { minSegmentLength: 0.5, edgeRanges });
+  return {
+    issues, // à placer sur le dessin grâce à location / point
+    blocking: issues.some((issue) => issue.severity === EIssueSeverity.ERROR),
+  };
+}
+```
+
+Par exemple, un quadrilatère dont deux côtés se croisent :
+
+```ts
+import { createContour, createPolylinePath, validateContour, vec2 } from "@etiennea20/adr-shape";
+
+const crossed = createPolylinePath([vec2(0, 0), vec2(60, 50), vec2(60, 0), vec2(0, 30)]);
+validateContour(createContour(crossed));
+// [
+//   { code: "wrong-orientation", severity: "warning", … },
+//   { code: "self-intersection", severity: "error", point: { x: 22.5, y: 18.75 }, … },
+// ]
+```
+
+Le sens de parcours se corrige d'un appel (`normalizeOrientation`, voir
+[Édition](./edition.mdx)) ; les autres problèmes demandent une décision de l'utilisateur.

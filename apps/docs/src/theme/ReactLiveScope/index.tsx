@@ -5,6 +5,7 @@ import * as adrReactFormDate from "@etiennea20/adr-react/form-date";
 import * as adrReactList from "@etiennea20/adr-react/list";
 import * as adrReactMui from "@etiennea20/adr-react/mui";
 import * as adrReactPermissions from "@etiennea20/adr-react/permissions";
+import * as adrShape from "@etiennea20/adr-shape";
 import * as mui from "@mui/material";
 import * as muiDatePickers from "@mui/x-date-pickers";
 import React from "react";
@@ -14,8 +15,10 @@ import { z } from "zod";
 import { DemoForm } from "../../components";
 
 // Portée des blocs ```tsx live : React, les composants MUI et MUI X (dates), react-hook-form, zod (`z`), le contrat
-// d'adr-misc et tous les exports publics de @etiennea20/adr-react (entrée principale et
-// sous-chemins). Les exports adr passent en dernier : ils l'emportent en cas d'homonymie.
+// d'adr-misc, tous les exports publics de @etiennea20/adr-react (entrée principale et
+// sous-chemins) et le cœur géométrique pur de @etiennea20/adr-shape (ses sous-chemins entrent
+// avec leur premier export). Les exports adr passent en dernier : ils l'emportent en cas
+// d'homonymie.
 const ReactLiveScope = {
   React,
   ...React,
@@ -30,6 +33,7 @@ const ReactLiveScope = {
   ...adrReactForm,
   ...adrReactFormDate,
   ...adrReactList,
+  ...adrShape,
   // Formulaire des démos (valeurs affichées en direct), propre à la documentation.
   DemoForm,
 };

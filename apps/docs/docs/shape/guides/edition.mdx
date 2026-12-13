@@ -1,0 +1,95 @@
+---
+title: Édition
+sidebar_position: 4
+---
+
+# Édition pure
+
+La catégorie `edit` regroupe les opérations d'un éditeur de tracés. Elles sont **pures** :
+elles renvoient un nouveau tracé ou contour et partagent les ancres non touchées, ce qui rend
+l'annulation triviale (on garde l'ancien objet) et le rendu React efficace (égalité de
+référence).
+
+## Ancres et poignées
+
+```ts
+import {
+  EAnchorKind,
+  EHandleSide,
+  moveAnchor,
+  setAnchorKind,
+  setHandle,
+  smoothAnchors,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+const [first, second] = path.anchors;
+let edited = moveAnchor(path, first.id, vec2(12, 4)); // les poignées suivent l'ancre
+edited = setHandle(edited, first.id, EHandleSide.OUT, vec2(5, 0)); // respecte le type d'ancre
+edited = setAnchorKind(edited, second.id, EAnchorKind.SYMMETRIC);
+edited = smoothAnchors(edited, [second.id]); // poignées de type Catmull-Rom
+```
+
+`setHandle` respecte le type de l'ancre : sur une ancre `SMOOTH`, la poignée opposée reste
+alignée ; sur une ancre `SYMMETRIC`, elle reçoit aussi la même longueur ; une ancre `SHARP`
+devient `CORNER`.
+
+Modifier une ancre ou une poignée supprime l'origine d'arc des deux segments qui la touchent
+(voir [Arcs et cercles](./traces-et-contours.mdx#arcs-et-cercles)).
+
+## Insérer ou retirer une ancre
+
+`insertAnchor` découpe un segment (algorithme de de Casteljau) **sans changer la forme**.
+`removeAnchor` remplace les deux segments voisins par la cubique la plus proche (moindres
+carrés). Comme ils changent la numérotation des segments, ils renvoient aussi
+`remapLocation`, qui reporte une position de l'ancien tracé sur le nouveau (`undefined` si
+elle a disparu) :
+
+```ts
+import { insertAnchor, removeAnchor } from "@etiennea20/adr-shape";
+
+const inserted = insertAnchor(path, { anchorId: first.id, t: 0.5 });
+inserted.anchorId; // id de la nouvelle ancre
+const dimensions = savedDimensions.map((dimension) => ({
+  ...dimension,
+  location: inserted.remapLocation(dimension.location),
+}));
+
+const removed = removeAnchor(inserted.path, inserted.anchorId);
+```
+
+Une ancre absente lève une `ShapeError` de code `ANCHOR_NOT_FOUND` ; retirer une ancre sous
+le minimum d'un tracé lève `INVALID_PATH`.
+
+## Transformer, symétriser, mettre à la cote
+
+```ts
+import {
+  EAxis,
+  mirrorComplete,
+  normalizeOrientation,
+  rotationMatrix,
+  scaleToSize,
+  transformContour,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+// Rotation de 90° autour du centre de la plaque.
+const turned = transformContour(plate, rotationMatrix(Math.PI / 2, vec2(60, 40)));
+
+// « Largeur totale = 210 mm », proportions gardées.
+const resized = scaleToSize(plate, { axis: EAxis.X, size: 210 });
+
+// Dessiner une moitié, obtenir la pièce symétrique complète.
+const full = mirrorComplete(halfPath, { point: vec2(0, 0), direction: vec2(0, 1) });
+
+// Extérieur trigonométrique, trous horaires.
+const clean = normalizeOrientation(contour);
+```
+
+- `transformContour` applique une matrice (`translationMatrix`, `rotationMatrix`,
+  `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`) et rétablit le sens de parcours si la
+  matrice est un miroir ; les origines d'arc suivent les similitudes.
+- `mirrorComplete` attend un demi-tracé **ouvert** dont les extrémités sont sur l'axe
+  (`createPolylinePath(points, { closed: false })`) et renvoie le tracé fermé complet.
+- `reversePath` inverse le sens d'un tracé, `transformPath` transforme un tracé seul.
