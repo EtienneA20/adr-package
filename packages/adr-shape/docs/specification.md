@@ -158,6 +158,15 @@ Chaque import renvoie le document et la liste des avertissements (éléments ign
 
 - **Précision** : erreurs de calcul < 0,01 mm sur des pièces jusqu'à 2 m ; arrondis uniquement à l'affichage et à la sérialisation.
 - **Performance** : budgets mesurés par benchmarks (aplatissement, validation, maillage d'une pièce de 200 ancres < 50 ms dans un worker).
+  Budgets du cœur (phase 1), pour un tracé fermé ondulé de 500 ancres lisses, vérifiés par `pnpm bench` (`src/**/*.bench.ts`, sur le code construit) ; mesure indicative sur une machine de développement (Node 24) en décembre 2026 :
+
+  | Opération                                           | Budget  | Mesure  |
+  | --------------------------------------------------- | ------- | ------- |
+  | `flattenPath` (tolérance 0,01 mm)                   | < 2 ms  | 0,05 ms |
+  | `pathLength`                                        | < 2 ms  | 0,52 ms |
+  | `validateContour` (contour + 5 trous de 100 ancres) | < 10 ms | 3,0 ms  |
+  | `closestPoint`                                      | < 1 ms  | 0,21 ms |
+
 - **Taille** : le cœur seul < 25 kB minifié + gzip ; chaque sous-chemin mesuré (size-limit).
 - **Compatibilité** : navigateurs evergreen, Node ≥ 22 (comme le monorepo) pour le cœur, `./schema`, `./mesh`, `./texture`, `./texture-node`, `./three` ; React ≥ 18 ; Next.js App Router (seuls les sous-chemins React portent `"use client"`).
 - **Accessibilité** : WCAG AA pour `./mui`, éditeur utilisable au clavier.

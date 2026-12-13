@@ -22,13 +22,13 @@ export default mergeConfig(
       // Les catégories pures tournent sous Node. L'environnement jsdom des sous-chemins React
       // (projets Vitest par motif) arrive avec la phase 3, qui installe jsdom.
       environment: "node",
-      // Phase 0 : le package n'a encore aucun élément, donc aucun test. À retirer en phase 1.
-      passWithNoTests: true,
       coverage: {
         // Générateurs de tests, jamais publiés.
         exclude: ["src/test-utils/**"],
         thresholds: Object.fromEntries(STRICT_COVERAGE.map((glob) => [glob, FULL])),
       },
+      // Benchmarks (`pnpm bench`) : ils importent le package par son nom, donc dist/ (voir
+      // tsconfig.json) ; chaque fichier vérifie le budget de docs/specification.md (§ 11).
       benchmark: { include: ["src/**/*.bench.ts"] },
     },
   }),
