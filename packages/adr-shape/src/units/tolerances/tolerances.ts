@@ -48,3 +48,16 @@ export const DEFAULT_FLATTEN_TOLERANCE = 0.01;
  * @since 0.1.0
  */
 export const DEFAULT_MIN_SEGMENT_LENGTH = 0.01;
+
+/**
+ * Écart radial maximal par défaut entre un arc ou un cercle et ses cubiques, en millimètres
+ * (0,001 mm : dix fois mieux que la précision exigée, avec peu d'ancres ; quatre pour un
+ * cercle jusqu'à 3,7 mm de rayon, neuf vers 500 mm). L'export réutilise l'arc exact.
+ *
+ * @example
+ * ```ts
+ * createCirclePath(vec2(0, 0), 10, { tolerance: DEFAULT_ARC_TOLERANCE });
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_ARC_TOLERANCE = 0.001;

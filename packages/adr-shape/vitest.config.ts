@@ -25,6 +25,8 @@ export default mergeConfig(
       // Phase 0 : le package n'a encore aucun élément, donc aucun test. À retirer en phase 1.
       passWithNoTests: true,
       coverage: {
+        // Générateurs de tests, jamais publiés.
+        exclude: ["src/test-utils/**"],
         thresholds: Object.fromEntries(STRICT_COVERAGE.map((glob) => [glob, FULL])),
       },
       benchmark: { include: ["src/**/*.bench.ts"] },
