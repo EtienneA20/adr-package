@@ -26,7 +26,13 @@ export interface IFilePathParts {
  * @internal
  */
 export function splitFilePath(path: string): IFilePathParts {
-  const trimmed = path.replace(/[/\\]+$/, "");
+  // Boucle plutôt que `replace(/[/\\]+$/, "")`, quadratique sur une longue suite de
+  // séparateurs suivie d'un autre caractère (ReDoS).
+  let end = path.length;
+  while (end > 0 && "/\\".includes(path.charAt(end - 1))) {
+    end -= 1;
+  }
+  const trimmed = path.slice(0, end);
   const separatorIndex = Math.max(trimmed.lastIndexOf("/"), trimmed.lastIndexOf("\\"));
   const directory = trimmed.slice(0, separatorIndex + 1);
   const name = trimmed.slice(separatorIndex + 1);

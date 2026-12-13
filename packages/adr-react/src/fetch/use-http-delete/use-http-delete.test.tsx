@@ -32,4 +32,30 @@ describe("useHttpDelete", () => {
     });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["http", "session"] });
   });
+
+  it("ignore les / finaux de l'URL pour trouver la collection", async () => {
+    const http = createTestHttp(() => ({ status: 204 }));
+    const invalidate = vi.spyOn(http.queryClient, "invalidateQueries");
+    const { result } = renderHook(() => useHttpDelete("/livres/b-1///?force=1"), {
+      wrapper: http.wrapper,
+    });
+    await act(async () => {
+      await result.current.mutateAsync();
+    });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["http", "livres"] });
+  });
+
+  it("trouve la collection en temps linéaire malgré une longue suite de / (ReDoS)", async () => {
+    const http = createTestHttp(() => ({ status: 204 }));
+    const invalidate = vi.spyOn(http.queryClient, "invalidateQueries");
+    const { result } = renderHook(() => useHttpDelete(`/livres${"/".repeat(100_000)}b-1`), {
+      wrapper: http.wrapper,
+    });
+    const start = Date.now();
+    await act(async () => {
+      await result.current.mutateAsync();
+    });
+    expect(Date.now() - start).toBeLessThan(5_000);
+    expect(invalidate).toHaveBeenCalledTimes(1);
+  });
 });

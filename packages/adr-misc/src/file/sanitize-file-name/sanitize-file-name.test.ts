@@ -68,4 +68,10 @@ describe("sanitizeFileName", () => {
   it.each([0, -1, 2.5, Number.NaN])("lève une RangeError pour maxLength = %s", (maxLength) => {
     expect(() => sanitizeFileName("a.txt", { maxLength })).toThrow(RangeError);
   });
+
+  it("traite en temps linéaire une longue suite de points non finale (ReDoS)", () => {
+    const start = Date.now();
+    expect(sanitizeFileName(`${".".repeat(100_000)}a`)).toBe(`${".".repeat(254)}a`);
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

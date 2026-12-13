@@ -64,4 +64,11 @@ describe("truncate", () => {
       "La longueur maximale doit être un entier positif ou nul (reçu : -3).",
     );
   });
+
+  it("traite en temps linéaire une longue suite de séparateurs non finale (ReDoS)", () => {
+    const commas = ",".repeat(100_000);
+    const start = Date.now();
+    expect(truncate(`${commas}abc`, 100_002)).toBe(`${commas}a…`);
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

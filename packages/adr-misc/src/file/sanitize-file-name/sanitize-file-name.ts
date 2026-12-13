@@ -38,6 +38,16 @@ function isForbiddenCharacter(character: string): boolean {
   return code < 32 || code === 127 || FORBIDDEN_CHARACTERS.includes(character);
 }
 
+// Boucle plutôt que `replace(/[. ]+$/, "")` : cette expression est quadratique sur une longue
+// suite de points ou d'espaces suivie d'un autre caractère (ReDoS).
+function trimTrailingDotsAndSpaces(value: string): string {
+  let end = value.length;
+  while (end > 0 && ". ".includes(value.charAt(end - 1))) {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
 // Tronque en points de code (et non en unités UTF-16) pour ne jamais couper un emoji en deux,
 // en gardant l'extension quand elle laisse de la place au radical.
 function truncateFileName(name: string, maxLength: number): string {
@@ -97,8 +107,8 @@ export function sanitizeFileName(fileName: string, options: ISanitizeFileNameOpt
   const replaced = Array.from(fileName)
     .map((character) => (isForbiddenCharacter(character) ? replacement : character))
     .join("");
-  const trimmed = replaced.trim().replace(/[. ]+$/, "");
+  const trimmed = trimTrailingDotsAndSpaces(replaced.trim());
   const firstSegment = trimmed.replace(/\..*$/s, "");
   const unreserved = RESERVED_WINDOWS_NAME.test(firstSegment) ? `_${trimmed}` : trimmed;
-  return truncateFileName(unreserved, maxLength).replace(/[. ]+$/, "");
+  return trimTrailingDotsAndSpaces(truncateFileName(unreserved, maxLength));
 }

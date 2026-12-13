@@ -41,4 +41,10 @@ describe("splitFilePath", () => {
   it("gère la chaîne vide", () => {
     expect(splitFilePath("")).toEqual({ directory: "", name: "", stem: "", extension: undefined });
   });
+
+  it("traite en temps linéaire une longue suite de séparateurs non finale (ReDoS)", () => {
+    const start = Date.now();
+    expect(splitFilePath(`${"\\".repeat(100_000)}a`)).toMatchObject({ name: "a" });
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

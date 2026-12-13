@@ -85,4 +85,17 @@ describe("parseNumber", () => {
     expect(parseNumber(null)).toBeUndefined();
     expect(parseNumber(undefined)).toBeUndefined();
   });
+
+  it.each([".", ",", ".,", ",,.", "-.%"])(
+    "renvoie undefined pour « %s », sans chiffre",
+    (value) => {
+      expect(parseNumber(value)).toBeUndefined();
+    },
+  );
+
+  it("traite en temps linéaire une longue suite de chiffres invalide (ReDoS)", () => {
+    const start = Date.now();
+    expect(parseNumber(`${"1".repeat(100_000)}x`)).toBeUndefined();
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
 });

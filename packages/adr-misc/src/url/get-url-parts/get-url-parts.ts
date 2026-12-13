@@ -35,8 +35,10 @@ export interface IUrlParts {
 // Expression de l'annexe B de la RFC 3986 : elle reconnaît toute chaîne et la découpe en
 // protocole, autorité, chemin, query et fragment.
 const URI_PATTERN = /^(?:([^:/?#]+):)?(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/s;
-// Autorité : identifiants facultatifs, hôte (IPv6 entre crochets ou nom), port facultatif.
-const AUTHORITY_PATTERN = /^(?:.*@)?(\[[^\]]*\]|[^:]*)(?::(\d*))?$/s;
+// Autorité sans ses identifiants : hôte (IPv6 entre crochets ou nom), port facultatif. Les
+// identifiants sont retirés avant, par `lastIndexOf("@")` : un préfixe `(?:.*@)?` rendait
+// l'expression quadratique sur une longue suite de `@` (ReDoS).
+const HOST_PORT_PATTERN = /^(\[[^\]]*\]|[^:]*)(?::(\d*))?$/;
 
 /**
  * Exécute une expression et renvoie ses groupes capturés, `""` pour ceux qui sont absents.
@@ -78,7 +80,8 @@ export function getUrlParts(url: string): IUrlParts {
     url,
     5,
   );
-  const [rawHostname = "", port = ""] = captureGroups(AUTHORITY_PATTERN, authority, 2);
+  const hostAndPort = authority.slice(authority.lastIndexOf("@") + 1);
+  const [rawHostname = "", port = ""] = captureGroups(HOST_PORT_PATTERN, hostAndPort, 2);
   const hostname = rawHostname.toLowerCase();
   return {
     protocol: protocol.toLowerCase(),
