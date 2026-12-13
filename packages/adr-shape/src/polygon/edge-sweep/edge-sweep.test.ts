@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createPolylinePath } from "../../create";
-import { flattenPath } from "../../path";
-import { sequentialIds } from "../../test-utils";
-import { vec2 } from "../../vector";
-import { findCrossings, pathEdges } from "./edge-sweep";
+import { vec2, type IVec2 } from "../../vector";
+import { findCrossings, polygonEdges } from "./edge-sweep";
 
 /**
  * Côtés d'un polygone fermé.
@@ -13,11 +10,11 @@ import { findCrossings, pathEdges } from "./edge-sweep";
  * @param path - Index du tracé.
  * @returns Les côtés.
  */
-function edgesOf(points: Parameters<typeof createPolylinePath>[0], path = 0) {
-  return pathEdges(flattenPath(createPolylinePath(points, { createId: sequentialIds() })), path);
+function edgesOf(points: readonly IVec2[], path = 0) {
+  return polygonEdges(points, path);
 }
 
-describe("pathEdges", () => {
+describe("polygonEdges", () => {
   it("crée un côté par paire de sommets, fermeture comprise", () => {
     const edges = edgesOf([vec2(0, 0), vec2(10, 0), vec2(10, 5)]);
     expect(edges).toHaveLength(3);
@@ -29,13 +26,14 @@ describe("pathEdges", () => {
       minX: 0,
       maxY: 5,
     });
-    expect(edges[1]?.location).toEqual({ anchorId: "a1", t: 0 });
+    expect(edges[1]?.source).toBe(1);
   });
 
   it("écarte les côtés de longueur nulle", () => {
     const edges = edgesOf([vec2(0, 0), vec2(10, 0), vec2(10, 0), vec2(10, 5)]);
     expect(edges).toHaveLength(3);
     expect(edges.map((edge) => edge.index)).toEqual([0, 1, 2]);
+    expect(edges.map((edge) => edge.source)).toEqual([0, 2, 3]);
   });
 });
 

@@ -25,6 +25,7 @@ const PURE = [
   "offset",
   "fit",
   "least-squares",
+  "polygon",
   "snap",
   "document",
   "command",

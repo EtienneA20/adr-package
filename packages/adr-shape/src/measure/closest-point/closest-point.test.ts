@@ -17,7 +17,7 @@ import { closestPoint } from "./closest-point";
 describe("closestPoint", () => {
   it("projette un point sur un côté d'un rectangle", () => {
     const rectangle = createRectanglePath(vec2(0, 0), 10, 10, { createId: sequentialIds() });
-    const hit = closestPoint(rectangle, vec2(5, -3));
+    const hit = closestPoint(rectangle, vec2(5, -3), { precision: 1e-9 });
     expect(hit.point.x).toBeCloseTo(5, 6);
     expect(hit.point.y).toBeCloseTo(0, 6);
     expect(hit.distance).toBeCloseTo(3, 6);
@@ -42,6 +42,15 @@ describe("closestPoint", () => {
     expect(closestPoint(open, vec2(15, 1)).location).toEqual({ anchorId: "a1", t: 0 });
   });
 
+  it("converge sur un segment droit à poignées nulles (vitesse nulle aux extrémités)", () => {
+    const path = createPolylinePath([vec2(0, -0.8582754300477081), vec2(0, -2.163254378765657)], {
+      closed: false,
+    });
+    expect(
+      closestPoint(path, vec2(0, -2.0188547246244877), { precision: 1e-9 }).distance,
+    ).toBeLessThan(1e-8);
+  });
+
   it("supporte un segment réduit à un point", () => {
     const path = createPolylinePath([vec2(0, 0), vec2(0, 0), vec2(10, 0)], { closed: false });
     expect(closestPoint(path, vec2(-3, 4)).distance).toBeCloseTo(5, 9);
@@ -56,7 +65,7 @@ describe("closestPoint", () => {
     });
   });
 
-  it("garde l'estimation quand Newton ne l'améliore pas (centre d'un cercle)", () => {
+  it("reste juste au centre d'un cercle, où tous les points sont équidistants", () => {
     const circle = createCirclePath(vec2(0, 0), 10);
     expect(closestPoint(circle, vec2(0, 0)).distance).toBeCloseTo(10, 2);
   });

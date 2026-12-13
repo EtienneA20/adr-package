@@ -1,13 +1,12 @@
 import { itemAt } from "../../assert";
 import { EOrientation, pathOrientation } from "../../measure";
 import { flattenPath, type IContour, type IFlattenedPath } from "../../path";
+import { findCrossings, polygonEdges, windingNumber, type ICrossing } from "../../polygon";
 import { vec2Distance } from "../../vector";
 import { createIssue } from "../create-issue";
-import { findCrossings, pathEdges, type ICrossing } from "../edge-sweep";
 import { pathLabel } from "../path-label";
 import type { IValidationIssue } from "../validation-issue";
 import { EValidationIssueCode } from "../validation-issue-code";
-import { windingNumber } from "../winding-number";
 
 /** Clé d'une paire de tracés, indépendante de l'ordre. */
 type PairKey = string;
@@ -54,11 +53,13 @@ function orientationIssues(contour: IContour): { issues: IValidationIssue[]; deg
  * polyligne est trouvé par plusieurs paires de côtés : on ne le signale qu'une fois).
  *
  * @param crossings - Croisements entre côtés.
+ * @param flats - Aplatissements des tracés, qui donnent la position de chaque côté.
  * @param tolerance - Distance sous laquelle deux points sont confondus.
  * @returns Les problèmes et les paires de tracés sécants.
  */
 function crossingIssues(
   crossings: readonly ICrossing[],
+  flats: readonly IFlattenedPath[],
   tolerance: number,
 ): { issues: IValidationIssue[]; pairs: Set<PairKey> } {
   const issues: IValidationIssue[] = [];
@@ -77,7 +78,12 @@ function crossingIssues(
     const message = self
       ? `${pathLabel(a.path)} se coupe lui-même.`
       : `${pathLabel(a.path)} et ${pathLabel(b.path).toLowerCase()} se coupent.`;
-    issues.push(createIssue(code, message, { location: a.location, point }));
+    issues.push(
+      createIssue(code, message, {
+        location: itemAt(itemAt(flats, a.path).locations, a.source),
+        point,
+      }),
+    );
   }
   return { issues, pairs };
 }
@@ -133,7 +139,7 @@ export function geometryIssues(contour: IContour, tolerance: number): IValidatio
   const orientation = orientationIssues(contour);
   if (orientation.degenerate) return orientation.issues;
   const flats = [contour.outer, ...contour.holes].map((path) => flattenPath(path, { tolerance }));
-  const edges = flats.flatMap((flat, index) => pathEdges(flat, index));
-  const crossings = crossingIssues(findCrossings(edges), tolerance);
+  const edges = flats.flatMap((flat, index) => polygonEdges(flat.points, index));
+  const crossings = crossingIssues(findCrossings(edges), flats, tolerance);
   return [...orientation.issues, ...crossings.issues, ...containmentIssues(flats, crossings.pairs)];
 }

@@ -1,5 +1,5 @@
 import { assertPositive, itemAt } from "../../assert";
-import { bezierDerivative, bezierPoint, type ICubicBezier } from "../../bezier";
+import { bezierPoint, type ICubicBezier } from "../../bezier";
 import {
   anchorIndex,
   flattenPath,
@@ -13,8 +13,11 @@ import { vec2Distance, vec2Dot, vec2Lerp, vec2Sub, type IVec2 } from "../../vect
 import { nonEmptyAnchors } from "../non-empty-path";
 import type { IPrecisionOptions } from "../precision-options";
 
-/** Nombre maximal d'itérations de Newton (la convergence est quadratique). */
-const MAX_ITERATIONS = 16;
+/** Nombre maximal d'itérations de la section dorée (0,618¹⁰⁰ ≈ 1e-21). */
+const MAX_ITERATIONS = 100;
+
+/** Inverse du nombre d'or : rapport de réduction de l'intervalle à chaque itération. */
+const GOLDEN = (Math.sqrt(5) - 1) / 2;
 
 /**
  * Point d'un tracé le plus proche d'un point donné.
@@ -34,16 +37,17 @@ export interface IClosestPoint {
   readonly distance: number;
 }
 
-/** Candidat : segment, paramètre et distance. */
+/** Candidat : segment, intervalle de paramètre du côté de polyligne, et distance au côté. */
 interface ICandidate {
   readonly index: number;
-  readonly t: number;
+  readonly low: number;
+  readonly high: number;
   readonly distance: number;
 }
 
 /**
- * Projette `target` sur chaque côté de la polyligne et renvoie, pour chacun, le segment et le
- * paramètre estimés (interpolés entre ceux des extrémités du côté) et la distance.
+ * Projette `target` sur chaque côté de la polyligne et renvoie, pour chacun, le segment,
+ * l'intervalle de paramètre qu'il approche et la distance au côté.
  *
  * @param path - Tracé.
  * @param flat - Aplatissement du tracé.
@@ -65,44 +69,51 @@ function polylineCandidates(path: IPath, flat: IFlattenedPath, target: IVec2): I
     const t1 = to.anchorId === from.anchorId ? to.t : 1;
     return {
       index: anchorIndex(path, from.anchorId),
-      t: from.t + u * (t1 - from.t),
+      low: from.t,
+      high: t1,
       distance: vec2Distance(vec2Lerp(a, itemAt(points, next), u), target),
     };
   });
 }
 
 /**
- * Raffine un paramètre par la méthode de Newton sur `f(t) = (B(t) − P)·B'(t)`, dont les zéros
- * sont les pieds des perpendiculaires (Schneider, « Solving the Nearest-Point-on-Curve
- * Problem », Graphics Gems, 1990). S'arrête quand le pas déplace le point de moins de
- * `precision`, ou quand la dérivée seconde de la distance n'est plus positive.
+ * Minimise la distance au point cherché sur un intervalle de paramètre, par section dorée
+ * (Kiefer, « Sequential minimax search for a maximum », 1953). Sur la portion de courbe
+ * qu'approche un côté de polyligne (presque droite), la distance est unimodale. Contrairement
+ * à Newton, la méthode reste sûre là où la vitesse de la courbe s'annule (poignée nulle,
+ * rebroussement), où la dérivée seconde de la distance peut devenir négative.
  *
  * @param segment - Segment.
  * @param target - Point cherché.
- * @param start - Paramètre de départ.
- * @param precision - Précision visée (mm).
- * @returns Le meilleur paramètre trouvé, entre le départ et le résultat de Newton.
+ * @param interval - Intervalle de paramètre `[low, high]`.
+ * @param precision - Arrêt quand l'intervalle ne couvre plus que `precision` mm de courbe.
+ * @returns Le meilleur paramètre trouvé.
  */
-function refine(segment: ICubicBezier, target: IVec2, start: number, precision: number): number {
-  let t = start;
+function refine(
+  segment: ICubicBezier,
+  target: IVec2,
+  interval: readonly [number, number],
+  precision: number,
+): number {
+  const distanceAt = (t: number): number => vec2Distance(bezierPoint(segment, t), target);
+  let [a, b] = interval;
+  let c = b - GOLDEN * (b - a);
+  let d = a + GOLDEN * (b - a);
+  let fc = distanceAt(c);
+  let fd = distanceAt(d);
   for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
-    const offset = vec2Sub(bezierPoint(segment, t), target);
-    const velocity = bezierDerivative(segment, t);
-    const { p0, p1, p2, p3 } = segment;
-    const s = 1 - t;
-    const acceleration = {
-      x: 6 * (s * (p2.x - 2 * p1.x + p0.x) + t * (p3.x - 2 * p2.x + p1.x)),
-      y: 6 * (s * (p2.y - 2 * p1.y + p0.y) + t * (p3.y - 2 * p2.y + p1.y)),
-    };
-    const slope = vec2Dot(velocity, velocity) + vec2Dot(offset, acceleration);
-    if (slope <= 0) break;
-    const next = Math.min(1, Math.max(0, t - vec2Dot(offset, velocity) / slope));
-    const moved = vec2Distance(bezierPoint(segment, next), bezierPoint(segment, t));
-    t = next;
-    if (moved < precision) break;
+    if (vec2Distance(bezierPoint(segment, a), bezierPoint(segment, b)) < precision) break;
+    if (fc < fd) {
+      [b, d, fd] = [d, c, fc];
+      c = b - GOLDEN * (b - a);
+      fc = distanceAt(c);
+    } else {
+      [a, c, fc] = [c, d, fd];
+      d = a + GOLDEN * (b - a);
+      fd = distanceAt(d);
+    }
   }
-  const distanceAt = (u: number): number => vec2Distance(bezierPoint(segment, u), target);
-  return distanceAt(t) <= distanceAt(start) ? t : start;
+  return [a, b, (a + b) / 2].reduce((best, t) => (distanceAt(t) < distanceAt(best) ? t : best));
 }
 
 /**
@@ -110,9 +121,10 @@ function refine(segment: ICubicBezier, target: IVec2, start: number, precision: 
  * pointeur, insertion d'ancre au clic, distance d'un point à un bord).
  *
  * Méthode : estimation sur l'aplatissement mis en cache (`flattenPath`, tolérance
- * `DEFAULT_FLATTEN_TOLERANCE`), puis raffinement de Newton de chaque côté de la polyligne qui
- * peut contenir le minimum (distance au plus deux tolérances de la meilleure) : un minimum
- * proche d'un autre, ailleurs sur le tracé, n'est pas manqué.
+ * `DEFAULT_FLATTEN_TOLERANCE`), puis minimisation par section dorée sur l'intervalle de
+ * paramètre de chaque côté de la polyligne qui peut contenir le minimum (distance au plus deux
+ * tolérances de la meilleure) : un minimum proche d'un autre, ailleurs sur le tracé, n'est
+ * pas manqué.
  *
  * @param path - Tracé, avec au moins une ancre.
  * @param point - Point cherché.
@@ -149,7 +161,7 @@ export function closestPoint(
   let best = { index: 0, t: 0, point: anchors[0].position, distance: Infinity };
   for (const candidate of candidates.filter((c) => c.distance <= threshold)) {
     const segment = itemAt(segments, candidate.index);
-    const t = refine(segment, point, candidate.t, precision);
+    const t = refine(segment, point, [candidate.low, candidate.high], precision);
     const found = bezierPoint(segment, t);
     const distance = vec2Distance(found, point);
     if (distance < best.distance) best = { index: candidate.index, t, point: found, distance };

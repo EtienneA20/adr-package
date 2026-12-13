@@ -1,10 +1,9 @@
 import { itemAt } from "../../assert";
-import type { IFlattenedPath, IPathLocation } from "../../path";
 import type { IVec2 } from "../../vector";
 import { segmentIntersection } from "../segment-intersection";
 
 /**
- * Côté non dégénéré de la polyligne d'un tracé fermé, avec sa boîte englobante.
+ * Côté non dégénéré d'un polygone, avec sa boîte englobante.
  *
  * @internal
  */
@@ -13,14 +12,14 @@ export interface IEdge {
   readonly start: IVec2;
   /** Fin du côté. */
   readonly end: IVec2;
-  /** Index du tracé dans le contour (0 : extérieur). */
+  /** Index du polygone parmi ceux testés ensemble (dans un contour, 0 : extérieur). */
   readonly path: number;
-  /** Rang du côté parmi les côtés non dégénérés de son tracé. */
+  /** Rang du côté parmi les côtés non dégénérés de son polygone. */
   readonly index: number;
-  /** Nombre de côtés non dégénérés du tracé. */
+  /** Nombre de côtés non dégénérés du polygone. */
   readonly count: number;
-  /** Position du début du côté sur le tracé. */
-  readonly location: IPathLocation;
+  /** Index du sommet de départ du côté dans le polygone d'origine. */
+  readonly source: number;
   /** Abscisse minimale. */
   readonly minX: number;
   /** Abscisse maximale. */
@@ -46,29 +45,26 @@ export interface ICrossing {
 }
 
 /**
- * Côtés d'un tracé fermé aplati. Les côtés de longueur nulle (ancres confondues) sont
- * écartés : ils toucheraient leurs deux voisins sans être adjacents à l'autre.
+ * Côtés d'un polygone fermé. Les côtés de longueur nulle (sommets confondus) sont écartés :
+ * ils toucheraient leurs deux voisins sans être adjacents à l'autre.
  *
- * @param flat - Aplatissement d'un tracé fermé.
- * @param path - Index du tracé dans le contour.
- * @returns Les côtés, dans l'ordre du tracé.
+ * @param points - Sommets du polygone (le dernier est relié au premier).
+ * @param path - Index du polygone parmi ceux testés ensemble.
+ * @returns Les côtés, dans l'ordre du polygone.
  * @internal
  */
-export function pathEdges(flat: IFlattenedPath, path: number): IEdge[] {
-  const { points, locations } = flat;
+export function polygonEdges(points: readonly IVec2[], path: number): IEdge[] {
   const kept = points.flatMap((start, index) => {
     const end = itemAt(points, (index + 1) % points.length);
-    return start.x === end.x && start.y === end.y
-      ? []
-      : [{ start, end, location: itemAt(locations, index) }];
+    return start.x === end.x && start.y === end.y ? [] : [{ start, end, source: index }];
   });
-  return kept.map(({ start, end, location }, index) => ({
+  return kept.map(({ start, end, source }, index) => ({
     start,
     end,
     path,
     index,
     count: kept.length,
-    location,
+    source,
     minX: Math.min(start.x, end.x),
     maxX: Math.max(start.x, end.x),
     minY: Math.min(start.y, end.y),

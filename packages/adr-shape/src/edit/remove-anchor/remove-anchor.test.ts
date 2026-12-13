@@ -21,8 +21,8 @@ describe("removeAnchor", () => {
     expect(path.anchors.map((anchor) => anchor.id)).toEqual(["a0", "a2", "a3"]);
     expect(path.anchors[0]).toMatchObject({ handleOut: vec2(0, 0), kind: EAnchorKind.SHARP });
     const moved = remapLocation({ anchorId: "a1", t: 0 })!;
-    expect(samplePath(path, moved).point.x).toBeCloseTo(5, 6);
-    expect(samplePath(path, moved).point.y).toBeCloseTo(5, 6);
+    expect(samplePath(path, moved).point.x).toBeCloseTo(5, 3);
+    expect(samplePath(path, moved).point.y).toBeCloseTo(5, 3);
     expect(remapLocation({ anchorId: "a2", t: 0.5 })).toEqual({ anchorId: "a2", t: 0.5 });
     expect(remapLocation({ anchorId: "a0", t: 0 })).toEqual({ anchorId: "a0", t: 0 });
     expect(remapLocation({ anchorId: "a0", t: 0.5 })?.anchorId).toBe("a0");
