@@ -142,6 +142,22 @@ export const ADR_ACCENTS: Readonly<
       contrast: "#171412",
     },
   },
+  shape: {
+    light: {
+      main: "#6b3fb0",
+      text: "#6b3fb0",
+      hover: "#5c3598",
+      soft: "#ece4f6",
+      contrast: "#fff",
+    },
+    dark: {
+      main: "#b69cf2",
+      text: "#b69cf2",
+      hover: "#c4aff5",
+      soft: "#2a2238",
+      contrast: "#171412",
+    },
+  },
 };
 
 /**

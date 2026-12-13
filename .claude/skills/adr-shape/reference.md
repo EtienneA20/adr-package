@@ -1,0 +1,26 @@
+<!-- Généré par `pnpm run install:skills` à partir de packages/adr-shape/SKILLS.md, ne pas modifier à la main. -->
+
+# SKILLS : @etiennea20/adr-shape
+
+## Introduction
+
+Bibliothèque générique pour concevoir des objets à partir de profils 2D : édition de tracés
+en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
+par étapes et exports de fabrication. Aucune notion métier dans l'API.
+
+**En développement** (phase 0 du plan) : les points d'entrée existent mais n'exportent encore
+aucun élément, et le package n'est pas encore publié sur npm.
+
+- Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
+- Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
+  `"use client"` (Node, Web Worker, composant serveur) ; `/react`, `/react-konva`,
+  `/react-three` et `/mui` portent `"use client"`.
+- Points d'entrée : `@etiennea20/adr-shape` (cœur, sans peerDependency),
+  `@etiennea20/adr-shape/schema` (`zod`), `/mesh`, `/texture`, `/texture-node` (`sharp`),
+  `/three` (`three`), `/react` (`react`), `/react-konva` (`konva`, `react-konva`),
+  `/react-three` (`three`, `@react-three/fiber`, `@react-three/drei`) et `/mui`
+  (`@mui/material`, emotion, `@etiennea20/adr-react`).
+
+## Table des matières
+
+Aucun élément public pour l'instant.
