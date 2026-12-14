@@ -1,0 +1,123 @@
+---
+title: Panneaux
+sidebar_position: 3
+---
+
+# Panneaux de l'éditeur
+
+Les panneaux de `ShapeEditor` s'utilisent aussi seuls, sous un `ShapeEditorProvider`, pour
+composer une interface sur mesure : chacun lit le store de l'éditeur et le modifie par des
+commandes annulables. Chaque panneau est une région nommée par son titre.
+
+```tsx
+import {
+  AnchorInspector,
+  DimensionPanel,
+  ExportMenu,
+  GridSettings,
+  PartList,
+  ReferenceImagePanel,
+  SelectionInspector,
+  ValidationPanel,
+} from "@etiennea20/adr-shape/mui";
+```
+
+| Panneau               | Rôle                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `SelectionInspector`  | Nombre d'éléments sélectionnés, déplacement d'une distance saisie, duplication, suppression.  |
+| `AnchorInspector`     | Position X / Y d'une ancre, type (coin, lisse, symétrique, vif), verrou, poignées en polaire. |
+| `DimensionPanel`      | Valeur de chaque cote (saisissable si elle est pilotante), mode de saisie, suppression.       |
+| `PartList`            | Nom, sélection, verrou, ordre de dessin et suppression (avec confirmation) des pièces.        |
+| `ValidationPanel`     | Problèmes du document, gravité en texte ; choisir un problème sélectionne sa pièce.           |
+| `GridSettings`        | Pas et subdivisions de la grille, unité d'affichage, aimantation (rayon, pas d'angle).        |
+| `ReferenceImagePanel` | Calques d'images : ajout, opacité, affichage, verrou, calibration à l'échelle réelle.         |
+| `ExportMenu`          | Bouton « Exporter » : SVG à l'échelle 1:1, document JSON, ou formats de l'application.        |
+
+## Démo
+
+Une interface composée : canevas à gauche, trois panneaux à droite. Sélectionner une ancre au
+canevas remplit l'inspecteur ; la liste des pièces renomme, verrouille ou réordonne.
+
+```jsx live noInline
+function createDemoDocument() {
+  const plate = createPart(
+    normalizeOrientation(
+      createContour(createRectanglePath(vec2(0, 0), 100, 60, { cornerRadius: 6 }), [
+        createCirclePath(vec2(50, 30), 10),
+      ]),
+    ),
+    { id: "plaque", name: "Plaque" },
+  );
+  const foot = createPart(createContour(createRectanglePath(vec2(0, 0), 30, 10)), {
+    id: "pied",
+    name: "Pied",
+    placement: freePlacement(vec2(35, -15)),
+  });
+  return createDocument({ parts: [plate, foot] });
+}
+
+function Canvas() {
+  const theme = useMuiCanvasTheme();
+  return (
+    <Box sx={{ height: 420, border: 1, borderColor: "divider", borderRadius: 1, flex: 1 }}>
+      <ShapeCanvas theme={theme} />
+    </Box>
+  );
+}
+
+function Demo() {
+  const [document] = useState(createDemoDocument);
+  return (
+    <ShapeEditorProvider document={document}>
+      <Stack spacing={1.5}>
+        <ShapeToolbar>
+          <ExportMenu fileName="plaque" />
+        </ShapeToolbar>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={1.5}>
+          <Canvas />
+          <Stack spacing={1.5} sx={{ width: { md: 320 } }}>
+            <AnchorInspector />
+            <PartList />
+            <ValidationPanel />
+          </Stack>
+        </Stack>
+      </Stack>
+    </ShapeEditorProvider>
+  );
+}
+
+render(<Demo />);
+```
+
+## Export
+
+`ExportMenu` propose par défaut `defaultExportFormats(locale)` : SVG à l'échelle 1:1
+(`exportSvg`) et document JSON (`serializeDocument`, relisible par `parseShapeDocument`). Un
+format de l'application s'ajoute avec un objet `IExportFormat` ; `onExport` reçoit le fichier
+au lieu de le télécharger (envoi au serveur, par exemple).
+
+```tsx
+const dxf: IExportFormat = {
+  id: "dxf",
+  label: "DXF (découpe)",
+  extension: "dxf",
+  mimeType: "application/dxf",
+  write: (document) => toDxf(document),
+};
+
+<ExportMenu formats={[...defaultExportFormats(useShapeUiLocale()), dxf]} />;
+```
+
+## Calques de référence
+
+`ReferenceImagePanel` ajoute une image choisie dans un fichier (gardée en data URL dans le
+document, qui reste autonome ; `readImage` permet de la téléverser et de ne garder que son
+URL). Pour la mettre à l'échelle : « Calibrer », choisir deux points au canevas, puis saisir
+leur distance réelle dans le panneau.
+
+## Locale
+
+Hors d'un `ShapeEditor`, `ShapeUiLocaleProvider` fournit la locale des panneaux
+(`SHAPE_UI_LOCALE_EN`, ou une locale fusionnée par `mergeShapeUiLocale`) ; pour les annonces
+du canevas, passer aussi `locale.editor` au store (`createShapeEditorStore(document, { locale:
+locale.editor })`).

@@ -1,0 +1,94 @@
+---
+title: Configurateur
+sidebar_position: 10
+---
+
+# Configurateur par étapes
+
+Un configurateur guide l'utilisateur à travers des choix successifs (forme, perçages,
+finition…) qui modifient un même document. La bibliothèque en fournit le moteur **pur** (dans
+le point d'entrée principal), l'état React avec un brouillon enregistré (`useConfigurator`,
+`/react`) et l'affichage ([`ConfiguratorStepper`](../composants/configurator-stepper.mdx),
+`/mui`). Le métier (quelles étapes, quelles règles) reste dans l'application.
+
+## Étapes
+
+Une étape (`IConfiguratorStep`) est déclarative :
+
+| Champ         | Rôle                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `id`, `title` | Identifiant unique et titre affiché ; `description` en option.                                 |
+| `validate`    | Problèmes qui empêchent de quitter l'étape (`{ message, target? }`), aucun si elle est valide. |
+| `isVisible`   | Étape affichée seulement si le document s'y prête (option « pied » cochée, par exemple).       |
+| `select`      | Partie du document que l'étape modifie (sert à savoir si elle a changé).                       |
+| `partIds`     | À défaut de `select` : pièces de l'étape (géométrie et cotes).                                 |
+
+Sans `select` ni `partIds`, c'est le document entier qui compte.
+
+```ts
+const steps: IConfiguratorStep[] = [
+  {
+    id: "forme",
+    title: "Forme",
+    select: (document) => document.metadata.largeur,
+    validate: ({ metadata }) =>
+      Number(metadata.largeur) < 50 ? [{ message: "Largeur minimale : 50 mm." }] : [],
+  },
+  { id: "finition", title: "Finition", select: (document) => document.metadata.finition },
+];
+```
+
+## Statuts et navigation
+
+Chaque étape a un statut (`EStepStatus`), recalculé à partir du document :
+
+- **à faire** (`UNTOUCHED`) : pas encore visitée, ou inchangée ;
+- **modifiée** (`MODIFIED`) : sa partie du document a changé depuis sa dernière validation ;
+- **validée** (`VALID`) : franchie avec « Suivant », sans problème, et inchangée depuis ;
+- **à corriger** (`ERROR`) : elle a des problèmes, et ce n'est pas l'étape en cours de saisie
+  (ou elle l'est mais l'utilisateur a déjà tenté de la franchir).
+
+« Suivant » valide l'étape active : en cas de problème il refuse (`STEP_INVALID`) et
+`ConfiguratorStepper` les affiche. Une étape n'est **atteignable** que si toutes les
+précédentes sont validées ; revenir en arrière est toujours possible. Modifier une étape déjà
+validée la rend « modifiée » : il faudra la revalider.
+
+Sans React, les mêmes règles s'appliquent avec `createConfiguratorState(steps, document)`,
+`configuratorStatus(steps, state, document)`, `nextStep`, `previousStep`, `goToStep` et
+`isConfiguratorComplete` : un configurateur peut ainsi être vérifié côté serveur.
+
+## Avec React
+
+```tsx
+// Créé une fois : le brouillon est relu quand le stockage change.
+const DRAFT = { storage: createLocalStorageDraft("plaque"), parseDocument: parseShapeDocument };
+
+function PlateConfigurator() {
+  const configurator = useConfigurator(steps, {
+    draft: DRAFT,
+    onComplete: (document) => order(document),
+  });
+  return (
+    <ConfiguratorStepper configurator={configurator}>
+      {(step) => <StepFields stepId={step.step.id} />}
+    </ConfiguratorStepper>
+  );
+}
+```
+
+`useConfigurator` se place sous le `ShapeEditorProvider` de l'éditeur : les champs de chaque
+étape modifient le document par des commandes (annulables), le configurateur en recalcule les
+statuts. `onComplete` reçoit le document quand la dernière étape est validée.
+
+## Brouillon
+
+Avec l'option `draft`, le document et l'avancement sont enregistrés après chaque modification
+(par défaut 500 ms après la dernière), puis repris au chargement suivant ; `restored` vaut
+alors `true` et `ConfiguratorStepper` le signale. Le stockage est un adaptateur
+(`IDraftStorage` : `load`, `save`, `clear`, asynchrones) : `createLocalStorageDraft(clé)` pour
+le navigateur, ou un adaptateur maison pour un serveur. Le brouillon est relu par
+`parseDocument` (en pratique `parseShapeDocument` de `/schema`) : un brouillon illisible ou
+d'un autre format est ignoré. `discardDraft()` l'efface.
+
+Hors React, `serializeDraft` et `parseDraft` écrivent et relisent ce format (texte JSON
+versionné).

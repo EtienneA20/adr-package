@@ -1,0 +1,131 @@
+---
+title: ShapeEditor
+sidebar_position: 2
+---
+
+# ShapeEditor
+
+Éditeur de formes prêt à l'emploi : barre d'outils, canevas [`ShapeCanvas`](./shape-canvas.mdx)
+et panneaux latéraux (sélection, ancre, cotes, pièces, problèmes, grille, calques). Le canevas
+prend ses couleurs dans le thème MUI de l'application, en mode clair comme en mode sombre ; les
+textes viennent d'une locale française par défaut, anglaise fournie.
+
+```tsx
+import { ShapeEditor } from "@etiennea20/adr-shape/mui";
+```
+
+Le sous-chemin `/mui` exige `@mui/material` (^9), emotion et `@etiennea20/adr-react`
+(≥ 0.6), en plus de `konva` et `react-konva`. Placer l'éditeur sous le `ThemeProvider` de
+l'application (`AdrThemeProvider` d'`adr-react`).
+
+## Démo
+
+Une plaque percée et une équerre. Basculer en mode sombre (en haut de la page) : le canevas
+suit. Choisir une ancre au canevas pour la saisir dans le panneau « Ancre » ; l'axe vertical
+de la plaque permet l'**édition symétrique** (bouton de la barre d'outils) : déplacer une
+ancre déplace aussi son reflet.
+
+```jsx live noInline
+function createPlateDocument() {
+  const plate = createPart(
+    normalizeOrientation(
+      createContour(createRectanglePath(vec2(0, 0), 120, 80, { cornerRadius: 10 }), [
+        createCirclePath(vec2(30, 40), 8),
+        createCirclePath(vec2(90, 40), 8),
+      ]),
+    ),
+    { id: "plaque", name: "Plaque" },
+  );
+  const bracket = createPart(
+    createContour(
+      createPolylinePath(
+        [vec2(0, 0), vec2(40, 0), vec2(40, 10), vec2(10, 10), vec2(10, 50), vec2(0, 50)],
+        { closed: true },
+      ),
+    ),
+    { id: "equerre", name: "Équerre", placement: freePlacement(vec2(150, 0)) },
+  );
+  const width = {
+    id: "largeur",
+    label: "Largeur",
+    kind: EDimensionKind.EXTENT,
+    partId: "plaque",
+    axis: EAxis.X,
+    offset: -12,
+    drive: EDimensionDrive.SCALE,
+  };
+  return createDocument({ parts: [plate, bracket], dimensions: [width] });
+}
+
+// Axe vertical de la plaque, dans son repère (x = 60 mm).
+const AXIS = { partId: "plaque", axis: { point: vec2(60, 0), direction: vec2(0, 1) } };
+
+function Demo() {
+  const [document] = useState(createPlateDocument);
+  return (
+    <Box component="section" aria-label="Démo de l'éditeur">
+      <ShapeEditor document={document} symmetryAxis={AXIS} height={480} />
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Propriétés
+
+| Propriété        | Type                             | Défaut               | Rôle                                                             |
+| ---------------- | -------------------------------- | -------------------- | ---------------------------------------------------------------- |
+| `document`       | `IShapeDocument`                 | document vide        | Document de départ (ignoré si `store` est donné).                |
+| `store`          | `IShapeEditorStore`              | créé par l'éditeur   | Store de l'application, pour lire le document hors de l'éditeur. |
+| `options`        | `ICreateShapeEditorStoreOptions` | aucune               | Options du store créé (`onDocumentChange`, historique…).         |
+| `locale`         | `IShapeUiLocale`                 | `SHAPE_UI_LOCALE_FR` | Textes de l'interface et des annonces.                           |
+| `canvasTheme`    | `ICanvasTheme`                   | dérivé du thème MUI  | Thème du canevas imposé (voir `useMuiCanvasTheme`).              |
+| `height`         | `number \| string`               | `560`                | Hauteur de la zone d'édition.                                    |
+| `tools`          | `EEditorTool[]`                  | tous                 | Outils proposés par la barre d'outils.                           |
+| `symmetryAxis`   | `ISymmetryAxis`                  | aucun                | Axe proposé pour l'édition symétrique (bouton de la barre).      |
+| `panels`         | `ReactNode`                      | tous les panneaux    | Panneaux latéraux ; `null` pour aucun.                           |
+| `toolbarActions` | `ReactNode`                      | `<ExportMenu />`     | Actions à la fin de la barre d'outils.                           |
+| `canvasProps`    | `IShapeCanvasProps` (partiel)    | aucune               | Props du canevas (`show`, `renderers`, `fitOnMount`…).           |
+
+Pour enregistrer le document à chaque modification, passer `options={{ onDocumentChange }}` ;
+pour le lire ailleurs (bouton « Commander », aperçu), créer le store avec
+`createShapeEditorStore` et le passer à la fois à `ShapeEditor` et au reste de l'application.
+
+## ShapeToolbar
+
+La barre d'outils s'utilise aussi seule, sous un `ShapeEditorProvider`, pour composer une
+interface différente : choix de l'outil, annuler / rétablir (le libellé nomme l'action), zoom
+et ajustement de la vue (si `getViewSize` donne la taille du canevas), aimantation, édition
+symétrique (si `symmetryAxis` est donné), puis les actions passées en enfants.
+
+```tsx
+<ShapeEditorProvider document={document}>
+  <ShapeToolbar tools={[EEditorTool.SELECT, EEditorTool.PAN]} getViewSize={() => size}>
+    <ExportMenu fileName="plaque" />
+  </ShapeToolbar>
+  <ShapeCanvas theme={useMuiCanvasTheme()} />
+</ShapeEditorProvider>
+```
+
+## Thème et locale
+
+- `useMuiCanvasTheme()` dérive le thème du canevas de la palette MUI du mode actif (attribut
+  `data-theme` de `<html>`, comme `adr-react`) : fond et traits depuis `background` et
+  `text`, sélection et poignées en couleur principale, guides d'aimantation en couleur
+  secondaire, cotes et axe de symétrie en `info`. Konva dessine dans un `<canvas>` et ne lit
+  pas les variables CSS : les couleurs sont donc résolues. `canvasThemeFromPalette(palette)`
+  fait la même dérivation sans hook.
+- `mergeShapeUiLocale(SHAPE_UI_LOCALE_FR, { export: { button: "Télécharger" } })` ne remplace
+  que les textes donnés, à toute profondeur. La locale de l'éditeur headless (outils, annonces)
+  en fait partie (`locale.editor`).
+
+## Accessibilité
+
+- La barre d'outils a le rôle `toolbar` ; chaque outil est une bascule nommée
+  (`aria-pressed`), avec infobulle. Chaque panneau est une région nommée par son titre.
+- Les champs des panneaux valident à la sortie ou sur Entrée (une seule entrée d'historique) ;
+  Échap rétablit la valeur ; une saisie illisible est signalée en texte.
+- Toute action refusée (cote impossible, pièce verrouillée) est annoncée dans la région
+  `aria-live` du canevas, jamais levée.
+- Sur un écran étroit, les panneaux passent sous le canevas.
