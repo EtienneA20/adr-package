@@ -20,8 +20,13 @@ describe("createPart", () => {
       namedPoints: [],
       edgeRanges: [],
       placement: freePlacement(),
+      locked: false,
       metadata: {},
     });
+  });
+
+  it("verrouille la pièce sur demande", () => {
+    expect(createPart(contour, { locked: true }).locked).toBe(true);
   });
 
   it("produit un UUID sans générateur", () => {

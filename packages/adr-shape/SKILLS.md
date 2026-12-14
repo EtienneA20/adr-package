@@ -60,13 +60,13 @@ autres sous-chemins sont encore vides.
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
-- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
-- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`)
+- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
 
 ## errors
 
@@ -4907,6 +4907,8 @@ interface ICreateDocumentOptions {
   readonly parts?: readonly IPart[];
   readonly displayUnit?: ELengthUnit;
   readonly grid?: IGridSettings;
+  readonly dimensions?: readonly Dimension[];
+  readonly references?: readonly IReferenceImage[];
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
 ```
@@ -4918,6 +4920,8 @@ interface ICreateDocumentOptions {
 - `parts` : pièces, dans l'ordre de dessin (défaut : aucune).
 - `displayUnit` : unité d'affichage préférée (défaut : millimètre).
 - `grid` : grille (défaut `DEFAULT_GRID`).
+- `dimensions` : cotes (défaut : aucune).
+- `references` : calques de référence (défaut : aucun).
 - `metadata` : métadonnées (défaut : aucune).
 
 **Erreurs** : aucune.
@@ -4945,15 +4949,15 @@ const options: ICreateDocumentOptions = { parts: [blade, handle], displayUnit: E
 function createDocument(options: ICreateDocumentOptions = {}): IShapeDocument;
 ```
 
-**Description** : crée un document et vérifie sa cohérence : identifiants de pièces uniques, placements ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018). La géométrie n'est pas validée ici (voir `validateDocument`).
+**Description** : crée un document et vérifie sa cohérence : identifiants uniques (pièces, cotes, calques), placements ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018), cotes sur des pièces existantes. La géométrie n'est pas validée ici, ni les ancres et repères visés par les cotes (voir `validateDocument`).
 
 **Paramètres**
 
-- `options` : pièces, unité d'affichage, grille et métadonnées.
+- `options` : pièces, unité d'affichage, grille, cotes, calques et métadonnées.
 
 **Retour** : le document.
 
-**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces, deux cotes ou deux calques ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent ; `PART_NOT_FOUND` si une cote vise une pièce absente.
 
 **Exemple**
 
@@ -4981,6 +4985,7 @@ interface ICreatePartOptions extends IIdOptions {
   readonly namedPoints?: readonly INamedPoint[];
   readonly edgeRanges?: readonly IEdgeRange[];
   readonly placement?: Placement;
+  readonly locked?: boolean;
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
 ```
@@ -4994,6 +4999,7 @@ interface ICreatePartOptions extends IIdOptions {
 - `namedPoints` : points nommés (défaut : aucun).
 - `edgeRanges` : plages de bord (défaut : aucune).
 - `placement` : placement (défaut : libre, à l'origine).
+- `locked` : pièce verrouillée dans l'éditeur (défaut `false`).
 - `metadata` : métadonnées (défaut : aucune).
 
 **Erreurs** : aucune.
@@ -5026,7 +5032,7 @@ function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
 **Paramètres**
 
 - `contour` : contour de la pièce.
-- `options` : identifiant, nom, repères, placement et métadonnées.
+- `options` : identifiant, nom, repères, placement, verrou et métadonnées.
 
 **Retour** : la pièce.
 
@@ -5038,6 +5044,400 @@ function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
 const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
   name: "Plaque",
 });
+```
+
+### `EDimensionKind`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+const EDimensionKind = {
+  DISTANCE: "distance",
+  EDGE_LENGTH: "edge-length",
+  EXTENT: "extent",
+  RADIUS: "radius",
+} as const;
+```
+
+**Description** : types de cotes.
+
+**Valeurs**
+
+- `DISTANCE` (`"distance"`) : distance entre deux points, éventuellement de deux pièces (repère du document).
+- `EDGE_LENGTH` (`"edge-length"`) : longueur d'une plage de bord nommée, mesurée le long du contour.
+- `EXTENT` (`"extent"`) : largeur ou hauteur d'une pièce, dans son repère local (boîte englobante exacte).
+- `RADIUS` (`"radius"`) : rayon d'un arc (origine d'arc), ou rayon de courbure en un point.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const kind: EDimensionKind = EDimensionKind.DISTANCE;
+```
+
+### `EDimensionDrive`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+const EDimensionDrive = {
+  NONE: "none",
+  SCALE: "scale",
+  MOVE: "move",
+} as const;
+```
+
+**Description** : comportement d'une cote quand l'utilisateur saisit une nouvelle valeur (décision D-027 : règle simple, sans solveur de contraintes).
+
+**Valeurs**
+
+- `NONE` (`"none"`) : cote de lecture : sa valeur ne se saisit pas.
+- `SCALE` (`"scale"`) : met la pièce à l'échelle (proportionnellement) autour d'un point fixe.
+- `MOVE` (`"move"`) : déplace l'extrémité `to` d'une cote de distance le long de la cote.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const drive: EDimensionDrive = EDimensionDrive.SCALE;
+```
+
+### `PointRef`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+type PointRef =
+  | {
+      readonly partId: string;
+      readonly location: IPathLocation;
+    }
+  | {
+      readonly partId: string;
+      readonly namedPoint: string;
+    };
+```
+
+**Description** : point d'une pièce désigné par une position sur son contour (`location`) ou par le nom d'un de ses points nommés (`namedPoint`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const tip: PointRef = { partId: blade.id, namedPoint: "pointe" };
+const corner: PointRef = { partId: plate.id, location: { anchorId: "a0", t: 0 } };
+```
+
+### `IDimensionBase`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionBase {
+  readonly id: string;
+  readonly label?: string;
+  readonly offset: number;
+  readonly drive: EDimensionDrive;
+}
+```
+
+**Description** : champs communs à toutes les cotes.
+
+**Membres**
+
+- `id` : identifiant, unique dans le document.
+- `label` : texte affiché avant la valeur (« Longueur »), facultatif.
+- `offset` : décalage de la ligne de cote par rapport aux points mesurés (mm) ; le signe choisit le côté (positif : à gauche du sens `from` → `to`).
+- `drive` : comportement à la saisie d'une valeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const base: IDimensionBase = { id: "d1", offset: 8, drive: EDimensionDrive.NONE };
+```
+
+### `IDistanceDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDistanceDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.DISTANCE;
+  readonly from: PointRef;
+  readonly to: PointRef;
+  readonly axis?: EAxis;
+}
+```
+
+**Description** : cote de distance entre deux points, directe ou projetée sur un axe du document.
+
+**Membres**
+
+- `kind` : type de cote.
+- `from` : premier point (point fixe d'une cote pilotante).
+- `to` : second point (déplacé par une cote pilotante `MOVE`).
+- `axis` : projection horizontale (`X`) ou verticale (`Y`) ; absente : distance directe.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const length: IDistanceDimension = {
+  id: "longueur",
+  kind: EDimensionKind.DISTANCE,
+  from: { partId: "lame", namedPoint: "talon" },
+  to: { partId: "lame", namedPoint: "pointe" },
+  offset: -10,
+  drive: EDimensionDrive.SCALE,
+};
+```
+
+### `IEdgeLengthDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IEdgeLengthDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.EDGE_LENGTH;
+  readonly partId: string;
+  readonly edgeRange: string;
+}
+```
+
+**Description** : cote de longueur d'une plage de bord nommée.
+
+**Membres**
+
+- `kind` : type de cote.
+- `partId` : pièce de la plage.
+- `edgeRange` : nom de la plage de bord.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const edge: IEdgeLengthDimension = {
+  id: "tranchant",
+  kind: EDimensionKind.EDGE_LENGTH,
+  partId: "lame",
+  edgeRange: "tranchant",
+  offset: 6,
+  drive: EDimensionDrive.NONE,
+};
+```
+
+### `IExtentDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IExtentDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.EXTENT;
+  readonly partId: string;
+  readonly axis: EAxis;
+}
+```
+
+**Description** : cote d'encombrement : largeur (`X`) ou hauteur (`Y`) d'une pièce dans son repère local.
+
+**Membres**
+
+- `kind` : type de cote.
+- `partId` : pièce mesurée.
+- `axis` : largeur (`X`) ou hauteur (`Y`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const width: IExtentDimension = {
+  id: "largeur",
+  kind: EDimensionKind.EXTENT,
+  partId: "plaque",
+  axis: EAxis.X,
+  offset: -8,
+  drive: EDimensionDrive.SCALE,
+};
+```
+
+### `IRadiusDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IRadiusDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.RADIUS;
+  readonly at: PointRef;
+}
+```
+
+**Description** : cote de rayon en un point : rayon de l'arc s'il a une origine d'arc, rayon de courbure sinon. Toujours de lecture.
+
+**Membres**
+
+- `kind` : type de cote.
+- `at` : point mesuré.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const fillet: IRadiusDimension = {
+  id: "congé",
+  kind: EDimensionKind.RADIUS,
+  at: { partId: "plaque", location: { anchorId: "a4", t: 0.5 } },
+  offset: 4,
+  drive: EDimensionDrive.NONE,
+};
+```
+
+### `Dimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+type Dimension = IDistanceDimension | IEdgeLengthDimension | IExtentDimension | IRadiusDimension;
+```
+
+**Description** : cote du document (union discriminée par `kind`) : annotation de mesure attachée aux pièces, recalculée à chaque modification, éventuellement pilotante.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const values = document.dimensions.map((dimension) => measureDimension(document, dimension));
+```
+
+### `dimensionPartIds`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionPartIds(dimension: Dimension): readonly string[];
+```
+
+**Description** : pièces visées par une cote.
+
+**Paramètres**
+
+- `dimension` : cote.
+
+**Retour** : les identifiants de pièces, sans doublon.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+dimensionPartIds(length); // ["lame"]
 ```
 
 ### `documentBounds`
@@ -5368,6 +5768,7 @@ interface IPart {
   readonly namedPoints: readonly INamedPoint[];
   readonly edgeRanges: readonly IEdgeRange[];
   readonly placement: Placement;
+  readonly locked: boolean;
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 ```
@@ -5382,6 +5783,7 @@ interface IPart {
 - `namedPoints` : points nommés (assemblage, cotes), aux noms uniques dans la pièce.
 - `edgeRanges` : plages de bord nommées, aux noms uniques dans la pièce.
 - `placement` : placement dans le document.
+- `locked` : pièce verrouillée : l'éditeur ne la sélectionne ni ne la modifie au pointeur ou au clavier (les commandes restent applicables, pour annuler ou rejouer un journal).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
 
 **Erreurs** : aucune.
@@ -5556,6 +5958,59 @@ function describe(placement: Placement): string {
 }
 ```
 
+### `IReferenceImage`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/reference-image/reference-image.ts`      |
+| Tests          | `src/document/reference-image/reference-image.test.ts` |
+
+**Signature**
+
+```ts
+interface IReferenceImage {
+  readonly id: string;
+  readonly name: string;
+  readonly source: string;
+  readonly width: number;
+  readonly height: number;
+  readonly position: IVec2;
+  readonly rotation: number;
+  readonly scale: number;
+  readonly opacity: number;
+  readonly visible: boolean;
+  readonly locked: boolean;
+}
+```
+
+**Description** : calque de référence : image affichée sous les pièces (photo, croquis scanné) pour reproduire un objet existant. Le cœur ne charge jamais l'image : `source` est une URL ou une data URL fournie par l'application, que seul le rendu lit. L'image est posée par son coin inférieur gauche, tournée autour de ce coin, à l'échelle `scale` (mm par pixel), réglée par `calibrateReference`.
+
+**Membres**
+
+- `id` : identifiant, unique dans le document.
+- `name` : nom affiché.
+- `source` : uRL ou data URL de l'image.
+- `width` : largeur de l'image (pixels).
+- `height` : hauteur de l'image (pixels).
+- `position` : position du coin inférieur gauche dans le document (mm).
+- `rotation` : rotation autour du coin inférieur gauche (radians).
+- `scale` : échelle (mm par pixel).
+- `opacity` : opacité, de 0 à 1.
+- `visible` : calque affiché.
+- `locked` : calque verrouillé : ni sélectionnable ni déplaçable dans l'éditeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const photo = createReferenceImage(url, { width: 4000, height: 3000 });
+```
+
 ### `resolvePlacements`
 
 | Champ          | Valeur                                                       |
@@ -5640,11 +6095,13 @@ interface IShapeDocument {
   readonly displayUnit: ELengthUnit;
   readonly parts: readonly IPart[];
   readonly grid: IGridSettings;
+  readonly dimensions: readonly Dimension[];
+  readonly references: readonly IReferenceImage[];
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 ```
 
-**Description** : document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille et métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau document (voir `applyCommand`).
+**Description** : document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille, cotes, calques de référence et métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau document (voir `applyCommand`).
 
 **Membres**
 
@@ -5652,6 +6109,8 @@ interface IShapeDocument {
 - `displayUnit` : unité d'affichage préférée ; les valeurs restent stockées en mm.
 - `parts` : pièces, dans l'ordre de dessin (la dernière au-dessus).
 - `grid` : grille.
+- `dimensions` : cotes, dans l'ordre d'affichage.
+- `references` : calques de référence, du dessous vers le dessus (tous sous les pièces).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
 
 **Erreurs** : aucune.
@@ -8095,6 +8554,58 @@ socket.on("command", (data: unknown) => {
 });
 ```
 
+### `dimensionSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/dimension-schema/dimension-schema.ts`      |
+| Tests          | `src/schema/dimension-schema/dimension-schema.test.ts` |
+
+**Signature**
+
+```ts
+const dimensionSchema: z.ZodType<Dimension> = z.discriminatedUnion("kind", [
+  z.object({
+    ...base,
+    kind: z.literal(EDimensionKind.DISTANCE),
+    from: pointRefSchema,
+    to: pointRefSchema,
+    axis: z.enum(EAxis).optional(),
+  }),
+  z.object({
+    ...base,
+    kind: z.literal(EDimensionKind.EDGE_LENGTH),
+    partId: z.string().min(1),
+    edgeRange: z.string().min(1),
+  }),
+  z.object({
+    ...base,
+    kind: z.literal(EDimensionKind.EXTENT),
+    partId: z.string().min(1),
+    axis: z.enum(EAxis),
+  }),
+  z.object({ ...base, kind: z.literal(EDimensionKind.RADIUS), at: pointRefSchema }),
+]);
+```
+
+**Description** : schéma d'une cote (union discriminée par `kind`). Vérifie la structure ; les pièces visées sont contrôlées par `shapeDocumentSchema`, les ancres et repères par `validateDocument`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const dimension = dimensionSchema.parse(JSON.parse(clipboardText));
+```
+
 ### `shapeDocumentSchema`
 
 | Champ          | Valeur                                               |
@@ -8115,18 +8626,28 @@ const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
     displayUnit: z.enum(ELengthUnit),
     parts: z.array(partSchema),
     grid: gridSchema,
+    dimensions: z.array(dimensionSchema).default([]),
+    references: z.array(referenceImageSchema).default([]),
     metadata: metadataSchema,
   })
   .superRefine((document, context) => {
-    try {
-      createDocument({ parts: document.parts });
-    } catch (error) {
-      context.addIssue({ code: "custom", message: (error as ShapeError).message, path: ["parts"] });
+    const checks = [
+      { field: "parts", options: { parts: document.parts } },
+      { field: "dimensions", options: { parts: document.parts, dimensions: document.dimensions } },
+      { field: "references", options: { references: document.references } },
+    ];
+    for (const { field, options } of checks) {
+      try {
+        createDocument(options);
+      } catch (error) {
+        context.addIssue({ code: "custom", message: (error as ShapeError).message, path: [field] });
+        return;
+      }
     }
   });
 ```
 
-**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants de pièces uniques, ancrages résolubles et sans cycle (mêmes règles que `createDocument`). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
+**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants uniques (pièces, cotes, calques), ancrages résolubles et sans cycle, cotes sur des pièces existantes (mêmes règles que `createDocument`). `dimensions` et `references` valent `[]` s'ils sont absents (documents antérieurs aux cotes). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
 
 **Paramètres** : aucun.
 
@@ -8528,6 +9049,7 @@ const partSchema: z.ZodType<IPart> = z
     namedPoints: z.array(namedPointSchema),
     edgeRanges: z.array(edgeRangeSchema),
     placement: placementSchema,
+    locked: z.boolean().default(false),
     metadata: metadataSchema,
   })
   .superRefine((part, context) => {
@@ -8537,7 +9059,7 @@ const partSchema: z.ZodType<IPart> = z
   });
 ```
 
-**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement et métadonnées.
+**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement, verrou (défaut `false`) et métadonnées.
 
 **Paramètres** : aucun.
 
@@ -8549,4 +9071,47 @@ const partSchema: z.ZodType<IPart> = z
 
 ```ts
 const part = partSchema.parse(JSON.parse(clipboardText));
+```
+
+### `referenceImageSchema`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `schema`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                     |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/schema/reference-image-schema/reference-image-schema.ts`      |
+| Tests          | `src/schema/reference-image-schema/reference-image-schema.test.ts` |
+
+**Signature**
+
+```ts
+const referenceImageSchema: z.ZodType<IReferenceImage> = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  source: z.string(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  position: vec2Schema,
+  rotation: z.number(),
+  scale: z.number().positive(),
+  opacity: z.number().min(0).max(1),
+  visible: z.boolean(),
+  locked: z.boolean(),
+});
+```
+
+**Description** : schéma d'un calque de référence : dimensions de l'image et échelle strictement positives, opacité de 0 à 1.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const reference = referenceImageSchema.parse(saved);
 ```

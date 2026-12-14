@@ -4,8 +4,12 @@ import { EPlacementKind, type IPart, type Placement } from "../../document";
 import type { IEdgeRange, INamedPoint, IPathLocation } from "../../path";
 import { contourSchema, vec2Schema } from "../geometry-schemas";
 
-/** Position sur un tracé. */
-const locationSchema: z.ZodType<IPathLocation> = z.object({
+/**
+ * Schéma d'une position sur un tracé.
+ *
+ * @internal
+ */
+export const locationSchema: z.ZodType<IPathLocation> = z.object({
   anchorId: z.string().min(1),
   t: z.number().min(0).max(1),
 });
@@ -114,7 +118,7 @@ function checkLocations(part: IPart, context: z.core.$RefinementCtx): void {
 
 /**
  * Schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes,
- * placement et métadonnées.
+ * placement, verrou (défaut `false`) et métadonnées.
  *
  * @example
  * ```ts
@@ -130,6 +134,8 @@ export const partSchema: z.ZodType<IPart> = z
     namedPoints: z.array(namedPointSchema),
     edgeRanges: z.array(edgeRangeSchema),
     placement: placementSchema,
+    // Absent des documents de la phase 2 : non verrouillée.
+    locked: z.boolean().default(false),
     metadata: metadataSchema,
   })
   .superRefine((part, context) => {

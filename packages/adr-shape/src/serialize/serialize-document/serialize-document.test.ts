@@ -15,9 +15,11 @@ describe("serializeDocument", () => {
     const document = createDocument({ parts: [part] });
     const text = serializeDocument(document, { indent: 0 });
     expect(text).toBe(stableStringify(document, { indent: 0 }));
-    expect(text.startsWith('{"displayUnit":"mm","grid":{"spacing":10,"subdivisions":10},')).toBe(
-      true,
-    );
+    expect(
+      text.startsWith(
+        '{"dimensions":[],"displayUnit":"mm","grid":{"spacing":10,"subdivisions":10},',
+      ),
+    ).toBe(true);
     expect(JSON.parse(text)).toEqual(document);
   });
 

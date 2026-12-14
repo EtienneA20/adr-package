@@ -15,12 +15,7 @@ import { findPathOfAnchor, type IContour, type IPath } from "../../path";
  * @internal
  */
 export function withParts(document: IShapeDocument, parts: readonly IPart[]): IShapeDocument {
-  return createDocument({
-    parts,
-    displayUnit: document.displayUnit,
-    grid: document.grid,
-    metadata: document.metadata,
-  });
+  return createDocument({ ...document, parts });
 }
 
 /**

@@ -1,8 +1,10 @@
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { ELengthUnit } from "../../units";
+import { dimensionPartIds, type Dimension } from "../dimension-model";
 import { DEFAULT_GRID, type IGridSettings } from "../grid-settings";
 import type { IPart } from "../part";
 import { assertPlacements } from "../placement-issues";
+import type { IReferenceImage } from "../reference-image";
 import { SCHEMA_VERSION, type IShapeDocument } from "../shape-document";
 
 /**
@@ -21,20 +23,68 @@ export interface ICreateDocumentOptions {
   readonly displayUnit?: ELengthUnit;
   /** Grille (défaut `DEFAULT_GRID`). */
   readonly grid?: IGridSettings;
+  /** Cotes (défaut : aucune). */
+  readonly dimensions?: readonly Dimension[];
+  /** Calques de référence (défaut : aucun). */
+  readonly references?: readonly IReferenceImage[];
   /** Métadonnées (défaut : aucune). */
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
 
 /**
- * Crée un document et vérifie sa cohérence : identifiants de pièces uniques, placements
- * ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018). La
- * géométrie n'est pas validée ici (voir `validateDocument`).
+ * Vérifie que des identifiants sont uniques.
  *
- * @param options - Pièces, unité d'affichage, grille et métadonnées.
+ * @param ids - Identifiants.
+ * @param label - Nature des éléments, pour le message (« de pièce »…).
+ * @throws {@link ShapeError} `DUPLICATE_ID` au premier identifiant répété.
+ */
+function assertUniqueIds(ids: readonly string[], label: string): void {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) {
+      throw new ShapeError(
+        EShapeErrorCode.DUPLICATE_ID,
+        `L'identifiant ${label} « ${id} » est utilisé plusieurs fois.`,
+        { id },
+      );
+    }
+    seen.add(id);
+  }
+}
+
+/**
+ * Vérifie que chaque cote vise des pièces du document.
+ *
+ * @param dimensions - Cotes.
+ * @param parts - Pièces.
+ * @throws {@link ShapeError} `PART_NOT_FOUND` à la première pièce absente.
+ */
+function assertDimensionParts(dimensions: readonly Dimension[], parts: readonly IPart[]): void {
+  const partIds = new Set(parts.map((part) => part.id));
+  for (const dimension of dimensions) {
+    const missing = dimensionPartIds(dimension).find((partId) => !partIds.has(partId));
+    if (missing !== undefined) {
+      throw new ShapeError(
+        EShapeErrorCode.PART_NOT_FOUND,
+        `La cote « ${dimension.id} » vise la pièce « ${missing} », absente du document.`,
+        { dimensionId: dimension.id, partId: missing },
+      );
+    }
+  }
+}
+
+/**
+ * Crée un document et vérifie sa cohérence : identifiants uniques (pièces, cotes, calques),
+ * placements ancrés sur des pièces et des points nommés existants, sans cycle (décision
+ * D-018), cotes sur des pièces existantes. La géométrie n'est pas validée ici, ni les ancres
+ * et repères visés par les cotes (voir `validateDocument`).
+ *
+ * @param options - Pièces, unité d'affichage, grille, cotes, calques et métadonnées.
  * @returns Le document.
- * @throws {@link ShapeError} `DUPLICATE_ID` si deux pièces ont le même identifiant ;
- * `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ;
- * `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent.
+ * @throws {@link ShapeError} `DUPLICATE_ID` si deux pièces, deux cotes ou deux calques ont le
+ * même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans
+ * un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent ;
+ * `PART_NOT_FOUND` si une cote vise une pièce absente.
  * @example
  * ```ts
  * const document = createDocument({ parts: [blade, handle] });
@@ -43,23 +93,29 @@ export interface ICreateDocumentOptions {
  */
 export function createDocument(options: ICreateDocumentOptions = {}): IShapeDocument {
   const parts = options.parts ?? [];
-  const seen = new Set<string>();
-  for (const { id } of parts) {
-    if (seen.has(id)) {
-      throw new ShapeError(
-        EShapeErrorCode.DUPLICATE_ID,
-        `L'identifiant de pièce « ${id} » est utilisé plusieurs fois.`,
-        { partId: id },
-      );
-    }
-    seen.add(id);
-  }
+  const dimensions = options.dimensions ?? [];
+  const references = options.references ?? [];
+  assertUniqueIds(
+    parts.map((part) => part.id),
+    "de pièce",
+  );
+  assertUniqueIds(
+    dimensions.map((dimension) => dimension.id),
+    "de cote",
+  );
+  assertUniqueIds(
+    references.map((reference) => reference.id),
+    "de calque",
+  );
   assertPlacements(parts);
+  assertDimensionParts(dimensions, parts);
   return {
     schemaVersion: SCHEMA_VERSION,
     displayUnit: options.displayUnit ?? ELengthUnit.MILLIMETER,
     parts,
     grid: options.grid ?? DEFAULT_GRID,
+    dimensions,
+    references,
     metadata: options.metadata ?? {},
   };
 }

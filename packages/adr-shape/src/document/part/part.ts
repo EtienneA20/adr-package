@@ -29,6 +29,11 @@ export interface IPart {
   readonly edgeRanges: readonly IEdgeRange[];
   /** Placement dans le document. */
   readonly placement: Placement;
+  /**
+   * Pièce verrouillée : l'éditeur ne la sélectionne ni ne la modifie au pointeur ou au clavier
+   * (les commandes restent applicables, pour annuler ou rejouer un journal).
+   */
+  readonly locked: boolean;
   /** Métadonnées de l'application (valeurs JSON uniquement). */
   readonly metadata: Readonly<Record<string, unknown>>;
 }

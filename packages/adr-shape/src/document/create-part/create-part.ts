@@ -29,6 +29,8 @@ export interface ICreatePartOptions extends IIdOptions {
   readonly edgeRanges?: readonly IEdgeRange[];
   /** Placement (défaut : libre, à l'origine). */
   readonly placement?: Placement;
+  /** Pièce verrouillée dans l'éditeur (défaut `false`). */
+  readonly locked?: boolean;
   /** Métadonnées (défaut : aucune). */
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
@@ -59,7 +61,7 @@ function assertUniqueNames(marks: readonly { readonly name: string }[], label: s
  * confrontés au contour ici : `validateDocument` signale ceux dont l'ancre n'existe pas.
  *
  * @param contour - Contour de la pièce.
- * @param options - Identifiant, nom, repères, placement et métadonnées.
+ * @param options - Identifiant, nom, repères, placement, verrou et métadonnées.
  * @returns La pièce.
  * @throws {@link ShapeError} `DUPLICATE_ID` si deux points nommés, ou deux plages de bord,
  * portent le même nom.
@@ -83,6 +85,7 @@ export function createPart(contour: IContour, options: ICreatePartOptions = {}):
     namedPoints,
     edgeRanges,
     placement: options.placement ?? freePlacement(),
+    locked: options.locked ?? false,
     metadata: options.metadata ?? {},
   };
 }
