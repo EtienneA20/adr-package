@@ -14,11 +14,13 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 et 2 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 3 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
 mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
-ancrés, sérialisation déterministe), les commandes avec leur inverse, l'historique annuler /
-refaire et l'import / export SVG ; `/schema` exporte les schémas zod et les migrations. Les
+ancrés, cotes, calques de référence, sérialisation déterministe), les commandes avec leur
+inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes et
+l'import / export SVG ; `/schema` exporte les schémas zod et les migrations ; `/react` exporte
+l'éditeur headless (store, hooks, raccourcis, contrôleur pointeur des outils, locales). Les
 autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
@@ -29,6 +31,11 @@ autres sous-chemins sont encore vides.
   sérialisable (`applyCommand` renvoie le document et l'inverse exact) ou par `execute` /
   `undo` / `redo` sur un `IEditorState`. Une donnée externe se lit avec
   `parseShapeDocument` (`/schema`), jamais avec un simple `JSON.parse`.
+- Éditeur (`/react`) : `createShapeEditorStore` (store externe, lu par sélecteurs) sous
+  `ShapeEditorProvider` ; les hooks (`useShapeDocument`, `useSelection`, `useViewport`…)
+  lisent et modifient ; `usePointerController` traduit les Pointer Events (en coordonnées du
+  document) en gestes de l'outil actif ; `useShortcuts` branche le clavier. Un geste ou un
+  raccourci refusé est annoncé (`announcement`, région `aria-live`), jamais levé.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -64,6 +71,7 @@ autres sous-chemins sont encore vides.
 - [reference](reference.md#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
 - [io-svg](reference.md#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](reference.md#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
+- [react](reference.md#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
 
 ## Retrouver un élément
 

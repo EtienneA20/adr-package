@@ -1,11 +1,38 @@
 /**
- * Sous-chemin `@etiennea20/adr-shape/react` (exige `react`, `"use client"`) : hooks
- * headless de l'éditeur et du configurateur.
- *
- * Phase 0 : point d'entrée réservé, encore sans élément public (voir docs/plan.md).
+ * Sous-chemin `@etiennea20/adr-shape/react` (exige `react` ≥ 18, `"use client"`) : éditeur
+ * headless. Store externe lu par sélecteurs, fournisseur, hooks (document, historique,
+ * sélection, vue, aimantation, outil, cotes, calques), raccourcis clavier, contrôleur pointeur
+ * des outils et locales des textes annoncés. Le rendu est laissé à `/react-konva` ou à
+ * l'application.
  *
  * @packageDocumentation
  * @module react
  */
 
-export {};
+export * from "./editor-locale";
+export * from "./editor-preview";
+export * from "./editor-tool";
+export * from "./fit-viewport";
+export * from "./pointer-controller";
+export type * from "./pointer-input";
+export * from "./shape-editor-provider";
+export type * from "./shape-editor-state";
+export * from "./shape-editor-store";
+export * from "./shortcut-action";
+export * from "./shortcut-bindings";
+export * from "./snap-settings";
+export * from "./use-dimensions";
+export * from "./use-history";
+export * from "./use-pointer-controller";
+export * from "./use-reference-images";
+export * from "./use-selection";
+export * from "./use-shape-document";
+export * from "./use-shape-editor";
+export * from "./use-shape-editor-store";
+export * from "./use-shortcuts";
+export * from "./use-snapping";
+export * from "./use-tool";
+export * from "./use-viewport";
+export type * from "./viewport";
+export * from "./viewport-transform";
+export * from "./zoom-viewport-at";

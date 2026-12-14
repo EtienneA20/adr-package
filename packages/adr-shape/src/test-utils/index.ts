@@ -5,3 +5,4 @@ export * from "./contour-fixtures";
 export * from "./arc-arbitraries";
 export * from "./bench-fixtures";
 export * from "./document-fixtures";
+export * from "./pointer-fixtures";

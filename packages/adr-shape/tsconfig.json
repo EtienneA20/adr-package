@@ -8,5 +8,5 @@
     // pour le typage et le lint, ce chemin le ramène aux sources, sans build préalable.
     "paths": { "@etiennea20/adr-shape": ["./src/index.ts"] }
   },
-  "include": ["src"]
+  "include": ["src", "vitest.setup.ts"]
 }

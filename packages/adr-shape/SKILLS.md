@@ -20,11 +20,13 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 et 2 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 3 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
 mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
-ancrés, sérialisation déterministe), les commandes avec leur inverse, l'historique annuler /
-refaire et l'import / export SVG ; `/schema` exporte les schémas zod et les migrations. Les
+ancrés, cotes, calques de référence, sérialisation déterministe), les commandes avec leur
+inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes et
+l'import / export SVG ; `/schema` exporte les schémas zod et les migrations ; `/react` exporte
+l'éditeur headless (store, hooks, raccourcis, contrôleur pointeur des outils, locales). Les
 autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
@@ -35,6 +37,11 @@ autres sous-chemins sont encore vides.
   sérialisable (`applyCommand` renvoie le document et l'inverse exact) ou par `execute` /
   `undo` / `redo` sur un `IEditorState`. Une donnée externe se lit avec
   `parseShapeDocument` (`/schema`), jamais avec un simple `JSON.parse`.
+- Éditeur (`/react`) : `createShapeEditorStore` (store externe, lu par sélecteurs) sous
+  `ShapeEditorProvider` ; les hooks (`useShapeDocument`, `useSelection`, `useViewport`…)
+  lisent et modifient ; `usePointerController` traduit les Pointer Events (en coordonnées du
+  document) en gestes de l'outil actif ; `useShortcuts` branche le clavier. Un geste ou un
+  raccourci refusé est annoncé (`announcement`, région `aria-live`), jamais levé.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -70,6 +77,7 @@ autres sous-chemins sont encore vides.
 - [reference](#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
+- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
 
 ## errors
 
@@ -7784,7 +7792,7 @@ interface IExecuteOptions {
 
 **Membres**
 
-- `group` : regroupe la commande avec l'entrée la plus récente si elle porte le même groupe encore ouvert (un glisser = une entrée). Dans un groupe, les commandes successives de même type et même cible fusionnent (seule la dernière est gardée, avec le premier inverse) pour qu'un long glisser reste léger.
+- `group` : regroupe la commande avec l'entrée la plus récente si elle porte le même groupe encore ouvert (un glisser = une entrée). Dans un groupe, les commandes successives de même type et même cible fusionnent (seule la dernière est gardée, avec le premier inverse) pour qu'un long glisser reste léger ; de même pour des lots qui visent les mêmes cibles.
 - `label` : libellé affichable de l'entrée (celui de la première commande du groupe est gardé).
 
 **Erreurs** : aucune.
@@ -10408,4 +10416,2098 @@ const referenceImageSchema: z.ZodType<IReferenceImage> = z.object({
 
 ```ts
 const reference = referenceImageSchema.parse(saved);
+```
+
+## react
+
+### `IEditorLocale`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/editor-locale/editor-locale.ts`      |
+| Tests          | `src/react/editor-locale/editor-locale.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditorLocale {
+  readonly canvasLabel: string;
+  readonly decimalSeparator: string;
+  readonly tools: Readonly<Record<EEditorTool, string>>;
+  readonly actions: {
+    readonly move: string;
+    readonly delete: string;
+    readonly duplicate: string;
+    readonly addAnchor: string;
+    readonly deleteAnchor: string;
+    readonly convertAnchor: string;
+    readonly addDimension: string;
+    readonly setDimension: string;
+    readonly calibrate: string;
+  };
+  readonly announce: {
+    readonly tool: string;
+    readonly selectionNone: string;
+    readonly selectionOne: string;
+    readonly selectionMany: string;
+    readonly anchor: string;
+    readonly undo: string;
+    readonly undoUnlabeled: string;
+    readonly redo: string;
+    readonly redoUnlabeled: string;
+    readonly nothing: string;
+    readonly dimension: string;
+    readonly error: string;
+    readonly calibration: string;
+  };
+}
+```
+
+**Description** : textes affichés et annoncés par l'éditeur (région `aria-live`, libellés d'historique, noms des outils). Objet complet et surchargeable : `{ ...EDITOR_LOCALE_FR, canvasLabel: "…" }`.
+
+**Membres**
+
+- `canvasLabel` : nom accessible du canevas.
+- `decimalSeparator` : séparateur décimal des valeurs annoncées.
+- `tools` : nom de chaque outil.
+- `actions` : libellés des entrées d'historique produites par l'éditeur.
+- `announce` : messages annoncés aux lecteurs d'écran. Gabarits : `{nom}` est remplacé par la valeur du même nom.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document, { locale: EDITOR_LOCALE_EN });
+```
+
+### `EDITOR_LOCALE_FR`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/editor-locale/editor-locale.ts`      |
+| Tests          | `src/react/editor-locale/editor-locale.test.ts` |
+
+**Signature**
+
+```ts
+const EDITOR_LOCALE_FR: IEditorLocale = {
+  canvasLabel: "Éditeur de formes",
+  decimalSeparator: ",",
+  tools: {
+    select: "Sélection",
+    "add-anchor": "Ajouter une ancre",
+    "delete-anchor": "Supprimer une ancre",
+    "convert-anchor": "Convertir une ancre",
+    pan: "Main",
+    dimension: "Cote",
+    calibrate: "Calibrer un calque",
+  },
+  actions: {
+    move: "Déplacer",
+    delete: "Supprimer",
+    duplicate: "Dupliquer",
+    addAnchor: "Ajouter une ancre",
+    deleteAnchor: "Supprimer une ancre",
+    convertAnchor: "Convertir une ancre",
+    addDimension: "Ajouter une cote",
+    setDimension: "Modifier une cote",
+    calibrate: "Calibrer un calque",
+  },
+  announce: ANNOUNCE_FR,
+};
+```
+
+**Description** : locale française de l'éditeur (défaut).
+
+**Valeurs**
+
+- `canvasLabel` (`"Éditeur de formes"`) :
+- `decimalSeparator` (`","`) :
+- `tools` (`{
+select: "Sélection",
+"add-anchor": "Ajouter une ancre",
+"delete-anchor": "Supprimer une ancre",
+"convert-anchor": "Convertir une ancre",
+pan: "Main",
+dimension: "Cote",
+calibrate: "Calibrer un calque",
+}`) :
+- `actions` (`{
+move: "Déplacer",
+delete: "Supprimer",
+duplicate: "Dupliquer",
+addAnchor: "Ajouter une ancre",
+deleteAnchor: "Supprimer une ancre",
+convertAnchor: "Convertir une ancre",
+addDimension: "Ajouter une cote",
+setDimension: "Modifier une cote",
+calibrate: "Calibrer un calque",
+}`) :
+- `announce` (`ANNOUNCE_FR`) :
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+EDITOR_LOCALE_FR.announce.selectionMany; // "{count} éléments sélectionnés"
+```
+
+### `EDITOR_LOCALE_EN`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/editor-locale/editor-locale.ts`      |
+| Tests          | `src/react/editor-locale/editor-locale.test.ts` |
+
+**Signature**
+
+```ts
+const EDITOR_LOCALE_EN: IEditorLocale = {
+  canvasLabel: "Shape editor",
+  decimalSeparator: ".",
+  tools: {
+    select: "Select",
+    "add-anchor": "Add anchor",
+    "delete-anchor": "Delete anchor",
+    "convert-anchor": "Convert anchor",
+    pan: "Hand",
+    dimension: "Dimension",
+    calibrate: "Calibrate image",
+  },
+  actions: {
+    move: "Move",
+    delete: "Delete",
+    duplicate: "Duplicate",
+    addAnchor: "Add anchor",
+    deleteAnchor: "Delete anchor",
+    convertAnchor: "Convert anchor",
+    addDimension: "Add dimension",
+    setDimension: "Edit dimension",
+    calibrate: "Calibrate image",
+  },
+  announce: ANNOUNCE_EN,
+};
+```
+
+**Description** : locale anglaise de l'éditeur.
+
+**Valeurs**
+
+- `canvasLabel` (`"Shape editor"`) :
+- `decimalSeparator` (`"."`) :
+- `tools` (`{
+select: "Select",
+"add-anchor": "Add anchor",
+"delete-anchor": "Delete anchor",
+"convert-anchor": "Convert anchor",
+pan: "Hand",
+dimension: "Dimension",
+calibrate: "Calibrate image",
+}`) :
+- `actions` (`{
+move: "Move",
+delete: "Delete",
+duplicate: "Duplicate",
+addAnchor: "Add anchor",
+deleteAnchor: "Delete anchor",
+convertAnchor: "Convert anchor",
+addDimension: "Add dimension",
+setDimension: "Edit dimension",
+calibrate: "Calibrate image",
+}`) :
+- `announce` (`ANNOUNCE_EN`) :
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+EDITOR_LOCALE_EN.announce.selectionOne; // "1 item selected"
+```
+
+### `EEditorPreviewKind`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `react`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/react/editor-preview/editor-preview.ts`      |
+| Tests          | `src/react/editor-preview/editor-preview.test.ts` |
+
+**Signature**
+
+```ts
+const EEditorPreviewKind = {
+  MARQUEE: "marquee",
+  DIMENSION: "dimension",
+  CALIBRATE: "calibrate",
+} as const;
+```
+
+**Description** : types d'aperçu dessinés pendant un geste.
+
+**Valeurs**
+
+- `MARQUEE` (`"marquee"`) : rectangle de sélection.
+- `DIMENSION` (`"dimension"`) : cote en cours de création (premier point posé).
+- `CALIBRATE` (`"calibrate"`) : mesure de calibration en cours (premier point posé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (state.preview?.kind === EEditorPreviewKind.MARQUEE) drawRect(state.preview);
+```
+
+### `IEditorPreview`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `react`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/react/editor-preview/editor-preview.ts`      |
+| Tests          | `src/react/editor-preview/editor-preview.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditorPreview {
+  readonly kind: EEditorPreviewKind;
+  readonly from: IVec2;
+  readonly to: IVec2;
+}
+```
+
+**Description** : aperçu d'un geste en cours, dans le repère du document : le canevas le dessine, rien n'est encore dans le document.
+
+**Membres**
+
+- `kind` : type d'aperçu.
+- `from` : point de départ (mm).
+- `to` : point courant (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const preview: IEditorPreview = { kind: EEditorPreviewKind.MARQUEE, from, to };
+```
+
+### `ICalibrationRequest`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `react`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/react/editor-preview/editor-preview.ts`      |
+| Tests          | `src/react/editor-preview/editor-preview.test.ts` |
+
+**Signature**
+
+```ts
+interface ICalibrationRequest {
+  readonly referenceId: string;
+  readonly a: IVec2;
+  readonly b: IVec2;
+}
+```
+
+**Description** : calibration en attente : deux points choisis sur un calque, la distance réelle reste à saisir par l'application (`useReferenceImages().calibrate`).
+
+**Membres**
+
+- `referenceId` : identifiant du calque.
+- `a` : premier point (pixels de l'image).
+- `b` : second point (pixels de l'image).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { calibration } = store.getState();
+if (calibration) openDistanceDialog(calibration);
+```
+
+### `EEditorTool`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `react`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/react`               |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/react/editor-tool/editor-tool.ts`      |
+| Tests          | `src/react/editor-tool/editor-tool.test.ts` |
+
+**Signature**
+
+```ts
+const EEditorTool = {
+  SELECT: "select",
+  ADD_ANCHOR: "add-anchor",
+  DELETE_ANCHOR: "delete-anchor",
+  CONVERT_ANCHOR: "convert-anchor",
+  PAN: "pan",
+  DIMENSION: "dimension",
+  CALIBRATE: "calibrate",
+} as const;
+```
+
+**Description** : outils de l'éditeur : chacun donne un sens aux gestes du pointeur sur le canevas.
+
+**Valeurs**
+
+- `SELECT` (`"select"`) : sélectionner, déplacer (pièces, ancres, segments, poignées), rectangle de sélection.
+- `ADD_ANCHOR` (`"add-anchor"`) : clic sur un segment : insère une ancre.
+- `DELETE_ANCHOR` (`"delete-anchor"`) : clic sur une ancre : la retire.
+- `CONVERT_ANCHOR` (`"convert-anchor"`) : clic : coin ↔ lisse ; glisser depuis une ancre : tire des poignées symétriques.
+- `PAN` (`"pan"`) : glisser : fait défiler la vue.
+- `DIMENSION` (`"dimension"`) : deux clics sur des pièces : ajoute une cote de distance (aimantée).
+- `CALIBRATE` (`"calibrate"`) : deux clics sur un calque de référence, puis saisie de la distance réelle.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+store.setTool(EEditorTool.ADD_ANCHOR);
+```
+
+### `fitViewport`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `react`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react`                 |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/react/fit-viewport/fit-viewport.ts`      |
+| Tests          | `src/react/fit-viewport/fit-viewport.test.ts` |
+
+**Signature**
+
+```ts
+function fitViewport(
+  bounds: IBounds,
+  size: {
+    readonly width: number;
+    readonly height: number;
+  },
+  margin = 24,
+): IViewport;
+```
+
+**Description** : vue qui montre `bounds` en entier, centré, dans une zone de `size` pixels avec une marge (bouton « Ajuster », touche 0, ouverture d'un document).
+
+**Paramètres**
+
+- `bounds` : zone du document à montrer (mm), par exemple `documentBounds(document)`.
+- `size` : taille de la zone d'affichage (pixels), strictement positive.
+- `margin` : marge de chaque côté (pixels, défaut 24), inférieure à la moitié de la taille.
+
+**Retour** : la vue. Une zone vide (un point) est montrée au zoom 1, centrée.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la taille n'est pas strictement positive ou si la marge ne laisse aucune place.
+
+**Exemple**
+
+```ts
+setViewport(fitViewport(documentBounds(document), { width: 800, height: 600 }));
+```
+
+### `IPointerControllerOptions`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/pointer-controller/pointer-controller.ts`      |
+| Tests          | `src/react/pointer-controller/pointer-controller.test.ts` |
+
+**Signature**
+
+```ts
+interface IPointerControllerOptions {
+  readonly hitRadius?: number;
+  readonly onHover?: (hit: IHit | undefined) => void;
+}
+```
+
+**Description** : options du contrôleur pointeur.
+
+**Membres**
+
+- `hitRadius` : rayon d'atteinte des ancres, poignées et segments (pixels, défaut 8).
+- `onHover` : appelé quand l'élément survolé change (survol d'une souris ou d'un stylet).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IPointerControllerOptions = { hitRadius: 12 }; // écran tactile
+```
+
+### `IPointerController`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/pointer-controller/pointer-controller.ts`      |
+| Tests          | `src/react/pointer-controller/pointer-controller.test.ts` |
+
+**Signature**
+
+```ts
+interface IPointerController {
+  readonly down: (input: IPointerInput) => void;
+  readonly move: (input: IPointerInput) => void;
+  readonly up: (input: IPointerInput) => void;
+  readonly cancel: () => void;
+}
+```
+
+**Description** : contrôleur pointeur de l'outil actif (D-025) : reçoit les événements en coordonnées du document, aimante, prévisualise et exécute les commandes (un glisser = une entrée d'historique). Deux pointeurs pincent (zoom) et font défiler ; le bouton du milieu fait défiler avec tout outil ; le bouton droit est ignoré.
+
+**Membres**
+
+- `down` : appui d'un pointeur (`pointerdown`).
+- `move` : mouvement d'un pointeur, appuyé ou non (`pointermove`).
+- `up` : relâchement d'un pointeur (`pointerup`).
+- `cancel` : interruption (`pointercancel`, perte de capture) : le geste en cours est annulé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const controller = createPointerController(store);
+canvas.addEventListener("pointerdown", (event) => controller.down(toInput(event)));
+```
+
+### `createPointerController`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/pointer-controller/pointer-controller.ts`      |
+| Tests          | `src/react/pointer-controller/pointer-controller.test.ts` |
+
+**Signature**
+
+```ts
+function createPointerController(
+  store: IShapeEditorStore,
+  options: IPointerControllerOptions = {},
+): IPointerController;
+```
+
+**Description** : crée le contrôleur pointeur d'un store, sans React : pour un rendu maison (SVG, Canvas 2D, WebGL) ou des tests. `usePointerController` l'enveloppe pour un composant.
+
+**Paramètres**
+
+- `store` : store de l'éditeur.
+- `options` : rayon d'atteinte et suivi du survol.
+
+**Retour** : le contrôleur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const controller = createPointerController(store, { onHover: setHover });
+controller.down(input);
+controller.move({ ...input, point: vec2(12, 4) });
+controller.up({ ...input, point: vec2(12, 4) });
+```
+
+### `IPointerInput`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/pointer-input/pointer-input.ts`      |
+| Tests          | `src/react/pointer-input/pointer-input.test.ts` |
+
+**Signature**
+
+```ts
+interface IPointerInput {
+  readonly point: IVec2;
+  readonly screen: IVec2;
+  readonly pointerId: number;
+  readonly button: number;
+  readonly shift: boolean;
+  readonly alt: boolean;
+  readonly mod: boolean;
+}
+```
+
+**Description** : événement pointeur (souris, stylet, tactile) transmis au contrôleur de l'outil actif (`usePointerController`), déjà converti en coordonnées du document par le rendu.
+
+**Membres**
+
+- `point` : position dans le document (mm, y vers le haut).
+- `screen` : position à l'écran (pixels, relative au canevas), pour les seuils et le défilement.
+- `pointerId` : identifiant du pointeur (`PointerEvent.pointerId`) : deux pointeurs = pincement.
+- `button` : bouton (`PointerEvent.button`) : 0 principal, 1 milieu (défilement), 2 ignoré.
+- `shift` : maj : ajoute à la sélection (ou en retire).
+- `alt` : alt : désactive l'aimantation pendant le geste.
+- `mod` : ctrl ou Cmd : le rectangle de sélection prend les ancres au lieu des pièces.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const input: IPointerInput = {
+  point: screenToWorld(viewport, screen),
+  screen,
+  pointerId: event.pointerId,
+  button: event.button,
+  shift: event.shiftKey,
+  alt: event.altKey,
+  mod: event.ctrlKey || event.metaKey,
+};
+```
+
+### `IShapeEditorProviderProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `react`                                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                    |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/react/shape-editor-provider/shape-editor-provider.tsx`      |
+| Tests          | `src/react/shape-editor-provider/shape-editor-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeEditorProviderProps {
+  readonly store?: IShapeEditorStore;
+  readonly document?: IShapeDocument;
+  readonly options?: ICreateShapeEditorStoreOptions;
+  readonly children?: ReactNode;
+}
+```
+
+**Description** : props du composant `ShapeEditorProvider`.
+
+**Membres**
+
+- `store` : store créé par l'application (`createShapeEditorStore`) : prioritaire sur `document`.
+- `document` : document initial du store créé par le fournisseur (défaut : document vide).
+- `options` : options du store créé par le fournisseur (lues au premier rendu seulement).
+- `children` : hooks de l'éditeur, canevas et barres d'outils.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeEditorProviderProps = { document, options: { historyLimit: 200 } };
+```
+
+### `ShapeEditorProvider`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `react`                                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                    |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/react/shape-editor-provider/shape-editor-provider.tsx`      |
+| Tests          | `src/react/shape-editor-provider/shape-editor-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeEditorProvider({
+  store,
+  document,
+  options,
+  children,
+}: IShapeEditorProviderProps): ReactElement;
+```
+
+**Description** : fournit le store de l'éditeur aux hooks (`useShapeEditor`, `useSelection`…) et au canevas. Sans `store`, le fournisseur en crée un au premier rendu à partir de `document` : pour lire ou piloter l'éditeur hors de l'arbre (sauvegarde, tests), créer le store soi-même.
+
+**Paramètres**
+
+- `props` : props du composant, voir `IShapeEditorProviderProps`.
+
+**Retour** : le fournisseur de contexte.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document} options={{ onDocumentChange: save }}>
+  <ShapeCanvas />
+</ShapeEditorProvider>
+```
+
+### `IShapeEditorState`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-state/shape-editor-state.ts`      |
+| Tests          | `src/react/shape-editor-state/shape-editor-state.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeEditorState {
+  readonly editor: IEditorState;
+  readonly selection: Selection;
+  readonly tool: EEditorTool;
+  readonly viewport: IViewport;
+  readonly snapping: ISnapSettings;
+  readonly guides: readonly ISnapGuide[];
+  readonly preview?: IEditorPreview;
+  readonly calibration?: ICalibrationRequest;
+  readonly announcement: string;
+}
+```
+
+**Description** : état complet de l'éditeur, lu par les hooks (`useShapeEditor`) et le canevas. Immuable : chaque changement produit un nouvel objet, les parties inchangées sont partagées.
+
+**Membres**
+
+- `editor` : document et historique (voir `execute`, `undo`, `redo`).
+- `selection` : sélection courante.
+- `tool` : outil actif.
+- `viewport` : vue (zoom et défilement).
+- `snapping` : réglages d'aimantation.
+- `guides` : aides d'aimantation du geste en cours.
+- `preview` : aperçu du geste en cours (rectangle de sélection, cote ou calibration).
+- `calibration` : calibration en attente de sa distance réelle.
+- `announcement` : dernier message pour la région `aria-live`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const zoom = useShapeEditor((state) => state.viewport.zoom);
+```
+
+### `IShapeEditorStore`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-store/shape-editor-store.ts`      |
+| Tests          | `src/react/shape-editor-store/shape-editor-store.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeEditorStore {
+  readonly locale: IEditorLocale;
+  readonly createId: () => string;
+  readonly getState: () => IShapeEditorState;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly execute: (command: ShapeCommand, options?: IExecuteOptions) => void;
+  readonly undo: () => void;
+  readonly redo: () => void;
+  readonly setSelection: (selection: Selection) => void;
+  readonly setTool: (tool: EEditorTool) => void;
+  readonly setViewport: (viewport: IViewport) => void;
+  readonly setSnapping: (settings: Partial<ISnapSettings>) => void;
+  readonly setGuides: (guides: readonly ISnapGuide[]) => void;
+  readonly setPreview: (preview: IEditorPreview | undefined) => void;
+  readonly requestCalibration: (request: ICalibrationRequest | undefined) => void;
+  readonly announce: (message: string) => void;
+  readonly replaceDocument: (document: IShapeDocument) => void;
+}
+```
+
+**Description** : store de l'éditeur : état externe à React (D-023), lu par sélecteurs (`useSyncExternalStore`) pour qu'un mouvement de pointeur ne rende que ce qui change.
+
+**Membres**
+
+- `locale` : locale des textes annoncés.
+- `createId` : générateur d'identifiants des éléments créés (ancres, cotes, copies).
+- `getState` : état courant.
+- `subscribe` : abonne un écouteur, appelé après chaque changement ; renvoie le désabonnement.
+- `execute` : applique une commande et l'enregistre dans l'historique ; la sélection est nettoyée de ce qui a disparu. Lève l'erreur de la commande (`ShapeError`) sans changer l'état.
+- `undo` : annule la dernière entrée d'historique (et l'annonce).
+- `redo` : rétablit la dernière entrée annulée (et l'annonce).
+- `setSelection` : remplace la sélection (et annonce le nombre d'éléments).
+- `setTool` : change d'outil : l'aperçu et les aides en cours sont effacés.
+- `setViewport` : remplace la vue.
+- `setSnapping` : modifie les réglages d'aimantation.
+- `setGuides` : remplace les aides d'aimantation affichées (contrôleurs de gestes).
+- `setPreview` : remplace l'aperçu du geste en cours (contrôleurs de gestes).
+- `requestCalibration` : ouvre (et annonce) ou ferme une calibration en attente de sa distance.
+- `announce` : annonce un message dans la région `aria-live`.
+- `replaceDocument` : ouvre un autre document : historique, sélection, aperçu et calibration sont vidés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document);
+store.execute(command, { label: "Déplacer" });
+store.undo();
+```
+
+### `ICreateShapeEditorStoreOptions`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-store/shape-editor-store.ts`      |
+| Tests          | `src/react/shape-editor-store/shape-editor-store.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateShapeEditorStoreOptions extends IIdOptions {
+  readonly historyLimit?: number;
+  readonly locale?: IEditorLocale;
+  readonly viewport?: IViewport;
+  readonly tool?: EEditorTool;
+  readonly snapping?: Partial<ISnapSettings>;
+  readonly onDocumentChange?: (document: IShapeDocument) => void;
+}
+```
+
+**Description** : options de `createShapeEditorStore`.
+
+**Membres**
+
+- `historyLimit` : nombre maximal d'entrées d'historique (défaut 100).
+- `locale` : textes affichés et annoncés (défaut `EDITOR_LOCALE_FR`).
+- `viewport` : vue initiale (défaut : 4 px par mm, origine en haut à gauche ; `ShapeCanvas` ajuste).
+- `tool` : outil initial (défaut `SELECT`).
+- `snapping` : réglages d'aimantation initiaux (complètent `DEFAULT_SNAP_SETTINGS`).
+- `onDocumentChange` : appelé après chaque changement du document (sauvegarde, synchronisation).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateShapeEditorStoreOptions = { historyLimit: 200, onDocumentChange: save };
+```
+
+### `createShapeEditorStore`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-store/shape-editor-store.ts`      |
+| Tests          | `src/react/shape-editor-store/shape-editor-store.test.ts` |
+
+**Signature**
+
+```ts
+function createShapeEditorStore(
+  document: IShapeDocument,
+  options: ICreateShapeEditorStoreOptions = {},
+): IShapeEditorStore;
+```
+
+**Description** : crée le store d'un éditeur pour un document. À créer une fois (hors rendu, ou dans `useState`) et à passer à `ShapeEditorProvider`, ou laisser le fournisseur le créer.
+
+**Paramètres**
+
+- `document` : document initial.
+- `options` : historique, locale, état initial et rappel de changement.
+
+**Retour** : le store.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la limite d'historique n'est pas un entier supérieur ou égal à 1.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document, { onDocumentChange: (next) => save(next) });
+```
+
+### `EShortcutAction`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/react`                       |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react/shortcut-action/shortcut-action.ts`      |
+| Tests          | `src/react/shortcut-action/shortcut-action.test.ts` |
+
+**Signature**
+
+```ts
+const EShortcutAction = {
+  UNDO: "undo",
+  REDO: "redo",
+  DELETE: "delete",
+  DUPLICATE: "duplicate",
+  SELECT_ALL: "select-all",
+  CANCEL: "cancel",
+  TOOL_SELECT: "tool-select",
+  TOOL_ADD_ANCHOR: "tool-add-anchor",
+  TOOL_DELETE_ANCHOR: "tool-delete-anchor",
+  TOOL_CONVERT_ANCHOR: "tool-convert-anchor",
+  TOOL_PAN: "tool-pan",
+  TOOL_DIMENSION: "tool-dimension",
+  TOOL_CALIBRATE: "tool-calibrate",
+  ZOOM_IN: "zoom-in",
+  ZOOM_OUT: "zoom-out",
+  ZOOM_FIT: "zoom-fit",
+  NUDGE_UP: "nudge-up",
+  NUDGE_DOWN: "nudge-down",
+  NUDGE_LEFT: "nudge-left",
+  NUDGE_RIGHT: "nudge-right",
+  NEXT_ANCHOR: "next-anchor",
+  PREVIOUS_ANCHOR: "previous-anchor",
+} as const;
+```
+
+**Description** : actions de l'éditeur déclenchables au clavier (`useShortcuts`), chacune liée à des combinaisons de touches par `IShortcutBindings`.
+
+**Valeurs**
+
+- `UNDO` (`"undo"`) : annuler.
+- `REDO` (`"redo"`) : rétablir.
+- `DELETE` (`"delete"`) : supprimer la sélection.
+- `DUPLICATE` (`"duplicate"`) : dupliquer les pièces sélectionnées (les copies sont sélectionnées).
+- `SELECT_ALL` (`"select-all"`) : sélectionner toutes les pièces non verrouillées.
+- `CANCEL` (`"cancel"`) : abandonner le geste en cours (aperçu, calibration), sinon vider la sélection.
+- `TOOL_SELECT` (`"tool-select"`) : outil Sélection.
+- `TOOL_ADD_ANCHOR` (`"tool-add-anchor"`) : outil Ajouter une ancre.
+- `TOOL_DELETE_ANCHOR` (`"tool-delete-anchor"`) : outil Supprimer une ancre.
+- `TOOL_CONVERT_ANCHOR` (`"tool-convert-anchor"`) : outil Convertir une ancre.
+- `TOOL_PAN` (`"tool-pan"`) : outil Main (défilement).
+- `TOOL_DIMENSION` (`"tool-dimension"`) : outil Cote.
+- `TOOL_CALIBRATE` (`"tool-calibrate"`) : outil Calibrer un calque.
+- `ZOOM_IN` (`"zoom-in"`) : zoomer autour du centre de l'élément.
+- `ZOOM_OUT` (`"zoom-out"`) : dézoomer autour du centre de l'élément.
+- `ZOOM_FIT` (`"zoom-fit"`) : ajuster la vue au document.
+- `NUDGE_UP` (`"nudge-up"`) : déplacer la sélection vers le haut (0,1 mm ; Maj : 1 mm ; Alt : 10 mm).
+- `NUDGE_DOWN` (`"nudge-down"`) : déplacer la sélection vers le bas.
+- `NUDGE_LEFT` (`"nudge-left"`) : déplacer la sélection vers la gauche.
+- `NUDGE_RIGHT` (`"nudge-right"`) : déplacer la sélection vers la droite.
+- `NEXT_ANCHOR` (`"next-anchor"`) : sélectionner l'ancre suivante de la pièce ; après la dernière, rend la main à la page.
+- `PREVIOUS_ANCHOR` (`"previous-anchor"`) : sélectionner l'ancre précédente de la pièce ; avant la première, rend la main.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const bindings = { [EShortcutAction.DUPLICATE]: ["mod+j"] };
+```
+
+### `IShortcutBindings`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `react`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/react`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/react/shortcut-bindings/shortcut-bindings.ts`      |
+| Tests          | `src/react/shortcut-bindings/shortcut-bindings.test.ts` |
+
+**Signature**
+
+```ts
+type IShortcutBindings = Readonly<Record<EShortcutAction, readonly string[]>>;
+```
+
+**Description** : combinaisons de touches de chaque action. Une combinaison s'écrit en minuscules, modificateurs d'abord, séparés par `+` : `mod` (Ctrl, ou Cmd sur macOS), `shift`, `alt`, puis la touche (`KeyboardEvent.key` : `z`, `delete`, `arrowup`, `tab`, `escape`, `+`…). Maj n'est pas comparée pour un caractère qui n'est pas une lettre (`+` s'obtient avec Maj sur certains claviers). Une liste vide désactive l'action.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const bindings: Partial<IShortcutBindings> = { [EShortcutAction.TOOL_CALIBRATE]: ["k"] };
+```
+
+### `DEFAULT_SHORTCUTS`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `react`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/react`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/react/shortcut-bindings/shortcut-bindings.ts`      |
+| Tests          | `src/react/shortcut-bindings/shortcut-bindings.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SHORTCUTS: IShortcutBindings = Object.freeze({
+  [EShortcutAction.UNDO]: ["mod+z"],
+  [EShortcutAction.REDO]: ["mod+shift+z", "mod+y"],
+  [EShortcutAction.DELETE]: ["delete", "backspace"],
+  [EShortcutAction.DUPLICATE]: ["mod+d"],
+  [EShortcutAction.SELECT_ALL]: ["mod+a"],
+  [EShortcutAction.CANCEL]: ["escape"],
+  [EShortcutAction.TOOL_SELECT]: ["v"],
+  [EShortcutAction.TOOL_ADD_ANCHOR]: ["a"],
+  [EShortcutAction.TOOL_DELETE_ANCHOR]: ["d"],
+  [EShortcutAction.TOOL_CONVERT_ANCHOR]: ["c"],
+  [EShortcutAction.TOOL_PAN]: ["h"],
+  [EShortcutAction.TOOL_DIMENSION]: ["m"],
+  [EShortcutAction.TOOL_CALIBRATE]: [],
+  [EShortcutAction.ZOOM_IN]: ["+", "="],
+  [EShortcutAction.ZOOM_OUT]: ["-"],
+  [EShortcutAction.ZOOM_FIT]: ["0"],
+  [EShortcutAction.NUDGE_UP]: ["arrowup", "shift+arrowup", "alt+arrowup"],
+  [EShortcutAction.NUDGE_DOWN]: ["arrowdown", "shift+arrowdown", "alt+arrowdown"],
+  [EShortcutAction.NUDGE_LEFT]: ["arrowleft", "shift+arrowleft", "alt+arrowleft"],
+  [EShortcutAction.NUDGE_RIGHT]: ["arrowright", "shift+arrowright", "alt+arrowright"],
+  [EShortcutAction.NEXT_ANCHOR]: ["tab"],
+  [EShortcutAction.PREVIOUS_ANCHOR]: ["shift+tab"],
+});
+```
+
+**Description** : raccourcis par défaut : Ctrl/Cmd+Z (annuler), Ctrl/Cmd+Maj+Z et Ctrl/Cmd+Y (rétablir), Suppr et Retour arrière, Ctrl/Cmd+D (dupliquer), Ctrl/Cmd+A (tout sélectionner), Échap, V / A / D / C / H / M (outils Sélection, Ajouter, Supprimer, Convertir, Main, Cote ; aucun pour Calibrer), + / = / − / 0 (zoom, ajuster), flèches (Maj et Alt changent le pas) et Tab / Maj+Tab (ancre suivante / précédente).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+useShortcuts(ref, { ...DEFAULT_SHORTCUTS, [EShortcutAction.DELETE]: ["delete"] });
+```
+
+### `ISnapSettings`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/snap-settings/snap-settings.ts`      |
+| Tests          | `src/react/snap-settings/snap-settings.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapSettings extends Omit<ISnapOptions, "radius" | "origin"> {
+  readonly enabled: boolean;
+  readonly radius: number;
+}
+```
+
+**Description** : réglages d'aimantation de l'éditeur : ceux de `snapPoint`, avec un rayon en pixels (converti en millimètres selon le zoom) et un interrupteur. La grille vient du document si `grid` n'est pas fourni ; l'origine est le début de chaque geste.
+
+**Membres**
+
+- `enabled` : aimantation active (Alt la suspend pendant un geste).
+- `radius` : rayon d'attraction (pixels).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+store.setSnapping({ kinds: [ESnapKind.ANCHOR, ESnapKind.GRID] });
+```
+
+### `DEFAULT_SNAP_SETTINGS`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/snap-settings/snap-settings.ts`      |
+| Tests          | `src/react/snap-settings/snap-settings.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SNAP_SETTINGS: ISnapSettings = { enabled: true, radius: 8 };
+```
+
+**Description** : réglages d'aimantation par défaut : active, rayon de 8 pixels, tous les types.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document, { snapping: DEFAULT_SNAP_SETTINGS });
+```
+
+### `IUseDimensionsResult`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `react`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                      |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/react/use-dimensions/use-dimensions.ts`       |
+| Tests          | `src/react/use-dimensions/use-dimensions.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseDimensionsResult {
+  readonly dimensions: readonly Dimension[];
+  readonly valueOf: (dimensionId: string) => number;
+  readonly textOf: (dimensionId: string) => string;
+  readonly setValue: (dimensionId: string, value: number) => void;
+  readonly add: (dimension: Dimension) => void;
+  readonly remove: (dimensionId: string) => void;
+}
+```
+
+**Description** : résultat de `useDimensions`.
+
+**Membres**
+
+- `dimensions` : cotes du document.
+- `valueOf` : valeur actuelle d'une cote (mm).
+- `textOf` : texte affiché d'une cote, dans l'unité d'affichage du document.
+- `setValue` : saisit la valeur d'une cote pilotante (mm), puis annonce la nouvelle valeur.
+- `add` : ajoute une cote, ou remplace celle qui porte le même identifiant.
+- `remove` : retire une cote.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { dimensions, setValue }: IUseDimensionsResult = useDimensions();
+```
+
+### `useDimensions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `react`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                      |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/react/use-dimensions/use-dimensions.ts`       |
+| Tests          | `src/react/use-dimensions/use-dimensions.test.tsx` |
+
+**Signature**
+
+```ts
+function useDimensions(): IUseDimensionsResult;
+```
+
+**Description** : cotes du document : lecture des valeurs et cotes pilotantes (panneau des cotes, champ de saisie au double-clic). Chaque action est une entrée d'historique.
+
+**Paramètres** : aucun.
+
+**Retour** : les cotes et les actions. Les actions lèvent les erreurs de `measureDimension`, `dimensionCommand` et `applyCommand` (`DIMENSION_NOT_FOUND`, `NOT_DRIVABLE`…).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { textOf, setValue } = useDimensions();
+<input defaultValue={textOf("longueur")} onBlur={(e) => setValue("longueur", Number(e.target.value))} />;
+```
+
+### `IUseHistoryResult`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `react`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/react`                |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/react/use-history/use-history.ts`       |
+| Tests          | `src/react/use-history/use-history.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseHistoryResult {
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly undo: () => void;
+  readonly redo: () => void;
+  readonly undoLabel?: string;
+  readonly redoLabel?: string;
+}
+```
+
+**Description** : résultat de `useHistory`.
+
+**Membres**
+
+- `canUndo` : une entrée peut être annulée.
+- `canRedo` : une entrée peut être rétablie.
+- `undo` : annule la dernière entrée.
+- `redo` : rétablit la dernière entrée annulée.
+- `undoLabel` : libellé de l'entrée qu'`undo` annulerait (infobulle « Annuler Déplacer »).
+- `redoLabel` : libellé de l'entrée que `redo` rétablirait.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { canUndo, undo }: IUseHistoryResult = useHistory();
+```
+
+### `useHistory`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `react`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/react`                |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/react/use-history/use-history.ts`       |
+| Tests          | `src/react/use-history/use-history.test.tsx` |
+
+**Signature**
+
+```ts
+function useHistory(): IUseHistoryResult;
+```
+
+**Description** : historique de l'éditeur : état des boutons Annuler / Rétablir et leurs actions.
+
+**Paramètres** : aucun.
+
+**Retour** : l'état et les actions.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { canUndo, undo, undoLabel } = useHistory();
+<button type="button" disabled={!canUndo} onClick={undo} title={undoLabel}>Annuler</button>;
+```
+
+### `IUsePointerControllerOptions`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-pointer-controller/use-pointer-controller.ts`       |
+| Tests          | `src/react/use-pointer-controller/use-pointer-controller.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUsePointerControllerOptions {
+  readonly hitRadius?: number;
+}
+```
+
+**Description** : options de `usePointerController`.
+
+**Membres**
+
+- `hitRadius` : rayon d'atteinte des ancres, poignées et segments (pixels, défaut 8).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IUsePointerControllerOptions = { hitRadius: 12 };
+```
+
+### `IUsePointerControllerResult`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-pointer-controller/use-pointer-controller.ts`       |
+| Tests          | `src/react/use-pointer-controller/use-pointer-controller.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUsePointerControllerResult extends IPointerController {
+  readonly hover: IHit | undefined;
+}
+```
+
+**Description** : résultat de `usePointerController`.
+
+**Membres**
+
+- `hover` : élément survolé (pour le surligner), ou `undefined`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { down, move, up, cancel, hover }: IUsePointerControllerResult = usePointerController();
+```
+
+### `usePointerController`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-pointer-controller/use-pointer-controller.ts`       |
+| Tests          | `src/react/use-pointer-controller/use-pointer-controller.test.tsx` |
+
+**Signature**
+
+```ts
+function usePointerController(
+  options: IUsePointerControllerOptions = {},
+): IUsePointerControllerResult;
+```
+
+**Description** : contrôleur pointeur de l'outil actif pour un rendu React (`ShapeCanvas`, ou un rendu maison) : transmet les Pointer Events convertis en `IPointerInput` et expose l'élément survolé. Voir `createPointerController`.
+
+**Paramètres**
+
+- `options` : rayon d'atteinte.
+
+**Retour** : les gestionnaires d'événements et l'élément survolé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { down, move, up, cancel, hover } = usePointerController();
+<svg onPointerDown={(event) => down(toInput(event))} onPointerCancel={cancel} />;
+```
+
+### `IUseReferenceImagesResult`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-reference-images/use-reference-images.ts`       |
+| Tests          | `src/react/use-reference-images/use-reference-images.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseReferenceImagesResult {
+  readonly references: readonly IReferenceImage[];
+  readonly calibration?: ICalibrationRequest;
+  readonly add: (reference: IReferenceImage) => void;
+  readonly update: (referenceId: string, changes: Partial<Omit<IReferenceImage, "id">>) => void;
+  readonly remove: (referenceId: string) => void;
+  readonly calibrate: (referenceId: string, a: IVec2, b: IVec2, distance: number) => void;
+  readonly cancelCalibration: () => void;
+}
+```
+
+**Description** : résultat de `useReferenceImages`.
+
+**Membres**
+
+- `references` : calques de référence, du dessous vers le dessus.
+- `calibration` : calibration en attente de sa distance (outil `CALIBRATE`).
+- `add` : ajoute un calque, ou remplace celui qui porte le même identifiant.
+- `update` : modifie des réglages d'un calque (opacité, visibilité, verrou, position…).
+- `remove` : retire un calque.
+- `calibrate` : calibre un calque (voir `calibrateReference`) et ferme la calibration en attente.
+- `cancelCalibration` : abandonne la calibration en attente.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { references, add }: IUseReferenceImagesResult = useReferenceImages();
+```
+
+### `useReferenceImages`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-reference-images/use-reference-images.ts`       |
+| Tests          | `src/react/use-reference-images/use-reference-images.test.tsx` |
+
+**Signature**
+
+```ts
+function useReferenceImages(): IUseReferenceImagesResult;
+```
+
+**Description** : calques d'images de référence du document (photo, croquis) : ajout, réglages, calibration. Chaque action est une entrée d'historique.
+
+**Paramètres** : aucun.
+
+**Retour** : les calques et les actions. `update` et `calibrate` lèvent `REFERENCE_NOT_FOUND` pour un calque absent, `calibrate` aussi les erreurs de `calibrateReference`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const { calibration, calibrate } = useReferenceImages();
+if (calibration) calibrate(calibration.referenceId, calibration.a, calibration.b, 300);
+```
+
+### `IUseSelectionResult`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `react`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/react/use-selection/use-selection.ts`       |
+| Tests          | `src/react/use-selection/use-selection.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseSelectionResult {
+  readonly selection: Selection;
+  readonly setSelection: (selection: Selection) => void;
+  readonly select: (
+    item: SelectionItem,
+    options?: {
+      readonly additive?: boolean;
+    },
+  ) => void;
+  readonly clear: () => void;
+  readonly selectAll: () => void;
+}
+```
+
+**Description** : résultat de `useSelection`.
+
+**Membres**
+
+- `selection` : sélection courante.
+- `setSelection` : remplace la sélection.
+- `select` : sélectionne un élément seul, ou l'ajoute / le retire (`additive`, clic avec Maj).
+- `clear` : vide la sélection.
+- `selectAll` : sélectionne toutes les pièces non verrouillées.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { selection, select }: IUseSelectionResult = useSelection();
+```
+
+### `useSelection`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `react`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/react/use-selection/use-selection.ts`       |
+| Tests          | `src/react/use-selection/use-selection.test.tsx` |
+
+**Signature**
+
+```ts
+function useSelection(): IUseSelectionResult;
+```
+
+**Description** : sélection de l'éditeur et ses actions (liste des pièces, panneau de propriétés).
+
+**Paramètres** : aucun.
+
+**Retour** : la sélection et les actions.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { select } = useSelection();
+<li onClick={(event) => select({ kind: ESelectionKind.PART, partId }, { additive: event.shiftKey })} />;
+```
+
+### `IUseShapeDocumentResult`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `react`                                                    |
+| Point d'entrée | `@etiennea20/adr-shape/react`                              |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/react/use-shape-document/use-shape-document.ts`       |
+| Tests          | `src/react/use-shape-document/use-shape-document.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseShapeDocumentResult {
+  readonly document: IShapeDocument;
+  readonly execute: (command: ShapeCommand, options?: IExecuteOptions) => void;
+  readonly findPart: (partId: string) => IPart;
+}
+```
+
+**Description** : résultat de `useShapeDocument`.
+
+**Membres**
+
+- `document` : document courant.
+- `execute` : applique une commande (voir `IShapeEditorStore.execute`).
+- `findPart` : pièce du document courant, par identifiant (lève `PART_NOT_FOUND`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { document, execute }: IUseShapeDocumentResult = useShapeDocument();
+```
+
+### `useShapeDocument`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `react`                                                    |
+| Point d'entrée | `@etiennea20/adr-shape/react`                              |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/react/use-shape-document/use-shape-document.ts`       |
+| Tests          | `src/react/use-shape-document/use-shape-document.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeDocument(): IUseShapeDocumentResult;
+```
+
+**Description** : document courant de l'éditeur et application de commandes.
+
+**Paramètres** : aucun.
+
+**Retour** : le document, `execute` et `findPart`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const { document, execute } = useShapeDocument();
+execute({ type: EShapeCommandType.RENAME_PART, partId, name: "Lame" });
+```
+
+### `useShapeEditorStore`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-shape-editor-store/use-shape-editor-store.ts`       |
+| Tests          | `src/react/use-shape-editor-store/use-shape-editor-store.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeEditorStore(): IShapeEditorStore;
+```
+
+**Description** : store de l'éditeur le plus proche : pour lire l'état à la demande (gestionnaire d'événement) ou appeler ses actions sans s'abonner aux changements.
+
+**Paramètres** : aucun.
+
+**Retour** : le store.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const store = useShapeEditorStore();
+const onSave = () => save(store.getState().editor.document);
+```
+
+### `useShapeEditor`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `react`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/react/use-shape-editor/use-shape-editor.ts`       |
+| Tests          | `src/react/use-shape-editor/use-shape-editor.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeEditor<T>(
+  selector: (state: IShapeEditorState) => T,
+  equals: (a: T, b: T) => boolean = Object.is,
+): T;
+```
+
+**Description** : lit une partie de l'état de l'éditeur : le composant ne se rend à nouveau que si la valeur choisie change (`Object.is`, ou `equals` pour une valeur dérivée recréée à chaque lecture).
+
+**Paramètres**
+
+- `T` : type de la valeur choisie.
+- `selector` : choisit la valeur dans l'état.
+- `equals` : égalité de deux valeurs (défaut `Object.is`).
+
+**Retour** : la valeur choisie.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const zoom = useShapeEditor((state) => state.viewport.zoom);
+const count = useShapeEditor((state) => state.selection.length);
+```
+
+### `useShortcuts`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `react`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/react/use-shortcuts/use-shortcuts.ts`       |
+| Tests          | `src/react/use-shortcuts/use-shortcuts.test.tsx` |
+
+**Signature**
+
+```ts
+function useShortcuts(
+  target: RefObject<HTMLElement | null>,
+  bindings?: Partial<IShortcutBindings>,
+): void;
+```
+
+**Description** : raccourcis clavier de l'éditeur sur un élément (le canevas, ou un conteneur de toute l'interface) : annuler / rétablir, supprimer, dupliquer, tout sélectionner, Échap, outils, zoom, flèches et Tab (voir `DEFAULT_SHORTCUTS`). Une touche consommée n'a plus son effet par défaut ; la frappe dans un champ de saisie est ignorée. Le zoom au clavier est centré sur l'élément, et l'ajustement utilise sa taille.
+
+**Paramètres**
+
+- `target` : élément qui reçoit les touches (il doit pouvoir prendre le focus).
+- `bindings` : liaisons qui remplacent celles de `DEFAULT_SHORTCUTS`, action par action.
+
+**Retour** : sans objet.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const ref = useRef<HTMLDivElement>(null);
+useShortcuts(ref, { [EShortcutAction.TOOL_CALIBRATE]: ["k"] });
+return <div ref={ref} tabIndex={0}>…</div>;
+```
+
+### `IUseSnappingResult`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-snapping/use-snapping.ts`       |
+| Tests          | `src/react/use-snapping/use-snapping.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseSnappingResult {
+  readonly settings: ISnapSettings;
+  readonly setSettings: (settings: Partial<ISnapSettings>) => void;
+  readonly guides: readonly ISnapGuide[];
+}
+```
+
+**Description** : résultat de `useSnapping`.
+
+**Membres**
+
+- `settings` : réglages d'aimantation.
+- `setSettings` : modifie les réglages (fusion avec les réglages courants).
+- `guides` : aides d'aimantation du geste en cours.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { settings, setSettings }: IUseSnappingResult = useSnapping();
+```
+
+### `useSnapping`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-snapping/use-snapping.ts`       |
+| Tests          | `src/react/use-snapping/use-snapping.test.tsx` |
+
+**Signature**
+
+```ts
+function useSnapping(): IUseSnappingResult;
+```
+
+**Description** : aimantation de l'éditeur : réglages (bouton « Aimanter », types de cibles) et aides du geste en cours.
+
+**Paramètres** : aucun.
+
+**Retour** : les réglages, leur modification et les aides.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { settings, setSettings } = useSnapping();
+<input type="checkbox" checked={settings.enabled} onChange={(e) => setSettings({ enabled: e.target.checked })} />;
+```
+
+### `IUseToolResult`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `react`                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`          |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/react/use-tool/use-tool.ts`       |
+| Tests          | `src/react/use-tool/use-tool.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseToolResult {
+  readonly tool: EEditorTool;
+  readonly setTool: (tool: EEditorTool) => void;
+}
+```
+
+**Description** : résultat de `useTool`.
+
+**Membres**
+
+- `tool` : outil actif.
+- `setTool` : change d'outil (annoncé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { tool, setTool }: IUseToolResult = useTool();
+```
+
+### `useTool`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `react`                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`          |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/react/use-tool/use-tool.ts`       |
+| Tests          | `src/react/use-tool/use-tool.test.tsx` |
+
+**Signature**
+
+```ts
+function useTool(): IUseToolResult;
+```
+
+**Description** : outil actif de l'éditeur (barre d'outils).
+
+**Paramètres** : aucun.
+
+**Retour** : l'outil et son changement.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { tool, setTool } = useTool();
+<button type="button" aria-pressed={tool === EEditorTool.PAN} onClick={() => setTool(EEditorTool.PAN)}>Main</button>;
+```
+
+### `IUseViewportResult`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-viewport/use-viewport.ts`       |
+| Tests          | `src/react/use-viewport/use-viewport.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseViewportResult {
+  readonly viewport: IViewport;
+  readonly setViewport: (viewport: IViewport) => void;
+  readonly zoomAt: (anchor: IVec2, factor: number, limits?: IZoomLimits) => void;
+  readonly panBy: (delta: IVec2) => void;
+  readonly fitToDocument: (
+    size: {
+      readonly width: number;
+      readonly height: number;
+    },
+    margin?: number,
+  ) => void;
+  readonly worldToScreen: (point: IVec2) => IVec2;
+  readonly screenToWorld: (point: IVec2) => IVec2;
+}
+```
+
+**Description** : résultat de `useViewport`.
+
+**Membres**
+
+- `viewport` : vue courante.
+- `setViewport` : remplace la vue.
+- `zoomAt` : zoome de `factor` autour d'un point de l'écran (voir `zoomViewportAt`).
+- `panBy` : fait défiler la vue de `delta` pixels.
+- `fitToDocument` : montre tout le document dans une zone de `size` pixels (voir `fitViewport`).
+- `worldToScreen` : position à l'écran d'un point du document, dans la vue courante.
+- `screenToWorld` : point du document sous une position de l'écran, dans la vue courante.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { zoomAt, fitToDocument }: IUseViewportResult = useViewport();
+```
+
+### `useViewport`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-viewport/use-viewport.ts`       |
+| Tests          | `src/react/use-viewport/use-viewport.test.tsx` |
+
+**Signature**
+
+```ts
+function useViewport(): IUseViewportResult;
+```
+
+**Description** : vue de l'éditeur (zoom, défilement) et ses conversions entre écran et document.
+
+**Paramètres** : aucun.
+
+**Retour** : la vue et les actions.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { zoomAt } = useViewport();
+<button type="button" onClick={() => zoomAt(vec2(400, 300), 1.25)}>Zoom +</button>;
+```
+
+### `worldToScreen`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/viewport-transform/viewport-transform.ts`      |
+| Tests          | `src/react/viewport-transform/viewport-transform.test.ts` |
+
+**Signature**
+
+```ts
+function worldToScreen(viewport: IViewport, point: IVec2): IVec2;
+```
+
+**Description** : position à l'écran (pixels, y vers le bas) d'un point du document.
+
+**Paramètres**
+
+- `viewport` : vue.
+- `point` : point du document (mm, y vers le haut).
+
+**Retour** : le point à l'écran.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+worldToScreen({ zoom: 2, offset: vec2(10, 100) }, vec2(5, 5)); // { x: 20, y: 90 }
+```
+
+### `screenToWorld`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/viewport-transform/viewport-transform.ts`      |
+| Tests          | `src/react/viewport-transform/viewport-transform.test.ts` |
+
+**Signature**
+
+```ts
+function screenToWorld(viewport: IViewport, point: IVec2): IVec2;
+```
+
+**Description** : point du document sous une position de l'écran (inverse de `worldToScreen`).
+
+**Paramètres**
+
+- `viewport` : vue.
+- `point` : point à l'écran (pixels, y vers le bas).
+
+**Retour** : le point du document (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const pointer = screenToWorld(viewport, vec2(event.offsetX, event.offsetY));
+```
+
+### `IViewport`
+
+| Champ          | Valeur                                |
+| -------------- | ------------------------------------- |
+| Catégorie      | `react`                               |
+| Point d'entrée | `@etiennea20/adr-shape/react`         |
+| Statut         | stable                                |
+| Depuis         | 0.1.0                                 |
+| Source         | `src/react/viewport/viewport.ts`      |
+| Tests          | `src/react/viewport/viewport.test.ts` |
+
+**Signature**
+
+```ts
+interface IViewport {
+  readonly zoom: number;
+  readonly offset: IVec2;
+}
+```
+
+**Description** : vue de l'éditeur : passage du document (mm, y vers le haut) à l'écran (pixels, y vers le bas). Un point du document `p` s'affiche en `(offset.x + zoom · p.x, offset.y − zoom · p.y)`.
+
+**Membres**
+
+- `zoom` : échelle (pixels par millimètre), strictement positive.
+- `offset` : position à l'écran (pixels) de l'origine du document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const viewport: IViewport = { zoom: 4, offset: vec2(20, 300) }; // 4 px par mm
+```
+
+### `IZoomLimits`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `react`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react`                         |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/react/zoom-viewport-at/zoom-viewport-at.ts`      |
+| Tests          | `src/react/zoom-viewport-at/zoom-viewport-at.test.ts` |
+
+**Signature**
+
+```ts
+interface IZoomLimits {
+  readonly min?: number;
+  readonly max?: number;
+}
+```
+
+**Description** : limites du zoom (pixels par millimètre).
+
+**Membres**
+
+- `min` : zoom minimal (défaut 0,01 : 1 m tient dans 10 px).
+- `max` : zoom maximal (défaut 1 000 : 1 µm par pixel).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const limits: IZoomLimits = { min: 0.05, max: 200 };
+```
+
+### `zoomViewportAt`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `react`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react`                         |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/react/zoom-viewport-at/zoom-viewport-at.ts`      |
+| Tests          | `src/react/zoom-viewport-at/zoom-viewport-at.test.ts` |
+
+**Signature**
+
+```ts
+function zoomViewportAt(
+  viewport: IViewport,
+  anchor: IVec2,
+  factor: number,
+  limits: IZoomLimits = {},
+): IViewport;
+```
+
+**Description** : zoome de `factor` en gardant fixe le point de l'écran `anchor` (molette, pincement, boutons « + » et « − » autour du centre).
+
+**Paramètres**
+
+- `viewport` : vue.
+- `anchor` : point de l'écran qui reste immobile (pixels).
+- `factor` : facteur de zoom, strictement positif (2 : deux fois plus gros).
+- `limits` : zoom minimal et maximal.
+
+**Retour** : la nouvelle vue (zoom ramené dans les limites).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le facteur ou une limite n'est pas strictement positif, ou si `min` dépasse `max`.
+
+**Exemple**
+
+```ts
+setViewport(zoomViewportAt(viewport, vec2(event.offsetX, event.offsetY), 1.1));
 ```
