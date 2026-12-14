@@ -19,6 +19,10 @@ describe("ShapeToolbar", () => {
     await user.click(pan);
     expect(store.getState().tool).toBe(EEditorTool.PAN);
     expect(pan).toHaveAttribute("aria-pressed", "true");
+    expect(pan).toHaveAttribute("aria-keyshortcuts", "H");
+    expect(screen.getByRole("button", { name: "Calibrer un calque" })).not.toHaveAttribute(
+      "aria-keyshortcuts",
+    );
     await user.click(pan);
     expect(store.getState().tool).toBe(EEditorTool.PAN);
     expect(screen.queryByRole("button", { name: "Zoom avant" })).not.toBeInTheDocument();

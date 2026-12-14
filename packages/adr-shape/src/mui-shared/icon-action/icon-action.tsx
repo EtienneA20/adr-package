@@ -23,7 +23,9 @@ export interface IIconActionProps {
 
 /**
  * Bouton icône avec infobulle et nom accessible. L'infobulle entoure un `<span>` : MUI ne
- * l'attache pas à un bouton désactivé, qui n'émet plus d'événements.
+ * l'attache pas à un bouton désactivé, qui n'émet plus d'événements. `describeChild` évite que
+ * MUI pose aussi un `aria-label` sur ce `<span>` (attribut interdit sur un élément générique) :
+ * le nom vient du bouton lui-même.
  *
  * @param props - Voir {@link IIconActionProps}.
  * @returns Le bouton.
@@ -32,7 +34,7 @@ export interface IIconActionProps {
 export function IconAction(props: IIconActionProps): ReactElement {
   const { label, icon, onClick, disabled, pressed, color = "default" } = props;
   return (
-    <Tooltip title={label}>
+    <Tooltip title={label} describeChild>
       <span>
         <IconButton
           aria-label={label}

@@ -20,7 +20,9 @@ import {
 import { IconAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import {
+  DEFAULT_SHORTCUTS,
   EEditorTool,
+  EShortcutAction,
   useHistory,
   useSnapping,
   useSymmetry,
@@ -29,6 +31,27 @@ import {
 } from "../../react";
 import type { ISymmetryAxis } from "../../symmetry";
 import { vec2 } from "../../vector";
+
+/** Action clavier qui choisit chaque outil (touche affichée dans l'infobulle). */
+const TOOL_ACTIONS: Readonly<Record<EEditorTool, EShortcutAction>> = {
+  [EEditorTool.SELECT]: EShortcutAction.TOOL_SELECT,
+  [EEditorTool.ADD_ANCHOR]: EShortcutAction.TOOL_ADD_ANCHOR,
+  [EEditorTool.DELETE_ANCHOR]: EShortcutAction.TOOL_DELETE_ANCHOR,
+  [EEditorTool.CONVERT_ANCHOR]: EShortcutAction.TOOL_CONVERT_ANCHOR,
+  [EEditorTool.PAN]: EShortcutAction.TOOL_PAN,
+  [EEditorTool.DIMENSION]: EShortcutAction.TOOL_DIMENSION,
+  [EEditorTool.CALIBRATE]: EShortcutAction.TOOL_CALIBRATE,
+};
+
+/**
+ * Touche d'un outil au format d'`aria-keyshortcuts` (« V »), d'après `DEFAULT_SHORTCUTS`.
+ *
+ * @param tool - Outil.
+ * @returns La touche, ou `undefined` si l'outil n'en a pas.
+ */
+function toolKey(tool: EEditorTool): string | undefined {
+  return DEFAULT_SHORTCUTS[TOOL_ACTIONS[tool]][0]?.toUpperCase();
+}
 
 /** Facteur d'un clic sur zoom avant / arrière (celui du clavier). */
 const ZOOM_FACTOR = 1.25;
@@ -125,13 +148,17 @@ function ToolButtons({ tools }: { readonly tools: readonly EEditorTool[] }): Rea
         if (next) setTool(next);
       }}
     >
-      {tools.map((option) => (
-        <Tooltip key={option} title={locale.tools[option]}>
-          <ToggleButton value={option} aria-label={locale.tools[option]}>
-            {TOOL_ICONS[option]}
-          </ToggleButton>
-        </Tooltip>
-      ))}
+      {tools.map((option) => {
+        const key = toolKey(option);
+        const name = locale.tools[option];
+        return (
+          <Tooltip key={option} title={key ? `${name} (${key})` : name}>
+            <ToggleButton value={option} aria-label={name} aria-keyshortcuts={key}>
+              {TOOL_ICONS[option]}
+            </ToggleButton>
+          </Tooltip>
+        );
+      })}
     </ToggleButtonGroup>
   );
 }
