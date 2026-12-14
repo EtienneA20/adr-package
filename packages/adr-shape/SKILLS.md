@@ -66,7 +66,7 @@ autres sous-chemins sont encore vides.
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
-- [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `findDimension`, `measureDimension`)
+- [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `IDimensionTextOptions`, `dimensionText`, `findDimension`, `measureDimension`)
 - [reference](#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
@@ -9179,6 +9179,83 @@ function dimensionGeometry(document: IShapeDocument, dimension: Dimension): IDim
 const { line, textPosition, value } = dimensionGeometry(document, dimension);
 ```
 
+### `IDimensionTextOptions`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `dimension`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/dimension/dimension-text/dimension-text.ts`      |
+| Tests          | `src/dimension/dimension-text/dimension-text.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionTextOptions {
+  readonly decimals?: number;
+  readonly decimalSeparator?: string;
+}
+```
+
+**Description** : options de `dimensionText`.
+
+**Membres**
+
+- `decimals` : décimales au plus, entier de 0 à 10 (défaut 2) ; les zéros finaux sont retirés.
+- `decimalSeparator` : séparateur décimal (défaut `,`, usage français).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDimensionTextOptions = { decimals: 1, decimalSeparator: "." };
+```
+
+### `dimensionText`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `dimension`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/dimension/dimension-text/dimension-text.ts`      |
+| Tests          | `src/dimension/dimension-text/dimension-text.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionText(
+  dimension: Dimension,
+  value: number,
+  unit: ELengthUnit,
+  options: IDimensionTextOptions = {},
+): string;
+```
+
+**Description** : texte affiché d'une cote : libellé éventuel, préfixe `R` d'un rayon, valeur convertie dans l'unité d'affichage et symbole de l'unité (« Longueur : 210 mm », « R 12,5 mm »). Un rayon infini (portion droite) s'écrit « ∞ ». Partagé par le canevas et l'export SVG.
+
+**Paramètres**
+
+- `dimension` : cote.
+- `value` : valeur (mm), par exemple celle de `dimensionGeometry`.
+- `unit` : unité d'affichage (en général `document.displayUnit`).
+- `options` : décimales et séparateur décimal.
+
+**Retour** : le texte.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le nombre de décimales est invalide.
+
+**Exemple**
+
+```ts
+dimensionText(dimension, 210, ELengthUnit.MILLIMETER); // "Longueur : 210 mm"
+dimensionText(dimension, 25.4, ELengthUnit.INCH, { decimalSeparator: "." }); // "Longueur : 1 in"
+```
+
 ### `findDimension`
 
 | Champ          | Valeur                                                |
@@ -9506,6 +9583,8 @@ interface ISvgExportOptions {
   readonly stroke?: string;
   readonly strokeWidth?: number;
   readonly fill?: string;
+  readonly dimensions?: boolean;
+  readonly dimensionFontSize?: number;
 }
 ```
 
@@ -9519,6 +9598,8 @@ interface ISvgExportOptions {
 - `stroke` : couleur du trait (défaut : `#000`).
 - `strokeWidth` : épaisseur du trait (mm, défaut : 0,1, le trait « filaire » des découpeuses).
 - `fill` : remplissage (défaut : `none`).
+- `dimensions` : exporter les cotes dont toutes les pièces sont exportées (défaut `false`) : groupe séparé au-dessus des pièces, compté dans la boîte englobante.
+- `dimensionFontSize` : taille du texte des cotes (mm, défaut 3,5).
 
 **Erreurs** : aucune.
 

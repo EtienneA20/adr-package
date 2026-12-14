@@ -1,5 +1,5 @@
 // Budgets de taille (minifié + gzip), vérifiés par `size-limit` à la fin de `pnpm build`.
-// Budgets par usage (D-022) : l'application ne paie que ce qu'elle importe
+// Budgets par usage (D-022, relevés en D-029) : l'application ne paie que ce qu'elle importe
 // (`sideEffects: false`), donc le cœur et chaque format de fichier du point d'entrée principal
 // ont leur propre budget ; le point d'entrée entier garde une limite large. Les
 // peerDependencies des sous-chemins sont ignorées. Lu après tsup : `dist/` existe.
@@ -28,10 +28,10 @@ export default [
   {
     name: "cœur sans les formats de fichier (spécification § 11)",
     import: only(coreNames),
-    limit: "25 kB",
+    limit: "30 kB",
   },
-  { name: "format SVG (import et export)", import: only(FORMATS.SVG), limit: "18 kB" },
-  { name: "point d'entrée principal entier", path: "dist/index.js", limit: "35 kB" },
+  { name: "format SVG (import et export)", import: only(FORMATS.SVG), limit: "23 kB" },
+  { name: "point d'entrée principal entier", path: "dist/index.js", limit: "40 kB" },
   { name: "/schema", path: "dist/schema/index.js", limit: "10 kB", ignore: ["zod"] },
   { name: "/mesh", path: "dist/mesh/index.js", limit: "30 kB" },
   { name: "/texture", path: "dist/texture/index.js", limit: "10 kB" },

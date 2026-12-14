@@ -20,4 +20,11 @@ export interface ISvgExportOptions {
   readonly strokeWidth?: number;
   /** Remplissage (défaut : `none`). */
   readonly fill?: string;
+  /**
+   * Exporter les cotes dont toutes les pièces sont exportées (défaut `false`) : groupe séparé
+   * au-dessus des pièces, compté dans la boîte englobante.
+   */
+  readonly dimensions?: boolean;
+  /** Taille du texte des cotes (mm, défaut 3,5). */
+  readonly dimensionFontSize?: number;
 }

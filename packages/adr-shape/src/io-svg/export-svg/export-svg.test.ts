@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCirclePath, createContour, createPath, createAnchor } from "../../create";
 import { createDocument, createPart, freePlacement } from "../../document";
 import { EShapeErrorCode } from "../../errors";
-import { square, twoPartDocument } from "../../test-utils";
+import { dimensionDocument, square, twoPartDocument } from "../../test-utils";
 import { vec2 } from "../../vector";
 import { exportSvg } from "./export-svg";
 
@@ -77,6 +77,47 @@ describe("exportSvg", () => {
     );
   });
 
+  it("écrit les cotes des pièces exportées dans un groupe au-dessus des pièces", () => {
+    const svg = exportSvg(dimensionDocument(), { dimensions: true, decimals: 2 });
+    expect(svg.match(/<g data-dimension=/g)).toHaveLength(6);
+    expect(svg).toContain(
+      '<g data-role="dimensions" fill="none" stroke="#000" stroke-width="0.1" font-size="3.5" text-anchor="middle">',
+    );
+    expect(svg).toContain(">10 mm</text>");
+    expect(svg).toContain(">R 5 mm</text>");
+    expect(svg.indexOf('data-role="dimensions"')).toBeGreaterThan(svg.lastIndexOf("<path id="));
+    const onlyA = exportSvg(dimensionDocument(), { dimensions: true, partIds: ["a"] });
+    expect(onlyA.match(/data-dimension="([^"]+)"/g)).toEqual([
+      'data-dimension="longueur"',
+      'data-dimension="bord"',
+      'data-dimension="largeur"',
+    ]);
+  });
+
+  it("agrandit la boîte englobante pour les cotes et tourne le texte d'une hauteur", () => {
+    const part = createPart(createContour(square("o", vec2(0, 0), 10)), { id: "p" });
+    const height = {
+      id: "h",
+      kind: "extent",
+      partId: "p",
+      axis: "y",
+      offset: 4,
+      drive: "none",
+    } as const;
+    const document = createDocument({ parts: [part], dimensions: [height] });
+    const svg = exportSvg(document, { dimensions: true, dimensionFontSize: 2 });
+    expect(exportSvg(document)).toContain('width="10mm" height="10mm"');
+    expect(svg).not.toContain('width="10mm"');
+    expect(svg).toMatch(/transform="rotate\(-90 /);
+    expect(svg).toMatch(/<path d="M [^"]+ Z" fill="#000" stroke="none"\/>/);
+  });
+
+  it("n'écrit aucun groupe de cotes sans cote exportée", () => {
+    const svg = exportSvg(dimensionDocument(), { dimensions: true, partIds: ["b"] });
+    expect(svg).not.toContain("<g");
+    expect(exportSvg(dimensionDocument())).not.toContain("<g");
+  });
+
   it("écrit un SVG vide pour un document sans pièce", () => {
     expect(exportSvg(createDocument(), { margin: 2 })).toContain(
       'width="4mm" height="4mm" viewBox="0 0 4 4">\n</svg>',
@@ -97,6 +138,7 @@ describe("exportSvg", () => {
     { margin: Number.NaN },
     { strokeWidth: -0.1 },
     { strokeWidth: Number.POSITIVE_INFINITY },
+    { dimensionFontSize: 0 },
   ])("refuse l'option %o (INVALID_ARGUMENT)", (options) => {
     expect(() => exportSvg(twoPartDocument(), options)).toThrow(
       expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),

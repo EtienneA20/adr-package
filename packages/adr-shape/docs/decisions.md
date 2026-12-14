@@ -207,3 +207,10 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Périmètre : verrou de pièce (`IPart.locked`) dans la phase 3 ; verrou d'ancre et axe de
   symétrie actif en phase 4 ; vue en coupe en phase 5 ; matériaux en 2D en phase 6.
 - Une seule PR pour toute la phase 3 (comme les phases 1 et 2).
+
+## D-029 : budgets de taille relevés en phase 3 (2026-12-14, validée)
+
+- Constat : sélection, aimantation, cotes et calques portent le cœur à 24,7 kB (budget 25 kB)
+  et les cotes dans `exportSvg` portent le format SVG à 21,1 kB (budget 18 kB).
+- Choix : cœur sans les formats 25 → 30 kB, format SVG 18 → 23 kB, point d'entrée principal
+  entier 35 → 40 kB. API inchangée (les cotes restent une option d'`exportSvg`).
