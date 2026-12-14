@@ -1,5 +1,5 @@
 import type * as Preset from "@docusaurus/preset-classic";
-import type { Config } from "@docusaurus/types";
+import type { Config, Plugin } from "@docusaurus/types";
 import { themes as prismThemes, type PrismTheme } from "prism-react-renderer";
 
 const REPOSITORY_URL = "https://github.com/EtienneA20/adr-package";
@@ -51,6 +51,32 @@ function typedocPlugin(
   ];
 }
 
+/** `dist/` des packages du monorepo (liés par symlink, donc hors de `node_modules`). */
+const WORKSPACE_DIST = /[\\/]packages[\\/][^\\/]+[\\/]dist[\\/]/;
+
+/**
+ * Laisse les `dist/` des packages du monorepo hors de Babel, comme une dépendance installée
+ * depuis npm : déjà compilés (ES2022), ils échappaient à l'exclusion de `node_modules` et
+ * passaient par preset-env en mode `loose`, où `[...set]` devient `[].concat(set)` (un tableau
+ * qui contient le Set, pas ses éléments) : l'éditeur d'adr-shape cassait dans les démos.
+ */
+function workspaceDistPlugin(): Plugin {
+  return {
+    name: "workspace-dist-untranspiled",
+    configureWebpack(webpackConfig) {
+      for (const rule of webpackConfig.module?.rules ?? []) {
+        if (!rule || typeof rule !== "object") continue;
+        const { exclude, test } = rule;
+        if (typeof exclude !== "function" || !(test instanceof RegExp) || !test.test("a.js")) {
+          continue;
+        }
+        rule.exclude = (path: string) => exclude(path) || WORKSPACE_DIST.test(path);
+      }
+      return {};
+    },
+  };
+}
+
 const config: Config = {
   title: "adr-package",
   tagline: "Documentation des packages @etiennea20 : adr-react, adr-nest, adr-misc, adr-shape",
@@ -76,6 +102,7 @@ const config: Config = {
 
   themes: ["@docusaurus/theme-live-codeblock"],
   plugins: [
+    workspaceDistPlugin,
     typedocPlugin("nest", ["filtering", "prisma", "export", "excel"]),
     typedocPlugin("misc", ["contract", "criteria", "server", "drizzle", "permissions"]),
     // Sous-chemins non React d'adr-shape (les composants ont leurs pages avec démo live).

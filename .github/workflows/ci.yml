@@ -114,7 +114,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -126,3 +126,10 @@ jobs:
 
       - name: Build des projets touchés
         run: pnpm exec turbo run build --affected
+
+      # Rendu réel des démos (Konva) dans Chromium, sur la documentation construite.
+      - name: Navigateur des tests e2e (Playwright)
+        run: pnpm --filter @etiennea20/docs exec playwright install --with-deps chromium
+
+      - name: Tests e2e des projets touchés
+        run: pnpm exec turbo run e2e --affected

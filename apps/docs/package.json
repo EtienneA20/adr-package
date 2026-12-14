@@ -10,7 +10,8 @@
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",
@@ -26,10 +27,12 @@
     "@mui/material": "^9.6.0",
     "@mui/x-date-pickers": "^9.18.0",
     "dayjs": "^1.11.23",
+    "konva": "^10.14.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
+    "react-konva": "^19.3.2",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -37,6 +40,7 @@
     "@docusaurus/plugin-content-docs": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
     "@etiennea20/config": "workspace:*",
+    "@playwright/test": "^1.66.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "docusaurus-plugin-typedoc": "^1.4.3",

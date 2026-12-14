@@ -1,0 +1,214 @@
+---
+title: ShapeCanvas
+sidebar_position: 1
+---
+
+# ShapeCanvas
+
+Canevas d'édition 2D (Konva) : il dessine le document d'un éditeur (grille, règles graduées,
+images de référence, pièces, cotes, problèmes de validation, ancres et poignées, aides
+d'aimantation) et y branche le pointeur, la molette, la barre d'espace et les raccourcis
+clavier. Il ne possède aucun état : tout vient du store de `ShapeEditorProvider` (voir le
+guide [Éditeur](../guides/editeur.mdx)), si bien que barres d'outils, panneaux et canevas
+restent synchronisés.
+
+```tsx
+import { createShapeEditorStore, ShapeEditorProvider } from "@etiennea20/adr-shape/react";
+import { ShapeCanvas } from "@etiennea20/adr-shape/react-konva";
+```
+
+`konva` (^10) et `react-konva` (^19, donc React ≥ 19.3) sont des peerDependencies
+optionnelles, à installer avec ce sous-chemin. Konva ne s'exécute pas au rendu serveur :
+sous Next.js, le sous-chemin porte `"use client"` ; sous Docusaurus, envelopper l'éditeur
+dans `BrowserOnly`.
+
+## Démo
+
+Une plaque percée et une équerre. Outil **Sélection** : cliquer une pièce pour voir ses
+ancres, glisser pour la déplacer, glisser une ancre ou une poignée, tracer un rectangle de
+sélection dans le vide (Ctrl ou ⌘ pour sélectionner des ancres). Molette : zoom sous le
+pointeur ; espace + glisser ou bouton du milieu : déplacement de la vue. Au clavier, une fois
+le canevas focalisé : flèches (0,1 mm ; Maj : 1 mm ; Alt : 10 mm), `Suppr`, `Ctrl+D`, `Ctrl+Z`,
+`Tab` pour parcourir les ancres, `0` pour tout afficher, `V A D C H M` pour les outils.
+
+La largeur de la plaque est une **cote pilotante** : saisir une valeur met la pièce à
+l'échelle, et la modification s'annule comme les autres.
+
+```jsx live noInline
+// Outils proposés par la barre (la calibration sert aux images de référence).
+const TOOLS = Object.values(EEditorTool).filter((tool) => tool !== EEditorTool.CALIBRATE);
+
+function createDemoStore() {
+  const plate = createPart(
+    normalizeOrientation(
+      createContour(createRectanglePath(vec2(0, 0), 120, 80, { cornerRadius: 10 }), [
+        createCirclePath(vec2(30, 40), 8),
+        createCirclePath(vec2(90, 40), 8),
+      ]),
+    ),
+    { id: "plaque", name: "Plaque" },
+  );
+  const bracket = createPart(
+    createContour(
+      createPolylinePath(
+        [vec2(0, 0), vec2(40, 0), vec2(40, 10), vec2(10, 10), vec2(10, 50), vec2(0, 50)],
+        { closed: true },
+      ),
+    ),
+    { id: "equerre", name: "Équerre", placement: freePlacement(vec2(150, 0)) },
+  );
+  const width = {
+    id: "largeur",
+    kind: EDimensionKind.EXTENT,
+    partId: "plaque",
+    axis: EAxis.X,
+    offset: -12,
+    drive: EDimensionDrive.SCALE,
+  };
+  return createShapeEditorStore(createDocument({ parts: [plate, bracket], dimensions: [width] }));
+}
+
+function Toolbar() {
+  const { tool, setTool } = useTool();
+  const { canUndo, canRedo, undo, redo, undoLabel, redoLabel } = useHistory();
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        aria-label="Outil"
+        value={tool}
+        onChange={(_, value) => value && setTool(value)}
+      >
+        {TOOLS.map((value) => (
+          <ToggleButton key={value} value={value}>
+            {EDITOR_LOCALE_FR.tools[value]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <Button size="small" onClick={undo} disabled={!canUndo} title={undoLabel}>
+        Annuler
+      </Button>
+      <Button size="small" onClick={redo} disabled={!canRedo} title={redoLabel}>
+        Rétablir
+      </Button>
+    </Stack>
+  );
+}
+
+function WidthField() {
+  const { valueOf, setValue } = useDimensions();
+  const width = valueOf("largeur");
+  const commit = (event) => {
+    const value = Number(event.target.value);
+    if (value > 0 && Math.abs(value - width) > 1e-9) setValue("largeur", value);
+  };
+  return (
+    <TextField
+      key={width}
+      size="small"
+      type="number"
+      label="Largeur de la plaque (mm)"
+      defaultValue={Math.round(width * 100) / 100}
+      onBlur={commit}
+      onKeyDown={(event) => event.key === "Enter" && commit(event)}
+      slotProps={{ htmlInput: { min: 1, step: 1 } }}
+      sx={{ width: 220 }}
+    />
+  );
+}
+
+function Demo() {
+  const [store] = useState(createDemoStore);
+  const dark = useTheme().palette.mode === "dark";
+  return (
+    <ShapeEditorProvider store={store}>
+      <Stack spacing={2}>
+        <Toolbar />
+        <WidthField />
+        <Box sx={{ height: 420, border: 1, borderColor: "divider", borderRadius: 1 }}>
+          <ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />
+        </Box>
+      </Stack>
+    </ShapeEditorProvider>
+  );
+}
+
+render(<Demo />);
+```
+
+## Propriétés
+
+| Propriété    | Type                                                    | Défaut                     | Rôle                                                            |
+| ------------ | ------------------------------------------------------- | -------------------------- | --------------------------------------------------------------- |
+| `width`      | `number`                                                | largeur du parent          | Largeur en pixels, sinon suivie par `ResizeObserver`.           |
+| `height`     | `number`                                                | hauteur du parent          | Hauteur en pixels ; donner une hauteur au parent sinon.         |
+| `theme`      | `ICanvasTheme`                                          | `DEFAULT_CANVAS_THEME`     | Couleurs et tailles (`DARK_CANVAS_THEME` pour le mode sombre).  |
+| `renderers`  | `ICanvasRenderers`                                      | rendus par défaut          | Remplace le dessin d'un élément (pièce, ancre, poignée, cote…). |
+| `show`       | `{ grid?, rulers?, issues?, dimensions?, references? }` | tout affiché               | Masque des éléments.                                            |
+| `fitOnMount` | `boolean`                                               | `true`                     | Ajuste la vue au document dès que la taille est connue.         |
+| `aria-label` | `string`                                                | `canvasLabel` de la locale | Nom accessible du canevas (« Éditeur de formes »).              |
+| `className`  | `string`                                                | aucune                     | Classe CSS du conteneur.                                        |
+
+## Thème et rendus substituables
+
+Aucune couleur n'est en dur : tout vient de l'objet `ICanvasTheme` (couleurs des pièces, de
+la sélection, du survol, des ancres, des cotes, des règles… et tailles en pixels écran). Pour
+partir d'un thème existant :
+
+```tsx
+const theme: ICanvasTheme = {
+  ...DEFAULT_CANVAS_THEME,
+  colors: { ...DEFAULT_CANVAS_THEME.colors, selection: "#7c3aed" },
+};
+```
+
+Chaque élément peut aussi être dessiné autrement, avec des nœuds `react-konva`. Les rendus
+reçoivent des positions **à l'écran** (pixels), sauf la pièce, dessinée dans le repère du
+document (millimètres, y vers le haut) sous une transformation commune :
+
+```tsx
+import { Rect } from "react-konva";
+import type { IAnchorRenderProps } from "@etiennea20/adr-shape/react-konva";
+
+const renderers = {
+  anchor: ({ partId, anchor, position, selected, theme }: IAnchorRenderProps) => (
+    <Rect
+      key={`${partId}/${anchor.id}`}
+      x={position.x - 4}
+      y={position.y - 4}
+      width={8}
+      height={8}
+      fill={selected ? theme.colors.selection : theme.colors.anchorFill}
+      stroke={theme.colors.anchor}
+    />
+  ),
+};
+
+<ShapeCanvas renderers={renderers} />;
+```
+
+## Accessibilité
+
+- Le canevas est un élément focalisable (`role="application"`) nommé par la locale ; le
+  clavier couvre toutes les actions du pointeur (sélection, déplacement, ancres, zoom).
+- Chaque action est annoncée dans une région `aria-live` : sélection, ancre parcourue avec
+  `Tab` (« Ancre 2 : x 120 mm, y 0 mm »), annulation, valeur d'une cote, refus d'une
+  opération impossible.
+- Les textes viennent de la locale de l'éditeur (`EDITOR_LOCALE_FR` par défaut,
+  `EDITOR_LOCALE_EN` fournie).
+
+## Performance
+
+Les pièces sont dessinées en millimètres sous une seule transformation de vue, sur un calque
+distinct de celui des poignées : déplacer une ancre ne redessine que la pièce touchée et le
+calque d'édition. La validation du document (problèmes affichés) est différée et ne ralentit
+pas un glisser. Le test e2e de la documentation mesure au moins 60 images par seconde pendant
+un glisser.
+
+## Quand ne pas l'utiliser
+
+- Pour afficher une forme sans l'éditer : exporter en SVG (`exportSvg`) suffit et fonctionne
+  au rendu serveur.
+- Pour une interface complète prête à l'emploi (barres d'outils, panneaux) : utiliser
+  `ShapeEditor` de `/mui` (phase 4), qui assemble ce canevas.
