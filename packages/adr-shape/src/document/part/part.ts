@@ -1,0 +1,34 @@
+import type { IContour, IEdgeRange, INamedPoint } from "../../path";
+import type { Placement } from "../placement";
+
+/**
+ * Pièce du document : un contour en coordonnées locales, ses repères (points nommés et plages
+ * de bord, aux noms uniques dans la pièce), son placement et des métadonnées libres.
+ *
+ * Les repères vivent dans la pièce et non dans le contour, qui reste purement géométrique :
+ * ils désignent des ancres du contour par leur identifiant.
+ *
+ * @example
+ * ```ts
+ * const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
+ *   name: "Plaque",
+ * });
+ * ```
+ * @since 0.1.0
+ */
+export interface IPart {
+  /** Identifiant unique dans le document. */
+  readonly id: string;
+  /** Nom affiché. */
+  readonly name: string;
+  /** Contour, dans le repère local de la pièce (mm). */
+  readonly contour: IContour;
+  /** Points nommés (assemblage, cotes), aux noms uniques dans la pièce. */
+  readonly namedPoints: readonly INamedPoint[];
+  /** Plages de bord nommées, aux noms uniques dans la pièce. */
+  readonly edgeRanges: readonly IEdgeRange[];
+  /** Placement dans le document. */
+  readonly placement: Placement;
+  /** Métadonnées de l'application (valeurs JSON uniquement). */
+  readonly metadata: Readonly<Record<string, unknown>>;
+}

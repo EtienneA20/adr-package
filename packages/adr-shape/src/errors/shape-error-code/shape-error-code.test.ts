@@ -10,6 +10,13 @@ describe("EShapeErrorCode", () => {
       "anchor-not-found",
       "invalid-path",
       "singular-matrix",
+      "part-not-found",
+      "named-point-not-found",
+      "duplicate-id",
+      "invalid-placement",
+      "invalid-document",
+      "unsupported-schema-version",
+      "invalid-svg",
     ]);
   });
 
@@ -20,6 +27,13 @@ describe("EShapeErrorCode", () => {
       | "anchor-not-found"
       | "invalid-path"
       | "singular-matrix"
+      | "part-not-found"
+      | "named-point-not-found"
+      | "duplicate-id"
+      | "invalid-placement"
+      | "invalid-document"
+      | "unsupported-schema-version"
+      | "invalid-svg"
     >();
   });
 });

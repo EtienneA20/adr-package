@@ -4,7 +4,7 @@ import { EValidationIssueCode } from "./validation-issue-code";
 
 describe("EValidationIssueCode", () => {
   it("expose des valeurs stables en kebab-case", () => {
-    expect(Object.values(EValidationIssueCode)).toHaveLength(13);
+    expect(Object.values(EValidationIssueCode)).toHaveLength(15);
     for (const [key, value] of Object.entries(EValidationIssueCode)) {
       expect(value).toBe(key.toLowerCase().replaceAll("_", "-"));
     }

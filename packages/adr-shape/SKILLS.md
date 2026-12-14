@@ -53,6 +53,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 
 ## errors
 
@@ -76,6 +77,13 @@ const EShapeErrorCode = {
   ANCHOR_NOT_FOUND: "anchor-not-found",
   INVALID_PATH: "invalid-path",
   SINGULAR_MATRIX: "singular-matrix",
+  PART_NOT_FOUND: "part-not-found",
+  NAMED_POINT_NOT_FOUND: "named-point-not-found",
+  DUPLICATE_ID: "duplicate-id",
+  INVALID_PLACEMENT: "invalid-placement",
+  INVALID_DOCUMENT: "invalid-document",
+  UNSUPPORTED_SCHEMA_VERSION: "unsupported-schema-version",
+  INVALID_SVG: "invalid-svg",
 } as const;
 ```
 
@@ -88,6 +96,13 @@ const EShapeErrorCode = {
 - `ANCHOR_NOT_FOUND` (`"anchor-not-found"`) : aucune ancre ne porte l'identifiant demandé.
 - `INVALID_PATH` (`"invalid-path"`) : tracé inadapté à l'opération : trop peu d'ancres, tracé ouvert attendu fermé…
 - `SINGULAR_MATRIX` (`"singular-matrix"`) : matrice non inversible (déterminant nul).
+- `PART_NOT_FOUND` (`"part-not-found"`) : aucune pièce ne porte l'identifiant demandé.
+- `NAMED_POINT_NOT_FOUND` (`"named-point-not-found"`) : aucun point nommé ne porte le nom demandé dans la pièce.
+- `DUPLICATE_ID` (`"duplicate-id"`) : identifiant ou nom déjà utilisé là où il doit être unique.
+- `INVALID_PLACEMENT` (`"invalid-placement"`) : placement impossible : pièce cible absente, ancrage sur elle-même ou cycle d'ancrages.
+- `INVALID_DOCUMENT` (`"invalid-document"`) : donnée qui n'est pas un document valide (lecture validée par `/schema`).
+- `UNSUPPORTED_SCHEMA_VERSION` (`"unsupported-schema-version"`) : version de schéma absente, future ou sans chemin de migration.
+- `INVALID_SVG` (`"invalid-svg"`) : sVG illisible : XML mal formé, racine `<svg>` absente ou limites dépassées.
 
 **Erreurs** : aucune.
 
@@ -2889,7 +2904,7 @@ function createPath(anchors: readonly IAnchor[], closed: boolean): IPath;
 
 **Retour** : le tracé.
 
-**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si deux ancres ont le même identifiant.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux ancres ont le même identifiant.
 
 **Exemple**
 
@@ -2923,7 +2938,7 @@ function createContour(outer: IPath, holes: readonly IPath[] = []): IContour;
 
 **Retour** : le contour.
 
-**Erreurs** : `ShapeError` `INVALID_PATH` si un tracé est ouvert ; `INVALID_ARGUMENT` si un identifiant d'ancre apparaît deux fois dans le contour.
+**Erreurs** : `ShapeError` `INVALID_PATH` si un tracé est ouvert ; `DUPLICATE_ID` si un identifiant d'ancre apparaît deux fois dans le contour.
 
 **Exemple**
 
@@ -2992,7 +3007,7 @@ function createPolylinePath(points: readonly IVec2[], options: IPolylinePathOpti
 
 **Retour** : le tracé.
 
-**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le générateur produit deux fois le même identifiant.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si le générateur produit deux fois le même identifiant.
 
 **Exemple**
 
@@ -3850,6 +3865,8 @@ const EValidationIssueCode = {
   SHORT_SEGMENT: "short-segment",
   ARC_ORIGIN_MISMATCH: "arc-origin-mismatch",
   UNKNOWN_LOCATION: "unknown-location",
+  UNKNOWN_NAMED_POINT: "unknown-named-point",
+  INVALID_PLACEMENT: "invalid-placement",
 } as const;
 ```
 
@@ -3870,6 +3887,8 @@ const EValidationIssueCode = {
 - `SHORT_SEGMENT` (`"short-segment"`) : segment plus court que la longueur minimale.
 - `ARC_ORIGIN_MISMATCH` (`"arc-origin-mismatch"`) : origine d'arc (`IArcOrigin`) incohérente avec la géométrie du segment.
 - `UNKNOWN_LOCATION` (`"unknown-location"`) : point nommé ou plage de bord sur une ancre absente du contour.
+- `UNKNOWN_NAMED_POINT` (`"unknown-named-point"`) : placement ancré vers un point nommé absent (de la pièce ou de sa cible).
+- `INVALID_PLACEMENT` (`"invalid-placement"`) : placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle.
 
 **Erreurs** : aucune.
 
@@ -4749,4 +4768,816 @@ function simplifyPolyline(points: readonly IVec2[], tolerance: number): readonly
 
 ```ts
 simplifyPolyline([vec2(0, 0), vec2(5, 0.01), vec2(10, 0)], 0.1); // [vec2(0, 0), vec2(10, 0)]
+```
+
+## document
+
+### `ICreateDocumentOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/create-document/create-document.ts`      |
+| Tests          | `src/document/create-document/create-document.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateDocumentOptions {
+  readonly parts?: readonly IPart[];
+  readonly displayUnit?: ELengthUnit;
+  readonly grid?: IGridSettings;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : options de `createDocument`.
+
+**Membres**
+
+- `parts` : pièces, dans l'ordre de dessin (défaut : aucune).
+- `displayUnit` : unité d'affichage préférée (défaut : millimètre).
+- `grid` : grille (défaut `DEFAULT_GRID`).
+- `metadata` : métadonnées (défaut : aucune).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateDocumentOptions = { parts: [blade, handle], displayUnit: ELengthUnit.INCH };
+```
+
+### `createDocument`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/create-document/create-document.ts`      |
+| Tests          | `src/document/create-document/create-document.test.ts` |
+
+**Signature**
+
+```ts
+function createDocument(options: ICreateDocumentOptions = {}): IShapeDocument;
+```
+
+**Description** : crée un document et vérifie sa cohérence : identifiants de pièces uniques, placements ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018). La géométrie n'est pas validée ici (voir `validateDocument`).
+
+**Paramètres**
+
+- `options` : pièces, unité d'affichage, grille et métadonnées.
+
+**Retour** : le document.
+
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent.
+
+**Exemple**
+
+```ts
+const document = createDocument({ parts: [blade, handle] });
+```
+
+### `ICreatePartOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `document`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/document/create-part/create-part.ts`      |
+| Tests          | `src/document/create-part/create-part.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreatePartOptions extends IIdOptions {
+  readonly id?: string;
+  readonly name?: string;
+  readonly namedPoints?: readonly INamedPoint[];
+  readonly edgeRanges?: readonly IEdgeRange[];
+  readonly placement?: Placement;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : options de `createPart`.
+
+**Membres**
+
+- `id` : identifiant (défaut : produit par `createId`).
+- `name` : nom affiché (défaut « Pièce »).
+- `namedPoints` : points nommés (défaut : aucun).
+- `edgeRanges` : plages de bord (défaut : aucune).
+- `placement` : placement (défaut : libre, à l'origine).
+- `metadata` : métadonnées (défaut : aucune).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreatePartOptions = { name: "Lame", namedPoints: [junction] };
+```
+
+### `createPart`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `document`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/document/create-part/create-part.ts`      |
+| Tests          | `src/document/create-part/create-part.test.ts` |
+
+**Signature**
+
+```ts
+function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
+```
+
+**Description** : crée une pièce à partir d'un contour (coordonnées locales). Les repères ne sont pas confrontés au contour ici : `validateDocument` signale ceux dont l'ancre n'existe pas.
+
+**Paramètres**
+
+- `contour` : contour de la pièce.
+- `options` : identifiant, nom, repères, placement et métadonnées.
+
+**Retour** : la pièce.
+
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux points nommés, ou deux plages de bord, portent le même nom.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
+  name: "Plaque",
+});
+```
+
+### `documentBounds`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/document-bounds/document-bounds.ts`      |
+| Tests          | `src/document/document-bounds/document-bounds.test.ts` |
+
+**Signature**
+
+```ts
+function documentBounds(document: IShapeDocument): IBounds | undefined;
+```
+
+**Description** : boîte englobante exacte de toutes les pièces placées (les trous sont dans leur extérieur).
+
+**Paramètres**
+
+- `document` : document.
+
+**Retour** : la boîte, ou `undefined` pour un document sans pièce.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const bounds = documentBounds(document);
+if (bounds) zoomToFit(bounds);
+```
+
+### `IDocumentIssue`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/document-issue/document-issue.ts`      |
+| Tests          | `src/document/document-issue/document-issue.test.ts` |
+
+**Signature**
+
+```ts
+interface IDocumentIssue extends IValidationIssue {
+  readonly partId: string;
+}
+```
+
+**Description** : problème localisé d'un document : un problème de validation rattaché à sa pièce.
+
+**Membres**
+
+- `partId` : identifiant de la pièce concernée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const issue of validateDocument(document)) markPart(issue.partId, issue.message);
+```
+
+### `IValidateDocumentOptions`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/document-issue/document-issue.ts`      |
+| Tests          | `src/document/document-issue/document-issue.test.ts` |
+
+**Signature**
+
+```ts
+interface IValidateDocumentOptions extends IFlattenOptions {
+  readonly minSegmentLength?: number;
+}
+```
+
+**Description** : options de `validateDocument` : celles de `validateContour`, les repères venant de chaque pièce.
+
+**Membres**
+
+- `minSegmentLength` : longueur sous laquelle un segment est signalé (mm, défaut `DEFAULT_MIN_SEGMENT_LENGTH`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+validateDocument(document, { tolerance: 0.001, minSegmentLength: 0.1 });
+```
+
+### `findPart`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/find-part/find-part.ts`      |
+| Tests          | `src/document/find-part/find-part.test.ts` |
+
+**Signature**
+
+```ts
+function findPart(document: IShapeDocument, partId: string): IPart;
+```
+
+**Description** : pièce d'un document, par identifiant.
+
+**Paramètres**
+
+- `document` : document.
+- `partId` : identifiant de la pièce.
+
+**Retour** : la pièce.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si aucune pièce ne porte cet identifiant.
+
+**Exemple**
+
+```ts
+const blade = findPart(document, selection.partId);
+```
+
+### `freePlacement`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/free-placement/free-placement.ts`      |
+| Tests          | `src/document/free-placement/free-placement.test.ts` |
+
+**Signature**
+
+```ts
+function freePlacement(
+  position: IVec2 = vec2(0, 0),
+  rotation = 0,
+  mirrored = false,
+): IFreePlacement;
+```
+
+**Description** : crée un placement libre.
+
+**Paramètres**
+
+- `position` : position de l'origine locale (mm, défaut : origine du document).
+- `rotation` : rotation (radians, défaut 0).
+- `mirrored` : pièce retournée (défaut `false`).
+
+**Retour** : le placement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createPart(contour, { placement: freePlacement(vec2(150, 0), Math.PI / 2) });
+```
+
+### `IGridSettings`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `document`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/document/grid-settings/grid-settings.ts`      |
+| Tests          | `src/document/grid-settings/grid-settings.test.ts` |
+
+**Signature**
+
+```ts
+interface IGridSettings {
+  readonly spacing: number;
+  readonly subdivisions: number;
+}
+```
+
+**Description** : grille du document : pas principal et nombre de subdivisions par pas. L'affichage et l'aimantation (activés ou non) sont des réglages de l'éditeur, pas du document.
+
+**Membres**
+
+- `spacing` : pas principal (mm).
+- `subdivisions` : nombre de subdivisions d'un pas (entier ≥ 1).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const fine: IGridSettings = { spacing: 5, subdivisions: 5 }; // lignes tous les 1 mm
+```
+
+### `DEFAULT_GRID`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `document`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/document/grid-settings/grid-settings.ts`      |
+| Tests          | `src/document/grid-settings/grid-settings.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_GRID: IGridSettings = { spacing: 10, subdivisions: 10 };
+```
+
+**Description** : grille par défaut : pas de 10 mm divisé en 10 (lignes fines au millimètre).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createDocument({ grid: DEFAULT_GRID });
+```
+
+### `namedPointPosition`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `document`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/document/named-point-position/named-point-position.ts`      |
+| Tests          | `src/document/named-point-position/named-point-position.test.ts` |
+
+**Signature**
+
+```ts
+function namedPointPosition(part: IPart, name: string): IVec2;
+```
+
+**Description** : position d'un point nommé d'une pièce, dans le repère local de la pièce.
+
+**Paramètres**
+
+- `part` : pièce.
+- `name` : nom du point.
+
+**Retour** : la position (mm).
+
+**Erreurs** : `ShapeError` `NAMED_POINT_NOT_FOUND` si la pièce n'a pas ce point ; `ANCHOR_NOT_FOUND` si son ancre n'est plus dans le contour.
+
+**Exemple**
+
+```ts
+const junction = namedPointPosition(blade, "junction");
+```
+
+### `partWorldContour`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `document`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                      |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/document/part-world-contour/part-world-contour.ts`      |
+| Tests          | `src/document/part-world-contour/part-world-contour.test.ts` |
+
+**Signature**
+
+```ts
+function partWorldContour(document: IShapeDocument, partId: string): IContour;
+```
+
+**Description** : contour d'une pièce dans le repère du document (placement appliqué, orientation rétablie si la pièce est retournée).
+
+**Paramètres**
+
+- `document` : document.
+- `partId` : identifiant de la pièce.
+
+**Retour** : le contour placé.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si la pièce n'existe pas ; voir aussi `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const placed = partWorldContour(document, handle.id);
+```
+
+### `IPart`
+
+| Champ          | Valeur                           |
+| -------------- | -------------------------------- |
+| Catégorie      | `document`                       |
+| Point d'entrée | `@etiennea20/adr-shape`          |
+| Statut         | stable                           |
+| Depuis         | 0.1.0                            |
+| Source         | `src/document/part/part.ts`      |
+| Tests          | `src/document/part/part.test.ts` |
+
+**Signature**
+
+```ts
+interface IPart {
+  readonly id: string;
+  readonly name: string;
+  readonly contour: IContour;
+  readonly namedPoints: readonly INamedPoint[];
+  readonly edgeRanges: readonly IEdgeRange[];
+  readonly placement: Placement;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : pièce du document : un contour en coordonnées locales, ses repères (points nommés et plages de bord, aux noms uniques dans la pièce), son placement et des métadonnées libres. Les repères vivent dans la pièce et non dans le contour, qui reste purement géométrique : ils désignent des ancres du contour par leur identifiant.
+
+**Membres**
+
+- `id` : identifiant unique dans le document.
+- `name` : nom affiché.
+- `contour` : contour, dans le repère local de la pièce (mm).
+- `namedPoints` : points nommés (assemblage, cotes), aux noms uniques dans la pièce.
+- `edgeRanges` : plages de bord nommées, aux noms uniques dans la pièce.
+- `placement` : placement dans le document.
+- `metadata` : métadonnées de l'application (valeurs JSON uniquement).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
+  name: "Plaque",
+});
+```
+
+### `EPlacementKind`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/placement-kind/placement-kind.ts`      |
+| Tests          | `src/document/placement-kind/placement-kind.test.ts` |
+
+**Signature**
+
+```ts
+const EPlacementKind = {
+  FREE: "free",
+  ANCHORED: "anchored",
+} as const;
+```
+
+**Description** : nature du placement d'une pièce dans le document. - `FREE` : position, rotation et miroir propres à la pièce ; - `ANCHORED` : un point nommé de la pièce est accroché à un point nommé d'une autre pièce, qu'elle suit quand cette dernière bouge.
+
+**Valeurs**
+
+- `FREE` (`"free"`) : placement libre.
+- `ANCHORED` (`"anchored"`) : placement ancré sur une autre pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (part.placement.kind === EPlacementKind.ANCHORED) highlight(part.placement.targetPartId);
+```
+
+### `IFreePlacement`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/placement/placement.ts`      |
+| Tests          | `src/document/placement/placement.test.ts` |
+
+**Signature**
+
+```ts
+interface IFreePlacement {
+  readonly kind: typeof EPlacementKind.FREE;
+  readonly position: IVec2;
+  readonly rotation: number;
+  readonly mirrored: boolean;
+}
+```
+
+**Description** : placement libre d'une pièce : miroir éventuel (symétrie par rapport à l'axe y local), puis rotation autour de l'origine locale, puis translation.
+
+**Membres**
+
+- `kind` : nature du placement.
+- `position` : position de l'origine locale dans le document (mm).
+- `rotation` : rotation (radians, sens trigonométrique).
+- `mirrored` : pièce retournée (symétrie d'axe y local, appliquée avant la rotation).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const placement: IFreePlacement = {
+  kind: EPlacementKind.FREE,
+  position: vec2(100, 0),
+  rotation: Math.PI / 2,
+  mirrored: false,
+};
+```
+
+### `IAnchoredPlacement`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/placement/placement.ts`      |
+| Tests          | `src/document/placement/placement.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchoredPlacement {
+  readonly kind: typeof EPlacementKind.ANCHORED;
+  readonly targetPartId: string;
+  readonly targetPoint: string;
+  readonly point: string;
+  readonly rotation: number;
+  readonly mirrored: boolean;
+}
+```
+
+**Description** : placement ancré : le point nommé `point` de la pièce coïncide avec le point nommé `targetPoint` de la pièce `targetPartId`. Le repère de la pièce est celui de la cible, tourné de `rotation` (et retourné si `mirrored`) : déplacer ou tourner la cible entraîne la pièce.
+
+**Membres**
+
+- `kind` : nature du placement.
+- `targetPartId` : identifiant de la pièce cible.
+- `targetPoint` : nom du point nommé de la cible.
+- `point` : nom du point nommé de cette pièce, posé sur le point cible.
+- `rotation` : rotation relative au repère de la cible (radians).
+- `mirrored` : pièce retournée par rapport à la cible (symétrie d'axe y local).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const handle: IAnchoredPlacement = {
+  kind: EPlacementKind.ANCHORED,
+  targetPartId: blade.id,
+  targetPoint: "junction",
+  point: "junction",
+  rotation: 0,
+  mirrored: false,
+};
+```
+
+### `Placement`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/placement/placement.ts`      |
+| Tests          | `src/document/placement/placement.test.ts` |
+
+**Signature**
+
+```ts
+type Placement = IFreePlacement | IAnchoredPlacement;
+```
+
+**Description** : placement d'une pièce : libre ou ancré (union discriminée par `kind`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+function describe(placement: Placement): string {
+  return placement.kind === EPlacementKind.FREE ? "libre" : `sur ${placement.targetPartId}`;
+}
+```
+
+### `resolvePlacements`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `document`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                      |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/document/resolve-placements/resolve-placements.ts`      |
+| Tests          | `src/document/resolve-placements/resolve-placements.test.ts` |
+
+**Signature**
+
+```ts
+function resolvePlacements(document: IShapeDocument): ReadonlyMap<string, IMatrix2D>;
+```
+
+**Description** : matrice locale → document de chaque pièce. Une pièce ancrée est placée après sa cible (tri topologique) : déplacer la cible déplace toutes les pièces qui en dépendent.
+
+**Paramètres**
+
+- `document` : document.
+
+**Retour** : les matrices, par identifiant de pièce.
+
+**Erreurs** : `ShapeError` `INVALID_PLACEMENT` (cible absente, cycle) ou `NAMED_POINT_NOT_FOUND` : impossible pour un document issu de `createDocument` ou de `parseShapeDocument` ; `ANCHOR_NOT_FOUND` si un point nommé d'ancrage désigne une ancre absente du contour.
+
+**Exemple**
+
+```ts
+const matrices = resolvePlacements(document);
+const world = transformContour(part.contour, matrices.get(part.id) ?? IDENTITY_MATRIX);
+```
+
+### `SCHEMA_VERSION`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/shape-document/shape-document.ts`      |
+| Tests          | `src/document/shape-document/shape-document.test.ts` |
+
+**Signature**
+
+```ts
+const SCHEMA_VERSION = 1;
+```
+
+**Description** : version du schéma des documents produits par cette version de la bibliothèque. Figée à 1 jusqu'à la première publication (décision D-020) ; `/schema` migre les versions antérieures.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (document.schemaVersion !== SCHEMA_VERSION) document = parseShapeDocument(raw);
+```
+
+### `IShapeDocument`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/shape-document/shape-document.ts`      |
+| Tests          | `src/document/shape-document/shape-document.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeDocument {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly displayUnit: ELengthUnit;
+  readonly parts: readonly IPart[];
+  readonly grid: IGridSettings;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille et métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau document (voir `applyCommand`).
+
+**Membres**
+
+- `schemaVersion` : version du schéma (`SCHEMA_VERSION`).
+- `displayUnit` : unité d'affichage préférée ; les valeurs restent stockées en mm.
+- `parts` : pièces, dans l'ordre de dessin (la dernière au-dessus).
+- `grid` : grille.
+- `metadata` : métadonnées de l'application (valeurs JSON uniquement).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const document = createDocument({ parts: [plate], displayUnit: ELengthUnit.MILLIMETER });
+```
+
+### `validateDocument`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `document`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/document/validate-document/validate-document.ts`      |
+| Tests          | `src/document/validate-document/validate-document.test.ts` |
+
+**Signature**
+
+```ts
+function validateDocument(
+  document: IShapeDocument,
+  options: IValidateDocumentOptions = {},
+): readonly IDocumentIssue[];
+```
+
+**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`). Chaque problème porte l'identifiant de sa pièce.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : tolérance de détection et longueur minimale de segment.
+
+**Retour** : les problèmes, pièce par pièce ; une liste vide pour un document valide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const blocking = validateDocument(document).some((issue) => issue.severity === "error");
 ```

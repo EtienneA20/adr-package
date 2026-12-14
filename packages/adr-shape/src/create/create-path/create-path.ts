@@ -5,14 +5,14 @@ import type { IAnchor, IContour, IPath } from "../../path";
  * Vérifie que les identifiants d'ancre sont uniques.
  *
  * @param anchors - Ancres.
- * @throws {@link ShapeError} `INVALID_ARGUMENT` au premier identifiant répété.
+ * @throws {@link ShapeError} `DUPLICATE_ID` au premier identifiant répété.
  */
 function assertUniqueIds(anchors: readonly IAnchor[]): void {
   const seen = new Set<string>();
   for (const { id } of anchors) {
     if (seen.has(id)) {
       throw new ShapeError(
-        EShapeErrorCode.INVALID_ARGUMENT,
+        EShapeErrorCode.DUPLICATE_ID,
         `L'identifiant d'ancre « ${id} » est utilisé plusieurs fois.`,
         { anchorId: id },
       );
@@ -27,7 +27,7 @@ function assertUniqueIds(anchors: readonly IAnchor[]): void {
  * @param anchors - Ancres, dans le sens de parcours.
  * @param closed - Fermé : un segment relie la dernière ancre à la première.
  * @returns Le tracé.
- * @throws {@link ShapeError} `INVALID_ARGUMENT` si deux ancres ont le même identifiant.
+ * @throws {@link ShapeError} `DUPLICATE_ID` si deux ancres ont le même identifiant.
  * @example
  * ```ts
  * const path = createPath([createAnchor(vec2(0, 0)), createAnchor(vec2(10, 0))], false);
@@ -48,7 +48,7 @@ export function createPath(anchors: readonly IAnchor[], closed: boolean): IPath 
  * @param outer - Tracé extérieur, fermé.
  * @param holes - Trous, fermés (défaut : aucun).
  * @returns Le contour.
- * @throws {@link ShapeError} `INVALID_PATH` si un tracé est ouvert ; `INVALID_ARGUMENT` si un
+ * @throws {@link ShapeError} `INVALID_PATH` si un tracé est ouvert ; `DUPLICATE_ID` si un
  * identifiant d'ancre apparaît deux fois dans le contour.
  * @example
  * ```ts

@@ -1,5 +1,6 @@
 import { assertFinite, assertPositive, itemAt } from "../../assert";
 import { EShapeErrorCode, ShapeError } from "../../errors";
+import { idGeneratorOf } from "../../id";
 import { EAnchorKind, type IAnchor, type IPath } from "../../path";
 import { EPSILON } from "../../units";
 import { type IVec2, vec2Distance } from "../../vector";
@@ -7,7 +8,6 @@ import { arcAnchors } from "../arc-anchors";
 import type { IArcPathOptions } from "../create-arc-path";
 import { createPath } from "../create-path";
 import { createPolylinePath } from "../create-polyline-path";
-import { idGeneratorOf } from "../id-options";
 
 /**
  * Options de {@link createRectanglePath}.

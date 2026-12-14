@@ -1,8 +1,9 @@
+import { idGeneratorOf } from "../../id";
 import { EAnchorKind, type IArcOrigin, type IPath } from "../../path";
 import type { IVec2 } from "../../vector";
 import { arcAnchors } from "../arc-anchors";
 import { createPath } from "../create-path";
-import { type IIdOptions, idGeneratorOf } from "../id-options";
+import type { IIdOptions } from "../id-options";
 
 /**
  * Options des fonctions qui créent des arcs et des cercles.
