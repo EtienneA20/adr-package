@@ -55,6 +55,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 - [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
 
 ## errors
 
@@ -5686,4 +5687,1101 @@ function stableStringify(value: unknown, options: ISerializeOptions = {}): strin
 
 ```ts
 stableStringify({ b: 1, a: 0.1 + 0.2 }, { indent: 0 }); // '{"a":0.3,"b":1}'
+```
+
+## command
+
+### `applyCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/apply-command/apply-command.ts`      |
+| Tests          | `src/command/apply-command/apply-command.test.ts` |
+
+**Signature**
+
+```ts
+function applyCommand(document: IShapeDocument, command: ShapeCommand): ICommandResult;
+```
+
+**Description** : applique une commande à un document, sans le modifier, et calcule la commande inverse. L'inverse est exact : la valeur précédente quand l'opération est réversible, sinon un instantané du contour (`SET_CONTOUR`) ou de la pièce (`RESTORE_PART`). Les insertions et suppressions d'ancres reportent les points nommés et plages de bord de la pièce (`remapLocation`). Chaque document produit reste cohérent : une commande qui créerait un identifiant en double, un ancrage impossible ou un cycle est refusée.
+
+**Paramètres**
+
+- `document` : document.
+- `command` : commande.
+
+**Retour** : le nouveau document et la commande inverse.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND`, `ANCHOR_NOT_FOUND`, `NAMED_POINT_NOT_FOUND` (pièce, ancre ou repère absent, ou point d'ancrage retiré) ; `DUPLICATE_ID` (identifiant de pièce ou d'ancre déjà utilisé) ; `INVALID_PLACEMENT` (cible absente, cycle, pièce ciblée supprimée) ; `INVALID_PATH` (tracé ouvert, ancre de trop à retirer) ; `INVALID_PARAMETER` (position d'insertion hors du segment) ; `INVALID_ARGUMENT` (index hors limites, grille ou valeur invalide, plage de bord absente).
+
+**Exemple**
+
+```ts
+const { document: next, inverse } = applyCommand(document, {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: plate.id,
+  anchorId: corner.id,
+  position: vec2(0, 5),
+});
+```
+
+### `applyCommands`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/apply-command/apply-command.ts`      |
+| Tests          | `src/command/apply-command/apply-command.test.ts` |
+
+**Signature**
+
+```ts
+function applyCommands(document: IShapeDocument, commands: readonly ShapeCommand[]): IShapeDocument;
+```
+
+**Description** : applique une suite de commandes dans l'ordre (rejeu d'un journal). Rejouer le même journal sur le même document donne toujours le même document.
+
+**Paramètres**
+
+- `document` : document de départ.
+- `commands` : commandes.
+
+**Retour** : le document final.
+
+**Erreurs** : `ShapeError` Voir `applyCommand`.
+
+**Exemple**
+
+```ts
+const restored = applyCommands(createDocument(), journal);
+```
+
+### `ICommandResult`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `command`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/command/command-result/command-result.ts`      |
+| Tests          | `src/command/command-result/command-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ICommandResult {
+  readonly document: IShapeDocument;
+  readonly inverse: ShapeCommand;
+}
+```
+
+**Description** : résultat de `applyCommand` : le nouveau document et la commande qui l'annule exactement.
+
+**Membres**
+
+- `document` : document modifié.
+- `inverse` : commande qui, appliquée à `document`, rend le document d'origine.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { document: next, inverse } = applyCommand(document, command);
+applyCommand(next, inverse).document; // structurellement égal à document
+```
+
+### `EShapeCommandType`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `command`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/command/command-type/command-type.ts`      |
+| Tests          | `src/command/command-type/command-type.test.ts` |
+
+**Signature**
+
+```ts
+const EShapeCommandType = {
+  SET_DISPLAY_UNIT: "set-display-unit",
+  SET_GRID: "set-grid",
+  SET_DOCUMENT_METADATA: "set-document-metadata",
+  ADD_PART: "add-part",
+  REMOVE_PART: "remove-part",
+  MOVE_PART_IN_ORDER: "move-part-in-order",
+  RENAME_PART: "rename-part",
+  SET_PART_METADATA: "set-part-metadata",
+  SET_PLACEMENT: "set-placement",
+  SET_CONTOUR: "set-contour",
+  MOVE_ANCHOR: "move-anchor",
+  SET_HANDLE: "set-handle",
+  SET_ANCHOR_KIND: "set-anchor-kind",
+  INSERT_ANCHOR: "insert-anchor",
+  REMOVE_ANCHOR: "remove-anchor",
+  SET_NAMED_POINT: "set-named-point",
+  REMOVE_NAMED_POINT: "remove-named-point",
+  SET_EDGE_RANGE: "set-edge-range",
+  REMOVE_EDGE_RANGE: "remove-edge-range",
+  BATCH: "batch",
+  RESTORE_PART: "restore-part",
+} as const;
+```
+
+**Description** : types de commandes de modification d'un document (champ `type` de `ShapeCommand`). Toute modification d'un document passe par une commande sérialisable : elle peut être annulée (`undo`), rejouée, enregistrée dans un journal ou envoyée sur le réseau.
+
+**Valeurs**
+
+- `SET_DISPLAY_UNIT` (`"set-display-unit"`) : unité d'affichage du document.
+- `SET_GRID` (`"set-grid"`) : grille du document.
+- `SET_DOCUMENT_METADATA` (`"set-document-metadata"`) : métadonnées du document.
+- `ADD_PART` (`"add-part"`) : ajout d'une pièce.
+- `REMOVE_PART` (`"remove-part"`) : suppression d'une pièce (refusée si une autre pièce y est ancrée).
+- `MOVE_PART_IN_ORDER` (`"move-part-in-order"`) : déplacement d'une pièce dans l'ordre de dessin.
+- `RENAME_PART` (`"rename-part"`) : nom d'une pièce.
+- `SET_PART_METADATA` (`"set-part-metadata"`) : métadonnées d'une pièce.
+- `SET_PLACEMENT` (`"set-placement"`) : placement d'une pièce (refusé s'il crée un cycle).
+- `SET_CONTOUR` (`"set-contour"`) : contour d'une pièce : résultat de n'importe quelle opération d'édition.
+- `MOVE_ANCHOR` (`"move-anchor"`) : déplacement d'une ancre.
+- `SET_HANDLE` (`"set-handle"`) : poignée d'une ancre.
+- `SET_ANCHOR_KIND` (`"set-anchor-kind"`) : type d'une ancre.
+- `INSERT_ANCHOR` (`"insert-anchor"`) : insertion d'une ancre sans changer la forme.
+- `REMOVE_ANCHOR` (`"remove-anchor"`) : suppression d'une ancre.
+- `SET_NAMED_POINT` (`"set-named-point"`) : ajout ou remplacement (par nom) d'un point nommé.
+- `REMOVE_NAMED_POINT` (`"remove-named-point"`) : suppression d'un point nommé (refusée s'il sert d'ancrage).
+- `SET_EDGE_RANGE` (`"set-edge-range"`) : ajout ou remplacement (par nom) d'une plage de bord.
+- `REMOVE_EDGE_RANGE` (`"remove-edge-range"`) : suppression d'une plage de bord.
+- `BATCH` (`"batch"`) : suite de commandes appliquées et annulées ensemble.
+- `RESTORE_PART` (`"restore-part"`) : remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const move: ShapeCommand = {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: blade.id,
+  anchorId: tip.id,
+  position: vec2(210, 12),
+};
+```
+
+### `ISetDisplayUnitCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetDisplayUnitCommand {
+  readonly type: typeof EShapeCommandType.SET_DISPLAY_UNIT;
+  readonly unit: ELengthUnit;
+}
+```
+
+**Description** : change l'unité d'affichage du document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `unit` : nouvelle unité.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetDisplayUnitCommand = {
+  type: EShapeCommandType.SET_DISPLAY_UNIT,
+  unit: ELengthUnit.INCH,
+};
+```
+
+### `ISetGridCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetGridCommand {
+  readonly type: typeof EShapeCommandType.SET_GRID;
+  readonly grid: IGridSettings;
+}
+```
+
+**Description** : change la grille du document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `grid` : nouvelle grille.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetGridCommand = {
+  type: EShapeCommandType.SET_GRID,
+  grid: { spacing: 5, subdivisions: 5 },
+};
+```
+
+### `ISetDocumentMetadataCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetDocumentMetadataCommand {
+  readonly type: typeof EShapeCommandType.SET_DOCUMENT_METADATA;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : remplace les métadonnées du document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `metadata` : nouvelles métadonnées (valeurs JSON).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetDocumentMetadataCommand = {
+  type: EShapeCommandType.SET_DOCUMENT_METADATA,
+  metadata: { client: "atelier" },
+};
+```
+
+### `IAddPartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IAddPartCommand {
+  readonly type: typeof EShapeCommandType.ADD_PART;
+  readonly part: IPart;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute une pièce, à la fin de l'ordre de dessin ou à `index`.
+
+**Membres**
+
+- `type` : type de la commande.
+- `part` : pièce à ajouter (identifiant unique dans le document).
+- `index` : position dans l'ordre de dessin (défaut : au-dessus des autres).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IAddPartCommand = {
+  type: EShapeCommandType.ADD_PART,
+  part: createPart(contour, { name: "Plaque" }),
+};
+```
+
+### `IRemovePartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemovePartCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_PART;
+  readonly partId: string;
+}
+```
+
+**Description** : supprime une pièce. Refusée si une autre pièce y est ancrée.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemovePartCommand = { type: EShapeCommandType.REMOVE_PART, partId: plate.id };
+```
+
+### `IMovePartInOrderCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IMovePartInOrderCommand {
+  readonly type: typeof EShapeCommandType.MOVE_PART_IN_ORDER;
+  readonly partId: string;
+  readonly index: number;
+}
+```
+
+**Description** : déplace une pièce dans l'ordre de dessin.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `index` : nouvelle position (0 : tout en dessous).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IMovePartInOrderCommand = {
+  type: EShapeCommandType.MOVE_PART_IN_ORDER,
+  partId: plate.id,
+  index: 0,
+};
+```
+
+### `IRenamePartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRenamePartCommand {
+  readonly type: typeof EShapeCommandType.RENAME_PART;
+  readonly partId: string;
+  readonly name: string;
+}
+```
+
+**Description** : renomme une pièce.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `name` : nouveau nom.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRenamePartCommand = {
+  type: EShapeCommandType.RENAME_PART,
+  partId: plate.id,
+  name: "Plaque avant",
+};
+```
+
+### `ISetPartMetadataCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPartMetadataCommand {
+  readonly type: typeof EShapeCommandType.SET_PART_METADATA;
+  readonly partId: string;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : remplace les métadonnées d'une pièce.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `metadata` : nouvelles métadonnées (valeurs JSON).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPartMetadataCommand = {
+  type: EShapeCommandType.SET_PART_METADATA,
+  partId: plate.id,
+  metadata: { essence: "noyer" },
+};
+```
+
+### `ISetPlacementCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPlacementCommand {
+  readonly type: typeof EShapeCommandType.SET_PLACEMENT;
+  readonly partId: string;
+  readonly placement: Placement;
+}
+```
+
+**Description** : change le placement d'une pièce. Refusée si l'ancrage vise une pièce ou un point absent, ou crée un cycle.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `placement` : nouveau placement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPlacementCommand = {
+  type: EShapeCommandType.SET_PLACEMENT,
+  partId: plate.id,
+  placement: freePlacement(vec2(50, 0)),
+};
+```
+
+### `ISetContourCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetContourCommand {
+  readonly type: typeof EShapeCommandType.SET_CONTOUR;
+  readonly partId: string;
+  readonly contour: IContour;
+}
+```
+
+**Description** : remplace le contour d'une pièce : enregistre le résultat de n'importe quelle opération d'édition (`offsetContour`, `scaleToSize`, `mirrorComplete`…). Les repères de la pièce sont gardés tels quels.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `contour` : nouveau contour.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetContourCommand = {
+  type: EShapeCommandType.SET_CONTOUR,
+  partId: plate.id,
+  contour: scaleToSize(plate.contour, { axis: EAxis.X, size: 210 }),
+};
+```
+
+### `IMoveAnchorCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IMoveAnchorCommand {
+  readonly type: typeof EShapeCommandType.MOVE_ANCHOR;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly position: IVec2;
+}
+```
+
+**Description** : déplace une ancre (voir `moveAnchor`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `position` : nouvelle position (repère local de la pièce, mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IMoveAnchorCommand = {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: plate.id,
+  anchorId: corner.id,
+  position: vec2(0, 5),
+};
+```
+
+### `ISetHandleCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetHandleCommand {
+  readonly type: typeof EShapeCommandType.SET_HANDLE;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly side: EHandleSide;
+  readonly handle: IVec2;
+}
+```
+
+**Description** : change une poignée d'une ancre (voir `setHandle`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `side` : poignée modifiée.
+- `handle` : nouvelle poignée, relative à l'ancre (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetHandleCommand = {
+  type: EShapeCommandType.SET_HANDLE,
+  partId: plate.id,
+  anchorId: corner.id,
+  side: EHandleSide.OUT,
+  handle: vec2(5, 0),
+};
+```
+
+### `ISetAnchorKindCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetAnchorKindCommand {
+  readonly type: typeof EShapeCommandType.SET_ANCHOR_KIND;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly kind: EAnchorKind;
+}
+```
+
+**Description** : change le type d'une ancre (voir `setAnchorKind`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `kind` : nouveau type.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetAnchorKindCommand = {
+  type: EShapeCommandType.SET_ANCHOR_KIND,
+  partId: plate.id,
+  anchorId: corner.id,
+  kind: EAnchorKind.SMOOTH,
+};
+```
+
+### `IInsertAnchorCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IInsertAnchorCommand {
+  readonly type: typeof EShapeCommandType.INSERT_ANCHOR;
+  readonly partId: string;
+  readonly location: IPathLocation;
+  readonly anchorId: string;
+}
+```
+
+**Description** : insère une ancre sans changer la forme (voir `insertAnchor`). L'identifiant de la nouvelle ancre est dans la commande, pour qu'un rejeu donne le même document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `location` : position d'insertion.
+- `anchorId` : identifiant de la nouvelle ancre (unique dans le contour).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IInsertAnchorCommand = {
+  type: EShapeCommandType.INSERT_ANCHOR,
+  partId: plate.id,
+  location: { anchorId: corner.id, t: 0.5 },
+  anchorId: crypto.randomUUID(),
+};
+```
+
+### `IRemoveAnchorCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveAnchorCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_ANCHOR;
+  readonly partId: string;
+  readonly anchorId: string;
+}
+```
+
+**Description** : supprime une ancre (voir `removeAnchor`). Les repères dont la position disparaît sont retirés.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveAnchorCommand = {
+  type: EShapeCommandType.REMOVE_ANCHOR,
+  partId: plate.id,
+  anchorId: corner.id,
+};
+```
+
+### `ISetNamedPointCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetNamedPointCommand {
+  readonly type: typeof EShapeCommandType.SET_NAMED_POINT;
+  readonly partId: string;
+  readonly point: INamedPoint;
+}
+```
+
+**Description** : ajoute un point nommé, ou remplace celui qui porte le même nom.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `point` : point nommé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetNamedPointCommand = {
+  type: EShapeCommandType.SET_NAMED_POINT,
+  partId: blade.id,
+  point: { name: "junction", location: { anchorId: heel.id, t: 0 } },
+};
+```
+
+### `IRemoveNamedPointCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveNamedPointCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_NAMED_POINT;
+  readonly partId: string;
+  readonly name: string;
+}
+```
+
+**Description** : supprime un point nommé. Refusée si un ancrage l'utilise.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `name` : nom du point.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveNamedPointCommand = {
+  type: EShapeCommandType.REMOVE_NAMED_POINT,
+  partId: blade.id,
+  name: "junction",
+};
+```
+
+### `ISetEdgeRangeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetEdgeRangeCommand {
+  readonly type: typeof EShapeCommandType.SET_EDGE_RANGE;
+  readonly partId: string;
+  readonly range: IEdgeRange;
+}
+```
+
+**Description** : ajoute une plage de bord, ou remplace celle qui porte le même nom.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `range` : plage de bord.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetEdgeRangeCommand = {
+  type: EShapeCommandType.SET_EDGE_RANGE,
+  partId: blade.id,
+  range: { name: "tranchant", start, end },
+};
+```
+
+### `IRemoveEdgeRangeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveEdgeRangeCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_EDGE_RANGE;
+  readonly partId: string;
+  readonly name: string;
+}
+```
+
+**Description** : supprime une plage de bord.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `name` : nom de la plage.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveEdgeRangeCommand = {
+  type: EShapeCommandType.REMOVE_EDGE_RANGE,
+  partId: blade.id,
+  name: "tranchant",
+};
+```
+
+### `IBatchCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IBatchCommand {
+  readonly type: typeof EShapeCommandType.BATCH;
+  readonly commands: readonly ShapeCommand[];
+}
+```
+
+**Description** : applique une suite de commandes dans l'ordre ; elles sont annulées ensemble. Si l'une échoue, aucune n'est appliquée.
+
+**Membres**
+
+- `type` : type de la commande.
+- `commands` : commandes, dans l'ordre d'application.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IBatchCommand = { type: EShapeCommandType.BATCH, commands: [rename, move] };
+```
+
+### `IRestorePartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRestorePartCommand {
+  readonly type: typeof EShapeCommandType.RESTORE_PART;
+  readonly part: IPart;
+}
+```
+
+**Description** : remplace une pièce existante par un instantané de même identifiant : l'inverse exact des opérations qu'on ne sait pas défaire autrement (suppression d'ancre, changement de repères).
+
+**Membres**
+
+- `type` : type de la commande.
+- `part` : instantané de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRestorePartCommand = { type: EShapeCommandType.RESTORE_PART, part: savedPart };
+```
+
+### `ShapeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+type ShapeCommand =
+  | ISetDisplayUnitCommand
+  | ISetGridCommand
+  | ISetDocumentMetadataCommand
+  | IAddPartCommand
+  | IRemovePartCommand
+  | IMovePartInOrderCommand
+  | IRenamePartCommand
+  | ISetPartMetadataCommand
+  | ISetPlacementCommand
+  | ISetContourCommand
+  | IMoveAnchorCommand
+  | ISetHandleCommand
+  | ISetAnchorKindCommand
+  | IInsertAnchorCommand
+  | IRemoveAnchorCommand
+  | ISetNamedPointCommand
+  | IRemoveNamedPointCommand
+  | ISetEdgeRangeCommand
+  | IRemoveEdgeRangeCommand
+  | IBatchCommand
+  | IRestorePartCommand;
+```
+
+**Description** : commande de modification d'un document : union discriminée par `type` (`EShapeCommandType`). Une commande est un objet JSON (sérialisable par `stableStringify`, validable par `shapeCommandSchema`) qui contient tout ce qu'il faut pour être rejouée à l'identique ; `applyCommand` l'applique et calcule son inverse.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const commands: ShapeCommand[] = [
+  { type: EShapeCommandType.RENAME_PART, partId: plate.id, name: "Plaque" },
+  {
+    type: EShapeCommandType.MOVE_ANCHOR,
+    partId: plate.id,
+    anchorId: corner.id,
+    position: vec2(0, 5),
+  },
+];
 ```
