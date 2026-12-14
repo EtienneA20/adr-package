@@ -41,13 +41,19 @@ function fieldValue(command: ShapeCommand, field: string): unknown {
 
 /**
  * Clé de fusion d'une commande : deux commandes successives d'un même groupe fusionnent si
- * elles ont la même clé.
+ * elles ont la même clé. Un lot non vide dont toutes les commandes fusionnent a pour clé la
+ * suite de leurs clés : glisser plusieurs ancres à la fois garde une seule commande par geste.
  *
  * @param command - Commande.
  * @returns La clé (type et cible), ou `undefined` si la commande ne fusionne jamais.
  * @internal
  */
 export function compactionKey(command: ShapeCommand): string | undefined {
+  if (command.type === EShapeCommandType.BATCH) {
+    const keys = command.commands.map(compactionKey);
+    const mergeable = keys.length > 0 && keys.every((key) => key !== undefined);
+    return mergeable ? JSON.stringify([command.type, ...keys]) : undefined;
+  }
   const fields = TARGET_FIELDS[command.type];
   if (!fields) return undefined;
   return JSON.stringify([command.type, ...fields.map((field) => fieldValue(command, field))]);
