@@ -66,6 +66,7 @@ autres sous-chemins sont encore vides.
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `findDimension`, `measureDimension`)
+- [reference](#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
 
@@ -8652,6 +8653,172 @@ function measureDimension(document: IShapeDocument, dimension: Dimension): numbe
 
 ```ts
 const length = measureDimension(document, findDimension(document, "longueur")); // 210
+```
+
+## reference
+
+### `calibrateReference`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `reference`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                         |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/reference/calibrate-reference/calibrate-reference.ts`      |
+| Tests          | `src/reference/calibrate-reference/calibrate-reference.test.ts` |
+
+**Signature**
+
+```ts
+function calibrateReference(
+  reference: IReferenceImage,
+  a: IVec2,
+  b: IVec2,
+  distance: number,
+): IReferenceImage;
+```
+
+**Description** : calibre l'échelle d'un calque : `a` et `b` sont deux points de l'image (pixels, origine en haut à gauche) dont la distance réelle est `distance` (mm), par exemple les extrémités d'une règle photographiée. Le point `a` garde sa place dans le document.
+
+**Paramètres**
+
+- `reference` : calque.
+- `a` : premier point de l'image (pixels).
+- `b` : second point de l'image (pixels).
+- `distance` : distance réelle entre les deux points (mm), strictement positive.
+
+**Retour** : le calque recalibré.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si les points sont confondus ou si la distance n'est pas strictement positive.
+
+**Exemple**
+
+```ts
+// La règle de 300 mm va du pixel (120, 840) au pixel (3720, 860).
+const calibrated = calibrateReference(photo, vec2(120, 840), vec2(3720, 860), 300);
+```
+
+### `ICreateReferenceImageOptions`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `reference`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                               |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/reference/create-reference-image/create-reference-image.ts`      |
+| Tests          | `src/reference/create-reference-image/create-reference-image.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateReferenceImageOptions extends IIdOptions {
+  readonly id?: string;
+  readonly name?: string;
+  readonly position?: IVec2;
+  readonly rotation?: number;
+  readonly scale?: number;
+  readonly opacity?: number;
+  readonly visible?: boolean;
+  readonly locked?: boolean;
+}
+```
+
+**Description** : options de `createReferenceImage` : identifiant et réglages du calque.
+
+**Membres**
+
+- `id` : identifiant (défaut : produit par `createId`).
+- `name` : nom affiché (défaut « Image de référence »).
+- `position` : coin inférieur gauche dans le document (mm, défaut : origine).
+- `rotation` : rotation autour du coin inférieur gauche (radians, défaut 0).
+- `scale` : échelle (mm par pixel, défaut : pixel CSS à 96 ppp, soit 25,4 / 96).
+- `opacity` : opacité, de 0 à 1 (défaut 0,5).
+- `visible` : calque affiché (défaut `true`).
+- `locked` : calque verrouillé (défaut `false`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateReferenceImageOptions = { name: "Croquis", scale: 0.1, opacity: 0.3 };
+```
+
+### `createReferenceImage`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `reference`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                               |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/reference/create-reference-image/create-reference-image.ts`      |
+| Tests          | `src/reference/create-reference-image/create-reference-image.test.ts` |
+
+**Signature**
+
+```ts
+function createReferenceImage(
+  source: string,
+  size: {
+    readonly width: number;
+    readonly height: number;
+  },
+  options: ICreateReferenceImageOptions = {},
+): IReferenceImage;
+```
+
+**Description** : crée un calque d'image de référence (photo, croquis scanné) à placer sous les pièces. Le cœur ne charge jamais l'image : l'application fournit sa source et sa taille en pixels, puis règle l'échelle avec `calibrateReference`.
+
+**Paramètres**
+
+- `source` : uRL ou data URL de l'image.
+- `size` : taille de l'image (pixels), strictement positive.
+- `options` : identifiant et réglages du calque.
+
+**Retour** : le calque.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la taille, l'échelle ou la rotation est invalide, ou si l'opacité n'est pas dans [0, 1].
+
+**Exemple**
+
+```ts
+const photo = createReferenceImage("data:image/jpeg;base64,…", { width: 4000, height: 3000 });
+```
+
+### `referenceMatrix`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `reference`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                   |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/reference/reference-matrix/reference-matrix.ts`      |
+| Tests          | `src/reference/reference-matrix/reference-matrix.test.ts` |
+
+**Signature**
+
+```ts
+function referenceMatrix(reference: IReferenceImage): IMatrix2D;
+```
+
+**Description** : matrice pixels de l'image → document : les pixels ont leur origine en haut à gauche et l'axe y vers le bas (repère des images) ; ils sont retournés autour du bas de l'image, mis à l'échelle, tournés autour du coin inférieur gauche puis placés à `position`.
+
+**Paramètres**
+
+- `reference` : calque.
+
+**Retour** : la matrice.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const corner = applyToPoint(referenceMatrix(photo), vec2(0, photo.height)); // photo.position
 ```
 
 ## io-svg

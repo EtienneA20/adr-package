@@ -25,4 +25,5 @@ export * from "./command";
 export * from "./history";
 export * from "./snap";
 export * from "./dimension";
+export * from "./reference";
 export * from "./io-svg";
