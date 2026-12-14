@@ -20,14 +20,21 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phase 1 (cœur géométrique) : le point
-d'entrée principal exporte les erreurs, unités, vecteurs, matrices, segments de Bézier, tracés,
-leur création et les mesures ; les sous-chemins sont encore vides.
+**En développement**, pas encore publié sur npm. Phases 1 et 2 : le point d'entrée principal
+exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
+mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
+ancrés, sérialisation déterministe), les commandes avec leur inverse, l'historique annuler /
+refaire et l'import / export SVG ; `/schema` exporte les schémas zod et les migrations. Les
+autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
   sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
   garde son origine (`IArcOrigin`), effacée dès qu'une ancre de l'arc change.
 - Les erreurs sont des `ShapeError` au `code` stable (`EShapeErrorCode`), message en français.
+- Document (`IShapeDocument`) immuable : toute modification passe par une commande
+  sérialisable (`applyCommand` renvoie le document et l'inverse exact) ou par `execute` /
+  `undo` / `redo` sur un `IEditorState`. Une donnée externe se lit avec
+  `parseShapeDocument` (`/schema`), jamais avec un simple `JSON.parse`.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -53,6 +60,12 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
+- [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
+- [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
+- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`)
 
 ## errors
 
@@ -76,6 +89,13 @@ const EShapeErrorCode = {
   ANCHOR_NOT_FOUND: "anchor-not-found",
   INVALID_PATH: "invalid-path",
   SINGULAR_MATRIX: "singular-matrix",
+  PART_NOT_FOUND: "part-not-found",
+  NAMED_POINT_NOT_FOUND: "named-point-not-found",
+  DUPLICATE_ID: "duplicate-id",
+  INVALID_PLACEMENT: "invalid-placement",
+  INVALID_DOCUMENT: "invalid-document",
+  UNSUPPORTED_SCHEMA_VERSION: "unsupported-schema-version",
+  INVALID_SVG: "invalid-svg",
 } as const;
 ```
 
@@ -88,6 +108,13 @@ const EShapeErrorCode = {
 - `ANCHOR_NOT_FOUND` (`"anchor-not-found"`) : aucune ancre ne porte l'identifiant demandé.
 - `INVALID_PATH` (`"invalid-path"`) : tracé inadapté à l'opération : trop peu d'ancres, tracé ouvert attendu fermé…
 - `SINGULAR_MATRIX` (`"singular-matrix"`) : matrice non inversible (déterminant nul).
+- `PART_NOT_FOUND` (`"part-not-found"`) : aucune pièce ne porte l'identifiant demandé.
+- `NAMED_POINT_NOT_FOUND` (`"named-point-not-found"`) : aucun point nommé ne porte le nom demandé dans la pièce.
+- `DUPLICATE_ID` (`"duplicate-id"`) : identifiant ou nom déjà utilisé là où il doit être unique.
+- `INVALID_PLACEMENT` (`"invalid-placement"`) : placement impossible : pièce cible absente, ancrage sur elle-même ou cycle d'ancrages.
+- `INVALID_DOCUMENT` (`"invalid-document"`) : donnée qui n'est pas un document valide (lecture validée par `/schema`).
+- `UNSUPPORTED_SCHEMA_VERSION` (`"unsupported-schema-version"`) : version de schéma absente, future ou sans chemin de migration.
+- `INVALID_SVG` (`"invalid-svg"`) : sVG illisible : XML mal formé, racine `<svg>` absente ou limites dépassées.
 
 **Erreurs** : aucune.
 
@@ -2889,7 +2916,7 @@ function createPath(anchors: readonly IAnchor[], closed: boolean): IPath;
 
 **Retour** : le tracé.
 
-**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si deux ancres ont le même identifiant.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux ancres ont le même identifiant.
 
 **Exemple**
 
@@ -2923,7 +2950,7 @@ function createContour(outer: IPath, holes: readonly IPath[] = []): IContour;
 
 **Retour** : le contour.
 
-**Erreurs** : `ShapeError` `INVALID_PATH` si un tracé est ouvert ; `INVALID_ARGUMENT` si un identifiant d'ancre apparaît deux fois dans le contour.
+**Erreurs** : `ShapeError` `INVALID_PATH` si un tracé est ouvert ; `DUPLICATE_ID` si un identifiant d'ancre apparaît deux fois dans le contour.
 
 **Exemple**
 
@@ -2992,7 +3019,7 @@ function createPolylinePath(points: readonly IVec2[], options: IPolylinePathOpti
 
 **Retour** : le tracé.
 
-**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le générateur produit deux fois le même identifiant.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si le générateur produit deux fois le même identifiant.
 
 **Exemple**
 
@@ -3850,6 +3877,8 @@ const EValidationIssueCode = {
   SHORT_SEGMENT: "short-segment",
   ARC_ORIGIN_MISMATCH: "arc-origin-mismatch",
   UNKNOWN_LOCATION: "unknown-location",
+  UNKNOWN_NAMED_POINT: "unknown-named-point",
+  INVALID_PLACEMENT: "invalid-placement",
 } as const;
 ```
 
@@ -3870,6 +3899,8 @@ const EValidationIssueCode = {
 - `SHORT_SEGMENT` (`"short-segment"`) : segment plus court que la longueur minimale.
 - `ARC_ORIGIN_MISMATCH` (`"arc-origin-mismatch"`) : origine d'arc (`IArcOrigin`) incohérente avec la géométrie du segment.
 - `UNKNOWN_LOCATION` (`"unknown-location"`) : point nommé ou plage de bord sur une ancre absente du contour.
+- `UNKNOWN_NAMED_POINT` (`"unknown-named-point"`) : placement ancré vers un point nommé absent (de la pièce ou de sa cible).
+- `INVALID_PLACEMENT` (`"invalid-placement"`) : placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle.
 
 **Erreurs** : aucune.
 
@@ -4749,4 +4780,3287 @@ function simplifyPolyline(points: readonly IVec2[], tolerance: number): readonly
 
 ```ts
 simplifyPolyline([vec2(0, 0), vec2(5, 0.01), vec2(10, 0)], 0.1); // [vec2(0, 0), vec2(10, 0)]
+```
+
+## document
+
+### `ICreateDocumentOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/create-document/create-document.ts`      |
+| Tests          | `src/document/create-document/create-document.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateDocumentOptions {
+  readonly parts?: readonly IPart[];
+  readonly displayUnit?: ELengthUnit;
+  readonly grid?: IGridSettings;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : options de `createDocument`.
+
+**Membres**
+
+- `parts` : pièces, dans l'ordre de dessin (défaut : aucune).
+- `displayUnit` : unité d'affichage préférée (défaut : millimètre).
+- `grid` : grille (défaut `DEFAULT_GRID`).
+- `metadata` : métadonnées (défaut : aucune).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateDocumentOptions = { parts: [blade, handle], displayUnit: ELengthUnit.INCH };
+```
+
+### `createDocument`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/create-document/create-document.ts`      |
+| Tests          | `src/document/create-document/create-document.test.ts` |
+
+**Signature**
+
+```ts
+function createDocument(options: ICreateDocumentOptions = {}): IShapeDocument;
+```
+
+**Description** : crée un document et vérifie sa cohérence : identifiants de pièces uniques, placements ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018). La géométrie n'est pas validée ici (voir `validateDocument`).
+
+**Paramètres**
+
+- `options` : pièces, unité d'affichage, grille et métadonnées.
+
+**Retour** : le document.
+
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent.
+
+**Exemple**
+
+```ts
+const document = createDocument({ parts: [blade, handle] });
+```
+
+### `ICreatePartOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `document`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/document/create-part/create-part.ts`      |
+| Tests          | `src/document/create-part/create-part.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreatePartOptions extends IIdOptions {
+  readonly id?: string;
+  readonly name?: string;
+  readonly namedPoints?: readonly INamedPoint[];
+  readonly edgeRanges?: readonly IEdgeRange[];
+  readonly placement?: Placement;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : options de `createPart`.
+
+**Membres**
+
+- `id` : identifiant (défaut : produit par `createId`).
+- `name` : nom affiché (défaut « Pièce »).
+- `namedPoints` : points nommés (défaut : aucun).
+- `edgeRanges` : plages de bord (défaut : aucune).
+- `placement` : placement (défaut : libre, à l'origine).
+- `metadata` : métadonnées (défaut : aucune).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreatePartOptions = { name: "Lame", namedPoints: [junction] };
+```
+
+### `createPart`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `document`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/document/create-part/create-part.ts`      |
+| Tests          | `src/document/create-part/create-part.test.ts` |
+
+**Signature**
+
+```ts
+function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
+```
+
+**Description** : crée une pièce à partir d'un contour (coordonnées locales). Les repères ne sont pas confrontés au contour ici : `validateDocument` signale ceux dont l'ancre n'existe pas.
+
+**Paramètres**
+
+- `contour` : contour de la pièce.
+- `options` : identifiant, nom, repères, placement et métadonnées.
+
+**Retour** : la pièce.
+
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux points nommés, ou deux plages de bord, portent le même nom.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
+  name: "Plaque",
+});
+```
+
+### `documentBounds`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/document-bounds/document-bounds.ts`      |
+| Tests          | `src/document/document-bounds/document-bounds.test.ts` |
+
+**Signature**
+
+```ts
+function documentBounds(document: IShapeDocument): IBounds | undefined;
+```
+
+**Description** : boîte englobante exacte de toutes les pièces placées (les trous sont dans leur extérieur).
+
+**Paramètres**
+
+- `document` : document.
+
+**Retour** : la boîte, ou `undefined` pour un document sans pièce.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const bounds = documentBounds(document);
+if (bounds) zoomToFit(bounds);
+```
+
+### `IDocumentIssue`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/document-issue/document-issue.ts`      |
+| Tests          | `src/document/document-issue/document-issue.test.ts` |
+
+**Signature**
+
+```ts
+interface IDocumentIssue extends IValidationIssue {
+  readonly partId: string;
+}
+```
+
+**Description** : problème localisé d'un document : un problème de validation rattaché à sa pièce.
+
+**Membres**
+
+- `partId` : identifiant de la pièce concernée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const issue of validateDocument(document)) markPart(issue.partId, issue.message);
+```
+
+### `IValidateDocumentOptions`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/document-issue/document-issue.ts`      |
+| Tests          | `src/document/document-issue/document-issue.test.ts` |
+
+**Signature**
+
+```ts
+interface IValidateDocumentOptions extends IFlattenOptions {
+  readonly minSegmentLength?: number;
+}
+```
+
+**Description** : options de `validateDocument` : celles de `validateContour`, les repères venant de chaque pièce.
+
+**Membres**
+
+- `minSegmentLength` : longueur sous laquelle un segment est signalé (mm, défaut `DEFAULT_MIN_SEGMENT_LENGTH`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+validateDocument(document, { tolerance: 0.001, minSegmentLength: 0.1 });
+```
+
+### `findPart`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/find-part/find-part.ts`      |
+| Tests          | `src/document/find-part/find-part.test.ts` |
+
+**Signature**
+
+```ts
+function findPart(document: IShapeDocument, partId: string): IPart;
+```
+
+**Description** : pièce d'un document, par identifiant.
+
+**Paramètres**
+
+- `document` : document.
+- `partId` : identifiant de la pièce.
+
+**Retour** : la pièce.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si aucune pièce ne porte cet identifiant.
+
+**Exemple**
+
+```ts
+const blade = findPart(document, selection.partId);
+```
+
+### `freePlacement`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/free-placement/free-placement.ts`      |
+| Tests          | `src/document/free-placement/free-placement.test.ts` |
+
+**Signature**
+
+```ts
+function freePlacement(
+  position: IVec2 = vec2(0, 0),
+  rotation = 0,
+  mirrored = false,
+): IFreePlacement;
+```
+
+**Description** : crée un placement libre.
+
+**Paramètres**
+
+- `position` : position de l'origine locale (mm, défaut : origine du document).
+- `rotation` : rotation (radians, défaut 0).
+- `mirrored` : pièce retournée (défaut `false`).
+
+**Retour** : le placement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createPart(contour, { placement: freePlacement(vec2(150, 0), Math.PI / 2) });
+```
+
+### `IGridSettings`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `document`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/document/grid-settings/grid-settings.ts`      |
+| Tests          | `src/document/grid-settings/grid-settings.test.ts` |
+
+**Signature**
+
+```ts
+interface IGridSettings {
+  readonly spacing: number;
+  readonly subdivisions: number;
+}
+```
+
+**Description** : grille du document : pas principal et nombre de subdivisions par pas. L'affichage et l'aimantation (activés ou non) sont des réglages de l'éditeur, pas du document.
+
+**Membres**
+
+- `spacing` : pas principal (mm).
+- `subdivisions` : nombre de subdivisions d'un pas (entier ≥ 1).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const fine: IGridSettings = { spacing: 5, subdivisions: 5 }; // lignes tous les 1 mm
+```
+
+### `DEFAULT_GRID`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `document`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/document/grid-settings/grid-settings.ts`      |
+| Tests          | `src/document/grid-settings/grid-settings.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_GRID: IGridSettings = { spacing: 10, subdivisions: 10 };
+```
+
+**Description** : grille par défaut : pas de 10 mm divisé en 10 (lignes fines au millimètre).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createDocument({ grid: DEFAULT_GRID });
+```
+
+### `namedPointPosition`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `document`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/document/named-point-position/named-point-position.ts`      |
+| Tests          | `src/document/named-point-position/named-point-position.test.ts` |
+
+**Signature**
+
+```ts
+function namedPointPosition(part: IPart, name: string): IVec2;
+```
+
+**Description** : position d'un point nommé d'une pièce, dans le repère local de la pièce.
+
+**Paramètres**
+
+- `part` : pièce.
+- `name` : nom du point.
+
+**Retour** : la position (mm).
+
+**Erreurs** : `ShapeError` `NAMED_POINT_NOT_FOUND` si la pièce n'a pas ce point ; `ANCHOR_NOT_FOUND` si son ancre n'est plus dans le contour.
+
+**Exemple**
+
+```ts
+const junction = namedPointPosition(blade, "junction");
+```
+
+### `partWorldContour`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `document`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                      |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/document/part-world-contour/part-world-contour.ts`      |
+| Tests          | `src/document/part-world-contour/part-world-contour.test.ts` |
+
+**Signature**
+
+```ts
+function partWorldContour(document: IShapeDocument, partId: string): IContour;
+```
+
+**Description** : contour d'une pièce dans le repère du document (placement appliqué, orientation rétablie si la pièce est retournée).
+
+**Paramètres**
+
+- `document` : document.
+- `partId` : identifiant de la pièce.
+
+**Retour** : le contour placé.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si la pièce n'existe pas ; voir aussi `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const placed = partWorldContour(document, handle.id);
+```
+
+### `IPart`
+
+| Champ          | Valeur                           |
+| -------------- | -------------------------------- |
+| Catégorie      | `document`                       |
+| Point d'entrée | `@etiennea20/adr-shape`          |
+| Statut         | stable                           |
+| Depuis         | 0.1.0                            |
+| Source         | `src/document/part/part.ts`      |
+| Tests          | `src/document/part/part.test.ts` |
+
+**Signature**
+
+```ts
+interface IPart {
+  readonly id: string;
+  readonly name: string;
+  readonly contour: IContour;
+  readonly namedPoints: readonly INamedPoint[];
+  readonly edgeRanges: readonly IEdgeRange[];
+  readonly placement: Placement;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : pièce du document : un contour en coordonnées locales, ses repères (points nommés et plages de bord, aux noms uniques dans la pièce), son placement et des métadonnées libres. Les repères vivent dans la pièce et non dans le contour, qui reste purement géométrique : ils désignent des ancres du contour par leur identifiant.
+
+**Membres**
+
+- `id` : identifiant unique dans le document.
+- `name` : nom affiché.
+- `contour` : contour, dans le repère local de la pièce (mm).
+- `namedPoints` : points nommés (assemblage, cotes), aux noms uniques dans la pièce.
+- `edgeRanges` : plages de bord nommées, aux noms uniques dans la pièce.
+- `placement` : placement dans le document.
+- `metadata` : métadonnées de l'application (valeurs JSON uniquement).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
+  name: "Plaque",
+});
+```
+
+### `EPlacementKind`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/placement-kind/placement-kind.ts`      |
+| Tests          | `src/document/placement-kind/placement-kind.test.ts` |
+
+**Signature**
+
+```ts
+const EPlacementKind = {
+  FREE: "free",
+  ANCHORED: "anchored",
+} as const;
+```
+
+**Description** : nature du placement d'une pièce dans le document. - `FREE` : position, rotation et miroir propres à la pièce ; - `ANCHORED` : un point nommé de la pièce est accroché à un point nommé d'une autre pièce, qu'elle suit quand cette dernière bouge.
+
+**Valeurs**
+
+- `FREE` (`"free"`) : placement libre.
+- `ANCHORED` (`"anchored"`) : placement ancré sur une autre pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (part.placement.kind === EPlacementKind.ANCHORED) highlight(part.placement.targetPartId);
+```
+
+### `IFreePlacement`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/placement/placement.ts`      |
+| Tests          | `src/document/placement/placement.test.ts` |
+
+**Signature**
+
+```ts
+interface IFreePlacement {
+  readonly kind: typeof EPlacementKind.FREE;
+  readonly position: IVec2;
+  readonly rotation: number;
+  readonly mirrored: boolean;
+}
+```
+
+**Description** : placement libre d'une pièce : miroir éventuel (symétrie par rapport à l'axe y local), puis rotation autour de l'origine locale, puis translation.
+
+**Membres**
+
+- `kind` : nature du placement.
+- `position` : position de l'origine locale dans le document (mm).
+- `rotation` : rotation (radians, sens trigonométrique).
+- `mirrored` : pièce retournée (symétrie d'axe y local, appliquée avant la rotation).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const placement: IFreePlacement = {
+  kind: EPlacementKind.FREE,
+  position: vec2(100, 0),
+  rotation: Math.PI / 2,
+  mirrored: false,
+};
+```
+
+### `IAnchoredPlacement`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/placement/placement.ts`      |
+| Tests          | `src/document/placement/placement.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchoredPlacement {
+  readonly kind: typeof EPlacementKind.ANCHORED;
+  readonly targetPartId: string;
+  readonly targetPoint: string;
+  readonly point: string;
+  readonly rotation: number;
+  readonly mirrored: boolean;
+}
+```
+
+**Description** : placement ancré : le point nommé `point` de la pièce coïncide avec le point nommé `targetPoint` de la pièce `targetPartId`. Le repère de la pièce est celui de la cible, tourné de `rotation` (et retourné si `mirrored`) : déplacer ou tourner la cible entraîne la pièce.
+
+**Membres**
+
+- `kind` : nature du placement.
+- `targetPartId` : identifiant de la pièce cible.
+- `targetPoint` : nom du point nommé de la cible.
+- `point` : nom du point nommé de cette pièce, posé sur le point cible.
+- `rotation` : rotation relative au repère de la cible (radians).
+- `mirrored` : pièce retournée par rapport à la cible (symétrie d'axe y local).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const handle: IAnchoredPlacement = {
+  kind: EPlacementKind.ANCHORED,
+  targetPartId: blade.id,
+  targetPoint: "junction",
+  point: "junction",
+  rotation: 0,
+  mirrored: false,
+};
+```
+
+### `Placement`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `document`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/document/placement/placement.ts`      |
+| Tests          | `src/document/placement/placement.test.ts` |
+
+**Signature**
+
+```ts
+type Placement = IFreePlacement | IAnchoredPlacement;
+```
+
+**Description** : placement d'une pièce : libre ou ancré (union discriminée par `kind`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+function describe(placement: Placement): string {
+  return placement.kind === EPlacementKind.FREE ? "libre" : `sur ${placement.targetPartId}`;
+}
+```
+
+### `resolvePlacements`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `document`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                      |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/document/resolve-placements/resolve-placements.ts`      |
+| Tests          | `src/document/resolve-placements/resolve-placements.test.ts` |
+
+**Signature**
+
+```ts
+function resolvePlacements(document: IShapeDocument): ReadonlyMap<string, IMatrix2D>;
+```
+
+**Description** : matrice locale → document de chaque pièce. Une pièce ancrée est placée après sa cible (tri topologique) : déplacer la cible déplace toutes les pièces qui en dépendent.
+
+**Paramètres**
+
+- `document` : document.
+
+**Retour** : les matrices, par identifiant de pièce.
+
+**Erreurs** : `ShapeError` `INVALID_PLACEMENT` (cible absente, cycle) ou `NAMED_POINT_NOT_FOUND` : impossible pour un document issu de `createDocument` ou de `parseShapeDocument` ; `ANCHOR_NOT_FOUND` si un point nommé d'ancrage désigne une ancre absente du contour.
+
+**Exemple**
+
+```ts
+const matrices = resolvePlacements(document);
+const world = transformContour(part.contour, matrices.get(part.id) ?? IDENTITY_MATRIX);
+```
+
+### `SCHEMA_VERSION`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/shape-document/shape-document.ts`      |
+| Tests          | `src/document/shape-document/shape-document.test.ts` |
+
+**Signature**
+
+```ts
+const SCHEMA_VERSION = 1;
+```
+
+**Description** : version du schéma des documents produits par cette version de la bibliothèque. Figée à 1 jusqu'à la première publication (décision D-020) ; `/schema` migre les versions antérieures.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (document.schemaVersion !== SCHEMA_VERSION) document = parseShapeDocument(raw);
+```
+
+### `IShapeDocument`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `document`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/document/shape-document/shape-document.ts`      |
+| Tests          | `src/document/shape-document/shape-document.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeDocument {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly displayUnit: ELengthUnit;
+  readonly parts: readonly IPart[];
+  readonly grid: IGridSettings;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille et métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau document (voir `applyCommand`).
+
+**Membres**
+
+- `schemaVersion` : version du schéma (`SCHEMA_VERSION`).
+- `displayUnit` : unité d'affichage préférée ; les valeurs restent stockées en mm.
+- `parts` : pièces, dans l'ordre de dessin (la dernière au-dessus).
+- `grid` : grille.
+- `metadata` : métadonnées de l'application (valeurs JSON uniquement).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const document = createDocument({ parts: [plate], displayUnit: ELengthUnit.MILLIMETER });
+```
+
+### `validateDocument`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `document`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/document/validate-document/validate-document.ts`      |
+| Tests          | `src/document/validate-document/validate-document.test.ts` |
+
+**Signature**
+
+```ts
+function validateDocument(
+  document: IShapeDocument,
+  options: IValidateDocumentOptions = {},
+): readonly IDocumentIssue[];
+```
+
+**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`). Chaque problème porte l'identifiant de sa pièce.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : tolérance de détection et longueur minimale de segment.
+
+**Retour** : les problèmes, pièce par pièce ; une liste vide pour un document valide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const blocking = validateDocument(document).some((issue) => issue.severity === "error");
+```
+
+## serialize
+
+### `serializeDocument`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `serialize`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                       |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/serialize/serialize-document/serialize-document.ts`      |
+| Tests          | `src/serialize/serialize-document/serialize-document.test.ts` |
+
+**Signature**
+
+```ts
+function serializeDocument(document: IShapeDocument, options: ISerializeOptions = {}): string;
+```
+
+**Description** : sérialise un document en JSON déterministe (voir `stableStringify`) : le format natif d'enregistrement, relu et validé par `parseShapeDocument` (`/schema`). Deux documents égaux donnent la même chaîne.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : décimales (défaut 6, le nanomètre) et indentation (défaut 2).
+
+**Retour** : le texte JSON.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si une métadonnée n'est pas une valeur JSON ou si une option est hors limites.
+
+**Exemple**
+
+```ts
+await writeFile("plaque.adr-shape.json", serializeDocument(document));
+```
+
+### `ISerializeOptions`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `serialize`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/serialize/serialize-options/serialize-options.ts`      |
+| Tests          | `src/serialize/serialize-options/serialize-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISerializeOptions {
+  readonly decimals?: number;
+  readonly indent?: number;
+}
+```
+
+**Description** : options de la sérialisation JSON déterministe (`serializeDocument`, `stableStringify`).
+
+**Membres**
+
+- `decimals` : décimales gardées pour chaque nombre (défaut 6 : le nanomètre, pour des valeurs en mm). Entier de 0 à 15.
+- `indent` : espaces d'indentation par niveau (défaut 2 ; 0 écrit tout sur une ligne). Entier de 0 à 10.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+serializeDocument(document, { decimals: 4, indent: 0 }); // une ligne, au dixième de µm
+```
+
+### `stableStringify`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `serialize`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                   |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/serialize/stable-stringify/stable-stringify.ts`      |
+| Tests          | `src/serialize/stable-stringify/stable-stringify.test.ts` |
+
+**Signature**
+
+```ts
+function stableStringify(value: unknown, options: ISerializeOptions = {}): string;
+```
+
+**Description** : sérialise une valeur JSON de façon déterministe : clés des objets triées (ordre des unités de code), nombres arrondis à `decimals` décimales (−0 écrit 0), propriétés `undefined` omises. Deux valeurs égales donnent la même chaîne, quel que soit l'ordre de création de leurs clés : diffs lisibles et comparaison par égalité de chaînes.
+
+**Paramètres**
+
+- `value` : valeur : objets simples, tableaux, chaînes, nombres finis, booléens, `null`.
+- `options` : décimales et indentation.
+
+**Retour** : le texte JSON.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur contient une fonction, un symbole, un `bigint`, `undefined` dans un tableau, un nombre non fini, un objet non simple (`Date`, `Map`, instance de classe) ou une référence circulaire, ou si une option est hors limites.
+
+**Exemple**
+
+```ts
+stableStringify({ b: 1, a: 0.1 + 0.2 }, { indent: 0 }); // '{"a":0.3,"b":1}'
+```
+
+## command
+
+### `applyCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/apply-command/apply-command.ts`      |
+| Tests          | `src/command/apply-command/apply-command.test.ts` |
+
+**Signature**
+
+```ts
+function applyCommand(document: IShapeDocument, command: ShapeCommand): ICommandResult;
+```
+
+**Description** : applique une commande à un document, sans le modifier, et calcule la commande inverse. L'inverse est exact : la valeur précédente quand l'opération est réversible, sinon un instantané du contour (`SET_CONTOUR`) ou de la pièce (`RESTORE_PART`). Les insertions et suppressions d'ancres reportent les points nommés et plages de bord de la pièce (`remapLocation`). Chaque document produit reste cohérent : une commande qui créerait un identifiant en double, un ancrage impossible ou un cycle est refusée.
+
+**Paramètres**
+
+- `document` : document.
+- `command` : commande.
+
+**Retour** : le nouveau document et la commande inverse.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND`, `ANCHOR_NOT_FOUND`, `NAMED_POINT_NOT_FOUND` (pièce, ancre ou repère absent, ou point d'ancrage retiré) ; `DUPLICATE_ID` (identifiant de pièce ou d'ancre déjà utilisé) ; `INVALID_PLACEMENT` (cible absente, cycle, pièce ciblée supprimée) ; `INVALID_PATH` (tracé ouvert, ancre de trop à retirer) ; `INVALID_PARAMETER` (position d'insertion hors du segment) ; `INVALID_ARGUMENT` (index hors limites, grille ou valeur invalide, plage de bord absente).
+
+**Exemple**
+
+```ts
+const { document: next, inverse } = applyCommand(document, {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: plate.id,
+  anchorId: corner.id,
+  position: vec2(0, 5),
+});
+```
+
+### `applyCommands`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/apply-command/apply-command.ts`      |
+| Tests          | `src/command/apply-command/apply-command.test.ts` |
+
+**Signature**
+
+```ts
+function applyCommands(document: IShapeDocument, commands: readonly ShapeCommand[]): IShapeDocument;
+```
+
+**Description** : applique une suite de commandes dans l'ordre (rejeu d'un journal). Rejouer le même journal sur le même document donne toujours le même document.
+
+**Paramètres**
+
+- `document` : document de départ.
+- `commands` : commandes.
+
+**Retour** : le document final.
+
+**Erreurs** : `ShapeError` Voir `applyCommand`.
+
+**Exemple**
+
+```ts
+const restored = applyCommands(createDocument(), journal);
+```
+
+### `ICommandResult`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `command`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/command/command-result/command-result.ts`      |
+| Tests          | `src/command/command-result/command-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ICommandResult {
+  readonly document: IShapeDocument;
+  readonly inverse: ShapeCommand;
+}
+```
+
+**Description** : résultat de `applyCommand` : le nouveau document et la commande qui l'annule exactement.
+
+**Membres**
+
+- `document` : document modifié.
+- `inverse` : commande qui, appliquée à `document`, rend le document d'origine.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { document: next, inverse } = applyCommand(document, command);
+applyCommand(next, inverse).document; // structurellement égal à document
+```
+
+### `EShapeCommandType`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `command`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/command/command-type/command-type.ts`      |
+| Tests          | `src/command/command-type/command-type.test.ts` |
+
+**Signature**
+
+```ts
+const EShapeCommandType = {
+  SET_DISPLAY_UNIT: "set-display-unit",
+  SET_GRID: "set-grid",
+  SET_DOCUMENT_METADATA: "set-document-metadata",
+  ADD_PART: "add-part",
+  REMOVE_PART: "remove-part",
+  MOVE_PART_IN_ORDER: "move-part-in-order",
+  RENAME_PART: "rename-part",
+  SET_PART_METADATA: "set-part-metadata",
+  SET_PLACEMENT: "set-placement",
+  SET_CONTOUR: "set-contour",
+  MOVE_ANCHOR: "move-anchor",
+  SET_HANDLE: "set-handle",
+  SET_ANCHOR_KIND: "set-anchor-kind",
+  INSERT_ANCHOR: "insert-anchor",
+  REMOVE_ANCHOR: "remove-anchor",
+  SET_NAMED_POINT: "set-named-point",
+  REMOVE_NAMED_POINT: "remove-named-point",
+  SET_EDGE_RANGE: "set-edge-range",
+  REMOVE_EDGE_RANGE: "remove-edge-range",
+  BATCH: "batch",
+  RESTORE_PART: "restore-part",
+} as const;
+```
+
+**Description** : types de commandes de modification d'un document (champ `type` de `ShapeCommand`). Toute modification d'un document passe par une commande sérialisable : elle peut être annulée (`undo`), rejouée, enregistrée dans un journal ou envoyée sur le réseau.
+
+**Valeurs**
+
+- `SET_DISPLAY_UNIT` (`"set-display-unit"`) : unité d'affichage du document.
+- `SET_GRID` (`"set-grid"`) : grille du document.
+- `SET_DOCUMENT_METADATA` (`"set-document-metadata"`) : métadonnées du document.
+- `ADD_PART` (`"add-part"`) : ajout d'une pièce.
+- `REMOVE_PART` (`"remove-part"`) : suppression d'une pièce (refusée si une autre pièce y est ancrée).
+- `MOVE_PART_IN_ORDER` (`"move-part-in-order"`) : déplacement d'une pièce dans l'ordre de dessin.
+- `RENAME_PART` (`"rename-part"`) : nom d'une pièce.
+- `SET_PART_METADATA` (`"set-part-metadata"`) : métadonnées d'une pièce.
+- `SET_PLACEMENT` (`"set-placement"`) : placement d'une pièce (refusé s'il crée un cycle).
+- `SET_CONTOUR` (`"set-contour"`) : contour d'une pièce : résultat de n'importe quelle opération d'édition.
+- `MOVE_ANCHOR` (`"move-anchor"`) : déplacement d'une ancre.
+- `SET_HANDLE` (`"set-handle"`) : poignée d'une ancre.
+- `SET_ANCHOR_KIND` (`"set-anchor-kind"`) : type d'une ancre.
+- `INSERT_ANCHOR` (`"insert-anchor"`) : insertion d'une ancre sans changer la forme.
+- `REMOVE_ANCHOR` (`"remove-anchor"`) : suppression d'une ancre.
+- `SET_NAMED_POINT` (`"set-named-point"`) : ajout ou remplacement (par nom) d'un point nommé.
+- `REMOVE_NAMED_POINT` (`"remove-named-point"`) : suppression d'un point nommé (refusée s'il sert d'ancrage).
+- `SET_EDGE_RANGE` (`"set-edge-range"`) : ajout ou remplacement (par nom) d'une plage de bord.
+- `REMOVE_EDGE_RANGE` (`"remove-edge-range"`) : suppression d'une plage de bord.
+- `BATCH` (`"batch"`) : suite de commandes appliquées et annulées ensemble.
+- `RESTORE_PART` (`"restore-part"`) : remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const move: ShapeCommand = {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: blade.id,
+  anchorId: tip.id,
+  position: vec2(210, 12),
+};
+```
+
+### `ISetDisplayUnitCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetDisplayUnitCommand {
+  readonly type: typeof EShapeCommandType.SET_DISPLAY_UNIT;
+  readonly unit: ELengthUnit;
+}
+```
+
+**Description** : change l'unité d'affichage du document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `unit` : nouvelle unité.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetDisplayUnitCommand = {
+  type: EShapeCommandType.SET_DISPLAY_UNIT,
+  unit: ELengthUnit.INCH,
+};
+```
+
+### `ISetGridCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetGridCommand {
+  readonly type: typeof EShapeCommandType.SET_GRID;
+  readonly grid: IGridSettings;
+}
+```
+
+**Description** : change la grille du document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `grid` : nouvelle grille.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetGridCommand = {
+  type: EShapeCommandType.SET_GRID,
+  grid: { spacing: 5, subdivisions: 5 },
+};
+```
+
+### `ISetDocumentMetadataCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetDocumentMetadataCommand {
+  readonly type: typeof EShapeCommandType.SET_DOCUMENT_METADATA;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : remplace les métadonnées du document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `metadata` : nouvelles métadonnées (valeurs JSON).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetDocumentMetadataCommand = {
+  type: EShapeCommandType.SET_DOCUMENT_METADATA,
+  metadata: { client: "atelier" },
+};
+```
+
+### `IAddPartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IAddPartCommand {
+  readonly type: typeof EShapeCommandType.ADD_PART;
+  readonly part: IPart;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute une pièce, à la fin de l'ordre de dessin ou à `index`.
+
+**Membres**
+
+- `type` : type de la commande.
+- `part` : pièce à ajouter (identifiant unique dans le document).
+- `index` : position dans l'ordre de dessin (défaut : au-dessus des autres).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IAddPartCommand = {
+  type: EShapeCommandType.ADD_PART,
+  part: createPart(contour, { name: "Plaque" }),
+};
+```
+
+### `IRemovePartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemovePartCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_PART;
+  readonly partId: string;
+}
+```
+
+**Description** : supprime une pièce. Refusée si une autre pièce y est ancrée.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemovePartCommand = { type: EShapeCommandType.REMOVE_PART, partId: plate.id };
+```
+
+### `IMovePartInOrderCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IMovePartInOrderCommand {
+  readonly type: typeof EShapeCommandType.MOVE_PART_IN_ORDER;
+  readonly partId: string;
+  readonly index: number;
+}
+```
+
+**Description** : déplace une pièce dans l'ordre de dessin.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `index` : nouvelle position (0 : tout en dessous).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IMovePartInOrderCommand = {
+  type: EShapeCommandType.MOVE_PART_IN_ORDER,
+  partId: plate.id,
+  index: 0,
+};
+```
+
+### `IRenamePartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRenamePartCommand {
+  readonly type: typeof EShapeCommandType.RENAME_PART;
+  readonly partId: string;
+  readonly name: string;
+}
+```
+
+**Description** : renomme une pièce.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `name` : nouveau nom.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRenamePartCommand = {
+  type: EShapeCommandType.RENAME_PART,
+  partId: plate.id,
+  name: "Plaque avant",
+};
+```
+
+### `ISetPartMetadataCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPartMetadataCommand {
+  readonly type: typeof EShapeCommandType.SET_PART_METADATA;
+  readonly partId: string;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : remplace les métadonnées d'une pièce.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `metadata` : nouvelles métadonnées (valeurs JSON).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPartMetadataCommand = {
+  type: EShapeCommandType.SET_PART_METADATA,
+  partId: plate.id,
+  metadata: { essence: "noyer" },
+};
+```
+
+### `ISetPlacementCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPlacementCommand {
+  readonly type: typeof EShapeCommandType.SET_PLACEMENT;
+  readonly partId: string;
+  readonly placement: Placement;
+}
+```
+
+**Description** : change le placement d'une pièce. Refusée si l'ancrage vise une pièce ou un point absent, ou crée un cycle.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `placement` : nouveau placement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPlacementCommand = {
+  type: EShapeCommandType.SET_PLACEMENT,
+  partId: plate.id,
+  placement: freePlacement(vec2(50, 0)),
+};
+```
+
+### `ISetContourCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetContourCommand {
+  readonly type: typeof EShapeCommandType.SET_CONTOUR;
+  readonly partId: string;
+  readonly contour: IContour;
+}
+```
+
+**Description** : remplace le contour d'une pièce : enregistre le résultat de n'importe quelle opération d'édition (`offsetContour`, `scaleToSize`, `mirrorComplete`…). Les repères de la pièce sont gardés tels quels.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `contour` : nouveau contour.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetContourCommand = {
+  type: EShapeCommandType.SET_CONTOUR,
+  partId: plate.id,
+  contour: scaleToSize(plate.contour, { axis: EAxis.X, size: 210 }),
+};
+```
+
+### `IMoveAnchorCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IMoveAnchorCommand {
+  readonly type: typeof EShapeCommandType.MOVE_ANCHOR;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly position: IVec2;
+}
+```
+
+**Description** : déplace une ancre (voir `moveAnchor`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `position` : nouvelle position (repère local de la pièce, mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IMoveAnchorCommand = {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: plate.id,
+  anchorId: corner.id,
+  position: vec2(0, 5),
+};
+```
+
+### `ISetHandleCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetHandleCommand {
+  readonly type: typeof EShapeCommandType.SET_HANDLE;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly side: EHandleSide;
+  readonly handle: IVec2;
+}
+```
+
+**Description** : change une poignée d'une ancre (voir `setHandle`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `side` : poignée modifiée.
+- `handle` : nouvelle poignée, relative à l'ancre (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetHandleCommand = {
+  type: EShapeCommandType.SET_HANDLE,
+  partId: plate.id,
+  anchorId: corner.id,
+  side: EHandleSide.OUT,
+  handle: vec2(5, 0),
+};
+```
+
+### `ISetAnchorKindCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetAnchorKindCommand {
+  readonly type: typeof EShapeCommandType.SET_ANCHOR_KIND;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly kind: EAnchorKind;
+}
+```
+
+**Description** : change le type d'une ancre (voir `setAnchorKind`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `kind` : nouveau type.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetAnchorKindCommand = {
+  type: EShapeCommandType.SET_ANCHOR_KIND,
+  partId: plate.id,
+  anchorId: corner.id,
+  kind: EAnchorKind.SMOOTH,
+};
+```
+
+### `IInsertAnchorCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IInsertAnchorCommand {
+  readonly type: typeof EShapeCommandType.INSERT_ANCHOR;
+  readonly partId: string;
+  readonly location: IPathLocation;
+  readonly anchorId: string;
+}
+```
+
+**Description** : insère une ancre sans changer la forme (voir `insertAnchor`). L'identifiant de la nouvelle ancre est dans la commande, pour qu'un rejeu donne le même document.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `location` : position d'insertion.
+- `anchorId` : identifiant de la nouvelle ancre (unique dans le contour).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IInsertAnchorCommand = {
+  type: EShapeCommandType.INSERT_ANCHOR,
+  partId: plate.id,
+  location: { anchorId: corner.id, t: 0.5 },
+  anchorId: crypto.randomUUID(),
+};
+```
+
+### `IRemoveAnchorCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveAnchorCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_ANCHOR;
+  readonly partId: string;
+  readonly anchorId: string;
+}
+```
+
+**Description** : supprime une ancre (voir `removeAnchor`). Les repères dont la position disparaît sont retirés.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveAnchorCommand = {
+  type: EShapeCommandType.REMOVE_ANCHOR,
+  partId: plate.id,
+  anchorId: corner.id,
+};
+```
+
+### `ISetNamedPointCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetNamedPointCommand {
+  readonly type: typeof EShapeCommandType.SET_NAMED_POINT;
+  readonly partId: string;
+  readonly point: INamedPoint;
+}
+```
+
+**Description** : ajoute un point nommé, ou remplace celui qui porte le même nom.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `point` : point nommé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetNamedPointCommand = {
+  type: EShapeCommandType.SET_NAMED_POINT,
+  partId: blade.id,
+  point: { name: "junction", location: { anchorId: heel.id, t: 0 } },
+};
+```
+
+### `IRemoveNamedPointCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveNamedPointCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_NAMED_POINT;
+  readonly partId: string;
+  readonly name: string;
+}
+```
+
+**Description** : supprime un point nommé. Refusée si un ancrage l'utilise.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `name` : nom du point.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveNamedPointCommand = {
+  type: EShapeCommandType.REMOVE_NAMED_POINT,
+  partId: blade.id,
+  name: "junction",
+};
+```
+
+### `ISetEdgeRangeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetEdgeRangeCommand {
+  readonly type: typeof EShapeCommandType.SET_EDGE_RANGE;
+  readonly partId: string;
+  readonly range: IEdgeRange;
+}
+```
+
+**Description** : ajoute une plage de bord, ou remplace celle qui porte le même nom.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `range` : plage de bord.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetEdgeRangeCommand = {
+  type: EShapeCommandType.SET_EDGE_RANGE,
+  partId: blade.id,
+  range: { name: "tranchant", start, end },
+};
+```
+
+### `IRemoveEdgeRangeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveEdgeRangeCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_EDGE_RANGE;
+  readonly partId: string;
+  readonly name: string;
+}
+```
+
+**Description** : supprime une plage de bord.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `name` : nom de la plage.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveEdgeRangeCommand = {
+  type: EShapeCommandType.REMOVE_EDGE_RANGE,
+  partId: blade.id,
+  name: "tranchant",
+};
+```
+
+### `IBatchCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IBatchCommand {
+  readonly type: typeof EShapeCommandType.BATCH;
+  readonly commands: readonly ShapeCommand[];
+}
+```
+
+**Description** : applique une suite de commandes dans l'ordre ; elles sont annulées ensemble. Si l'une échoue, aucune n'est appliquée.
+
+**Membres**
+
+- `type` : type de la commande.
+- `commands` : commandes, dans l'ordre d'application.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IBatchCommand = { type: EShapeCommandType.BATCH, commands: [rename, move] };
+```
+
+### `IRestorePartCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRestorePartCommand {
+  readonly type: typeof EShapeCommandType.RESTORE_PART;
+  readonly part: IPart;
+}
+```
+
+**Description** : remplace une pièce existante par un instantané de même identifiant : l'inverse exact des opérations qu'on ne sait pas défaire autrement (suppression d'ancre, changement de repères).
+
+**Membres**
+
+- `type` : type de la commande.
+- `part` : instantané de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRestorePartCommand = { type: EShapeCommandType.RESTORE_PART, part: savedPart };
+```
+
+### `ShapeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+type ShapeCommand =
+  | ISetDisplayUnitCommand
+  | ISetGridCommand
+  | ISetDocumentMetadataCommand
+  | IAddPartCommand
+  | IRemovePartCommand
+  | IMovePartInOrderCommand
+  | IRenamePartCommand
+  | ISetPartMetadataCommand
+  | ISetPlacementCommand
+  | ISetContourCommand
+  | IMoveAnchorCommand
+  | ISetHandleCommand
+  | ISetAnchorKindCommand
+  | IInsertAnchorCommand
+  | IRemoveAnchorCommand
+  | ISetNamedPointCommand
+  | IRemoveNamedPointCommand
+  | ISetEdgeRangeCommand
+  | IRemoveEdgeRangeCommand
+  | IBatchCommand
+  | IRestorePartCommand;
+```
+
+**Description** : commande de modification d'un document : union discriminée par `type` (`EShapeCommandType`). Une commande est un objet JSON (sérialisable par `stableStringify`, validable par `shapeCommandSchema`) qui contient tout ce qu'il faut pour être rejouée à l'identique ; `applyCommand` l'applique et calcule son inverse.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const commands: ShapeCommand[] = [
+  { type: EShapeCommandType.RENAME_PART, partId: plate.id, name: "Plaque" },
+  {
+    type: EShapeCommandType.MOVE_ANCHOR,
+    partId: plate.id,
+    anchorId: corner.id,
+    position: vec2(0, 5),
+  },
+];
+```
+
+## history
+
+### `closeGroup`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `history`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                       |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/history/close-group/close-group.ts`      |
+| Tests          | `src/history/close-group/close-group.test.ts` |
+
+**Signature**
+
+```ts
+function closeGroup(history: IHistory): IHistory;
+```
+
+**Description** : termine le groupe ouvert : la prochaine commande ouvre une nouvelle entrée, même si elle porte le même groupe. À appeler à la fin d'un geste (relâchement d'un glisser).
+
+**Paramètres**
+
+- `history` : historique.
+
+**Retour** : l'historique au groupe fermé (le même objet s'il n'y en avait pas).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+state = { ...state, history: closeGroup(state.history) };
+```
+
+### `createEditorState`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `history`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                       |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/history/create-editor-state/create-editor-state.ts`      |
+| Tests          | `src/history/create-editor-state/create-editor-state.test.ts` |
+
+**Signature**
+
+```ts
+function createEditorState(
+  document: IShapeDocument,
+  options: {
+    readonly limit?: number;
+  } = {},
+): IEditorState;
+```
+
+**Description** : crée l'état d'un éditeur : le document, avec un historique vide.
+
+**Paramètres**
+
+- `document` : document de départ.
+- `options` : nombre maximal d'entrées annulables (voir `createHistory`).
+
+**Retour** : l'état.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la limite n'est pas un entier ≥ 1.
+
+**Exemple**
+
+```ts
+let state = createEditorState(createDocument({ parts: [plate] }));
+```
+
+### `DEFAULT_HISTORY_LIMIT`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/create-history/create-history.ts`      |
+| Tests          | `src/history/create-history/create-history.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_HISTORY_LIMIT = 100;
+```
+
+**Description** : nombre d'entrées gardées par défaut dans un historique.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createHistory().limit === DEFAULT_HISTORY_LIMIT; // true
+```
+
+### `createHistory`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/create-history/create-history.ts`      |
+| Tests          | `src/history/create-history/create-history.test.ts` |
+
+**Signature**
+
+```ts
+function createHistory(
+  options: {
+    readonly limit?: number;
+  } = {},
+): IHistory;
+```
+
+**Description** : crée un historique vide.
+
+**Paramètres**
+
+- `options` : nombre maximal d'entrées annulables (défaut : `DEFAULT_HISTORY_LIMIT`).
+
+**Retour** : l'historique.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la limite n'est pas un entier ≥ 1.
+
+**Exemple**
+
+```ts
+const history = createHistory({ limit: 50 });
+```
+
+### `IEditorState`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `history`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/history/editor-state/editor-state.ts`      |
+| Tests          | `src/history/editor-state/editor-state.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditorState {
+  readonly document: IShapeDocument;
+  readonly history: IHistory;
+}
+```
+
+**Description** : état d'un éditeur : le document courant et son historique, que `execute`, `undo` et `redo` font évoluer ensemble.
+
+**Membres**
+
+- `document` : document courant.
+- `history` : historique des gestes appliqués au document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+let state: IEditorState = createEditorState(createDocument());
+state = execute(state, command);
+```
+
+### `IExecuteOptions`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `history`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/history/execute-options/execute-options.ts`      |
+| Tests          | `src/history/execute-options/execute-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IExecuteOptions {
+  readonly group?: string;
+  readonly label?: string;
+}
+```
+
+**Description** : options de `execute`.
+
+**Membres**
+
+- `group` : regroupe la commande avec l'entrée la plus récente si elle porte le même groupe encore ouvert (un glisser = une entrée). Dans un groupe, les commandes successives de même type et même cible fusionnent (seule la dernière est gardée, avec le premier inverse) pour qu'un long glisser reste léger.
+- `label` : libellé affichable de l'entrée (celui de la première commande du groupe est gardé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+// Chaque mouvement d'un glisser rejoint la même entrée.
+state = execute(state, move, { group: dragId, label: "Déplacer l'ancre" });
+```
+
+### `execute`
+
+| Champ          | Valeur                                |
+| -------------- | ------------------------------------- |
+| Catégorie      | `history`                             |
+| Point d'entrée | `@etiennea20/adr-shape`               |
+| Statut         | stable                                |
+| Depuis         | 0.1.0                                 |
+| Source         | `src/history/execute/execute.ts`      |
+| Tests          | `src/history/execute/execute.test.ts` |
+
+**Signature**
+
+```ts
+function execute(
+  state: IEditorState,
+  command: ShapeCommand,
+  options: IExecuteOptions = {},
+): IEditorState;
+```
+
+**Description** : applique une commande au document de l'éditeur et l'enregistre dans l'historique. La commande rejoint l'entrée la plus récente si les deux portent le même groupe encore ouvert (`IExecuteOptions.group`) ; sinon elle ouvre une entrée, ce qui ferme le groupe précédent. Les entrées rétablissables sont oubliées et seules les `limit` plus récentes restent annulables.
+
+**Paramètres**
+
+- `state` : état de l'éditeur.
+- `command` : commande.
+- `options` : groupe et libellé de l'entrée.
+
+**Retour** : le nouvel état.
+
+**Erreurs** : `ShapeError` Toute erreur de `applyCommand` ; l'état n'est alors pas modifié.
+
+**Exemple**
+
+```ts
+state = execute(
+  state,
+  { type: EShapeCommandType.MOVE_ANCHOR, partId, anchorId, position },
+  { group: dragId, label: "Déplacer l'ancre" },
+);
+```
+
+### `IHistoryEntry`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `history`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/history/history-entry/history-entry.ts`      |
+| Tests          | `src/history/history-entry/history-entry.test.ts` |
+
+**Signature**
+
+```ts
+interface IHistoryEntry {
+  readonly commands: readonly ShapeCommand[];
+  readonly inverses: readonly ShapeCommand[];
+  readonly group?: string;
+  readonly label?: string;
+}
+```
+
+**Description** : entrée de l'historique : un geste de l'utilisateur (un clic, un glisser complet), formé d'une ou plusieurs commandes annulées ensemble.
+
+**Membres**
+
+- `commands` : commandes appliquées, dans l'ordre (rejouées par `redo`).
+- `inverses` : commandes inverses, dans l'ordre d'annulation (appliquées par `undo`).
+- `group` : groupe encore ouvert : la prochaine commande du même groupe rejoint cette entrée. Seule l'entrée la plus récente peut le porter (voir `closeGroup`).
+- `label` : libellé affichable (« Déplacer l'ancre »).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const entry: IHistoryEntry = {
+  commands: [rename],
+  inverses: [applyCommand(document, rename).inverse],
+  label: "Renommer la pièce",
+};
+```
+
+### `IHistory`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `history`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/history/history-entry/history-entry.ts`      |
+| Tests          | `src/history/history-entry/history-entry.test.ts` |
+
+**Signature**
+
+```ts
+interface IHistory {
+  readonly past: readonly IHistoryEntry[];
+  readonly future: readonly IHistoryEntry[];
+  readonly limit: number;
+}
+```
+
+**Description** : historique annuler / refaire, immuable et sérialisable (`stableStringify`) : une application peut le sauvegarder avec un brouillon.
+
+**Membres**
+
+- `past` : entrées annulables, de la plus ancienne à la plus récente.
+- `future` : entrées rétablissables, de la prochaine à rétablir à la plus lointaine.
+- `limit` : nombre maximal d'entrées gardées dans `past` (les plus anciennes sont oubliées).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const history: IHistory = createHistory({ limit: 50 });
+history.past.length; // 0
+```
+
+### `canUndo`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/history-status/history-status.ts`      |
+| Tests          | `src/history/history-status/history-status.test.ts` |
+
+**Signature**
+
+```ts
+function canUndo(history: IHistory): boolean;
+```
+
+**Description** : indique si une entrée peut être annulée (pour activer le bouton « Annuler »).
+
+**Paramètres**
+
+- `history` : historique.
+
+**Retour** : `true` si `past` n'est pas vide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+canUndo(state.history); // false juste après createEditorState
+```
+
+### `canRedo`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/history-status/history-status.ts`      |
+| Tests          | `src/history/history-status/history-status.test.ts` |
+
+**Signature**
+
+```ts
+function canRedo(history: IHistory): boolean;
+```
+
+**Description** : indique si une entrée peut être rétablie (pour activer le bouton « Rétablir »). Toute nouvelle commande vide les entrées rétablissables.
+
+**Paramètres**
+
+- `history` : historique.
+
+**Retour** : `true` si `future` n'est pas vide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+canRedo(undo(execute(state, command)).history); // true
+```
+
+### `redo`
+
+| Champ          | Valeur                          |
+| -------------- | ------------------------------- |
+| Catégorie      | `history`                       |
+| Point d'entrée | `@etiennea20/adr-shape`         |
+| Statut         | stable                          |
+| Depuis         | 0.1.0                           |
+| Source         | `src/history/redo/redo.ts`      |
+| Tests          | `src/history/redo/redo.test.ts` |
+
+**Signature**
+
+```ts
+function redo(state: IEditorState): IEditorState;
+```
+
+**Description** : rétablit la dernière entrée annulée : ses commandes sont rejouées et elle redevient annulable.
+
+**Paramètres**
+
+- `state` : état de l'éditeur.
+
+**Retour** : le nouvel état, ou `state` lui-même s'il n'y a rien à rétablir.
+
+**Erreurs** : `ShapeError` Toute erreur de `applyCommand`, si l'historique ne correspond pas au document (état modifié hors de `execute`).
+
+**Exemple**
+
+```ts
+if (canRedo(state.history)) state = redo(state);
+```
+
+### `undo`
+
+| Champ          | Valeur                          |
+| -------------- | ------------------------------- |
+| Catégorie      | `history`                       |
+| Point d'entrée | `@etiennea20/adr-shape`         |
+| Statut         | stable                          |
+| Depuis         | 0.1.0                           |
+| Source         | `src/history/undo/undo.ts`      |
+| Tests          | `src/history/undo/undo.test.ts` |
+
+**Signature**
+
+```ts
+function undo(state: IEditorState): IEditorState;
+```
+
+**Description** : annule l'entrée la plus récente : ses inverses sont appliqués et elle passe dans les entrées rétablissables.
+
+**Paramètres**
+
+- `state` : état de l'éditeur.
+
+**Retour** : le nouvel état, ou `state` lui-même s'il n'y a rien à annuler.
+
+**Erreurs** : `ShapeError` Toute erreur de `applyCommand`, si l'historique ne correspond pas au document (état modifié hors de `execute`).
+
+**Exemple**
+
+```ts
+if (canUndo(state.history)) state = undo(state);
+```
+
+## io-svg
+
+### `exportSvg`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `io-svg`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/io-svg/export-svg/export-svg.ts`      |
+| Tests          | `src/io-svg/export-svg/export-svg.test.ts` |
+
+**Signature**
+
+```ts
+function exportSvg(document: IShapeDocument, options: ISvgExportOptions = {}): string;
+```
+
+**Description** : exporte des pièces en SVG à l'échelle 1:1, pour une découpeuse laser, une machine à commande numérique ou un traceur. `width` et `height` sont en millimètres et la `viewBox` compte en millimètres : le fichier s'imprime et se découpe à la bonne taille. Une pièce donne un `<path>` (extérieur et trous en sous-tracés, `fill-rule="evenodd"`), placé dans le repère du document et retourné (y vers le bas) sans attribut `transform`, que certains logiciels de découpe ignorent. Les segments droits s'écrivent `L`, les segments à origine d'arc `A` (vrais arcs de cercle) et les autres `C`. Chaque `<path>` porte l'identifiant (`id`) et le nom (`data-name`) de la pièce : `importSvg` les relit.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : pièces, précision, marge et style du trait.
+
+**Retour** : le texte SVG.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si une pièce demandée n'existe pas ; `INVALID_ARGUMENT` pour des décimales, une marge ou une épaisseur invalides.
+
+**Exemple**
+
+```ts
+const svg = exportSvg(document, { margin: 5 });
+// <svg xmlns="http://www.w3.org/2000/svg" width="110mm" height="60mm" viewBox="0 0 110 60">…
+```
+
+### `importSvg`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `io-svg`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/io-svg/import-svg/import-svg.ts`      |
+| Tests          | `src/io-svg/import-svg/import-svg.test.ts` |
+
+**Signature**
+
+```ts
+function importSvg(svg: string, options: ISvgImportOptions = {}): ISvgImportResult;
+```
+
+**Description** : lit un fichier SVG en pièces : une par contour. Le texte est traité comme une donnée non fiable : lecteur XML sans DTD ni entité externe, aucune ressource chargée, taille et nombre d'éléments bornés. Sont lus : `path` (toutes les commandes, relatives comprises), `rect` (coins arrondis), `circle`, `ellipse`, `line`, `polyline`, `polygon`, les groupes et leurs transformations (`matrix`, `translate`, `scale`, `rotate`, `skewX`, `skewY`), et les unités de `width`, `height` et `viewBox` (sans unité physique : pixels à `dpi`). Les coordonnées sont converties en millimètres, y vers le haut, coin inférieur gauche de la fenêtre à l'origine. Les sous-tracés fermés sont regroupés en contours par imbrication (pair : extérieur, impair : trou), orientés (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après l'attribut `data-name` ou `id` de son élément et identifiée par cet `id` s'il est libre. Les arcs de cercle gardent leur origine d'arc ; les arcs elliptiques sont approchés par des cubiques. Ce qui est ignoré ou approché est signalé dans `warnings`.
+
+**Paramètres**
+
+- `svg` : texte SVG.
+- `options` : tolérance des arcs, points par pouce, limites et identifiants.
+
+**Retour** : le document et les avertissements.
+
+**Erreurs** : `ShapeError` `INVALID_SVG` si le texte dépasse `maxBytes` ou `maxElements`, n'est pas du XML bien formé, n'a pas de racine `svg`, ou contient une `viewBox`, une transformation ou des données de tracé mal formées ; `INVALID_ARGUMENT` pour une option invalide.
+
+**Exemple**
+
+```ts
+const { document, warnings } = importSvg(await file.text());
+for (const warning of warnings) console.warn(warning.message, warning.element);
+```
+
+### `ISvgExportOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-svg/svg-export-options/svg-export-options.ts`      |
+| Tests          | `src/io-svg/svg-export-options/svg-export-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgExportOptions {
+  readonly partIds?: readonly string[];
+  readonly decimals?: number;
+  readonly margin?: number;
+  readonly stroke?: string;
+  readonly strokeWidth?: number;
+  readonly fill?: string;
+}
+```
+
+**Description** : options de `exportSvg`.
+
+**Membres**
+
+- `partIds` : pièces exportées, dans l'ordre du document (défaut : toutes).
+- `decimals` : décimales des coordonnées, entier de 0 à 15 (défaut : 3, le micromètre).
+- `margin` : marge autour de la boîte englobante (mm, défaut : 0).
+- `stroke` : couleur du trait (défaut : `#000`).
+- `strokeWidth` : épaisseur du trait (mm, défaut : 0,1, le trait « filaire » des découpeuses).
+- `fill` : remplissage (défaut : `none`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ISvgExportOptions = { partIds: [plate.id], margin: 5, strokeWidth: 0.05 };
+```
+
+### `ISvgImportOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-svg/svg-import-options/svg-import-options.ts`      |
+| Tests          | `src/io-svg/svg-import-options/svg-import-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgImportOptions extends IIdOptions {
+  readonly tolerance?: number;
+  readonly dpi?: number;
+  readonly maxBytes?: number;
+  readonly maxElements?: number;
+}
+```
+
+**Description** : options de `importSvg`.
+
+**Membres**
+
+- `tolerance` : écart maximal de l'approximation des arcs (mm, défaut : `DEFAULT_ARC_TOLERANCE`).
+- `dpi` : points par pouce des pixels, quand le fichier n'a pas d'unité physique (défaut : 96).
+- `maxBytes` : taille maximale du texte, en octets UTF-8 (défaut : 5 Mo).
+- `maxElements` : nombre maximal d'éléments (défaut : 10 000).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ISvgImportOptions = { dpi: 72, maxBytes: 1_000_000 };
+```
+
+### `ISvgImportResult`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/io-svg/svg-import-result/svg-import-result.ts`      |
+| Tests          | `src/io-svg/svg-import-result/svg-import-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgImportResult {
+  readonly document: IShapeDocument;
+  readonly warnings: readonly ISvgImportWarning[];
+}
+```
+
+**Description** : résultat de `importSvg`.
+
+**Membres**
+
+- `document` : document lu : une pièce par contour, en millimètres.
+- `warnings` : ce qui a été ignoré ou approché, sans doublon par élément.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { document, warnings }: ISvgImportResult = importSvg(text);
+```
+
+### `ESvgImportWarningCode`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                              |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/io-svg/svg-import-warning-code/svg-import-warning-code.ts`      |
+| Tests          | `src/io-svg/svg-import-warning-code/svg-import-warning-code.test.ts` |
+
+**Signature**
+
+```ts
+const ESvgImportWarningCode = {
+  UNSUPPORTED_ELEMENT: "unsupported-element",
+  OPEN_PATH_IGNORED: "open-path-ignored",
+  ELLIPTIC_ARC_APPROXIMATED: "elliptic-arc-approximated",
+  UNKNOWN_UNIT: "unknown-unit",
+  STYLE_IGNORED: "style-ignored",
+} as const;
+```
+
+**Description** : codes stables des avertissements de `importSvg` : ce qui a été ignoré ou approché sans empêcher la lecture. L'application les traduit ou les affiche tels quels.
+
+**Valeurs**
+
+- `UNSUPPORTED_ELEMENT` (`"unsupported-element"`) : élément non pris en charge (`text`, `image`, `use`, `clipPath`…), ignoré.
+- `OPEN_PATH_IGNORED` (`"open-path-ignored"`) : sous-tracé ouvert (ou `line`, `polyline`), ignoré : seul un tracé fermé fait une pièce.
+- `ELLIPTIC_ARC_APPROXIMATED` (`"elliptic-arc-approximated"`) : arc non circulaire (ellipse, ou cercle déformé), approché par des cubiques.
+- `UNKNOWN_UNIT` (`"unknown-unit"`) : taille sans unité physique : les pixels sont convertis à `dpi` points par pouce.
+- `STYLE_IGNORED` (`"style-ignored"`) : feuille de style (`<style>`) ignorée : seuls les attributs de géométrie sont lus.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const skipped = warnings.filter(({ code }) => code === ESvgImportWarningCode.OPEN_PATH_IGNORED);
+```
+
+### `ISvgImportWarning`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-svg/svg-import-warning/svg-import-warning.ts`      |
+| Tests          | `src/io-svg/svg-import-warning/svg-import-warning.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgImportWarning {
+  readonly code: ESvgImportWarningCode;
+  readonly message: string;
+  readonly element?: string;
+}
+```
+
+**Description** : avertissement de `importSvg` : une partie du fichier ignorée ou approchée.
+
+**Membres**
+
+- `code` : code stable.
+- `message` : message en français.
+- `element` : élément concerné : nom, suivi de `#id` s'il en a un.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const warning: ISvgImportWarning = {
+  code: ESvgImportWarningCode.UNSUPPORTED_ELEMENT,
+  message: "Élément « text » ignoré.",
+  element: "text#legende",
+};
+```
+
+## schema
+
+### `shapeCommandSchema`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `schema`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                     |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/schema/command-schema/command-schema.ts`      |
+| Tests          | `src/schema/command-schema/command-schema.test.ts` |
+
+**Signature**
+
+```ts
+const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
+  z.discriminatedUnion("type", [
+    command(EShapeCommandType.SET_DISPLAY_UNIT, { unit: z.enum(ELengthUnit) }),
+    command(EShapeCommandType.SET_GRID, { grid: gridSchema }),
+    command(EShapeCommandType.SET_DOCUMENT_METADATA, { metadata: metadataSchema }),
+    command(EShapeCommandType.ADD_PART, { part: partSchema, index: z.int().min(0).optional() }),
+    command(EShapeCommandType.REMOVE_PART, { partId: id }),
+    command(EShapeCommandType.MOVE_PART_IN_ORDER, { partId: id, index: z.int().min(0) }),
+    command(EShapeCommandType.RENAME_PART, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
+    command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
+    command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
+    command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
+    command(EShapeCommandType.SET_HANDLE, {
+      partId: id,
+      anchorId: id,
+      side: z.enum(EHandleSide),
+      handle: vec2Schema,
+    }),
+    command(EShapeCommandType.SET_ANCHOR_KIND, {
+      partId: id,
+      anchorId: id,
+      kind: z.enum(EAnchorKind),
+    }),
+    command(EShapeCommandType.INSERT_ANCHOR, {
+      partId: id,
+      location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),
+      anchorId: id,
+    }),
+    command(EShapeCommandType.REMOVE_ANCHOR, { partId: id, anchorId: id }),
+    command(EShapeCommandType.SET_NAMED_POINT, { partId: id, point: namedPointSchema }),
+    command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),
+    command(EShapeCommandType.REMOVE_EDGE_RANGE, { partId: id, name: z.string() }),
+    command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
+    command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
+  ]),
+);
+```
+
+**Description** : schéma d'une commande (`ShapeCommand`), lots compris : pour valider une commande reçue du réseau ou relue d'un journal avant de l'appliquer. Les références (pièce, ancre, repère) ne sont vérifiées qu'à l'application, par `applyCommand`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+socket.on("command", (data: unknown) => {
+  state = execute(state, shapeCommandSchema.parse(data));
+});
+```
+
+### `shapeDocumentSchema`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `schema`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                       |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/schema/document-schema/document-schema.ts`      |
+| Tests          | `src/schema/document-schema/document-schema.test.ts` |
+
+**Signature**
+
+```ts
+const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
+  .object({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    displayUnit: z.enum(ELengthUnit),
+    parts: z.array(partSchema),
+    grid: gridSchema,
+    metadata: metadataSchema,
+  })
+  .superRefine((document, context) => {
+    try {
+      createDocument({ parts: document.parts });
+    } catch (error) {
+      context.addIssue({ code: "custom", message: (error as ShapeError).message, path: ["parts"] });
+    }
+  });
+```
+
+**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants de pièces uniques, ancrages résolubles et sans cycle (mêmes règles que `createDocument`). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result = shapeDocumentSchema.safeParse(JSON.parse(text));
+```
+
+### `vec2Schema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const vec2Schema: z.ZodType<IVec2> = z.object({ x: z.number(), y: z.number() });
+```
+
+**Description** : schéma d'un point ou d'un vecteur 2D (nombres finis).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+vec2Schema.parse({ x: 1, y: 2 });
+```
+
+### `anchorSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const anchorSchema: z.ZodType<IAnchor> = z.object({
+  id: z.string().min(1),
+  position: vec2Schema,
+  handleIn: vec2Schema,
+  handleOut: vec2Schema,
+  kind: z.enum(EAnchorKind),
+  arc: arcOriginSchema.optional(),
+});
+```
+
+**Description** : schéma d'une ancre : identifiant non vide, position, poignées, type et origine d'arc facultative.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+anchorSchema.parse({
+  id: "a1",
+  position: { x: 0, y: 0 },
+  handleIn: { x: 0, y: 0 },
+  handleOut: { x: 0, y: 0 },
+  kind: "sharp",
+});
+```
+
+### `pathSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const pathSchema: z.ZodType<IPath> = z.object({
+  anchors: z.array(anchorSchema).min(2),
+  closed: z.boolean(),
+});
+```
+
+**Description** : schéma d'un tracé : au moins deux ancres, ouvert ou fermé.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const path = pathSchema.parse(JSON.parse(text));
+```
+
+### `contourSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const contourSchema: z.ZodType<IContour> = z
+  .object({ outer: pathSchema, holes: z.array(pathSchema) })
+  .superRefine((contour, context) => {
+    try {
+      createContour(contour.outer, contour.holes);
+    } catch (error) {
+      context.addIssue({ code: "custom", message: (error as ShapeError).message });
+    }
+  });
+```
+
+**Description** : schéma d'un contour : tracés fermés et identifiants d'ancres uniques dans le contour (mêmes règles que `createContour`). La validité géométrique (auto-intersections, trous) reste l'affaire de `validateContour`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result = contourSchema.safeParse(input);
+```
+
+### `historySchema`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `schema`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                     |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/schema/history-schema/history-schema.ts`      |
+| Tests          | `src/schema/history-schema/history-schema.test.ts` |
+
+**Signature**
+
+```ts
+const historySchema: z.ZodType<IHistory> = z.object({
+  past: z.array(historyEntrySchema),
+  future: z.array(historyEntrySchema),
+  limit: z.int().min(1),
+});
+```
+
+**Description** : schéma d'un historique (`IHistory`), pour relire celui sauvegardé avec un brouillon. La concordance avec le document se vérifie à l'usage : `undo` et `redo` lèvent l'erreur d'une commande qui ne s'applique pas.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const history = historySchema.parse(JSON.parse(draft.history));
+```
+
+### `IMigration`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `schema`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/schema`           |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/schema/migration/migration.ts`      |
+| Tests          | `src/schema/migration/migration.test.ts` |
+
+**Signature**
+
+```ts
+interface IMigration {
+  readonly from: number;
+  readonly to: number;
+  readonly migrate: (document: Readonly<Record<string, unknown>>) => Record<string, unknown>;
+}
+```
+
+**Description** : migration d'un document brut d'une version du schéma à la suivante.
+
+**Membres**
+
+- `from` : version lue.
+- `to` : version produite : `from + 1`.
+- `migrate` : transformation du document brut (sans le modifier).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const renameUnit: IMigration = {
+  from: 1,
+  to: 2,
+  migrate: ({ unit, ...rest }) => ({ ...rest, displayUnit: unit }),
+};
+```
+
+### `migrateDocument`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `schema`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/schema`           |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/schema/migration/migration.ts`      |
+| Tests          | `src/schema/migration/migration.test.ts` |
+
+**Signature**
+
+```ts
+function migrateDocument(input: unknown, migrations: readonly IMigration[] = MIGRATIONS): unknown;
+```
+
+**Description** : porte un document brut (JSON relu) à la version courante du schéma (`SCHEMA_VERSION`) en enchaînant les migrations, une version à la fois. Le document n'est pas validé : voir `parseShapeDocument`.
+
+**Paramètres**
+
+- `input` : document brut.
+- `migrations` : migrations disponibles (défaut : celles de la bibliothèque).
+
+**Retour** : le document brut à la version courante (l'entrée elle-même s'il y est déjà).
+
+**Erreurs** : `ShapeError` `INVALID_DOCUMENT` si l'entrée n'est pas un objet ; `UNSUPPORTED_SCHEMA_VERSION` si `schemaVersion` est absente, n'est pas un entier, est postérieure à la version courante ou n'a pas de chemin de migration.
+
+**Exemple**
+
+```ts
+const raw = migrateDocument(JSON.parse(text));
+```
+
+### `ParseShapeDocumentResult`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `schema`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                 |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/schema/parse-shape-document/parse-shape-document.ts`      |
+| Tests          | `src/schema/parse-shape-document/parse-shape-document.test.ts` |
+
+**Signature**
+
+```ts
+type ParseShapeDocumentResult =
+  | {
+      readonly success: true;
+      readonly document: IShapeDocument;
+    }
+  | {
+      readonly success: false;
+      readonly error: ShapeError;
+    };
+```
+
+**Description** : résultat de `safeParseShapeDocument` : le document, ou l'erreur qu'aurait levée `parseShapeDocument`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result: ParseShapeDocumentResult = safeParseShapeDocument(raw);
+if (!result.success) console.error(result.error.code);
+```
+
+### `parseShapeDocument`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `schema`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                 |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/schema/parse-shape-document/parse-shape-document.ts`      |
+| Tests          | `src/schema/parse-shape-document/parse-shape-document.test.ts` |
+
+**Signature**
+
+```ts
+function parseShapeDocument(input: unknown): IShapeDocument;
+```
+
+**Description** : lit un document brut (JSON relu d'un fichier, d'un stockage ou du réseau) : migration à la version courante, puis validation de la structure par `shapeDocumentSchema`, messages en français.
+
+**Paramètres**
+
+- `input` : document brut.
+
+**Retour** : le document, typé et cohérent (identifiants, repères, ancrages).
+
+**Erreurs** : `ShapeError` `INVALID_DOCUMENT` si l'entrée n'est pas un document valide (`details.issues` : problèmes Zod, avec leur chemin) ; `UNSUPPORTED_SCHEMA_VERSION` si sa version n'est pas prise en charge.
+
+**Exemple**
+
+```ts
+const document = parseShapeDocument(JSON.parse(await file.text()));
+```
+
+### `safeParseShapeDocument`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `schema`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                 |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/schema/parse-shape-document/parse-shape-document.ts`      |
+| Tests          | `src/schema/parse-shape-document/parse-shape-document.test.ts` |
+
+**Signature**
+
+```ts
+function safeParseShapeDocument(input: unknown): ParseShapeDocumentResult;
+```
+
+**Description** : comme `parseShapeDocument`, sans lever d'erreur : pour afficher le problème à l'utilisateur sans `try`.
+
+**Paramètres**
+
+- `input` : document brut.
+
+**Retour** : le document, ou l'erreur `INVALID_DOCUMENT` ou `UNSUPPORTED_SCHEMA_VERSION`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result = safeParseShapeDocument(JSON.parse(text));
+if (result.success) load(result.document);
+else showError(result.error.message);
+```
+
+### `partSchema`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `schema`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/schema`               |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/schema/part-schema/part-schema.ts`      |
+| Tests          | `src/schema/part-schema/part-schema.test.ts` |
+
+**Signature**
+
+```ts
+const partSchema: z.ZodType<IPart> = z
+  .object({
+    id: z.string().min(1),
+    name: z.string(),
+    contour: contourSchema,
+    namedPoints: z.array(namedPointSchema),
+    edgeRanges: z.array(edgeRangeSchema),
+    placement: placementSchema,
+    metadata: metadataSchema,
+  })
+  .superRefine((part, context) => {
+    checkUniqueNames(part.namedPoints, "namedPoints", context);
+    checkUniqueNames(part.edgeRanges, "edgeRanges", context);
+    checkLocations(part, context);
+  });
+```
+
+**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement et métadonnées.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const part = partSchema.parse(JSON.parse(clipboardText));
 ```

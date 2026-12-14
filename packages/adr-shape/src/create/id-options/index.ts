@@ -1,1 +1,1 @@
-export * from "./id-options";
+export type * from "./id-options";

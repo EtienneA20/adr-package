@@ -52,3 +52,29 @@ export function assertParameter(t: number): void {
     );
   }
 }
+
+/**
+ * Vérifie une condition sur un paramètre (borne, intégralité…) dont la règle se dit en
+ * quelques mots.
+ *
+ * @param valid - Résultat du contrôle.
+ * @param name - Nom du paramètre, repris dans le message.
+ * @param value - Valeur reçue.
+ * @param expected - Règle attendue (« un entier de 0 à 15 »).
+ * @throws {@link ShapeError} `INVALID_ARGUMENT` si `valid` est faux.
+ * @internal
+ */
+export function assertArgument(
+  valid: boolean,
+  name: string,
+  value: unknown,
+  expected: string,
+): void {
+  if (!valid) {
+    throw new ShapeError(
+      EShapeErrorCode.INVALID_ARGUMENT,
+      `« ${name} » doit être ${expected} (reçu : ${String(value)}).`,
+      { name, value },
+    );
+  }
+}

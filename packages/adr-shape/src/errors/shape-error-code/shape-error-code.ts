@@ -27,6 +27,20 @@ export const EShapeErrorCode = {
   INVALID_PATH: "invalid-path",
   /** Matrice non inversible (déterminant nul). */
   SINGULAR_MATRIX: "singular-matrix",
+  /** Aucune pièce ne porte l'identifiant demandé. */
+  PART_NOT_FOUND: "part-not-found",
+  /** Aucun point nommé ne porte le nom demandé dans la pièce. */
+  NAMED_POINT_NOT_FOUND: "named-point-not-found",
+  /** Identifiant ou nom déjà utilisé là où il doit être unique. */
+  DUPLICATE_ID: "duplicate-id",
+  /** Placement impossible : pièce cible absente, ancrage sur elle-même ou cycle d'ancrages. */
+  INVALID_PLACEMENT: "invalid-placement",
+  /** Donnée qui n'est pas un document valide (lecture validée par `/schema`). */
+  INVALID_DOCUMENT: "invalid-document",
+  /** Version de schéma absente, future ou sans chemin de migration. */
+  UNSUPPORTED_SCHEMA_VERSION: "unsupported-schema-version",
+  /** SVG illisible : XML mal formé, racine `<svg>` absente ou limites dépassées. */
+  INVALID_SVG: "invalid-svg",
 } as const;
 
 /** Valeur possible de {@link EShapeErrorCode}. */

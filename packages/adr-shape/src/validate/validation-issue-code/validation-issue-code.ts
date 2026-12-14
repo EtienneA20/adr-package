@@ -35,6 +35,10 @@ export const EValidationIssueCode = {
   ARC_ORIGIN_MISMATCH: "arc-origin-mismatch",
   /** Point nommé ou plage de bord sur une ancre absente du contour. */
   UNKNOWN_LOCATION: "unknown-location",
+  /** Placement ancré vers un point nommé absent (de la pièce ou de sa cible). */
+  UNKNOWN_NAMED_POINT: "unknown-named-point",
+  /** Placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle. */
+  INVALID_PLACEMENT: "invalid-placement",
 } as const;
 
 /** Valeur possible de {@link EValidationIssueCode}. */

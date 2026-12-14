@@ -1,0 +1,145 @@
+import { defined, itemAt } from "../../assert";
+import { createContour } from "../../create";
+import type { IPart, IShapeDocument } from "../../document";
+import {
+  insertAnchor,
+  moveAnchor,
+  removeAnchor,
+  setAnchorKind,
+  setHandle,
+  type IEditResult,
+} from "../../edit";
+import type { IPath, IPathLocation } from "../../path";
+import type { CommandHandlers } from "../command-handler";
+import type { ICommandResult } from "../command-result";
+import { EShapeCommandType } from "../command-type";
+import { updateAnchorPath, updatePart } from "../part-update";
+
+/** Report d'une position de l'ancien tracé sur le nouveau. */
+type Remap = (location: IPathLocation) => IPathLocation | undefined;
+
+/**
+ * Modifie le tracé qui porte une ancre ; l'inverse rétablit le contour précédent (exact, même
+ * quand l'opération a retiré une origine d'arc).
+ *
+ * @param document - Document.
+ * @param partId - Identifiant de la pièce.
+ * @param anchorId - Ancre qui désigne le tracé.
+ * @param update - Modification du tracé.
+ * @returns Le résultat de la commande.
+ * @throws {@link ShapeError} `PART_NOT_FOUND`, `ANCHOR_NOT_FOUND`, ou l'erreur de `update`.
+ */
+function pathCommand(
+  document: IShapeDocument,
+  partId: string,
+  anchorId: string,
+  update: (path: IPath) => IPath,
+): ICommandResult {
+  const { document: next, previous } = updatePart(document, partId, (part) => ({
+    ...part,
+    contour: updateAnchorPath(part.contour, anchorId, update),
+  }));
+  return {
+    document: next,
+    inverse: { type: EShapeCommandType.SET_CONTOUR, partId, contour: previous.contour },
+  };
+}
+
+/**
+ * Reporte les repères d'une pièce après un changement de topologie. Un contour n'a que des
+ * tracés fermés, dont l'insertion ou la suppression d'une ancre ne fait disparaître aucune
+ * position : le report est toujours défini.
+ *
+ * @param part - Pièce, contour déjà modifié.
+ * @param remap - Report des positions.
+ * @returns La pièce aux repères reportés.
+ * @throws {@link ShapeError} `INVALID_ARGUMENT` si une position n'a pas de report.
+ */
+function remapMarks(part: IPart, remap: Remap): IPart {
+  const move = (location: IPathLocation): IPathLocation =>
+    defined(remap(location), "report d'une position");
+  return {
+    ...part,
+    namedPoints: part.namedPoints.map((point) => ({ ...point, location: move(point.location) })),
+    edgeRanges: part.edgeRanges.map((range) => ({
+      ...range,
+      start: move(range.start),
+      end: move(range.end),
+    })),
+  };
+}
+
+/**
+ * Change la topologie du tracé qui porte une ancre (insertion, suppression) et reporte les
+ * repères ; l'inverse est un instantané de la pièce.
+ *
+ * @param document - Document.
+ * @param partId - Identifiant de la pièce.
+ * @param anchorId - Ancre qui désigne le tracé.
+ * @param edit - Opération d'édition.
+ * @returns Le résultat de la commande.
+ * @throws {@link ShapeError} `PART_NOT_FOUND`, `ANCHOR_NOT_FOUND`, ou l'erreur de `edit`.
+ */
+function topologyCommand(
+  document: IShapeDocument,
+  partId: string,
+  anchorId: string,
+  edit: (path: IPath) => IEditResult,
+): ICommandResult {
+  const { document: next, previous } = updatePart(document, partId, (part) => {
+    const remaps: Remap[] = [];
+    const contour = updateAnchorPath(part.contour, anchorId, (path) => {
+      const result = edit(path);
+      remaps.push(result.remapLocation);
+      return result.path;
+    });
+    return remapMarks({ ...part, contour }, itemAt(remaps, 0));
+  });
+  return { document: next, inverse: { type: EShapeCommandType.RESTORE_PART, part: previous } };
+}
+
+/**
+ * Commandes qui modifient la géométrie d'une pièce.
+ *
+ * @internal
+ */
+export const geometryHandlers: Pick<
+  CommandHandlers,
+  | "set-contour"
+  | "move-anchor"
+  | "set-handle"
+  | "set-anchor-kind"
+  | "insert-anchor"
+  | "remove-anchor"
+> = {
+  [EShapeCommandType.SET_CONTOUR]: (document, { partId, contour }) => {
+    const checked = createContour(contour.outer, contour.holes);
+    const { document: next, previous } = updatePart(document, partId, (part) => ({
+      ...part,
+      contour: checked,
+    }));
+    return {
+      document: next,
+      inverse: { type: EShapeCommandType.SET_CONTOUR, partId, contour: previous.contour },
+    };
+  },
+  [EShapeCommandType.MOVE_ANCHOR]: (document, { partId, anchorId, position }) =>
+    pathCommand(document, partId, anchorId, (path) => moveAnchor(path, anchorId, position)),
+  [EShapeCommandType.SET_HANDLE]: (document, { partId, anchorId, side, handle }) =>
+    pathCommand(document, partId, anchorId, (path) => setHandle(path, anchorId, side, handle)),
+  [EShapeCommandType.SET_ANCHOR_KIND]: (document, { partId, anchorId, kind }) =>
+    pathCommand(document, partId, anchorId, (path) => setAnchorKind(path, anchorId, kind)),
+  [EShapeCommandType.INSERT_ANCHOR]: (document, { partId, location, anchorId }) =>
+    topologyCommand(document, partId, location.anchorId, (path) =>
+      insertAnchor(path, location, { createId: () => anchorId }),
+    ),
+  /**
+   * Retire une ancre et reporte les repères ; l'inverse restaure la pièce.
+   *
+   * @param document - Document.
+   * @param command - Commande.
+   * @returns Le résultat de la commande.
+   */
+  [EShapeCommandType.REMOVE_ANCHOR]: (document, { partId, anchorId }) =>
+    topologyCommand(document, partId, anchorId, (path) => removeAnchor(path, anchorId)),
+};

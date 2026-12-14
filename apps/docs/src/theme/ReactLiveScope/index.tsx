@@ -6,6 +6,7 @@ import * as adrReactList from "@etiennea20/adr-react/list";
 import * as adrReactMui from "@etiennea20/adr-react/mui";
 import * as adrReactPermissions from "@etiennea20/adr-react/permissions";
 import * as adrShape from "@etiennea20/adr-shape";
+import * as adrShapeSchema from "@etiennea20/adr-shape/schema";
 import * as mui from "@mui/material";
 import * as muiDatePickers from "@mui/x-date-pickers";
 import React from "react";
@@ -34,6 +35,7 @@ const ReactLiveScope = {
   ...adrReactFormDate,
   ...adrReactList,
   ...adrShape,
+  ...adrShapeSchema,
   // Formulaire des démos (valeurs affichées en direct), propre à la documentation.
   DemoForm,
 };

@@ -49,7 +49,8 @@ n'est pas une contrainte.
   parallèle, `clean: true` effacerait la sortie de l'autre), tsup, `scripts/check-dist.mjs`
   (chargement ESM et CJS de chaque sous-chemin, bannière `"use client"` présente uniquement
   sur les sous-chemins React, aucune peerDependency non prévue dans un sous-chemin pur),
-  `size-limit` (budgets dans `.size-limit.json`, peers ignorées), puis `build:skills`.
+  `size-limit` (budgets par usage dans `.size-limit.mjs`, D-022 : cœur sans les formats de
+  fichier, chaque format, chaque sous-chemin ; peers ignorées), puis `build:skills`.
 - **Règle des sous-chemins** (identique à `adr-react`) : une catégorie qui importe une
   peerDependency optionnelle n'est jamais réexportée par `src/index.ts`. `react` est lui aussi
   optionnel ici : le point d'entrée principal ne l'importe jamais. Imposé par `optionalPeers`
@@ -75,8 +76,10 @@ n'est pas une contrainte.
 | `src/offset/`       | principal       | Décalage de contour (jointures, étranglements)                                   |
 | `src/fit/`          | principal       | Simplification de polyligne et ajustement en cubiques                            |
 | `src/snap/`         | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
-| `src/document/`     | principal       | Pièces, assemblage, document, sérialisation déterministe                         |
-| `src/command/`      | principal       | Commandes sérialisables et historique                                            |
+| `src/document/`     | principal       | Pièces, placements (assemblage), document, validation du document                |
+| `src/serialize/`    | principal       | Sérialisation JSON déterministe                                                  |
+| `src/command/`      | principal       | Commandes sérialisables, application et inverse exact                            |
+| `src/history/`      | principal       | Historique annuler / refaire, regroupement des gestes                            |
 | `src/io-svg/`       | principal       | Import / export SVG                                                              |
 | `src/io-dxf/`       | principal       | Import / export DXF                                                              |
 | `src/io-print/`     | principal       | Gabarit imprimable multipage avec calibration                                    |
@@ -94,7 +97,9 @@ n'est pas une contrainte.
 Catégories privées (`@internal`, non réexportées, dans la liste `PURE`) : `src/assert/`
 (contrôles de paramètres, `itemAt` / `valueOf` à la place des assertions non nulles),
 `src/least-squares/` (ajustement de Schneider), `src/polygon/` (intersections, enroulement,
-aire de polygones) et `src/test-utils/` (générateurs fast-check, exclus de la couverture).
+aire de polygones), `src/id/` (ids séquentiels), `src/xml/` (lecteur XML sûr de l'import
+SVG), `src/svg-path-data/` (attribut `d` de SVG) et `src/test-utils/` (générateurs fast-check
+et documents de test, exclus de la couverture).
 
 Ce découpage est une proposition : il se valide en début de phase (voir `docs/plan.md`) et ses
 évolutions sont notées dans `docs/decisions.md`. Si une catégorie dépasse une quinzaine
@@ -108,7 +113,7 @@ au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien
 | Paquet                                                                   | Rôle                                                                          | Phase |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----- |
 | `fast-check`, `size-limit`, `@size-limit/preset-small-lib`               | devDependencies (propriétés, tailles)                                         | 0 ✓   |
-| `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                        | 2     |
+| `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                        | 2 ✓   |
 | `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3     |
 | `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.5, < 1) | peer optionnelles (`/mui`)                                                    | 4     |
 | `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5     |

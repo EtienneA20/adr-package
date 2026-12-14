@@ -65,10 +65,10 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   `#c4aff5`, teinté `#2a2238`, texte sur l'aplat `#171412`.
 - Le violet reste distinct du bleu d'adr-react (teinte ~265° contre ~217°).
 
-## D-010 : budgets de taille provisoires (2026-12-13, en attente)
+## D-010 : budgets de taille provisoires (2026-12-13, en attente ; cœur précisé par D-022)
 
 - Seul le budget du cœur est fixé par la spécification (< 25 kB minifié + gzip). Les autres
-  budgets de `.size-limit.json` (sous-chemins) sont provisoires, à confirmer à la fin de la
+  budgets de `.size-limit.mjs` (sous-chemins) sont provisoires, à confirmer à la fin de la
   phase qui remplit chaque sous-chemin.
 
 ## D-011 : positions sur un tracé par id d'ancre (2026-12-13, validée)
@@ -99,16 +99,16 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - La proposition d'API de chaque phase est écrite dans `docs/api/phase-<n>.md`, relue dans la
   PR, puis conservée comme trace de conception.
 
-## D-015 : catégorie `create` séparée de `path` (2026-12-13, à valider dans la PR)
+## D-015 : catégorie `create` séparée de `path` (2026-12-13, validée le 2026-12-14)
 
 - Choix : les fabriques (`createAnchor`, `createPath`, `createContour`, `createPolylinePath`,
   `createRectanglePath`, `createArcPath`, `createCirclePath` et leurs options) forment la
   catégorie `src/create/`. `path` garde le modèle, les positions et l'échantillonnage.
 - Raison : `path` aurait compté plus de trente exports ; il en garde 19, et `measure` 18. Les
-  deux dépassent encore la quinzaine du `CLAUDE.md` : une division plus fine reste à trancher
-  (voir `docs/api/phase-1.md`, § 16).
+  deux dépassent la quinzaine du `CLAUDE.md` ; ils restent tels quels (relecture de la PR de
+  la phase 1).
 
-## D-016 : benchmarks sur le code construit (2026-12-13, à valider dans la PR)
+## D-016 : benchmarks sur le code construit (2026-12-13, validée le 2026-12-14)
 
 - Choix : les `*.bench.ts` importent le package par son nom, donc `dist/` (`pnpm bench`
   construit d'abord avec tsup). `paths` de `tsconfig.json` ramène ce nom aux sources pour le
@@ -118,3 +118,51 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Alternatives écartées : désactiver `experimental.viteModuleRunner` (Node natif ne résout pas
   les imports sans extension des sources) ; copier chaque fonction dans une variable locale
   (ne supprime que l'accesseur de l'appel de tête, pas ceux des appels internes).
+
+## D-017 : pièces directement dans le document (2026-12-14, validée)
+
+- Choix : `IShapeDocument.parts` ; l'assemblage est le placement relatif des pièces, résolu
+  par `resolvePlacements`, sans objet `IAssembly`.
+- Alternative écartée : objet assemblage distinct (une seule instance par document,
+  indirection sans gain).
+
+## D-018 : placement libre ou ancré, sans cycle (2026-12-14, validée)
+
+- Choix : `IPlacement` = libre (position, rotation, miroir) ou ancré (point nommé de la pièce
+  sur un point nommé d'une autre pièce, rotation relative, miroir). Les cycles sont refusés par
+  les commandes, `createDocument` et le schéma : un document est toujours résoluble.
+
+## D-019 : commandes fines, `SET_CONTOUR` et `BATCH` (2026-12-14, validée)
+
+- Choix : union fermée de commandes sérialisables et déterministes (ids fournis dans la charge
+  utile) ; inverse calculé à l'application : valeur précédente, ou instantané `RESTORE_PART`
+  quand l'opération n'est pas réversible. `SET_CONTOUR` enregistre toute opération d'`edit`.
+- Alternative écartée : tout passer par `SET_CONTOUR` (journaux lourds, intention perdue).
+
+## D-020 : version de schéma figée à 1 jusqu'à la publication (2026-12-14, validée)
+
+- Aucun document n'est diffusé avant la phase 8 : les champs ajoutés d'ici là ne créent pas de
+  migration. Le mécanisme de migration est testé avec des migrations fictives.
+- Les cotes de l'export SVG sont reportées à la phase 3, avec le modèle de cote.
+- Import SVG : les sous-tracés ouverts sont ignorés avec un avertissement.
+
+## D-021 : lecteur XML maison pour l'import SVG (2026-12-14, validée)
+
+- Choix : catégorie privée `src/xml/`, lecteur minimal sans DTD ni entité externe, limité en
+  taille et en nombre d'éléments ; aucune dépendance, utilisable sous Node et en Web Worker.
+- Alternative écartée : `fast-xml-parser` ou `saxes` en dépendance directe.
+
+## D-022 : budgets de taille par usage (2026-12-14, validée)
+
+- Constat : avec l'import / export SVG, le point d'entrée principal entier pèse 26,8 kB
+  (minifié + gzip), au-delà des 25 kB de la spécification ; DXF, gabarit et matériaux doivent
+  encore y entrer.
+- Choix : le budget de 25 kB s'applique au **cœur sans les formats de fichier** (géométrie,
+  document, commandes, historique), mesuré par `size-limit` sur ses seuls exports. Chaque
+  format a son propre budget (SVG : 18 kB pour l'import et l'export, géométrie utilisée
+  comprise) ; le point d'entrée entier garde une limite large (35 kB). `sideEffects: false` :
+  une application ne paie que ce qu'elle importe.
+- Mise en œuvre : `.size-limit.mjs` (calculé, remplace `.size-limit.json`) liste les exports
+  de chaque format ; tout nouveau format y ajoute sa liste et son budget.
+- Alternatives écartées : relever le budget du point d'entrée entier à chaque phase ; sortir
+  les formats dans un sous-chemin `/io` (changement d'API).

@@ -22,7 +22,7 @@ describe("createPolylinePath", () => {
 
   it("refuse un générateur qui répète un identifiant", () => {
     expect(() => createPolylinePath([vec2(0, 0), vec2(1, 0)], { createId: () => "x" })).toThrow(
-      expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
+      expect.objectContaining({ code: EShapeErrorCode.DUPLICATE_ID }),
     );
   });
 });

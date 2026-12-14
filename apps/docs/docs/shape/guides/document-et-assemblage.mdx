@@ -1,0 +1,147 @@
+---
+title: Document et assemblage
+sidebar_position: 6
+---
+
+# Document, pièces et assemblage
+
+Un objet conçu avec la bibliothèque est un **document** (`IShapeDocument`) : une liste de
+**pièces** dans l'ordre de dessin, une unité d'affichage, une grille et des métadonnées. Une
+pièce (`IPart`) réunit un contour en coordonnées locales, ses **repères** (points nommés et
+plages de bord) et son **placement** dans le document.
+
+Comme le reste du cœur, le document est immuable : toute modification produit un nouvel
+objet (voir [Commandes et historique](./commandes-et-historique.mdx)).
+
+## Créer des pièces et un document
+
+```ts
+import {
+  createCirclePath,
+  createContour,
+  createDocument,
+  createPart,
+  createRectanglePath,
+  normalizeOrientation,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+const outline = createRectanglePath(vec2(0, 0), 120, 80);
+const plate = createPart(
+  // Le trou circulaire est remis dans le sens horaire (convention des trous).
+  normalizeOrientation(createContour(outline, [createCirclePath(vec2(60, 40), 10)])),
+  {
+    id: "plaque",
+    name: "Plaque",
+    // Repère posé sur la deuxième ancre du rectangle, le coin (120, 0).
+    namedPoints: [{ name: "coin", location: { anchorId: outline.anchors[1].id, t: 0 } }],
+    metadata: { matiere: "contreplaqué 5 mm" },
+  },
+);
+
+const document = createDocument({ parts: [plate], metadata: { projet: "Support" } });
+```
+
+Les repères désignent une **position sur le contour** (`{ anchorId, t }`) et non des
+coordonnées : ils suivent la pièce quand elle est éditée (insertion ou retrait d'ancres
+compris). Leurs noms sont uniques dans la pièce. `metadata` n'accepte que des valeurs JSON.
+
+## Placer les pièces
+
+Une pièce a l'un de deux placements (`Placement`) :
+
+| Placement | Création                                    | Effet                                                                                  |
+| --------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Libre     | `freePlacement(position, rotation, mirror)` | miroir éventuel, puis rotation autour de l'origine locale, puis translation            |
+| Ancré     | `{ kind: EPlacementKind.ANCHORED, … }`      | un point nommé de la pièce est posé sur un point nommé d'une autre pièce, qu'elle suit |
+
+L'ancrage forme l'**assemblage** : déplacer ou tourner la pièce cible entraîne toutes les
+pièces qui en dépendent.
+
+```ts
+import {
+  createContour,
+  createDocument,
+  createPart,
+  createRectanglePath,
+  EPlacementKind,
+  partWorldContour,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+const tabOutline = createRectanglePath(vec2(0, 0), 20, 10);
+const tab = createPart(createContour(tabOutline), {
+  id: "patte",
+  name: "Patte",
+  namedPoints: [{ name: "pied", location: { anchorId: tabOutline.anchors[0].id, t: 0 } }],
+  placement: {
+    kind: EPlacementKind.ANCHORED,
+    targetPartId: "plaque",
+    targetPoint: "coin",
+    point: "pied",
+    rotation: 0, // relative au repère de la cible
+    mirrored: false,
+  },
+});
+
+const assembly = createDocument({ parts: [plate, tab] });
+partWorldContour(assembly, "patte"); // rectangle de (120, 0) à (140, 10)
+```
+
+`createDocument` refuse un document incohérent (`ShapeError`) : identifiants de pièces en
+double (`DUPLICATE_ID`), ancrage vers une pièce absente ou **cycle** d'ancrages
+(`INVALID_PLACEMENT`), point nommé inconnu (`NAMED_POINT_NOT_FOUND`).
+
+Pour dessiner ou mesurer l'assemblage :
+
+- `resolvePlacements(document)` : matrice locale → document de chaque pièce ;
+- `partWorldContour(document, partId)` : contour placé d'une pièce (orientation rétablie si
+  la pièce est retournée) ;
+- `documentBounds(document)` : boîte englobante de toutes les pièces placées.
+
+## Valider le document
+
+`validateDocument` applique [la validation géométrique](./validation.mdx) à chaque pièce,
+avec ses repères, et y ajoute les problèmes de placement. Comme `validateContour`, elle ne
+lève jamais d'erreur ; chaque problème porte l'identifiant de sa pièce (`partId`).
+
+```ts
+import { EIssueSeverity, validateDocument } from "@etiennea20/adr-shape";
+
+const issues = validateDocument(assembly, { minSegmentLength: 0.5 });
+const blocking = issues.some((issue) => issue.severity === EIssueSeverity.ERROR);
+```
+
+## Enregistrer et relire
+
+`serializeDocument` écrit un JSON **déterministe** : clés triées, nombres arrondis (6
+décimales par défaut, le nanomètre). Deux documents égaux donnent la même chaîne, ce qui
+rend les différences lisibles dans un dépôt Git et la comparaison triviale.
+
+La relecture passe par `parseShapeDocument` du sous-chemin `/schema` : un fichier ou une
+réponse réseau est une donnée non fiable, qu'un simple `JSON.parse` ne contrôle pas.
+
+```ts
+import { serializeDocument } from "@etiennea20/adr-shape";
+import { parseShapeDocument, safeParseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+const json = serializeDocument(assembly);
+const reloaded = parseShapeDocument(JSON.parse(json)); // même document
+
+const result = safeParseShapeDocument({ schemaVersion: 1, parts: [{ id: 3 }] });
+if (!result.success) {
+  result.error.code; // "invalid-document"
+  result.error.message; // « Document invalide : displayUnit : Option invalide : … »
+}
+```
+
+`parseShapeDocument` porte d'abord le document à la version courante du format
+(`SCHEMA_VERSION`, migrations), puis contrôle sa **structure** : types, identifiants
+uniques, repères sur des ancres existantes, ancrages sans cycle. La validité géométrique
+reste l'affaire de `validateDocument`. Les messages sont en français ; un document d'une
+version future lève `UNSUPPORTED_SCHEMA_VERSION`.
+
+Les schémas Zod (`shapeDocumentSchema`, `partSchema`, `shapeCommandSchema`,
+`historySchema`…) sont aussi exportés, par exemple pour valider le corps d'une requête dans
+une route d'API. `zod` (version 4) est alors une peerDependency à installer ; le point
+d'entrée principal n'en dépend pas.

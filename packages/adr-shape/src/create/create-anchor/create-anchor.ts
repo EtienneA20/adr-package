@@ -1,6 +1,7 @@
+import { idGeneratorOf } from "../../id";
 import { EAnchorKind, type IAnchor, type IArcOrigin } from "../../path";
 import type { IVec2 } from "../../vector";
-import { type IIdOptions, idGeneratorOf } from "../id-options";
+import type { IIdOptions } from "../id-options";
 
 /**
  * Options de {@link createAnchor}.

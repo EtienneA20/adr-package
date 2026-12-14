@@ -16,7 +16,7 @@ describe("createPath", () => {
 
   it("refuse deux ancres de même identifiant", () => {
     expect(() => createPath([A, A], true)).toThrow(
-      expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
+      expect.objectContaining({ code: EShapeErrorCode.DUPLICATE_ID }),
     );
   });
 });
@@ -44,7 +44,7 @@ describe("createContour", () => {
   it("refuse un identifiant présent à la fois dans l'extérieur et un trou", () => {
     const hole = createPath([createAnchor(vec2(1, 1), { id: "a" })], true);
     expect(() => createContour(outer, [hole])).toThrow(
-      expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
+      expect.objectContaining({ code: EShapeErrorCode.DUPLICATE_ID }),
     );
   });
 });

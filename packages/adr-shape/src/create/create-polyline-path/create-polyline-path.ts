@@ -1,8 +1,9 @@
+import { idGeneratorOf } from "../../id";
 import type { IPath } from "../../path";
 import type { IVec2 } from "../../vector";
 import { createAnchor } from "../create-anchor";
 import { createPath } from "../create-path";
-import { type IIdOptions, idGeneratorOf } from "../id-options";
+import type { IIdOptions } from "../id-options";
 
 /**
  * Options de {@link createPolylinePath}.
@@ -24,7 +25,7 @@ export interface IPolylinePathOptions extends IIdOptions {
  * @param points - Sommets, dans le sens de parcours.
  * @param options - Fermeture et générateur d'identifiants.
  * @returns Le tracé.
- * @throws {@link ShapeError} `INVALID_ARGUMENT` si le générateur produit deux fois le même
+ * @throws {@link ShapeError} `DUPLICATE_ID` si le générateur produit deux fois le même
  * identifiant.
  * @example
  * ```ts

@@ -1,0 +1,111 @@
+---
+title: Commandes et historique
+sidebar_position: 7
+---
+
+# Commandes et historique
+
+Un éditeur modifie le document par des **commandes** : de simples objets JSON, typés par
+`EShapeCommandType`, qui décrivent un changement (déplacer une ancre, renommer une pièce,
+changer un placement…). Une commande se sérialise, s'envoie sur le réseau, s'enregistre dans
+un journal et se rejoue à l'identique.
+
+## Appliquer une commande
+
+`applyCommand` renvoie le nouveau document et l'**inverse exact** de la commande : la valeur
+précédente quand l'opération est réversible, sinon un instantané du contour ou de la pièce.
+
+```ts
+import { applyCommand, EShapeCommandType, freePlacement, vec2 } from "@etiennea20/adr-shape";
+
+const { document: moved, inverse } = applyCommand(assembly, {
+  type: EShapeCommandType.SET_PLACEMENT,
+  partId: "plaque",
+  placement: freePlacement(vec2(100, 0)),
+});
+// La patte, ancrée sur la plaque, la suit : elle va de (220, 0) à (240, 10).
+// inverse : { type: "set-placement", partId: "plaque", placement: { kind: "free", position: { x: 0, y: 0 }, … } }
+
+applyCommand(moved, inverse).document; // document de départ
+```
+
+Les familles de commandes :
+
+| Famille   | Commandes                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| Document  | `SET_DISPLAY_UNIT`, `SET_GRID`, `SET_DOCUMENT_METADATA`                                                |
+| Pièces    | `ADD_PART`, `REMOVE_PART`, `MOVE_PART_IN_ORDER`, `RENAME_PART`, `SET_PART_METADATA`, `SET_PLACEMENT`   |
+| Géométrie | `SET_CONTOUR`, `MOVE_ANCHOR`, `SET_HANDLE`, `SET_ANCHOR_KIND`, `INSERT_ANCHOR`, `REMOVE_ANCHOR`        |
+| Repères   | `SET_NAMED_POINT`, `REMOVE_NAMED_POINT`, `SET_EDGE_RANGE`, `REMOVE_EDGE_RANGE`                         |
+| Divers    | `BATCH` (plusieurs commandes appliquées et annulées ensemble), `RESTORE_PART` (instantané d'une pièce) |
+
+- Les gestes fréquents de l'éditeur ont leur commande fine, compacte dans un journal.
+- `SET_CONTOUR` enregistre le résultat de **n'importe quelle** [opération d'édition](./edition.mdx)
+  (`offsetContour`, `scaleToSize`, `mirrorComplete`…) sans une commande par fonction.
+- Une commande contient tout ce qu'il faut pour être rejouée : `INSERT_ANCHOR` porte l'id de
+  la nouvelle ancre, qui n'est pas tiré au hasard à l'application.
+- Le document produit reste cohérent : une commande qui créerait un id en double, un cycle
+  d'ancrages ou qui retirerait une pièce servant de cible est refusée (`ShapeError`).
+
+`applyCommands(document, commands)` rejoue un journal entier.
+
+## Annuler et refaire
+
+L'historique est lui aussi une donnée immuable et sérialisable. `createEditorState` réunit un
+document et un historique vide ; `execute`, `undo` et `redo` renvoient un nouvel état.
+
+```ts
+import {
+  canRedo,
+  canUndo,
+  createEditorState,
+  EShapeCommandType,
+  execute,
+  redo,
+  undo,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+let state = createEditorState(assembly); // 100 entrées annulables par défaut ({ limit })
+
+state = execute(
+  state,
+  { type: EShapeCommandType.RENAME_PART, partId: "plaque", name: "Plateau" },
+  { label: "Renommer la pièce" },
+);
+
+if (canUndo(state.history)) state = undo(state); // la pièce s'appelle de nouveau « Plaque »
+if (canRedo(state.history)) state = redo(state);
+```
+
+Une nouvelle commande après une annulation efface les entrées à refaire, comme dans tout
+éditeur.
+
+## Un geste, une entrée
+
+Un glisser de souris produit des dizaines de commandes `MOVE_ANCHOR`. Avec la même option
+`group`, elles rejoignent la même entrée d'historique : un seul « annuler » revient au début
+du geste. Les commandes successives de même type sur la même cible sont **fusionnées** (seule
+la dernière est gardée, avec le premier inverse) : un long glisser reste léger en mémoire.
+
+```ts
+import { closeGroup, EShapeCommandType, execute } from "@etiennea20/adr-shape";
+
+// Pendant le glisser (identifiant de geste propre à l'application) :
+state = execute(
+  state,
+  { type: EShapeCommandType.MOVE_ANCHOR, partId, anchorId, position: pointer },
+  { group: dragId, label: "Déplacer l'ancre" },
+);
+
+// Au relâchement : la prochaine commande ouvrira une nouvelle entrée, même avec le même groupe.
+state = { ...state, history: closeGroup(state.history) };
+```
+
+Une commande sans `group`, ou avec un autre groupe, ferme aussi le groupe en cours.
+
+## Collaboration et sauvegarde
+
+Les commandes reçues du réseau se valident avec `shapeCommandSchema` (sous-chemin `/schema`)
+avant d'être appliquées ; un historique sauvegardé avec un brouillon se relit avec
+`historySchema`. Les deux s'écrivent avec `stableStringify`, comme le document.
