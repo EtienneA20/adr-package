@@ -42,6 +42,10 @@ autres sous-chemins sont encore vides.
   lisent et modifient ; `usePointerController` traduit les Pointer Events (en coordonnées du
   document) en gestes de l'outil actif ; `useShortcuts` branche le clavier. Un geste ou un
   raccourci refusé est annoncé (`announcement`, région `aria-live`), jamais levé.
+- Canevas (`/react-konva`) : `ShapeCanvas`, placé sous `ShapeEditorProvider`, dessine le
+  document (grille, règles, pièces, cotes, problèmes, poignées) et branche pointeur, molette et
+  clavier ; apparence par `ICanvasTheme` (`DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`), dessin
+  de chaque élément substituable par `renderers`.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -78,6 +82,7 @@ autres sous-chemins sont encore vides.
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
 - [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
+- [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `IShapeCanvasProps`, `ShapeCanvas`)
 
 ## errors
 
@@ -12510,4 +12515,573 @@ function zoomViewportAt(
 
 ```ts
 setViewport(zoomViewportAt(viewport, vec2(event.offsetX, event.offsetY), 1.1));
+```
+
+## react-konva
+
+### `IPartRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IPartRenderProps {
+  readonly part: IPart;
+  readonly matrix: IMatrix2D;
+  readonly selected: boolean;
+  readonly hovered: boolean;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une pièce. Le rendu est placé dans un groupe en **coordonnées du document** (mm, y vers le haut) : il ne se refait pas quand la vue défile ou zoome. Les épaisseurs de trait se donnent en pixels avec `strokeScaleEnabled={false}`.
+
+**Membres**
+
+- `part` : pièce.
+- `matrix` : placement de la pièce (repère de la pièce → document).
+- `selected` : vrai si la pièce entière est sélectionnée.
+- `hovered` : vrai si la pièce est survolée.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const part = ({ part, matrix, theme }: IPartRenderProps) => <MyPart key={part.id} part={part} matrix={matrix} />;
+```
+
+### `IAnchorRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchorRenderProps {
+  readonly partId: string;
+  readonly anchor: IAnchor;
+  readonly position: IVec2;
+  readonly selected: boolean;
+  readonly hovered: boolean;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une ancre (pixels de l'écran).
+
+**Membres**
+
+- `partId` : pièce de l'ancre.
+- `anchor` : ancre (coordonnées de la pièce).
+- `position` : position à l'écran (pixels).
+- `selected` : vrai si l'ancre est sélectionnée.
+- `hovered` : vrai si l'ancre est survolée.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const anchor = ({ position, selected }: IAnchorRenderProps) => <Circle x={position.x} y={position.y} radius={selected ? 5 : 3} />;
+```
+
+### `IHandleRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IHandleRenderProps {
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly side: EHandleSide;
+  readonly from: IVec2;
+  readonly to: IVec2;
+  readonly selected: boolean;
+  readonly hovered: boolean;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une poignée (pixels de l'écran).
+
+**Membres**
+
+- `partId` : pièce de l'ancre.
+- `anchorId` : ancre de la poignée.
+- `side` : côté de la poignée.
+- `from` : position de l'ancre à l'écran.
+- `to` : extrémité de la poignée à l'écran.
+- `selected` : vrai si la poignée est sélectionnée.
+- `hovered` : vrai si la poignée est survolée.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const handle = ({ from, to }: IHandleRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} stroke="gray" />;
+```
+
+### `IDimensionRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionRenderProps {
+  readonly dimension: Dimension;
+  readonly geometry: IDimensionGeometry;
+  readonly text: string;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une cote : sa géométrie déjà convertie en pixels de l'écran (y vers le bas, `textAngle` en radians dans le sens de l'écran, toujours lisible) et son texte.
+
+**Membres**
+
+- `dimension` : cote.
+- `geometry` : géométrie à l'écran ; `value` reste en mm.
+- `text` : texte affiché (« Largeur : 120 mm »).
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const dimension = ({ geometry, text }: IDimensionRenderProps) => <Text x={geometry.textPosition.x} y={geometry.textPosition.y} text={text} />;
+```
+
+### `IGuideRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IGuideRenderProps {
+  readonly guide: ISnapGuide;
+  readonly from: IVec2;
+  readonly to: IVec2;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une aide d'aimantation (pixels de l'écran).
+
+**Membres**
+
+- `guide` : aide (coordonnées du document).
+- `from` : début à l'écran.
+- `to` : fin à l'écran (égale au début pour une cible ponctuelle).
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const guide = ({ from, to }: IGuideRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} dash={[4, 4]} stroke="orange" />;
+```
+
+### `IIssueRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IIssueRenderProps {
+  readonly issue: IDocumentIssue;
+  readonly position: IVec2;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'un problème de validation localisé.
+
+**Membres**
+
+- `issue` : problème.
+- `position` : position à l'écran.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const issue = ({ position, issue }: IIssueRenderProps) => <Circle x={position.x} y={position.y} radius={6} stroke={issue.severity === "error" ? "red" : "orange"} />;
+```
+
+### `ICanvasRenderers`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface ICanvasRenderers {
+  readonly part?: (props: IPartRenderProps) => ReactNode;
+  readonly anchor?: (props: IAnchorRenderProps) => ReactNode;
+  readonly handle?: (props: IHandleRenderProps) => ReactNode;
+  readonly dimension?: (props: IDimensionRenderProps) => ReactNode;
+  readonly guide?: (props: IGuideRenderProps) => ReactNode;
+  readonly issue?: (props: IIssueRenderProps) => ReactNode;
+}
+```
+
+**Description** : rendus substituables du canevas : chaque fonction reçoit l'élément, son état et le thème, et renvoie des nœuds react-konva (avec une `key`). Un rendu absent garde celui par défaut.
+
+**Membres**
+
+- `part` : pièce (coordonnées du document).
+- `anchor` : ancre.
+- `handle` : poignée.
+- `dimension` : cote.
+- `guide` : aide d'aimantation.
+- `issue` : problème de validation.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeCanvas renderers={{ anchor: ({ position, partId, anchor }) => <Star key={`${partId}/${anchor.id}`} x={position.x} y={position.y} numPoints={5} innerRadius={2} outerRadius={5} fill="gold" /> }} />;
+```
+
+### `ICanvasTheme`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react-konva`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                 |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react-konva/canvas-theme/canvas-theme.ts`      |
+| Tests          | `src/react-konva/canvas-theme/canvas-theme.test.ts` |
+
+**Signature**
+
+```ts
+interface ICanvasTheme {
+  readonly colors: {
+    readonly background: string;
+    readonly grid: string;
+    readonly gridMajor: string;
+    readonly part: string;
+    readonly partFill: string;
+    readonly partLocked: string;
+    readonly selection: string;
+    readonly hover: string;
+    readonly anchor: string;
+    readonly anchorFill: string;
+    readonly handle: string;
+    readonly guide: string;
+    readonly dimension: string;
+    readonly ruler: string;
+    readonly rulerText: string;
+    readonly error: string;
+    readonly warning: string;
+    readonly referenceFrame: string;
+  };
+  readonly sizes: {
+    readonly anchor: number;
+    readonly handle: number;
+    readonly strokeWidth: number;
+    readonly selectionWidth: number;
+    readonly hitRadius: number;
+    readonly fontSize: number;
+    readonly rulerSize: number;
+  };
+  readonly fontFamily: string;
+}
+```
+
+**Description** : apparence du canevas de l'éditeur (`ShapeCanvas`) : couleurs CSS, tailles en pixels et police. Aucune couleur n'est écrite en dur dans les rendus ; `/mui` dérive ce thème de celui de MUI.
+
+**Membres**
+
+- `colors` : couleurs (toute valeur CSS acceptée par le canevas).
+- `sizes` : tailles (pixels).
+- `fontFamily` : police des textes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const theme: ICanvasTheme = {
+  ...DEFAULT_CANVAS_THEME,
+  colors: { ...DEFAULT_CANVAS_THEME.colors, selection: "#0b7285" },
+};
+<ShapeCanvas theme={theme} />;
+```
+
+### `DEFAULT_CANVAS_THEME`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react-konva`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                 |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react-konva/canvas-theme/canvas-theme.ts`      |
+| Tests          | `src/react-konva/canvas-theme/canvas-theme.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_CANVAS_THEME: ICanvasTheme = Object.freeze({
+  colors: Object.freeze({
+    background: "#faf9f7",
+    grid: "#ece9e4",
+    gridMajor: "#d8d3cc",
+    part: "#2e2a26",
+    partFill: "rgba(46, 42, 38, 0.06)",
+    partLocked: "#9b948c",
+    selection: "#6b4fbb",
+    hover: "#9d86e0",
+    anchor: "#2e2a26",
+    anchorFill: "#ffffff",
+    handle: "#6b4fbb",
+    guide: "#d9480f",
+    dimension: "#1c6e8c",
+    ruler: "#f1eee9",
+    rulerText: "#5c554e",
+    error: "#c92a2a",
+    warning: "#e67700",
+    referenceFrame: "#a39b92",
+  }),
+  sizes: SIZES,
+  fontFamily: FONT_FAMILY,
+});
+```
+
+**Description** : thème clair et neutre du canevas, utilisé par défaut.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeCanvas theme={DEFAULT_CANVAS_THEME} />;
+```
+
+### `DARK_CANVAS_THEME`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react-konva`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                 |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react-konva/canvas-theme/canvas-theme.ts`      |
+| Tests          | `src/react-konva/canvas-theme/canvas-theme.test.ts` |
+
+**Signature**
+
+```ts
+const DARK_CANVAS_THEME: ICanvasTheme = Object.freeze({
+  colors: Object.freeze({
+    background: "#1c1a18",
+    grid: "#2a2724",
+    gridMajor: "#3a3632",
+    part: "#ece8e3",
+    partFill: "rgba(236, 232, 227, 0.07)",
+    partLocked: "#7d766e",
+    selection: "#a78bfa",
+    hover: "#c4b5fd",
+    anchor: "#ece8e3",
+    anchorFill: "#1c1a18",
+    handle: "#a78bfa",
+    guide: "#ff8a4c",
+    dimension: "#66c2e0",
+    ruler: "#24211f",
+    rulerText: "#b8b0a7",
+    error: "#ff6b6b",
+    warning: "#ffa94d",
+    referenceFrame: "#6f6861",
+  }),
+  sizes: SIZES,
+  fontFamily: FONT_FAMILY,
+});
+```
+
+**Description** : thème sombre du canevas.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />;
+```
+
+### `IShapeCanvasProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-konva`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-konva/shape-canvas/shape-canvas.tsx`      |
+| Tests          | `src/react-konva/shape-canvas/shape-canvas.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeCanvasProps {
+  readonly width?: number;
+  readonly height?: number;
+  readonly theme?: ICanvasTheme;
+  readonly renderers?: ICanvasRenderers;
+  readonly show?: {
+    readonly grid?: boolean;
+    readonly rulers?: boolean;
+    readonly issues?: boolean;
+    readonly dimensions?: boolean;
+    readonly references?: boolean;
+  };
+  readonly fitOnMount?: boolean;
+  readonly "aria-label"?: string;
+  readonly className?: string;
+}
+```
+
+**Description** : propriétés de `ShapeCanvas`.
+
+**Membres**
+
+- `width` : largeur (pixels) ; défaut : celle du parent, suivie par `ResizeObserver`.
+- `height` : hauteur (pixels) ; défaut : celle du parent.
+- `theme` : apparence (défaut `DEFAULT_CANVAS_THEME`).
+- `renderers` : rendus qui remplacent ceux par défaut, élément par élément.
+- `show` : éléments affichés (tous vrais par défaut).
+- `fitOnMount` : ajuste la vue au document dès que la taille est connue (défaut vrai).
+- `"aria-label"` : nom accessible (défaut : `canvasLabel` de la locale, « Éditeur de formes »).
+- `className` : classe CSS du conteneur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeCanvasProps = { height: 480, show: { rulers: false } };
+```
+
+### `ShapeCanvas`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-konva`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-konva/shape-canvas/shape-canvas.tsx`      |
+| Tests          | `src/react-konva/shape-canvas/shape-canvas.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeCanvas(props: IShapeCanvasProps): ReactElement;
+```
+
+**Description** : canevas 2D de l'éditeur (Konva) : calques de la scène (fond, grille, calques de référence, pièces), des annotations (cotes, problèmes), de l'édition (ancres, poignées, aides, aperçus) et des règles graduées, avec une région `aria-live`. Il reçoit les gestes (Pointer Events : souris, stylet, tactile ; molette = zoom ; espace maintenu ou bouton du milieu = défilement) et les raccourcis clavier une fois focalisé. Doit être sous `ShapeEditorProvider`.
+
+**Paramètres**
+
+- `props` : taille, thème, rendus, éléments affichés et nom accessible.
+
+**Retour** : le canevas.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <div style={{ height: 480 }}>
+    <ShapeCanvas />
+  </div>
+</ShapeEditorProvider>;
 ```

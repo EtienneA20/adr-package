@@ -225,7 +225,16 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   d'une catégorie du point d'entrée principal par `@etiennea20/adr-shape` (auto-référence du
   package, résolue par `exports`) ; les catégories privées restent embarquées. Les types
   (`.d.ts`) restent recopiés, structurellement identiques.
-- Budgets : chaque sous-chemin mesure son propre code (`size-limit` ignore le cœur) ; `/react`
-  pèse 8,8 kB pour un budget de 15 kB, `/schema` 2,4 kB.
+- Même règle entre sous-chemins : `/react-konva` importe `@etiennea20/adr-shape/react`, si bien
+  qu'un `ShapeCanvas` lit le contexte de `ShapeEditorProvider` au lieu d'une copie qui ne le
+  verrait jamais. Le plugin résout `../../<catégorie>` vers le spécificateur du point d'entrée
+  qui la porte (liste des catégories du principal recopiée dans `tsup.config.ts`, faute de
+  types Node pour la lire).
+- Garde-fou : `scripts/check-dist.mjs` lit les catégories de `src/index.ts` et les noms des
+  sous-chemins, puis échoue si le code d'un point d'entrée embarque (commentaire
+  `// src/<catégorie>/`) une catégorie servie par un autre point d'entrée.
+- Budgets : chaque sous-chemin mesure son propre code (`size-limit` ignore le package) ;
+  `/react` pèse 8,8 kB pour un budget de 15 kB, `/react-konva` 6,6 kB (budget 25 kB), `/schema`
+  2,4 kB.
 - Alternative écartée : une seule configuration tsup à morceaux partagés (bannière
   `"use client"` alors sur tout le build, et doublon en CJS).

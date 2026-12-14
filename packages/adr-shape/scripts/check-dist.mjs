@@ -8,8 +8,9 @@
  *   appelable depuis un composant serveur, un Web Worker ou Node) ;
  * - aucun fichier d'un sous-chemin pur n'importe une peerDependency qui ne lui est pas destinée
  *   (le point d'entrée principal n'en importe aucune) ;
- * - aucun sous-chemin n'embarque de module du cœur : il l'importe par le nom du package (D-030),
- *   pour qu'une application ne charge qu'un exemplaire du cœur (et de `ShapeError`).
+ * - aucun point d'entrée n'embarque de module d'un autre : il l'importe par le nom du package
+ *   (D-030), pour qu'une application ne charge qu'un exemplaire du cœur (et de `ShapeError`) et
+ *   du contexte React de l'éditeur.
  *
  * Le contrôle porte sur `dist/` (et non sur les sources, déjà couvertes par ESLint) : il détecte
  * aussi ce que tsup embarquerait ou réordonnerait. Lancé par le script `build`.
@@ -56,20 +57,35 @@ const PEERS = [
   "@etiennea20/adr-react",
 ];
 
+/** @type {{ exports: Record<string, unknown> }} */
+const manifest = JSON.parse(readFileSync(path.join(PACKAGE_DIR, "package.json"), "utf8"));
+
 /** Catégories du point d'entrée principal (`export * from "./x"` dans `src/index.ts`). */
 const MAIN_CATEGORIES = [
   ...readFileSync(path.join(PACKAGE_DIR, "src/index.ts"), "utf8").matchAll(/from "\.\/([\w-]+)"/g),
 ].map((match) => match[1] ?? "");
 
+/** Catégories qui appartiennent à un point d'entrée : le cœur et chaque sous-chemin. */
+const ENTRY_CATEGORIES = [
+  ...MAIN_CATEGORIES,
+  ...Object.keys(manifest.exports)
+    .filter((key) => key.startsWith("./") && key !== "./package.json")
+    .map((key) => key.slice(2)),
+];
+
 /**
- * Catégories du cœur recopiées dans un fichier de sous-chemin, repérées par les commentaires de
- * chemin qu'esbuild place avant chaque module embarqué (`// src/selection/hit-test/hit-test.ts`).
+ * Catégories d'un autre point d'entrée recopiées dans un fichier, repérées par les commentaires
+ * de chemin qu'esbuild place avant chaque module embarqué (`// src/selection/hit-test/…`).
  *
+ * @param {string} subpath - Clé de `exports` du fichier (`.`, `./react`…).
  * @param {string} code - Contenu du fichier.
  * @returns {string[]} Les catégories embarquées.
  */
-function embeddedCategories(code) {
-  return MAIN_CATEGORIES.filter((category) => code.includes(`// src/${category}/`));
+function embeddedCategories(subpath, code) {
+  const own = subpath === "." ? MAIN_CATEGORIES : [subpath.slice(2)];
+  return ENTRY_CATEGORIES.filter(
+    (category) => !own.includes(category) && code.includes(`// src/${category}/`),
+  );
 }
 
 /**
@@ -112,10 +128,8 @@ async function checkSubpath(subpath, target) {
     const hasBanner = /^\s*["']use client["'];/.test(code);
     if (isClient !== hasBanner)
       problems.push(`${file} : bannière "use client" ${isClient ? "absente" : "interdite"}`);
-    if (subpath !== ".") {
-      for (const category of embeddedCategories(code))
-        problems.push(`${file} : embarque la catégorie ${category} du cœur`);
-    }
+    for (const category of embeddedCategories(subpath, code))
+      problems.push(`${file} : embarque la catégorie ${category} d'un autre point d'entrée`);
     const allowed = ALLOWED_PEERS[subpath];
     if (allowed === undefined) continue;
     const forbidden = importedSpecifiers(code)
@@ -132,8 +146,6 @@ async function checkSubpath(subpath, target) {
   return problems;
 }
 
-/** @type {{ exports: Record<string, unknown> }} */
-const manifest = JSON.parse(readFileSync(path.join(PACKAGE_DIR, "package.json"), "utf8"));
 const subpaths = Object.entries(manifest.exports).filter(([key]) => key !== "./package.json");
 const problems = (
   await Promise.all(

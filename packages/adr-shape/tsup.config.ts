@@ -63,21 +63,33 @@ const MAIN_CATEGORIES = new Set([
 ]);
 
 /**
- * Les sous-chemins importent le cœur par le nom du package au lieu de l'embarquer (D-030) : sans
- * cela, chaque sous-chemin (et chaque format, le CJS n'ayant pas de morceaux partagés) aurait sa
- * propre copie du cœur, donc sa propre classe `ShapeError` (`instanceof` faux d'un exemplaire à
- * l'autre) et un poids payé deux fois. Un élément importe une autre catégorie par
- * `../../<catégorie>` (règle ESLint des imports) ; les catégories privées (`assert`, `id`…)
- * restent embarquées et leurs imports du cœur passent eux aussi par le package.
+ * Spécificateur public de chaque catégorie qui a son propre point d'entrée : le cœur, et chaque
+ * sous-chemin (`src/react` → `@etiennea20/adr-shape/react`).
  */
-const MAIN_AS_PACKAGE: NonNullable<Options["esbuildPlugins"]>[number] = {
-  name: "main-entry-as-package",
+const ENTRY_SPECIFIERS = new Map<string, string>([
+  ...[...MAIN_CATEGORIES].map((category) => [category, "@etiennea20/adr-shape"] as const),
+  ...Object.keys({ ...PURE_ENTRIES, ...CLIENT_ENTRIES }).map((entry) => {
+    const category = entry.replace(/\/index$/, "");
+    return [category, `@etiennea20/adr-shape/${category}`] as const;
+  }),
+]);
+
+/**
+ * Un sous-chemin importe le cœur, ou un autre sous-chemin, par le nom du package au lieu de
+ * l'embarquer (D-030) : sans cela, chaque sous-chemin (et chaque format, le CJS n'ayant pas de
+ * morceaux partagés) aurait sa propre copie du cœur, donc sa propre classe `ShapeError`
+ * (`instanceof` faux d'un exemplaire à l'autre), et `/react-konva` son propre contexte React
+ * de l'éditeur (sans fournisseur). Un élément importe une autre catégorie par
+ * `../../<catégorie>` (règle ESLint des imports) ; les catégories privées (`assert`, `id`…)
+ * restent embarquées et leurs propres imports passent eux aussi par le package.
+ */
+const ENTRIES_AS_PACKAGE: NonNullable<Options["esbuildPlugins"]>[number] = {
+  name: "entries-as-package",
   setup(build) {
-    build.onResolve({ filter: /^\.\.\/\.\.\/[\w-]+$/ }, ({ path }) =>
-      MAIN_CATEGORIES.has(path.slice("../../".length))
-        ? { path: "@etiennea20/adr-shape", external: true }
-        : undefined,
-    );
+    build.onResolve({ filter: /^\.\.\/\.\.\/[\w-]+$/ }, ({ path }) => {
+      const specifier = ENTRY_SPECIFIERS.get(path.slice("../../".length));
+      return specifier === undefined ? undefined : { path: specifier, external: true };
+    });
   },
 };
 
@@ -97,11 +109,11 @@ const COMMON = {
 
 export default defineConfig([
   { ...COMMON, entry: { index: "src/index.ts" } },
-  { ...COMMON, entry: PURE_ENTRIES, esbuildPlugins: [MAIN_AS_PACKAGE] },
+  { ...COMMON, entry: PURE_ENTRIES, esbuildPlugins: [ENTRIES_AS_PACKAGE] },
   {
     ...COMMON,
     entry: CLIENT_ENTRIES,
-    esbuildPlugins: [MAIN_AS_PACKAGE],
+    esbuildPlugins: [ENTRIES_AS_PACKAGE],
     banner: { js: '"use client";' },
   },
 ]);
