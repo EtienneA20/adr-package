@@ -46,6 +46,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
+- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`)
 
 ## errors
 
@@ -7515,4 +7516,532 @@ const warning: ISvgImportWarning = {
   message: "Élément « text » ignoré.",
   element: "text#legende",
 };
+```
+
+## schema
+
+### `shapeCommandSchema`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `schema`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                     |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/schema/command-schema/command-schema.ts`      |
+| Tests          | `src/schema/command-schema/command-schema.test.ts` |
+
+**Signature**
+
+```ts
+const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
+  z.discriminatedUnion("type", [
+    command(EShapeCommandType.SET_DISPLAY_UNIT, { unit: z.enum(ELengthUnit) }),
+    command(EShapeCommandType.SET_GRID, { grid: gridSchema }),
+    command(EShapeCommandType.SET_DOCUMENT_METADATA, { metadata: metadataSchema }),
+    command(EShapeCommandType.ADD_PART, { part: partSchema, index: z.int().min(0).optional() }),
+    command(EShapeCommandType.REMOVE_PART, { partId: id }),
+    command(EShapeCommandType.MOVE_PART_IN_ORDER, { partId: id, index: z.int().min(0) }),
+    command(EShapeCommandType.RENAME_PART, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
+    command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
+    command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
+    command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
+    command(EShapeCommandType.SET_HANDLE, {
+      partId: id,
+      anchorId: id,
+      side: z.enum(EHandleSide),
+      handle: vec2Schema,
+    }),
+    command(EShapeCommandType.SET_ANCHOR_KIND, {
+      partId: id,
+      anchorId: id,
+      kind: z.enum(EAnchorKind),
+    }),
+    command(EShapeCommandType.INSERT_ANCHOR, {
+      partId: id,
+      location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),
+      anchorId: id,
+    }),
+    command(EShapeCommandType.REMOVE_ANCHOR, { partId: id, anchorId: id }),
+    command(EShapeCommandType.SET_NAMED_POINT, { partId: id, point: namedPointSchema }),
+    command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),
+    command(EShapeCommandType.REMOVE_EDGE_RANGE, { partId: id, name: z.string() }),
+    command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
+    command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
+  ]),
+);
+```
+
+**Description** : schéma d'une commande (`ShapeCommand`), lots compris : pour valider une commande reçue du réseau ou relue d'un journal avant de l'appliquer. Les références (pièce, ancre, repère) ne sont vérifiées qu'à l'application, par `applyCommand`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+socket.on("command", (data: unknown) => {
+  state = execute(state, shapeCommandSchema.parse(data));
+});
+```
+
+### `shapeDocumentSchema`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `schema`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                       |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/schema/document-schema/document-schema.ts`      |
+| Tests          | `src/schema/document-schema/document-schema.test.ts` |
+
+**Signature**
+
+```ts
+const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
+  .object({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    displayUnit: z.enum(ELengthUnit),
+    parts: z.array(partSchema),
+    grid: gridSchema,
+    metadata: metadataSchema,
+  })
+  .superRefine((document, context) => {
+    try {
+      createDocument({ parts: document.parts });
+    } catch (error) {
+      context.addIssue({ code: "custom", message: (error as ShapeError).message, path: ["parts"] });
+    }
+  });
+```
+
+**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants de pièces uniques, ancrages résolubles et sans cycle (mêmes règles que `createDocument`). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result = shapeDocumentSchema.safeParse(JSON.parse(text));
+```
+
+### `vec2Schema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const vec2Schema: z.ZodType<IVec2> = z.object({ x: z.number(), y: z.number() });
+```
+
+**Description** : schéma d'un point ou d'un vecteur 2D (nombres finis).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+vec2Schema.parse({ x: 1, y: 2 });
+```
+
+### `anchorSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const anchorSchema: z.ZodType<IAnchor> = z.object({
+  id: z.string().min(1),
+  position: vec2Schema,
+  handleIn: vec2Schema,
+  handleOut: vec2Schema,
+  kind: z.enum(EAnchorKind),
+  arc: arcOriginSchema.optional(),
+});
+```
+
+**Description** : schéma d'une ancre : identifiant non vide, position, poignées, type et origine d'arc facultative.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+anchorSchema.parse({
+  id: "a1",
+  position: { x: 0, y: 0 },
+  handleIn: { x: 0, y: 0 },
+  handleOut: { x: 0, y: 0 },
+  kind: "sharp",
+});
+```
+
+### `pathSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const pathSchema: z.ZodType<IPath> = z.object({
+  anchors: z.array(anchorSchema).min(2),
+  closed: z.boolean(),
+});
+```
+
+**Description** : schéma d'un tracé : au moins deux ancres, ouvert ou fermé.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const path = pathSchema.parse(JSON.parse(text));
+```
+
+### `contourSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/geometry-schemas/geometry-schemas.ts`      |
+| Tests          | `src/schema/geometry-schemas/geometry-schemas.test.ts` |
+
+**Signature**
+
+```ts
+const contourSchema: z.ZodType<IContour> = z
+  .object({ outer: pathSchema, holes: z.array(pathSchema) })
+  .superRefine((contour, context) => {
+    try {
+      createContour(contour.outer, contour.holes);
+    } catch (error) {
+      context.addIssue({ code: "custom", message: (error as ShapeError).message });
+    }
+  });
+```
+
+**Description** : schéma d'un contour : tracés fermés et identifiants d'ancres uniques dans le contour (mêmes règles que `createContour`). La validité géométrique (auto-intersections, trous) reste l'affaire de `validateContour`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result = contourSchema.safeParse(input);
+```
+
+### `historySchema`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `schema`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                     |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/schema/history-schema/history-schema.ts`      |
+| Tests          | `src/schema/history-schema/history-schema.test.ts` |
+
+**Signature**
+
+```ts
+const historySchema: z.ZodType<IHistory> = z.object({
+  past: z.array(historyEntrySchema),
+  future: z.array(historyEntrySchema),
+  limit: z.int().min(1),
+});
+```
+
+**Description** : schéma d'un historique (`IHistory`), pour relire celui sauvegardé avec un brouillon. La concordance avec le document se vérifie à l'usage : `undo` et `redo` lèvent l'erreur d'une commande qui ne s'applique pas.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const history = historySchema.parse(JSON.parse(draft.history));
+```
+
+### `IMigration`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `schema`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/schema`           |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/schema/migration/migration.ts`      |
+| Tests          | `src/schema/migration/migration.test.ts` |
+
+**Signature**
+
+```ts
+interface IMigration {
+  readonly from: number;
+  readonly to: number;
+  readonly migrate: (document: Readonly<Record<string, unknown>>) => Record<string, unknown>;
+}
+```
+
+**Description** : migration d'un document brut d'une version du schéma à la suivante.
+
+**Membres**
+
+- `from` : version lue.
+- `to` : version produite : `from + 1`.
+- `migrate` : transformation du document brut (sans le modifier).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const renameUnit: IMigration = {
+  from: 1,
+  to: 2,
+  migrate: ({ unit, ...rest }) => ({ ...rest, displayUnit: unit }),
+};
+```
+
+### `migrateDocument`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `schema`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/schema`           |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/schema/migration/migration.ts`      |
+| Tests          | `src/schema/migration/migration.test.ts` |
+
+**Signature**
+
+```ts
+function migrateDocument(input: unknown, migrations: readonly IMigration[] = MIGRATIONS): unknown;
+```
+
+**Description** : porte un document brut (JSON relu) à la version courante du schéma (`SCHEMA_VERSION`) en enchaînant les migrations, une version à la fois. Le document n'est pas validé : voir `parseShapeDocument`.
+
+**Paramètres**
+
+- `input` : document brut.
+- `migrations` : migrations disponibles (défaut : celles de la bibliothèque).
+
+**Retour** : le document brut à la version courante (l'entrée elle-même s'il y est déjà).
+
+**Erreurs** : `ShapeError` `INVALID_DOCUMENT` si l'entrée n'est pas un objet ; `UNSUPPORTED_SCHEMA_VERSION` si `schemaVersion` est absente, n'est pas un entier, est postérieure à la version courante ou n'a pas de chemin de migration.
+
+**Exemple**
+
+```ts
+const raw = migrateDocument(JSON.parse(text));
+```
+
+### `ParseShapeDocumentResult`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `schema`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                 |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/schema/parse-shape-document/parse-shape-document.ts`      |
+| Tests          | `src/schema/parse-shape-document/parse-shape-document.test.ts` |
+
+**Signature**
+
+```ts
+type ParseShapeDocumentResult =
+  | {
+      readonly success: true;
+      readonly document: IShapeDocument;
+    }
+  | {
+      readonly success: false;
+      readonly error: ShapeError;
+    };
+```
+
+**Description** : résultat de `safeParseShapeDocument` : le document, ou l'erreur qu'aurait levée `parseShapeDocument`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result: ParseShapeDocumentResult = safeParseShapeDocument(raw);
+if (!result.success) console.error(result.error.code);
+```
+
+### `parseShapeDocument`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `schema`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                 |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/schema/parse-shape-document/parse-shape-document.ts`      |
+| Tests          | `src/schema/parse-shape-document/parse-shape-document.test.ts` |
+
+**Signature**
+
+```ts
+function parseShapeDocument(input: unknown): IShapeDocument;
+```
+
+**Description** : lit un document brut (JSON relu d'un fichier, d'un stockage ou du réseau) : migration à la version courante, puis validation de la structure par `shapeDocumentSchema`, messages en français.
+
+**Paramètres**
+
+- `input` : document brut.
+
+**Retour** : le document, typé et cohérent (identifiants, repères, ancrages).
+
+**Erreurs** : `ShapeError` `INVALID_DOCUMENT` si l'entrée n'est pas un document valide (`details.issues` : problèmes Zod, avec leur chemin) ; `UNSUPPORTED_SCHEMA_VERSION` si sa version n'est pas prise en charge.
+
+**Exemple**
+
+```ts
+const document = parseShapeDocument(JSON.parse(await file.text()));
+```
+
+### `safeParseShapeDocument`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `schema`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                 |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/schema/parse-shape-document/parse-shape-document.ts`      |
+| Tests          | `src/schema/parse-shape-document/parse-shape-document.test.ts` |
+
+**Signature**
+
+```ts
+function safeParseShapeDocument(input: unknown): ParseShapeDocumentResult;
+```
+
+**Description** : comme `parseShapeDocument`, sans lever d'erreur : pour afficher le problème à l'utilisateur sans `try`.
+
+**Paramètres**
+
+- `input` : document brut.
+
+**Retour** : le document, ou l'erreur `INVALID_DOCUMENT` ou `UNSUPPORTED_SCHEMA_VERSION`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const result = safeParseShapeDocument(JSON.parse(text));
+if (result.success) load(result.document);
+else showError(result.error.message);
+```
+
+### `partSchema`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `schema`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/schema`               |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/schema/part-schema/part-schema.ts`      |
+| Tests          | `src/schema/part-schema/part-schema.test.ts` |
+
+**Signature**
+
+```ts
+const partSchema: z.ZodType<IPart> = z
+  .object({
+    id: z.string().min(1),
+    name: z.string(),
+    contour: contourSchema,
+    namedPoints: z.array(namedPointSchema),
+    edgeRanges: z.array(edgeRangeSchema),
+    placement: placementSchema,
+    metadata: metadataSchema,
+  })
+  .superRefine((part, context) => {
+    checkUniqueNames(part.namedPoints, "namedPoints", context);
+    checkUniqueNames(part.edgeRanges, "edgeRanges", context);
+    checkLocations(part, context);
+  });
+```
+
+**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement et métadonnées.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const part = partSchema.parse(JSON.parse(clipboardText));
 ```
