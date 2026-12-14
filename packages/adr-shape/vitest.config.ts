@@ -62,6 +62,8 @@ export default mergeConfig(
             environment: "jsdom",
             exclude: NODE_TESTS,
             setupFiles: ["./vitest.setup.ts"],
+            // Les benchmarks (géométrie pure) tournent une seule fois, dans le projet Node.
+            benchmark: { exclude: ["**/*.bench.ts"] },
           },
         },
       ],

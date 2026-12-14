@@ -466,3 +466,83 @@ outils, raccourcis), page `ShapeCanvas` avec démo live dans `BrowserOnly`.
    phase 4 ; coupe en phase 5 (profils de bord) ; matériaux 2D en phase 6.
 5. **Découpage** : une PR pour toute la phase, ou deux (3a : cœur, document, SVG, schéma ;
    3b : `/react`, `/react-konva`, démo, e2e) ?
+
+## 11. Écarts de l'implémentation
+
+Constatés en codant la phase ; à valider avec le reste dans la PR.
+
+### Catégories et nombre d'exports
+
+| Dossier            | Exports | Ajouts par rapport à la proposition                                                         |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------- |
+| `src/snap/`        | 10      | `ISnapTarget` (au lieu de `ISnapPoint`), `ICreateSnapIndexOptions`, `DEFAULT_SNAP_KINDS`    |
+| `src/selection/`   | 16      | `IHitTestOptions` (avec `kinds`), `IDuplicateSelectionOptions`                              |
+| `src/dimension/`   | 8       | `dimensionText` et `IDimensionTextOptions` (texte partagé canevas / SVG), `IDimensionArrow` |
+| `src/reference/`   | 4       | `ICreateReferenceImageOptions`                                                              |
+| `src/react/`       | 50      | une interface de résultat par hook, `IZoomLimits`, aperçus et calibration (voir ci-dessous) |
+| `src/react-konva/` | 12      | une interface de propriétés par rendu (`IPartRenderProps`…)                                 |
+
+Les **modèles** vivent dans `document` (`Dimension`, `PointRef`, `EDimensionKind`,
+`EDimensionDrive`, `IReferenceImage`, `IAnchorRef`) : le document les contient, et
+`document` ne peut pas importer `dimension`, `reference` ni `selection`, qui l'importent
+(pas de dépendance circulaire). `document` passe à 35 exports : au-delà de la quinzaine du
+`CLAUDE.md`, à trancher en relecture.
+
+`/react` (50) dépasse aussi la quinzaine : les hooks et leurs interfaces de résultat vont par
+paires. Proposition : le garder tel quel, un sous-chemin étant déjà un découpage.
+
+Éléments privés : dans `/react`, les gestes de chaque outil (`select-gesture`,
+`anchor-gestures`, `two-click-gestures`, `pan-gesture`, `pinch-gesture`, `handle-gesture`),
+l'aimantation d'un geste, les actions de sélection, de vue et de raccourci, la lecture des
+touches (`match-shortcut`) ; dans `/react-konva`, les calques (scène, annotations, édition,
+règles), les graduations, la grille, la géométrie écran des cotes, la position des problèmes,
+le tracé des contours, les rendus par défaut et les hooks de taille, molette, espace et
+ajustement initial.
+
+### Changements d'API ou de comportement
+
+- **Verrou de pièce** : `IPart.locked` et la commande `SET_PART_LOCKED` ; une pièce verrouillée
+  n'est ni atteinte au pointeur, ni sélectionnée au rectangle ou par « tout sélectionner », ni
+  déplacée, supprimée ou pilotée (`NOT_DRIVABLE`) ; le canevas la dessine avec
+  `colors.partLocked`.
+- **Aimantation** : `snapPoint` combine alignement, angle et grille par axe ; un point peut
+  donc bouger de `radius · √2` (x et y chacun à moins de `radius`), et non `radius` (propriété
+  du § 9 ajustée).
+- **Problèmes du document** : `IDocumentIssue.dimensionId` identifie la cote visée par
+  `UNKNOWN_DIMENSION_TARGET`.
+- **Historique** : un `BATCH` dont toutes les sous-commandes ont une clé de compaction reçoit
+  une clé composée ; glisser plusieurs ancres reste une seule entrée.
+- **Store** : en plus du § 7, `locale`, `createId` (ids des ancres et des cotes créées),
+  `setGuides`, `setPreview` (`IEditorPreview` : rectangle de sélection ou mesure en cours,
+  `EEditorPreviewKind`), `requestCalibration` (`ICalibrationRequest`, en attente de la
+  distance réelle) et `announce` ; options `viewport`, `tool`, `snapping` et `createId`.
+  `execute` lève toujours la `ShapeError` ; les gestes et les raccourcis passent par une
+  exécution protégée qui **annonce** le refus (« Impossible : … ») au lieu de lever.
+- **Hooks** : `useDimensions` reçoit `textOf` ; `useReferenceImages` reçoit `calibration` et
+  `cancelCalibration` ; `useViewport().fitToDocument(size, margin?)`.
+- **Pointeur** : `createPointerController(store, options)` est public (rendu maison sans
+  React), avec `IPointerController` et `IPointerControllerOptions` (`hitRadius`, `onHover`) ;
+  `usePointerController(options)` (`IUsePointerControllerOptions`) renvoie le contrôleur et
+  l'élément survolé. `alt` suspend l'aimantation ; `mod` fait sélectionner des ancres au
+  rectangle ; Maj ajoute à la sélection.
+- **Raccourcis** : actions nommées par `EShortcutAction` (`UNDO`, `NUDGE_LEFT`,
+  `NEXT_ANCHOR`…), touches au format `KeyboardEvent.key` en minuscules (`mod+shift+z`).
+- **Locales** : messages à gabarits (`"{count} éléments sélectionnés"`).
+- **Canevas** : couleurs `partLocked` et `hover` ajoutées au thème ; prop `fitOnMount` (vrai
+  par défaut) ; pièces dessinées en millimètres sous une transformation de vue commune et
+  mémoïsées par valeur de leur matrice (au lieu de formes aplaties), validation différée
+  (`useDeferredValue`) ; `Stage` sans écoute d'événements (le pointeur est géré par le
+  conteneur).
+- **Build** : budgets relevés (D-029) ; les sous-chemins importent le cœur et les autres
+  sous-chemins par le nom du package (D-030).
+
+### Documentation et e2e
+
+- Guide « Éditeur » et page `ShapeCanvas` (démo live : outils, annuler, cote pilotante).
+- E2E Playwright (`apps/docs/e2e/`) : ajout d'ancre, déplacement au clavier, annulation,
+  cote pilotante, et intervalle médian entre images ≤ 18,3 ms (60 images/s) pendant un
+  glisser.
+- La doc liait les `dist/` du monorepo par symlink et les faisait passer par Babel en mode
+  `loose` (`[...set]` devenait `[].concat(set)`), ce qui cassait le déplacement de la
+  sélection dans la démo : le plugin `workspaceDistPlugin` les exclut. Un consommateur npm
+  n'est pas concerné (`node_modules` n'est pas transpilé).
