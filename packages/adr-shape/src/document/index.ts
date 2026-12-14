@@ -1,3 +1,4 @@
+export * from "./anchor-ref";
 export * from "./create-document";
 export * from "./create-part";
 export * from "./document-bounds";

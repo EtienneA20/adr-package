@@ -27,6 +27,10 @@ const STRICT_COVERAGE = [
   "src/xml/**",
   "src/svg-path-data/**",
   "src/schema/**",
+  "src/snap/**",
+  "src/selection/**",
+  "src/dimension/**",
+  "src/reference/**",
   "src/mesh/**",
 ];
 

@@ -55,15 +55,16 @@ autres sous-chemins sont encore vides.
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
 - [path](#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
 - [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
-- [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
+- [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `curvatureAt`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 - [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
-- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
+- [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`)
 
@@ -3456,6 +3457,41 @@ function cornerAngle(path: IPath, anchorId: string): number;
 cornerAngle(createRectanglePath(vec2(0, 0), 10, 10), id); // π / 2
 ```
 
+### `curvatureAt`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `measure`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/measure/curvature-at/curvature-at.ts`      |
+| Tests          | `src/measure/curvature-at/curvature-at.test.ts` |
+
+**Signature**
+
+```ts
+function curvatureAt(path: IPath, location: IPathLocation): number;
+```
+
+**Description** : courbure signée d'un tracé en une position : positive quand le tracé tourne à gauche (sens trigonométrique), négative à droite, nulle sur un segment droit. Le rayon de courbure vaut `1 / |courbure|` (rayon d'outil minimal, cote de rayon). Sur une ancre (`t = 0`), c'est la courbure du segment qui en part. Aux points singuliers (poignée nulle), la courbure vaut 0 (voir `bezierSample`).
+
+**Paramètres**
+
+- `path` : tracé.
+- `location` : position sur le tracé.
+
+**Retour** : la courbure (1/mm).
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND`, `INVALID_PARAMETER` ou `INVALID_PATH` : voir `resolveLocation`.
+
+**Exemple**
+
+```ts
+const circle = createCirclePath(vec2(0, 0), 10);
+1 / curvatureAt(circle, { anchorId: circle.anchors[0].id, t: 0.5 }); // ≈ 10
+```
+
 ### `lengthBetween`
 
 | Champ          | Valeur                                              |
@@ -4783,6 +4819,75 @@ simplifyPolyline([vec2(0, 0), vec2(5, 0.01), vec2(10, 0)], 0.1); // [vec2(0, 0),
 ```
 
 ## document
+
+### `IAnchorRef`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `document`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/document/anchor-ref/anchor-ref.ts`      |
+| Tests          | `src/document/anchor-ref/anchor-ref.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchorRef {
+  readonly partId: string;
+  readonly anchorId: string;
+}
+```
+
+**Description** : référence à une ancre d'une pièce du document : l'identifiant d'ancre n'est unique que dans sa pièce. Sert à la sélection, à l'aimantation et aux commandes de l'éditeur.
+
+**Membres**
+
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre dans le contour de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const corner: IAnchorRef = { partId: plate.id, anchorId: plate.contour.outer.anchors[0].id };
+```
+
+### `anchorRefKey`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `document`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/document/anchor-ref/anchor-ref.ts`      |
+| Tests          | `src/document/anchor-ref/anchor-ref.test.ts` |
+
+**Signature**
+
+```ts
+function anchorRefKey(ref: IAnchorRef): string;
+```
+
+**Description** : clé texte d'une référence d'ancre, pour un `Set` ou une `Map` (deux références égales donnent la même clé).
+
+**Paramètres**
+
+- `ref` : référence d'ancre.
+
+**Retour** : la clé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const moved = new Set(refs.map(anchorRefKey));
+moved.has(anchorRefKey({ partId: "p1", anchorId: "a3" }));
+```
 
 ### `ICreateDocumentOptions`
 
@@ -7264,6 +7369,387 @@ function undo(state: IEditorState): IEditorState;
 
 ```ts
 if (canUndo(state.history)) state = undo(state);
+```
+
+## snap
+
+### `ISnapIndex`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-index/snap-index.ts`      |
+| Tests          | `src/snap/snap-index/snap-index.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapIndex {
+  readonly targets: readonly ISnapTarget[];
+  readonly grid: IGridSettings;
+}
+```
+
+**Description** : points aimantables d'un document, dans son repère, et sa grille. Se calcule une fois au début d'un geste (`createSnapIndex`), puis sert à chaque mouvement du pointeur.
+
+**Membres**
+
+- `targets` : ancres, points nommés et milieux de segments.
+- `grid` : grille du document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const index: ISnapIndex = createSnapIndex(document, { exclude: dragged });
+```
+
+### `ICreateSnapIndexOptions`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-index/snap-index.ts`      |
+| Tests          | `src/snap/snap-index/snap-index.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateSnapIndexOptions {
+  readonly exclude?: readonly IAnchorRef[];
+}
+```
+
+**Description** : options de `createSnapIndex`.
+
+**Membres**
+
+- `exclude` : ancres déplacées par le geste : ni elles, ni les milieux des segments qui les touchent, ni les points nommés de ces segments ne sont des cibles (ils suivent le pointeur).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateSnapIndexOptions = { exclude: [{ partId, anchorId }] };
+```
+
+### `createSnapIndex`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-index/snap-index.ts`      |
+| Tests          | `src/snap/snap-index/snap-index.test.ts` |
+
+**Signature**
+
+```ts
+function createSnapIndex(
+  document: IShapeDocument,
+  options: ICreateSnapIndexOptions = {},
+): ISnapIndex;
+```
+
+**Description** : indexe les points aimantables d'un document : ancres, points nommés et milieux de segments de toutes les pièces, placées (assemblage résolu). Le milieu d'un segment est pris à mi-longueur. Un point nommé dont l'ancre n'existe plus est ignoré (`validateDocument` le signale).
+
+**Paramètres**
+
+- `document` : document.
+- `options` : ancres déplacées par le geste, exclues des cibles.
+
+**Retour** : l'index, à passer à `snapPoint`.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si un point nommé d'ancrage désigne une ancre absente (voir `resolvePlacements`).
+
+**Exemple**
+
+```ts
+const index = createSnapIndex(document, { exclude: [{ partId, anchorId }] });
+const { point } = snapPoint(pointer, index, { radius: 1 });
+```
+
+### `ESnapKind`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `snap`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/snap/snap-kind/snap-kind.ts`      |
+| Tests          | `src/snap/snap-kind/snap-kind.test.ts` |
+
+**Signature**
+
+```ts
+const ESnapKind = {
+  ANCHOR: "anchor",
+  NAMED_POINT: "named-point",
+  MIDPOINT: "midpoint",
+  ALIGNMENT: "alignment",
+  ANGLE: "angle",
+  GRID: "grid",
+} as const;
+```
+
+**Description** : types d'aimantation, dans l'ordre de priorité par défaut : une cible ponctuelle (ancre, point nommé, milieu de segment) l'emporte sur un alignement, une direction ou la grille.
+
+**Valeurs**
+
+- `ANCHOR` (`"anchor"`) : ancre d'une pièce.
+- `NAMED_POINT` (`"named-point"`) : point nommé d'une pièce.
+- `MIDPOINT` (`"midpoint"`) : milieu d'un segment (à mi-longueur).
+- `ALIGNMENT` (`"alignment"`) : même abscisse ou même ordonnée qu'une ancre ou qu'un point nommé.
+- `ANGLE` (`"angle"`) : direction multiple d'un pas d'angle depuis le point de départ du geste.
+- `GRID` (`"grid"`) : lignes de la grille du document (subdivisions comprises).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+snapPoint(pointer, index, { radius: 1, kinds: [ESnapKind.ANCHOR, ESnapKind.GRID] });
+```
+
+### `DEFAULT_SNAP_KINDS`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `snap`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/snap/snap-kind/snap-kind.ts`      |
+| Tests          | `src/snap/snap-kind/snap-kind.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SNAP_KINDS: readonly ESnapKind[] = Object.values(ESnapKind);
+```
+
+**Description** : ordre de priorité par défaut des types d'aimantation (celui de `ESnapKind`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const withoutGrid = DEFAULT_SNAP_KINDS.filter((kind) => kind !== ESnapKind.GRID);
+```
+
+### `ISnapOptions`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `snap`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/snap/snap-options/snap-options.ts`      |
+| Tests          | `src/snap/snap-options/snap-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapOptions {
+  readonly radius: number;
+  readonly kinds?: readonly ESnapKind[];
+  readonly grid?: IGridSettings;
+  readonly angleStep?: number;
+  readonly origin?: IVec2;
+}
+```
+
+**Description** : réglages d'un appel à `snapPoint`.
+
+**Membres**
+
+- `radius` : rayon d'aimantation (mm, ≥ 0). Un éditeur le déduit d'un rayon en pixels divisé par le zoom, pour un comportement constant à l'écran.
+- `kinds` : types actifs, par priorité décroissante (défaut `DEFAULT_SNAP_KINDS`).
+- `grid` : grille (défaut : celle de l'index, donc du document).
+- `angleStep` : pas d'angle de `ANGLE` (radians, strictement positif, défaut π / 12, soit 15°).
+- `origin` : point de départ du geste, requis pour `ANGLE` (ignoré sinon).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ISnapOptions = { radius: 8 / viewport.zoom, origin: dragStart };
+```
+
+### `snapPoint`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-point/snap-point.ts`      |
+| Tests          | `src/snap/snap-point/snap-point.test.ts` |
+
+**Signature**
+
+```ts
+function snapPoint(point: IVec2, index: ISnapIndex, options: ISnapOptions): ISnapResult;
+```
+
+**Description** : aimante un point (position du pointeur dans le repère du document). Une **cible ponctuelle** à portée (ancre, point nommé, milieu de segment) l'emporte : la plus proche du premier type actif qui en a une. Sinon, les aimantations **par axe** se combinent dans l'ordre de `kinds` : alignement sur l'abscisse ou l'ordonnée d'une ancre ou d'un point nommé, direction multiple de `angleStep` depuis `origin` (seulement si aucun axe n'est encore pris), lignes de la grille. Chaque axe est pris au plus une fois. L'ordre de `kinds` départage donc les cibles ponctuelles entre elles, puis les aimantations par axe.
+
+**Paramètres**
+
+- `point` : point à aimanter (mm).
+- `index` : cibles et grille (`createSnapIndex`).
+- `options` : rayon, types actifs, grille, pas d'angle et origine du geste.
+
+**Retour** : le point aimanté, les types appliqués, les cibles retenues et les traits d'aide.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si `radius` est négatif ou non fini, ou si `angleStep` n'est pas strictement positif.
+
+**Exemple**
+
+```ts
+const index = createSnapIndex(document, { exclude: dragged });
+const { point, guides } = snapPoint(pointer, index, { radius: 8 / zoom, origin: dragStart });
+```
+
+### `ISnapGuide`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `snap`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/snap/snap-result/snap-result.ts`      |
+| Tests          | `src/snap/snap-result/snap-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapGuide {
+  readonly kind: ESnapKind;
+  readonly from: IVec2;
+  readonly to: IVec2;
+}
+```
+
+**Description** : trait d'aide à afficher pendant un geste : ligne d'alignement, direction d'angle, ou point visé (`from` et `to` confondus).
+
+**Membres**
+
+- `kind` : type d'aimantation qui a produit le trait.
+- `from` : début du trait (repère du document).
+- `to` : fin du trait : le point aimanté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const guide of result.guides) drawLine(guide.from, guide.to);
+```
+
+### `ISnapResult`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `snap`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/snap/snap-result/snap-result.ts`      |
+| Tests          | `src/snap/snap-result/snap-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapResult {
+  readonly point: IVec2;
+  readonly kinds: readonly ESnapKind[];
+  readonly targets: readonly ISnapTarget[];
+  readonly guides: readonly ISnapGuide[];
+}
+```
+
+**Description** : résultat de `snapPoint`.
+
+**Membres**
+
+- `point` : point aimanté, ou le point d'origine si rien n'est à portée.
+- `kinds` : types appliqués (un par axe au plus, ou une cible ponctuelle) ; vide si rien.
+- `targets` : cibles retenues (cible ponctuelle, ou points d'alignement).
+- `guides` : traits d'aide à afficher.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { point, guides } = snapPoint(pointer, index, options);
+```
+
+### `ISnapTarget`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `snap`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/snap/snap-target/snap-target.ts`      |
+| Tests          | `src/snap/snap-target/snap-target.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapTarget {
+  readonly kind: ESnapKind;
+  readonly position: IVec2;
+  readonly partId: string;
+  readonly anchorId?: string;
+  readonly name?: string;
+}
+```
+
+**Description** : point aimantable du document : ancre, point nommé ou milieu de segment, dans le repère du document.
+
+**Membres**
+
+- `kind` : type de cible : `ANCHOR`, `NAMED_POINT` ou `MIDPOINT`.
+- `position` : position dans le repère du document (mm).
+- `partId` : pièce de la cible.
+- `anchorId` : ancre visée (`ANCHOR`) ou ancre de départ du segment (`MIDPOINT`).
+- `name` : nom du point (`NAMED_POINT`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const target: ISnapTarget = {
+  kind: ESnapKind.ANCHOR,
+  position: vec2(10, 0),
+  partId: "p1",
+  anchorId: "a1",
+};
 ```
 
 ## io-svg

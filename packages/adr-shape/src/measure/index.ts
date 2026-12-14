@@ -4,6 +4,7 @@ export type * from "./bounds";
 export * from "./closest-point";
 export * from "./contour-centroid";
 export * from "./corner-angle";
+export * from "./curvature-at";
 export * from "./length-between";
 export * from "./measure-extent";
 export * from "./orientation";
