@@ -494,6 +494,7 @@ lecture des longueurs, transformations, `viewBox`, formes, arcs, sous-tracés et
 
 ### Taille du cœur
 
-Voir la décision en attente sur le budget de taille (D-010) : avec `io-svg` et ses
-catégories privées, le cœur complet dépasse les 25 kB (minifié + gzip) fixés par la
-spécification.
+Avec `io-svg`, le point d'entrée principal entier dépassait les 25 kB (minifié + gzip) de la
+spécification. Budgets désormais par usage (D-022) : cœur sans les formats de fichier
+18,3 kB / 25 kB, format SVG 17,2 kB / 18 kB, point d'entrée entier 26,2 kB / 35 kB, `/schema`
+3,5 kB / 10 kB.

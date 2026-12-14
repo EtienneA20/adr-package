@@ -1,0 +1,67 @@
+// Budgets de taille (minifié + gzip), vérifiés par `size-limit` à la fin de `pnpm build`.
+// Budgets par usage (D-022) : l'application ne paie que ce qu'elle importe
+// (`sideEffects: false`), donc le cœur et chaque format de fichier du point d'entrée principal
+// ont leur propre budget ; le point d'entrée entier garde une limite large. Les
+// peerDependencies des sous-chemins sont ignorées. Lu après tsup : `dist/` existe.
+import { fileURLToPath } from "node:url";
+
+import * as main from "./dist/index.js";
+
+const MAIN = fileURLToPath(new URL("dist/index.js", import.meta.url));
+
+/** Exports d'exécution de chaque format de fichier du point d'entrée principal. */
+const FORMATS = {
+  SVG: ["exportSvg", "importSvg", "ESvgImportWarningCode"],
+};
+
+const formatNames = new Set(Object.values(FORMATS).flat());
+const missing = [...formatNames].filter((name) => !(name in main));
+if (missing.length > 0) {
+  throw new Error(`Exports absents de dist/index.js : ${missing.join(", ")}.`);
+}
+const coreNames = Object.keys(main).filter((name) => !formatNames.has(name));
+
+/** Mesure les seuls exports `names` du point d'entrée principal. */
+const only = (names) => ({ [MAIN]: `{ ${names.join(", ")} }` });
+
+export default [
+  {
+    name: "cœur sans les formats de fichier (spécification § 11)",
+    import: only(coreNames),
+    limit: "25 kB",
+  },
+  { name: "format SVG (import et export)", import: only(FORMATS.SVG), limit: "18 kB" },
+  { name: "point d'entrée principal entier", path: "dist/index.js", limit: "35 kB" },
+  { name: "/schema", path: "dist/schema/index.js", limit: "10 kB", ignore: ["zod"] },
+  { name: "/mesh", path: "dist/mesh/index.js", limit: "30 kB" },
+  { name: "/texture", path: "dist/texture/index.js", limit: "10 kB" },
+  { name: "/three", path: "dist/three/index.js", limit: "10 kB", ignore: ["three"] },
+  { name: "/react", path: "dist/react/index.js", limit: "15 kB", ignore: ["react", "react-dom"] },
+  {
+    name: "/react-konva",
+    path: "dist/react-konva/index.js",
+    limit: "25 kB",
+    ignore: ["react", "react-dom", "konva", "react-konva"],
+  },
+  {
+    name: "/react-three",
+    path: "dist/react-three/index.js",
+    limit: "15 kB",
+    ignore: ["react", "react-dom", "three", "@react-three/fiber", "@react-three/drei"],
+  },
+  {
+    name: "/mui",
+    path: "dist/mui/index.js",
+    limit: "40 kB",
+    ignore: [
+      "react",
+      "react-dom",
+      "konva",
+      "react-konva",
+      "@mui/material",
+      "@emotion/react",
+      "@emotion/styled",
+      "@etiennea20/adr-react",
+    ],
+  },
+].map((check) => ({ ...check, gzip: true }));

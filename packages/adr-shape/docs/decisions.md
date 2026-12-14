@@ -65,10 +65,10 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   `#c4aff5`, teinté `#2a2238`, texte sur l'aplat `#171412`.
 - Le violet reste distinct du bleu d'adr-react (teinte ~265° contre ~217°).
 
-## D-010 : budgets de taille provisoires (2026-12-13, en attente)
+## D-010 : budgets de taille provisoires (2026-12-13, en attente ; cœur précisé par D-022)
 
 - Seul le budget du cœur est fixé par la spécification (< 25 kB minifié + gzip). Les autres
-  budgets de `.size-limit.json` (sous-chemins) sont provisoires, à confirmer à la fin de la
+  budgets de `.size-limit.mjs` (sous-chemins) sont provisoires, à confirmer à la fin de la
   phase qui remplit chaque sous-chemin.
 
 ## D-011 : positions sur un tracé par id d'ancre (2026-12-13, validée)
@@ -151,3 +151,18 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Choix : catégorie privée `src/xml/`, lecteur minimal sans DTD ni entité externe, limité en
   taille et en nombre d'éléments ; aucune dépendance, utilisable sous Node et en Web Worker.
 - Alternative écartée : `fast-xml-parser` ou `saxes` en dépendance directe.
+
+## D-022 : budgets de taille par usage (2026-12-14, validée)
+
+- Constat : avec l'import / export SVG, le point d'entrée principal entier pèse 26,8 kB
+  (minifié + gzip), au-delà des 25 kB de la spécification ; DXF, gabarit et matériaux doivent
+  encore y entrer.
+- Choix : le budget de 25 kB s'applique au **cœur sans les formats de fichier** (géométrie,
+  document, commandes, historique), mesuré par `size-limit` sur ses seuls exports. Chaque
+  format a son propre budget (SVG : 18 kB pour l'import et l'export, géométrie utilisée
+  comprise) ; le point d'entrée entier garde une limite large (35 kB). `sideEffects: false` :
+  une application ne paie que ce qu'elle importe.
+- Mise en œuvre : `.size-limit.mjs` (calculé, remplace `.size-limit.json`) liste les exports
+  de chaque format ; tout nouveau format y ajoute sa liste et son budget.
+- Alternatives écartées : relever le budget du point d'entrée entier à chaque phase ; sortir
+  les formats dans un sous-chemin `/io` (changement d'API).

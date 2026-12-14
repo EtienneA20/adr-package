@@ -19,7 +19,11 @@ import { presetConfigs } from "./eslint-presets.js";
 const SOURCE_FILES = ["src/**/*.{ts,tsx}"];
 const TEST_FILES = ["**/*.test.{ts,tsx}"];
 const JS_FILES = ["**/*.{js,mjs,cjs}"];
-const CONFIG_FILES = ["*.config.{ts,mts,js,mjs,cjs}", "eslint.config.{js,mjs}"];
+const CONFIG_FILES = [
+  "*.config.{ts,mts,js,mjs,cjs}",
+  "eslint.config.{js,mjs}",
+  ".size-limit.{js,mjs,cjs}",
+];
 
 /** @type {Config[]} */
 const ignores = [

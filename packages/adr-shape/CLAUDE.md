@@ -49,7 +49,8 @@ n'est pas une contrainte.
   parallèle, `clean: true` effacerait la sortie de l'autre), tsup, `scripts/check-dist.mjs`
   (chargement ESM et CJS de chaque sous-chemin, bannière `"use client"` présente uniquement
   sur les sous-chemins React, aucune peerDependency non prévue dans un sous-chemin pur),
-  `size-limit` (budgets dans `.size-limit.json`, peers ignorées), puis `build:skills`.
+  `size-limit` (budgets par usage dans `.size-limit.mjs`, D-022 : cœur sans les formats de
+  fichier, chaque format, chaque sous-chemin ; peers ignorées), puis `build:skills`.
 - **Règle des sous-chemins** (identique à `adr-react`) : une catégorie qui importe une
   peerDependency optionnelle n'est jamais réexportée par `src/index.ts`. `react` est lui aussi
   optionnel ici : le point d'entrée principal ne l'importe jamais. Imposé par `optionalPeers`
