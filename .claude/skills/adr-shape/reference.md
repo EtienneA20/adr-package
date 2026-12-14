@@ -44,6 +44,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 
 ## errors
 
@@ -6772,4 +6773,474 @@ const commands: ShapeCommand[] = [
     position: vec2(0, 5),
   },
 ];
+```
+
+## history
+
+### `closeGroup`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `history`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                       |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/history/close-group/close-group.ts`      |
+| Tests          | `src/history/close-group/close-group.test.ts` |
+
+**Signature**
+
+```ts
+function closeGroup(history: IHistory): IHistory;
+```
+
+**Description** : termine le groupe ouvert : la prochaine commande ouvre une nouvelle entrée, même si elle porte le même groupe. À appeler à la fin d'un geste (relâchement d'un glisser).
+
+**Paramètres**
+
+- `history` : historique.
+
+**Retour** : l'historique au groupe fermé (le même objet s'il n'y en avait pas).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+state = { ...state, history: closeGroup(state.history) };
+```
+
+### `createEditorState`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `history`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                       |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/history/create-editor-state/create-editor-state.ts`      |
+| Tests          | `src/history/create-editor-state/create-editor-state.test.ts` |
+
+**Signature**
+
+```ts
+function createEditorState(
+  document: IShapeDocument,
+  options: {
+    readonly limit?: number;
+  } = {},
+): IEditorState;
+```
+
+**Description** : crée l'état d'un éditeur : le document, avec un historique vide.
+
+**Paramètres**
+
+- `document` : document de départ.
+- `options` : nombre maximal d'entrées annulables (voir `createHistory`).
+
+**Retour** : l'état.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la limite n'est pas un entier ≥ 1.
+
+**Exemple**
+
+```ts
+let state = createEditorState(createDocument({ parts: [plate] }));
+```
+
+### `DEFAULT_HISTORY_LIMIT`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/create-history/create-history.ts`      |
+| Tests          | `src/history/create-history/create-history.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_HISTORY_LIMIT = 100;
+```
+
+**Description** : nombre d'entrées gardées par défaut dans un historique.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createHistory().limit === DEFAULT_HISTORY_LIMIT; // true
+```
+
+### `createHistory`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/create-history/create-history.ts`      |
+| Tests          | `src/history/create-history/create-history.test.ts` |
+
+**Signature**
+
+```ts
+function createHistory(
+  options: {
+    readonly limit?: number;
+  } = {},
+): IHistory;
+```
+
+**Description** : crée un historique vide.
+
+**Paramètres**
+
+- `options` : nombre maximal d'entrées annulables (défaut : `DEFAULT_HISTORY_LIMIT`).
+
+**Retour** : l'historique.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la limite n'est pas un entier ≥ 1.
+
+**Exemple**
+
+```ts
+const history = createHistory({ limit: 50 });
+```
+
+### `IEditorState`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `history`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/history/editor-state/editor-state.ts`      |
+| Tests          | `src/history/editor-state/editor-state.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditorState {
+  readonly document: IShapeDocument;
+  readonly history: IHistory;
+}
+```
+
+**Description** : état d'un éditeur : le document courant et son historique, que `execute`, `undo` et `redo` font évoluer ensemble.
+
+**Membres**
+
+- `document` : document courant.
+- `history` : historique des gestes appliqués au document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+let state: IEditorState = createEditorState(createDocument());
+state = execute(state, command);
+```
+
+### `IExecuteOptions`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `history`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/history/execute-options/execute-options.ts`      |
+| Tests          | `src/history/execute-options/execute-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IExecuteOptions {
+  readonly group?: string;
+  readonly label?: string;
+}
+```
+
+**Description** : options de `execute`.
+
+**Membres**
+
+- `group` : regroupe la commande avec l'entrée la plus récente si elle porte le même groupe encore ouvert (un glisser = une entrée). Dans un groupe, les commandes successives de même type et même cible fusionnent (seule la dernière est gardée, avec le premier inverse) pour qu'un long glisser reste léger.
+- `label` : libellé affichable de l'entrée (celui de la première commande du groupe est gardé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+// Chaque mouvement d'un glisser rejoint la même entrée.
+state = execute(state, move, { group: dragId, label: "Déplacer l'ancre" });
+```
+
+### `execute`
+
+| Champ          | Valeur                                |
+| -------------- | ------------------------------------- |
+| Catégorie      | `history`                             |
+| Point d'entrée | `@etiennea20/adr-shape`               |
+| Statut         | stable                                |
+| Depuis         | 0.1.0                                 |
+| Source         | `src/history/execute/execute.ts`      |
+| Tests          | `src/history/execute/execute.test.ts` |
+
+**Signature**
+
+```ts
+function execute(
+  state: IEditorState,
+  command: ShapeCommand,
+  options: IExecuteOptions = {},
+): IEditorState;
+```
+
+**Description** : applique une commande au document de l'éditeur et l'enregistre dans l'historique. La commande rejoint l'entrée la plus récente si les deux portent le même groupe encore ouvert (`IExecuteOptions.group`) ; sinon elle ouvre une entrée, ce qui ferme le groupe précédent. Les entrées rétablissables sont oubliées et seules les `limit` plus récentes restent annulables.
+
+**Paramètres**
+
+- `state` : état de l'éditeur.
+- `command` : commande.
+- `options` : groupe et libellé de l'entrée.
+
+**Retour** : le nouvel état.
+
+**Erreurs** : `ShapeError` Toute erreur de `applyCommand` ; l'état n'est alors pas modifié.
+
+**Exemple**
+
+```ts
+state = execute(
+  state,
+  { type: EShapeCommandType.MOVE_ANCHOR, partId, anchorId, position },
+  { group: dragId, label: "Déplacer l'ancre" },
+);
+```
+
+### `IHistoryEntry`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `history`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/history/history-entry/history-entry.ts`      |
+| Tests          | `src/history/history-entry/history-entry.test.ts` |
+
+**Signature**
+
+```ts
+interface IHistoryEntry {
+  readonly commands: readonly ShapeCommand[];
+  readonly inverses: readonly ShapeCommand[];
+  readonly group?: string;
+  readonly label?: string;
+}
+```
+
+**Description** : entrée de l'historique : un geste de l'utilisateur (un clic, un glisser complet), formé d'une ou plusieurs commandes annulées ensemble.
+
+**Membres**
+
+- `commands` : commandes appliquées, dans l'ordre (rejouées par `redo`).
+- `inverses` : commandes inverses, dans l'ordre d'annulation (appliquées par `undo`).
+- `group` : groupe encore ouvert : la prochaine commande du même groupe rejoint cette entrée. Seule l'entrée la plus récente peut le porter (voir `closeGroup`).
+- `label` : libellé affichable (« Déplacer l'ancre »).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const entry: IHistoryEntry = {
+  commands: [rename],
+  inverses: [applyCommand(document, rename).inverse],
+  label: "Renommer la pièce",
+};
+```
+
+### `IHistory`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `history`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/history/history-entry/history-entry.ts`      |
+| Tests          | `src/history/history-entry/history-entry.test.ts` |
+
+**Signature**
+
+```ts
+interface IHistory {
+  readonly past: readonly IHistoryEntry[];
+  readonly future: readonly IHistoryEntry[];
+  readonly limit: number;
+}
+```
+
+**Description** : historique annuler / refaire, immuable et sérialisable (`stableStringify`) : une application peut le sauvegarder avec un brouillon.
+
+**Membres**
+
+- `past` : entrées annulables, de la plus ancienne à la plus récente.
+- `future` : entrées rétablissables, de la prochaine à rétablir à la plus lointaine.
+- `limit` : nombre maximal d'entrées gardées dans `past` (les plus anciennes sont oubliées).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const history: IHistory = createHistory({ limit: 50 });
+history.past.length; // 0
+```
+
+### `canUndo`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/history-status/history-status.ts`      |
+| Tests          | `src/history/history-status/history-status.test.ts` |
+
+**Signature**
+
+```ts
+function canUndo(history: IHistory): boolean;
+```
+
+**Description** : indique si une entrée peut être annulée (pour activer le bouton « Annuler »).
+
+**Paramètres**
+
+- `history` : historique.
+
+**Retour** : `true` si `past` n'est pas vide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+canUndo(state.history); // false juste après createEditorState
+```
+
+### `canRedo`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/history-status/history-status.ts`      |
+| Tests          | `src/history/history-status/history-status.test.ts` |
+
+**Signature**
+
+```ts
+function canRedo(history: IHistory): boolean;
+```
+
+**Description** : indique si une entrée peut être rétablie (pour activer le bouton « Rétablir »). Toute nouvelle commande vide les entrées rétablissables.
+
+**Paramètres**
+
+- `history` : historique.
+
+**Retour** : `true` si `future` n'est pas vide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+canRedo(undo(execute(state, command)).history); // true
+```
+
+### `redo`
+
+| Champ          | Valeur                          |
+| -------------- | ------------------------------- |
+| Catégorie      | `history`                       |
+| Point d'entrée | `@etiennea20/adr-shape`         |
+| Statut         | stable                          |
+| Depuis         | 0.1.0                           |
+| Source         | `src/history/redo/redo.ts`      |
+| Tests          | `src/history/redo/redo.test.ts` |
+
+**Signature**
+
+```ts
+function redo(state: IEditorState): IEditorState;
+```
+
+**Description** : rétablit la dernière entrée annulée : ses commandes sont rejouées et elle redevient annulable.
+
+**Paramètres**
+
+- `state` : état de l'éditeur.
+
+**Retour** : le nouvel état, ou `state` lui-même s'il n'y a rien à rétablir.
+
+**Erreurs** : `ShapeError` Toute erreur de `applyCommand`, si l'historique ne correspond pas au document (état modifié hors de `execute`).
+
+**Exemple**
+
+```ts
+if (canRedo(state.history)) state = redo(state);
+```
+
+### `undo`
+
+| Champ          | Valeur                          |
+| -------------- | ------------------------------- |
+| Catégorie      | `history`                       |
+| Point d'entrée | `@etiennea20/adr-shape`         |
+| Statut         | stable                          |
+| Depuis         | 0.1.0                           |
+| Source         | `src/history/undo/undo.ts`      |
+| Tests          | `src/history/undo/undo.test.ts` |
+
+**Signature**
+
+```ts
+function undo(state: IEditorState): IEditorState;
+```
+
+**Description** : annule l'entrée la plus récente : ses inverses sont appliqués et elle passe dans les entrées rétablissables.
+
+**Paramètres**
+
+- `state` : état de l'éditeur.
+
+**Retour** : le nouvel état, ou `state` lui-même s'il n'y a rien à annuler.
+
+**Erreurs** : `ShapeError` Toute erreur de `applyCommand`, si l'historique ne correspond pas au document (état modifié hors de `execute`).
+
+**Exemple**
+
+```ts
+if (canUndo(state.history)) state = undo(state);
 ```

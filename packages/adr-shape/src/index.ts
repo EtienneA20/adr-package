@@ -22,3 +22,4 @@ export * from "./offset";
 export * from "./document";
 export * from "./serialize";
 export * from "./command";
+export * from "./history";
