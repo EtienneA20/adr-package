@@ -1,7 +1,9 @@
 import { defineAdrConfig } from "@etiennea20/config/eslint";
 
+/** Catégories du sous-chemin `/mui` : son point d'entrée et ses catégories `mui-*`. */
+const MUI = "src/mui*/**";
 /** Catégories des sous-chemins React (jsdom, `"use client"`). */
-const REACT = ["src/react/**", "src/react-konva/**", "src/react-three/**", "src/mui/**"];
+const REACT = ["src/react/**", "src/react-konva/**", "src/react-three/**", MUI];
 /** Catégories qui utilisent three.js : conversion (`/three`) et visionneuse (`/react-three`). */
 const THREE = ["src/three/**", "src/react-three/**"];
 
@@ -80,11 +82,11 @@ export default [
       { name: "react-konva", allowedIn: "src/react-konva/**" },
       { name: "@react-three/fiber", allowedIn: "src/react-three/**" },
       { name: "@react-three/drei", allowedIn: "src/react-three/**" },
-      { name: "@mui/material", allowedIn: "src/mui/**" },
-      { name: "@mui/material/styles", allowedIn: "src/mui/**" },
-      { name: "@etiennea20/adr-react", allowedIn: "src/mui/**" },
-      { name: "@etiennea20/adr-react/mui", allowedIn: "src/mui/**" },
-      { name: "@etiennea20/adr-react/form", allowedIn: "src/mui/**" },
+      { name: "@mui/material", allowedIn: MUI },
+      { name: "@mui/material/styles", allowedIn: MUI },
+      { name: "@etiennea20/adr-react", allowedIn: MUI },
+      { name: "@etiennea20/adr-react/mui", allowedIn: MUI },
+      { name: "@etiennea20/adr-react/form", allowedIn: MUI },
     ],
   }),
   {

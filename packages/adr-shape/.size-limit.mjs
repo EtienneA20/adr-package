@@ -53,7 +53,7 @@ export default [
   {
     name: "/mui",
     path: "dist/mui/index.js",
-    limit: "40 kB",
+    limit: "15 kB",
     ignore: [
       "react",
       "react-dom",

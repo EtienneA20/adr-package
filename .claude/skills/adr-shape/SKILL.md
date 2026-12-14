@@ -14,14 +14,16 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 à 3 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 4 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
 mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
 ancrés, cotes, calques de référence, sérialisation déterministe), les commandes avec leur
-inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes et
-l'import / export SVG ; `/schema` exporte les schémas zod et les migrations ; `/react` exporte
-l'éditeur headless (store, hooks, raccourcis, contrôleur pointeur des outils, locales). Les
-autres sous-chemins sont encore vides.
+inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes,
+l'édition symétrique, le moteur du configurateur par étapes et l'import / export SVG ;
+`/schema` exporte les schémas zod et les migrations ; `/react` exporte l'éditeur headless
+(store, hooks, raccourcis, contrôleur pointeur des outils, configurateur, brouillon, locales) ;
+`/react-konva` le canevas `ShapeCanvas` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux et
+le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
   sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
@@ -40,6 +42,14 @@ autres sous-chemins sont encore vides.
   document (grille, règles, pièces, cotes, problèmes, poignées) et branche pointeur, molette et
   clavier ; apparence par `ICanvasTheme` (`DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`), dessin
   de chaque élément substituable par `renderers`.
+- Interface MUI (`/mui`) : `ShapeEditor` assemble barre d'outils, canevas (thème dérivé du
+  thème MUI, clair ou sombre, `useMuiCanvasTheme`) et panneaux ; chaque panneau
+  (`AnchorInspector`, `DimensionPanel`, `PartList`…) s'utilise seul sous `ShapeEditorProvider`.
+  Textes par `IShapeUiLocale` (`SHAPE_UI_LOCALE_FR` par défaut, `SHAPE_UI_LOCALE_EN`,
+  `mergeShapeUiLocale`). Un champ valide à la sortie ou sur Entrée, en une commande annulable.
+- Configurateur : étapes déclaratives (`IConfiguratorStep` : `validate`, `isVisible`,
+  `select`) ; moteur pur dans le cœur, `useConfigurator` (`/react`) pour l'état React et le
+  brouillon (`IDraftStorage`), `ConfiguratorStepper` (`/mui`) pour l'affichage.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -79,6 +89,10 @@ autres sous-chemins sont encore vides.
 - [schema](reference.md#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
 - [react](reference.md#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
 - [react-konva](reference.md#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `IShapeCanvasProps`, `ShapeCanvas`)
+- [mui-theme](reference.md#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
+- [mui-editor](reference.md#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor` et `ShapeToolbar` (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`)
+- [mui-panels](reference.md#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export (`AnchorInspector`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `defaultExportFormats`, `IExportMenuProps`, `ExportMenu`, `GridSettings`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `ValidationPanel`)
+- [mui-configurator](reference.md#mui-configurator) : configurateur MUI (sous-chemin `/mui`) : `ConfiguratorStepper` (`IConfiguratorStepperProps`, `ConfiguratorStepper`)
 
 ## Retrouver un élément
 

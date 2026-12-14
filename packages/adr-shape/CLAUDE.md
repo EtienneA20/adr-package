@@ -61,41 +61,47 @@ n'est pas une contrainte.
 
 ## Catégories prévues
 
-| Dossier             | Sous-chemin     | Contenu                                                                          |
-| ------------------- | --------------- | -------------------------------------------------------------------------------- |
-| `src/errors/`       | principal       | `ShapeError` et ses codes stables (`EShapeErrorCode`)                            |
-| `src/units/`        | principal       | Unités, conversions, tolérances (`EPSILON`, tolérance d'aplatissement)           |
-| `src/vector/`       | principal       | Vecteurs 2D et leurs opérations                                                  |
-| `src/transform/`    | principal       | Matrices affines 2D, droites (axes de symétrie)                                  |
-| `src/bezier/`       | principal       | Segment cubique isolé : évaluation, découpe, aplatissement                       |
-| `src/path/`         | principal       | Ancres, tracés, contours avec trous, positions, échantillonnage, aplatissement   |
-| `src/create/`       | principal       | Création d'ancres, de tracés (polyligne, rectangle, arc, cercle) et de contours  |
-| `src/measure/`      | principal       | Longueurs, aires, boîtes englobantes, distances, angles, plages de bord          |
-| `src/validate/`     | principal       | Auto-intersections, orientation, trous, problèmes localisés                      |
-| `src/edit/`         | principal       | Opérations d'édition pures (insertion, suppression, symétrie, échelle…)          |
-| `src/offset/`       | principal       | Décalage de contour (jointures, étranglements)                                   |
-| `src/fit/`          | principal       | Simplification de polyligne et ajustement en cubiques                            |
-| `src/snap/`         | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
-| `src/selection/`    | principal       | Sélection, atteinte au pointeur, rectangle, déplacer / supprimer / dupliquer     |
-| `src/dimension/`    | principal       | Cotes : mesure, géométrie d'affichage, texte, cote pilotante                     |
-| `src/reference/`    | principal       | Calques d'images de référence, calibration par deux points                       |
-| `src/document/`     | principal       | Pièces, placements (assemblage), document, validation du document                |
-| `src/serialize/`    | principal       | Sérialisation JSON déterministe                                                  |
-| `src/command/`      | principal       | Commandes sérialisables, application et inverse exact                            |
-| `src/history/`      | principal       | Historique annuler / refaire, regroupement des gestes                            |
-| `src/io-svg/`       | principal       | Import / export SVG                                                              |
-| `src/io-dxf/`       | principal       | Import / export DXF                                                              |
-| `src/io-print/`     | principal       | Gabarit imprimable multipage avec calibration                                    |
-| `src/material/`     | principal       | Description des matériaux et motifs de surface, interface de catalogue           |
-| `src/schema/`       | `/schema`       | Schémas Zod, validation, migrations                                              |
-| `src/mesh/`         | `/mesh`         | Triangulation, épaisseur, profils de bord, loft, exports STL / GLB               |
-| `src/texture/`      | `/texture`      | Algorithmes sur tampons de pixels (raccord, normales, rugosité)                  |
-| `src/texture-node/` | `/texture-node` | Lecture / écriture de fichiers image avec `sharp`                                |
-| `src/three/`        | `/three`        | `BufferGeometry`, matériaux PBR                                                  |
-| `src/react/`        | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
-| `src/react-konva/`  | `/react-konva`  | `ShapeCanvas` et rendus 2D substituables                                         |
-| `src/react-three/`  | `/react-three`  | `ShapeViewer`                                                                    |
-| `src/mui/`          | `/mui`          | `ShapeEditor`, barres d'outils, panneaux, `ConfiguratorStepper`                  |
+| Dossier                 | Sous-chemin     | Contenu                                                                          |
+| ----------------------- | --------------- | -------------------------------------------------------------------------------- |
+| `src/errors/`           | principal       | `ShapeError` et ses codes stables (`EShapeErrorCode`)                            |
+| `src/units/`            | principal       | Unités, conversions, tolérances (`EPSILON`, tolérance d'aplatissement)           |
+| `src/vector/`           | principal       | Vecteurs 2D et leurs opérations                                                  |
+| `src/transform/`        | principal       | Matrices affines 2D, droites (axes de symétrie)                                  |
+| `src/bezier/`           | principal       | Segment cubique isolé : évaluation, découpe, aplatissement                       |
+| `src/path/`             | principal       | Ancres, tracés, contours avec trous, positions, échantillonnage, aplatissement   |
+| `src/create/`           | principal       | Création d'ancres, de tracés (polyligne, rectangle, arc, cercle) et de contours  |
+| `src/measure/`          | principal       | Longueurs, aires, boîtes englobantes, distances, angles, plages de bord          |
+| `src/validate/`         | principal       | Auto-intersections, orientation, trous, problèmes localisés                      |
+| `src/edit/`             | principal       | Opérations d'édition pures (insertion, suppression, symétrie, échelle…)          |
+| `src/offset/`           | principal       | Décalage de contour (jointures, étranglements)                                   |
+| `src/fit/`              | principal       | Simplification de polyligne et ajustement en cubiques                            |
+| `src/snap/`             | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
+| `src/selection/`        | principal       | Sélection, atteinte au pointeur, rectangle, déplacer / supprimer / dupliquer     |
+| `src/dimension/`        | principal       | Cotes : mesure, géométrie d'affichage, texte, cote pilotante                     |
+| `src/reference/`        | principal       | Calques d'images de référence, calibration par deux points                       |
+| `src/symmetry/`         | principal       | Édition symétrique : partenaire miroir d'une ancre, commande symétrisée          |
+| `src/configurator/`     | principal       | Configurateur pur : étapes, statut, navigation, brouillon sérialisé              |
+| `src/document/`         | principal       | Pièces, placements (assemblage), document, validation du document                |
+| `src/serialize/`        | principal       | Sérialisation JSON déterministe                                                  |
+| `src/command/`          | principal       | Commandes sérialisables, application et inverse exact                            |
+| `src/history/`          | principal       | Historique annuler / refaire, regroupement des gestes                            |
+| `src/io-svg/`           | principal       | Import / export SVG                                                              |
+| `src/io-dxf/`           | principal       | Import / export DXF                                                              |
+| `src/io-print/`         | principal       | Gabarit imprimable multipage avec calibration                                    |
+| `src/material/`         | principal       | Description des matériaux et motifs de surface, interface de catalogue           |
+| `src/schema/`           | `/schema`       | Schémas Zod, validation, migrations                                              |
+| `src/mesh/`             | `/mesh`         | Triangulation, épaisseur, profils de bord, loft, exports STL / GLB               |
+| `src/texture/`          | `/texture`      | Algorithmes sur tampons de pixels (raccord, normales, rugosité)                  |
+| `src/texture-node/`     | `/texture-node` | Lecture / écriture de fichiers image avec `sharp`                                |
+| `src/three/`            | `/three`        | `BufferGeometry`, matériaux PBR                                                  |
+| `src/react/`            | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
+| `src/react-konva/`      | `/react-konva`  | `ShapeCanvas` et rendus 2D substituables                                         |
+| `src/react-three/`      | `/react-three`  | `ShapeViewer`                                                                    |
+| `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les quatre catégories `mui-*` suivantes          |
+| `src/mui-theme/`        | `/mui`          | Locale de l'interface (FR / EN, fusion), thème du canevas dérivé du thème MUI    |
+| `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`                                                    |
+| `src/mui-panels/`       | `/mui`          | Inspecteurs, cotes, pièces, grille, calques, validation, menu d'export           |
+| `src/mui-configurator/` | `/mui`          | `ConfiguratorStepper`                                                            |
 
 Catégories privées (`@internal`, non réexportées, dans la liste `PURE`) : `src/assert/`
 (contrôles de paramètres, `itemAt` / `valueOf` à la place des assertions non nulles),
@@ -103,6 +109,14 @@ Catégories privées (`@internal`, non réexportées, dans la liste `PURE`) : `s
 aire de polygones), `src/id/` (ids séquentiels), `src/xml/` (lecteur XML sûr de l'import
 SVG), `src/svg-path-data/` (attribut `d` de SVG) et `src/test-utils/` (générateurs fast-check
 et documents de test, exclus de la couverture).
+
+Catégories privées de `/mui` (hors liste `PURE`, couvertes par le glob `src/mui*/**` d'ESLint
+et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour le package),
+`src/mui-shared/` (`NumberField`, `TextCommitField`, `PanelSection`, `IconAction`, garde
+d'erreurs `useGuardedAction` / `useExecuteSafely`, `fillText`) et `src/mui-test-utils/`
+(`renderInEditor`, réservé aux tests, exclu de la couverture). `/mui` est découpé en
+catégories `mui-*` pour éviter les cycles d'import : `mui-theme` ← `mui-shared` ←
+`mui-panels` ← `mui-editor`.
 
 Ce découpage est une proposition : il se valide en début de phase (voir `docs/plan.md`) et ses
 évolutions sont notées dans `docs/decisions.md`. Si une catégorie dépasse une quinzaine
@@ -119,7 +133,7 @@ au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien
 | `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                        | 2 ✓   |
 | `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3 ✓   |
 | `vitest-canvas-mock` ; `@playwright/test` (dans `apps/docs`)             | devDependencies : contexte 2D sous jsdom ; e2e de l'éditeur (D-028)           | 3 ✓   |
-| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.5, < 1) | peer optionnelles (`/mui`)                                                    | 4     |
+| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.6, < 1) | peer optionnelles (`/mui`) ; `@axe-core/playwright` dans `apps/docs` (audit)  | 4 ✓   |
 | `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5     |
 | `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`)                                  | 5     |
 | `sharp`                                                                  | peer optionnelle (`/texture-node`), binaire natif à régler dans `allowBuilds` | 6     |
@@ -127,8 +141,8 @@ au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien
 Toute peerDependency est aussi en devDependency pour les tests. Un paquet absent de cette liste
 se demande, comme ailleurs dans le monorepo.
 
-- Comme `adr-react` : pas de `@mui/icons-material` (icônes SVG embarquées dans une catégorie
-  privée `src/icons/`).
+- Comme `adr-react` : pas de `@mui/icons-material` (icônes SVG embarquées dans la catégorie
+  privée `src/mui-icons/`).
 - Pour l'interface MUI, réutiliser d'abord `@etiennea20/adr-react/mui` et `/form` (thème,
   champs numériques, confirmation, états vides…). Un manque générique y est signalé plutôt que
   recodé ici.

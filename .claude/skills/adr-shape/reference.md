@@ -8,14 +8,16 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 à 3 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 4 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
 mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
 ancrés, cotes, calques de référence, sérialisation déterministe), les commandes avec leur
-inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes et
-l'import / export SVG ; `/schema` exporte les schémas zod et les migrations ; `/react` exporte
-l'éditeur headless (store, hooks, raccourcis, contrôleur pointeur des outils, locales). Les
-autres sous-chemins sont encore vides.
+inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes,
+l'édition symétrique, le moteur du configurateur par étapes et l'import / export SVG ;
+`/schema` exporte les schémas zod et les migrations ; `/react` exporte l'éditeur headless
+(store, hooks, raccourcis, contrôleur pointeur des outils, configurateur, brouillon, locales) ;
+`/react-konva` le canevas `ShapeCanvas` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux et
+le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
   sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
@@ -34,6 +36,14 @@ autres sous-chemins sont encore vides.
   document (grille, règles, pièces, cotes, problèmes, poignées) et branche pointeur, molette et
   clavier ; apparence par `ICanvasTheme` (`DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`), dessin
   de chaque élément substituable par `renderers`.
+- Interface MUI (`/mui`) : `ShapeEditor` assemble barre d'outils, canevas (thème dérivé du
+  thème MUI, clair ou sombre, `useMuiCanvasTheme`) et panneaux ; chaque panneau
+  (`AnchorInspector`, `DimensionPanel`, `PartList`…) s'utilise seul sous `ShapeEditorProvider`.
+  Textes par `IShapeUiLocale` (`SHAPE_UI_LOCALE_FR` par défaut, `SHAPE_UI_LOCALE_EN`,
+  `mergeShapeUiLocale`). Un champ valide à la sortie ou sur Entrée, en une commande annulable.
+- Configurateur : étapes déclaratives (`IConfiguratorStep` : `validate`, `isVisible`,
+  `select`) ; moteur pur dans le cœur, `useConfigurator` (`/react`) pour l'état React et le
+  brouillon (`IDraftStorage`), `ConfiguratorStepper` (`/mui`) pour l'affichage.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -73,6 +83,10 @@ autres sous-chemins sont encore vides.
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
 - [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
 - [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `IShapeCanvasProps`, `ShapeCanvas`)
+- [mui-theme](#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
+- [mui-editor](#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor` et `ShapeToolbar` (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`)
+- [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export (`AnchorInspector`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `defaultExportFormats`, `IExportMenuProps`, `ExportMenu`, `GridSettings`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `ValidationPanel`)
+- [mui-configurator](#mui-configurator) : configurateur MUI (sous-chemin `/mui`) : `ConfiguratorStepper` (`IConfiguratorStepperProps`, `ConfiguratorStepper`)
 
 ## errors
 
@@ -14192,4 +14206,1504 @@ x
     <ShapeCanvas />
   </div>
 </ShapeEditorProvider>;
+```
+
+## mui-theme
+
+### `ICanvasPalette`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `mui-theme`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/mui-theme/canvas-palette/canvas-palette.ts`      |
+| Tests          | `src/mui-theme/canvas-palette/canvas-palette.test.ts` |
+
+**Signature**
+
+```ts
+type ICanvasPalette = Pick<
+  Palette,
+  | "mode"
+  | "primary"
+  | "secondary"
+  | "error"
+  | "warning"
+  | "info"
+  | "text"
+  | "background"
+  | "divider"
+>;
+```
+
+**Description** : couleurs d'une palette MUI dont le thème du canevas est dérivé : une palette MUI (`theme.palette`, ou celle d'un schéma de couleurs) convient telle quelle. Les couleurs doivent être résolues (`#rrggbb`, `rgb()`, `hsl()`) : Konva dessine dans un `<canvas>` et ne lit pas les variables CSS.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const palette: ICanvasPalette = theme.colorSchemes.dark?.palette ?? theme.palette;
+```
+
+### `canvasThemeFromPalette`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `mui-theme`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/mui-theme/canvas-palette/canvas-palette.ts`      |
+| Tests          | `src/mui-theme/canvas-palette/canvas-palette.test.ts` |
+
+**Signature**
+
+```ts
+function canvasThemeFromPalette(palette: ICanvasPalette, fontFamily?: string): ICanvasTheme;
+```
+
+**Description** : dérive le thème du canevas (`ICanvasTheme` de `/react-konva`) d'une palette MUI : fond et traits depuis `background` et `text`, sélection et poignées en couleur principale, guides d'aimantation en couleur secondaire, cotes et axe de symétrie en `info`, problèmes en `error` / `warning`. Les tailles viennent du thème de base. À utiliser pour accorder un `ShapeCanvas` à un thème MUI sans `ShapeEditor` (qui le fait lui-même).
+
+**Paramètres**
+
+- `palette` : palette MUI résolue.
+- `fontFamily` : police des textes du canevas (cotes, règles) ; celle du thème de base par défaut.
+
+**Retour** : le thème du canevas.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const theme = useTheme();
+<ShapeCanvas theme={canvasThemeFromPalette(theme.palette, theme.typography.fontFamily)} />;
+```
+
+### `ShapeUiLocaleOverrides`
+
+| Champ          | Valeur                                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                         |
+| Statut         | stable                                                              |
+| Depuis         | 0.1.0                                                               |
+| Source         | `src/mui-theme/merge-shape-ui-locale/merge-shape-ui-locale.ts`      |
+| Tests          | `src/mui-theme/merge-shape-ui-locale/merge-shape-ui-locale.test.ts` |
+
+**Signature**
+
+```ts
+type ShapeUiLocaleOverrides = DeepPartial<IShapeUiLocale>;
+```
+
+**Description** : surcharge partielle de `IShapeUiLocale`, à toute profondeur : seuls les textes donnés remplacent ceux de la locale de départ.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const overrides: ShapeUiLocaleOverrides = { anchor: { kinds: { sharp: "Pointe" } } };
+```
+
+### `mergeShapeUiLocale`
+
+| Champ          | Valeur                                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                         |
+| Statut         | stable                                                              |
+| Depuis         | 0.1.0                                                               |
+| Source         | `src/mui-theme/merge-shape-ui-locale/merge-shape-ui-locale.ts`      |
+| Tests          | `src/mui-theme/merge-shape-ui-locale/merge-shape-ui-locale.test.ts` |
+
+**Signature**
+
+```ts
+function mergeShapeUiLocale(
+  base: IShapeUiLocale,
+  overrides: ShapeUiLocaleOverrides,
+): IShapeUiLocale;
+```
+
+**Description** : complète une locale par des textes surchargés, à toute profondeur (`{ anchor: { kinds: { sharp: "Pointe" } } }` ne remplace que ce texte).
+
+**Paramètres**
+
+- `base` : locale de départ.
+- `overrides` : textes remplacés.
+
+**Retour** : la locale complète (nouvel objet ; `base` n'est pas modifiée).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const locale = mergeShapeUiLocale(SHAPE_UI_LOCALE_FR, { export: { button: "Télécharger" } });
+<ShapeEditor document={document} locale={locale} />;
+```
+
+### `SHAPE_UI_LOCALE_EN`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                   |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/mui-theme/shape-ui-locale-en/shape-ui-locale-en.ts`      |
+| Tests          | `src/mui-theme/shape-ui-locale-en/shape-ui-locale-en.test.ts` |
+
+**Signature**
+
+```ts
+const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
+  editor: EDITOR_LOCALE_EN,
+  common: { invalidNumber: "Enter a number.", cancel: "Cancel" },
+  toolbar: {
+    label: "Editor tools",
+    undo: "Undo",
+    redo: "Redo",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit view to document",
+    snapping: "Snapping",
+    symmetry: "Symmetric editing",
+  },
+  anchor: {
+    title: "Anchor",
+    empty: "Select an anchor to enter its position.",
+    x: "X",
+    y: "Y",
+    kind: "Type",
+    kinds: { corner: "Corner", smooth: "Smooth", symmetric: "Symmetric", sharp: "Sharp" },
+    handleIn: "Incoming handle",
+    handleOut: "Outgoing handle",
+    length: "Length",
+    angle: "Angle (°)",
+    locked: "Locked",
+  },
+  selection: {
+    title: "Selection",
+    empty: "Nothing is selected.",
+    count: "{count} item(s) selected",
+    dx: "Move X",
+    dy: "Move Y",
+    move: "Move",
+    duplicate: "Duplicate",
+    remove: "Delete",
+  },
+  dimensions: {
+    title: "Dimensions",
+    empty: "No dimensions.",
+    drive: "Input",
+    drives: { none: "Read only", scale: "Scale", move: "Move" },
+    remove: "Delete dimension {name}",
+  },
+  parts: {
+    title: "Parts",
+    empty: "No parts.",
+    name: "Part name",
+    select: "Select {name}",
+    lock: "Lock {name}",
+    unlock: "Unlock {name}",
+    up: "Move {name} up",
+    down: "Move {name} down",
+    remove: "Delete {name}",
+    confirmTitle: "Delete part “{name}”?",
+    confirmMessage: "Its dimensions are deleted with it. You can undo.",
+  },
+  grid: {
+    title: "Grid and snapping",
+    spacing: "Grid spacing",
+    subdivisions: "Subdivisions",
+    unit: "Display unit",
+    units: {
+      mm: "Millimeters",
+      cm: "Centimeters",
+      m: "Meters",
+      in: "Inches",
+      pt: "Points",
+      px: "Pixels",
+    },
+    snapping: "Snapping",
+    radius: "Snap radius (px)",
+    angleStep: "Angle step (°)",
+  },
+  references: {
+    title: "Reference layers",
+    empty: "No layers.",
+    add: "Add an image",
+    opacity: "Opacity of {name}",
+    show: "Show {name}",
+    hide: "Hide {name}",
+    lock: "Lock {name}",
+    unlock: "Unlock {name}",
+    calibrate: "Calibrate {name}",
+    remove: "Delete {name}",
+    distanceTitle: "Real distance",
+    distance: "Distance between the two points",
+    apply: "Apply",
+  },
+  validation: {
+    title: "Issues",
+    empty: "No issues.",
+    error: "Error",
+    warning: "Warning",
+    part: "Part “{name}”",
+  },
+  export: { button: "Export", svg: "SVG at 1:1 scale", json: "Document (JSON)" },
+  configurator: {
+    label: "Configuration steps",
+    previous: "Back",
+    next: "Next",
+    finish: "Finish",
+    progress: "Step {index} of {count}",
+    statuses: {
+      untouched: "To do",
+      modified: "Modified",
+      valid: "Done",
+      error: "Needs fixing",
+    },
+    issues: "Fix before continuing",
+    complete: "Configuration complete.",
+    restored: "Your previous configuration was restored.",
+  },
+};
+```
+
+**Description** : textes anglais de l'interface.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />;
+```
+
+### `SHAPE_UI_LOCALE_FR`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                   |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/mui-theme/shape-ui-locale-fr/shape-ui-locale-fr.ts`      |
+| Tests          | `src/mui-theme/shape-ui-locale-fr/shape-ui-locale-fr.test.ts` |
+
+**Signature**
+
+```ts
+const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
+  editor: EDITOR_LOCALE_FR,
+  common: { invalidNumber: "Saisissez un nombre.", cancel: "Annuler" },
+  toolbar: {
+    label: "Outils de l'éditeur",
+    undo: "Annuler",
+    redo: "Rétablir",
+    zoomIn: "Zoom avant",
+    zoomOut: "Zoom arrière",
+    fit: "Ajuster la vue au document",
+    snapping: "Aimantation",
+    symmetry: "Édition symétrique",
+  },
+  anchor: {
+    title: "Ancre",
+    empty: "Sélectionnez une ancre pour saisir sa position.",
+    x: "X",
+    y: "Y",
+    kind: "Type",
+    kinds: { corner: "Coin", smooth: "Lisse", symmetric: "Symétrique", sharp: "Vif" },
+    handleIn: "Poignée entrante",
+    handleOut: "Poignée sortante",
+    length: "Longueur",
+    angle: "Angle (°)",
+    locked: "Verrouillée",
+  },
+  selection: {
+    title: "Sélection",
+    empty: "Rien n'est sélectionné.",
+    count: "{count} élément(s) sélectionné(s)",
+    dx: "Déplacement X",
+    dy: "Déplacement Y",
+    move: "Déplacer",
+    duplicate: "Dupliquer",
+    remove: "Supprimer",
+  },
+  dimensions: {
+    title: "Cotes",
+    empty: "Aucune cote.",
+    drive: "Saisie",
+    drives: { none: "Lecture seule", scale: "Mise à l'échelle", move: "Déplacement" },
+    remove: "Supprimer la cote {name}",
+  },
+  parts: {
+    title: "Pièces",
+    empty: "Aucune pièce.",
+    name: "Nom de la pièce",
+    select: "Sélectionner {name}",
+    lock: "Verrouiller {name}",
+    unlock: "Déverrouiller {name}",
+    up: "Monter {name}",
+    down: "Descendre {name}",
+    remove: "Supprimer {name}",
+    confirmTitle: "Supprimer la pièce « {name} » ?",
+    confirmMessage: "Ses cotes sont supprimées avec elle. Vous pourrez annuler.",
+  },
+  grid: {
+    title: "Grille et aimantation",
+    spacing: "Pas de la grille",
+    subdivisions: "Subdivisions",
+    unit: "Unité d'affichage",
+    units: {
+      mm: "Millimètres",
+      cm: "Centimètres",
+      m: "Mètres",
+      in: "Pouces",
+      pt: "Points",
+      px: "Pixels",
+    },
+    snapping: "Aimantation",
+    radius: "Rayon d'aimantation (px)",
+    angleStep: "Pas d'angle (°)",
+  },
+  references: {
+    title: "Calques de référence",
+    empty: "Aucun calque.",
+    add: "Ajouter une image",
+    opacity: "Opacité de {name}",
+    show: "Afficher {name}",
+    hide: "Masquer {name}",
+    lock: "Verrouiller {name}",
+    unlock: "Déverrouiller {name}",
+    calibrate: "Calibrer {name}",
+    remove: "Supprimer {name}",
+    distanceTitle: "Distance réelle",
+    distance: "Distance entre les deux points",
+    apply: "Appliquer",
+  },
+  validation: {
+    title: "Problèmes",
+    empty: "Aucun problème.",
+    error: "Erreur",
+    warning: "Avertissement",
+    part: "Pièce « {name} »",
+  },
+  export: { button: "Exporter", svg: "SVG à l'échelle 1:1", json: "Document (JSON)" },
+  configurator: {
+    label: "Étapes de la configuration",
+    previous: "Précédent",
+    next: "Suivant",
+    finish: "Terminer",
+    progress: "Étape {index} sur {count}",
+    statuses: {
+      untouched: "À faire",
+      modified: "Modifiée",
+      valid: "Validée",
+      error: "À corriger",
+    },
+    issues: "À corriger avant de continuer",
+    complete: "Configuration terminée.",
+    restored: "Votre configuration précédente a été reprise.",
+  },
+};
+```
+
+**Description** : textes français de l'interface (par défaut).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_FR} />;
+```
+
+### `IShapeUiLocaleProviderProps`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                                |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                                |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/mui-theme/shape-ui-locale-provider/shape-ui-locale-provider.tsx`      |
+| Tests          | `src/mui-theme/shape-ui-locale-provider/shape-ui-locale-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeUiLocaleProviderProps {
+  readonly locale: IShapeUiLocale;
+  readonly children?: ReactNode;
+}
+```
+
+**Description** : props de `ShapeUiLocaleProvider`.
+
+**Membres**
+
+- `locale` : textes de l'interface (voir `mergeShapeUiLocale` pour une surcharge partielle).
+- `children` : composants de `/mui` qui affichent ces textes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeUiLocaleProviderProps = { locale: SHAPE_UI_LOCALE_EN, children: null };
+```
+
+### `ShapeUiLocaleProvider`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                                |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                                |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/mui-theme/shape-ui-locale-provider/shape-ui-locale-provider.tsx`      |
+| Tests          | `src/mui-theme/shape-ui-locale-provider/shape-ui-locale-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeUiLocaleProvider({ locale, children }: IShapeUiLocaleProviderProps): ReactElement;
+```
+
+**Description** : fournit la locale des composants de `/mui` (panneaux, barre d'outils, configurateur) placés hors d'un `ShapeEditor`, qui la fournit lui-même. Sans fournisseur, les textes sont en français.
+
+**Paramètres**
+
+- `props` : locale et contenu.
+
+**Retour** : le contenu, sous la locale donnée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeUiLocaleProvider locale={SHAPE_UI_LOCALE_EN}>
+  <DimensionPanel />
+</ShapeUiLocaleProvider>;
+```
+
+### `useShapeUiLocale`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                                                |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                                |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/mui-theme/shape-ui-locale-provider/shape-ui-locale-provider.tsx`      |
+| Tests          | `src/mui-theme/shape-ui-locale-provider/shape-ui-locale-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeUiLocale(): IShapeUiLocale;
+```
+
+**Description** : lit la locale des composants de `/mui`, pour un composant de l'application qui s'affiche avec eux (un panneau maison dans la même langue).
+
+**Paramètres** : aucun.
+
+**Retour** : la locale du `ShapeUiLocaleProvider` (ou du `ShapeEditor`) le plus proche, sinon `SHAPE_UI_LOCALE_FR`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const locale = useShapeUiLocale();
+return <h2>{locale.parts.title}</h2>;
+```
+
+### `IShapeUiLocale`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `mui-theme`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                             |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/mui-theme/shape-ui-locale/shape-ui-locale.ts`      |
+| Tests          | `src/mui-theme/shape-ui-locale/shape-ui-locale.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeUiLocale {
+  readonly editor: IEditorLocale;
+  readonly common: {
+    readonly invalidNumber: string;
+    readonly cancel: string;
+  };
+  readonly toolbar: {
+    readonly label: string;
+    readonly undo: string;
+    readonly redo: string;
+    readonly zoomIn: string;
+    readonly zoomOut: string;
+    readonly fit: string;
+    readonly snapping: string;
+    readonly symmetry: string;
+  };
+  readonly anchor: {
+    readonly title: string;
+    readonly empty: string;
+    readonly x: string;
+    readonly y: string;
+    readonly kind: string;
+    readonly kinds: Readonly<Record<EAnchorKind, string>>;
+    readonly handleIn: string;
+    readonly handleOut: string;
+    readonly length: string;
+    readonly angle: string;
+    readonly locked: string;
+  };
+  readonly selection: {
+    readonly title: string;
+    readonly empty: string;
+    readonly count: string;
+    readonly dx: string;
+    readonly dy: string;
+    readonly move: string;
+    readonly duplicate: string;
+    readonly remove: string;
+  };
+  readonly dimensions: {
+    readonly title: string;
+    readonly empty: string;
+    readonly drive: string;
+    readonly drives: Readonly<Record<EDimensionDrive, string>>;
+    readonly remove: string;
+  };
+  readonly parts: {
+    readonly title: string;
+    readonly empty: string;
+    readonly name: string;
+    readonly select: string;
+    readonly lock: string;
+    readonly unlock: string;
+    readonly up: string;
+    readonly down: string;
+    readonly remove: string;
+    readonly confirmTitle: string;
+    readonly confirmMessage: string;
+  };
+  readonly grid: {
+    readonly title: string;
+    readonly spacing: string;
+    readonly subdivisions: string;
+    readonly unit: string;
+    readonly units: Readonly<Record<ELengthUnit, string>>;
+    readonly snapping: string;
+    readonly radius: string;
+    readonly angleStep: string;
+  };
+  readonly references: {
+    readonly title: string;
+    readonly empty: string;
+    readonly add: string;
+    readonly opacity: string;
+    readonly show: string;
+    readonly hide: string;
+    readonly lock: string;
+    readonly unlock: string;
+    readonly calibrate: string;
+    readonly remove: string;
+    readonly distanceTitle: string;
+    readonly distance: string;
+    readonly apply: string;
+  };
+  readonly validation: {
+    readonly title: string;
+    readonly empty: string;
+    readonly error: string;
+    readonly warning: string;
+    readonly part: string;
+  };
+  readonly export: {
+    readonly button: string;
+    readonly svg: string;
+    readonly json: string;
+  };
+  readonly configurator: {
+    readonly label: string;
+    readonly previous: string;
+    readonly next: string;
+    readonly finish: string;
+    readonly progress: string;
+    readonly statuses: Readonly<Record<EStepStatus, string>>;
+    readonly issues: string;
+    readonly complete: string;
+    readonly restored: string;
+  };
+}
+```
+
+**Description** : textes de l'interface MUI de l'éditeur, par composant. Les gabarits contiennent des variables entre accolades (`{count}`, `{name}`, `{index}`).
+
+**Membres**
+
+- `editor` : éditeur headless : outils, annonces de la région `aria-live`, séparateur décimal.
+- `common` : textes communs.
+- `toolbar` : `ShapeToolbar`.
+- `anchor` : `AnchorInspector`.
+- `selection` : `SelectionInspector`.
+- `dimensions` : `DimensionPanel`.
+- `parts` : `PartList`.
+- `grid` : `GridSettings`.
+- `references` : `ReferenceImagePanel`.
+- `validation` : `ValidationPanel`.
+- `export` : `ExportMenu`.
+- `configurator` : `ConfiguratorStepper`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />;
+```
+
+### `useMuiCanvasTheme`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `mui-theme`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                        |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/mui-theme/use-mui-canvas-theme/use-mui-canvas-theme.ts`       |
+| Tests          | `src/mui-theme/use-mui-canvas-theme/use-mui-canvas-theme.test.tsx` |
+
+**Signature**
+
+```ts
+function useMuiCanvasTheme(): ICanvasTheme;
+```
+
+**Description** : thème du canevas dérivé du thème MUI courant, dans le mode clair / sombre actif. Avec `cssVariables` (thème d'`adr-react`), `theme.palette` reste celui du schéma par défaut : la palette du mode actif est lue dans `theme.colorSchemes`, le mode étant celui de l'attribut `data-theme` de `<html>` (`useColorMode` d'`adr-react`), et suivi quand il change. Un thème sans schémas de couleurs donne sa palette unique.
+
+**Paramètres** : aucun.
+
+**Retour** : le thème à passer à `ShapeCanvas` (stable tant que le thème et le mode ne changent pas).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const theme = useMuiCanvasTheme();
+return <ShapeCanvas theme={theme} />;
+```
+
+## mui-editor
+
+### `IShapeEditorProps`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `mui-editor`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                         |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/mui-editor/shape-editor/shape-editor.tsx`      |
+| Tests          | `src/mui-editor/shape-editor/shape-editor.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeEditorProps {
+  readonly document?: IShapeDocument;
+  readonly store?: IShapeEditorStore;
+  readonly options?: ICreateShapeEditorStoreOptions;
+  readonly locale?: IShapeUiLocale;
+  readonly canvasTheme?: ICanvasTheme;
+  readonly height?: number | string;
+  readonly tools?: readonly EEditorTool[];
+  readonly symmetryAxis?: ISymmetryAxis;
+  readonly panels?: ReactNode;
+  readonly toolbarActions?: ReactNode;
+  readonly canvasProps?: Omit<IShapeCanvasProps, "theme" | "width" | "height">;
+}
+```
+
+**Description** : props de `ShapeEditor`.
+
+**Membres**
+
+- `document` : document de départ (ignoré si `store` est donné ; document vide par défaut).
+- `store` : store créé par l'application (`createShapeEditorStore`), pour le lire hors de l'éditeur.
+- `options` : options du store créé par l'éditeur (`onDocumentChange`, historique, aimantation…).
+- `locale` : textes de l'interface (`SHAPE_UI_LOCALE_FR` par défaut).
+- `canvasTheme` : thème du canevas (dérivé du thème MUI par défaut, voir `useMuiCanvasTheme`).
+- `height` : hauteur de la zone d'édition (560 pixels par défaut).
+- `tools` : outils proposés par la barre d'outils (tous par défaut).
+- `symmetryAxis` : axe de l'édition symétrique proposée par la barre d'outils.
+- `panels` : panneaux latéraux (tous les panneaux de `/mui` par défaut ; `null` pour aucun).
+- `toolbarActions` : actions de la barre d'outils (menu d'export par défaut).
+- `canvasProps` : props passées au canevas (affichage de la grille, des règles, rendus…).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeEditorProps = { document, height: 640 };
+```
+
+### `ShapeEditor`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `mui-editor`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                         |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/mui-editor/shape-editor/shape-editor.tsx`      |
+| Tests          | `src/mui-editor/shape-editor/shape-editor.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeEditor(props: IShapeEditorProps): ReactElement;
+```
+
+**Description** : éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
+
+**Paramètres**
+
+- `props` : voir `IShapeEditorProps`.
+
+**Retour** : l'éditeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditor
+  document={document}
+  options={{ onDocumentChange: save }}
+  toolbarActions={<ExportMenu fileName="plaque" />}
+/>;
+```
+
+### `IShapeToolbarProps`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `mui-editor`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/mui-editor/shape-toolbar/shape-toolbar.tsx`      |
+| Tests          | `src/mui-editor/shape-toolbar/shape-toolbar.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeToolbarProps {
+  readonly tools?: readonly EEditorTool[];
+  readonly getViewSize?: () => {
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly symmetryAxis?: ISymmetryAxis;
+  readonly children?: ReactNode;
+}
+```
+
+**Description** : props de `ShapeToolbar`.
+
+**Membres**
+
+- `tools` : outils proposés, dans l'ordre (tous par défaut).
+- `getViewSize` : taille du canevas en pixels, lue au clic : sans elle, les boutons de zoom et d'ajustement ne sont pas affichés (le zoom se centre sur le canevas).
+- `symmetryAxis` : axe de l'édition symétrique : s'il est donné, un bouton bascule l'active.
+- `children` : actions ajoutées à la fin (menu d'export, bouton de l'application).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeToolbarProps = { tools: [EEditorTool.SELECT, EEditorTool.PAN] };
+```
+
+### `ShapeToolbar`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `mui-editor`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/mui-editor/shape-toolbar/shape-toolbar.tsx`      |
+| Tests          | `src/mui-editor/shape-toolbar/shape-toolbar.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeToolbar(props: IShapeToolbarProps): ReactElement;
+```
+
+**Description** : barre d'outils de l'éditeur (`role="toolbar"`) : choix de l'outil (bascules exclusives, nommées et avec infobulle), annuler / rétablir (le libellé dit quelle action), zoom et ajustement de la vue, aimantation, édition symétrique, puis les actions passées en enfants. Chaque outil garde aussi son raccourci clavier sur le canevas. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
+
+**Paramètres**
+
+- `props` : voir `IShapeToolbarProps`.
+
+**Retour** : la barre d'outils.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeToolbar getViewSize={() => ({ width: 800, height: 500 })}>
+    <ExportMenu />
+  </ShapeToolbar>
+  <ShapeCanvas width={800} height={500} />
+</ShapeEditorProvider>;
+```
+
+## mui-panels
+
+### `AnchorInspector`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                 |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/mui-panels/anchor-inspector/anchor-inspector.tsx`      |
+| Tests          | `src/mui-panels/anchor-inspector/anchor-inspector.test.tsx` |
+
+**Signature**
+
+```ts
+function AnchorInspector(): ReactElement;
+```
+
+**Description** : panneau de saisie d'une ancre sélectionnée : position X / Y (repère de sa pièce, unité d'affichage du document), type (coin, lisse, symétrique, vif), verrou, et pour une ancre courbe la longueur et l'angle de chaque poignée. Chaque champ valide à la sortie ou sur Entrée, en une commande annulable. Une ancre ou une pièce verrouillée se lit sans se modifier. Sans ancre sélectionnée, le panneau l'explique. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <AnchorInspector />
+</ShapeEditorProvider>;
+```
+
+### `DimensionPanel`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                              |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                               |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/mui-panels/dimension-panel/dimension-panel.tsx`      |
+| Tests          | `src/mui-panels/dimension-panel/dimension-panel.test.tsx` |
+
+**Signature**
+
+```ts
+function DimensionPanel(): ReactElement;
+```
+
+**Description** : panneau des cotes du document : pour chacune, sa valeur (saisissable si la cote est pilotante : la géométrie suit, en une commande annulable), son mode de saisie (lecture seule, mise à l'échelle, déplacement) et sa suppression. Une valeur impossible est refusée et annoncée. À placer sous un `ShapeEditorProvider` ; les cotes se créent au canevas avec l'outil « Cote » ou par `useDimensions().add`.
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <DimensionPanel />
+</ShapeEditorProvider>;
+```
+
+### `IExportFormat`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mui-panels`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                       |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
+
+**Signature**
+
+```ts
+interface IExportFormat {
+  readonly id: string;
+  readonly label: string;
+  readonly extension: string;
+  readonly mimeType: string;
+  readonly write: (document: IShapeDocument) => string | Blob;
+}
+```
+
+**Description** : format proposé par `ExportMenu`.
+
+**Membres**
+
+- `id` : identifiant stable du format.
+- `label` : libellé de l'entrée du menu.
+- `extension` : extension du fichier, sans point.
+- `mimeType` : type MIME du fichier.
+- `write` : produit le contenu du fichier à partir du document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const dxf: IExportFormat = {
+  id: "dxf",
+  label: "DXF (découpe)",
+  extension: "dxf",
+  mimeType: "application/dxf",
+  write: (document) => exportDxf(document),
+};
+```
+
+### `IExportedFile`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mui-panels`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                       |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
+
+**Signature**
+
+```ts
+interface IExportedFile {
+  readonly name: string;
+  readonly blob: Blob;
+  readonly format: IExportFormat;
+}
+```
+
+**Description** : fichier produit par un export, avant son téléchargement.
+
+**Membres**
+
+- `name` : nom du fichier, extension comprise.
+- `blob` : contenu.
+- `format` : format choisi.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const file: IExportedFile = { name: "forme.svg", blob: new Blob(["<svg/>"]), format };
+```
+
+### `defaultExportFormats`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mui-panels`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                       |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
+
+**Signature**
+
+```ts
+function defaultExportFormats(locale: IShapeUiLocale): IExportFormat[];
+```
+
+**Description** : formats d'export par défaut : SVG à l'échelle 1:1 (`exportSvg`) et document JSON (`serializeDocument`, relisible par `parseShapeDocument` de `/schema`), libellés dans la locale donnée. À compléter avec des formats de l'application (DXF, gabarit imprimable…).
+
+**Paramètres**
+
+- `locale` : locale des libellés.
+
+**Retour** : les formats.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const locale = useShapeUiLocale();
+<ExportMenu formats={[...defaultExportFormats(locale), dxfFormat]} />;
+```
+
+### `IExportMenuProps`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mui-panels`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                       |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
+
+**Signature**
+
+```ts
+interface IExportMenuProps {
+  readonly formats?: readonly IExportFormat[];
+  readonly fileName?: string;
+  readonly onExport?: (file: IExportedFile) => void;
+}
+```
+
+**Description** : props de `ExportMenu`.
+
+**Membres**
+
+- `formats` : formats proposés (`defaultExportFormats(locale)` par défaut).
+- `fileName` : nom des fichiers, sans extension (« forme » par défaut).
+- `onExport` : reçoit le fichier au lieu de le télécharger (envoi au serveur, aperçu…).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IExportMenuProps = { fileName: "plaque", onExport: upload };
+```
+
+### `ExportMenu`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mui-panels`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                       |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
+
+**Signature**
+
+```ts
+function ExportMenu({
+  formats,
+  fileName = "forme",
+  onExport = download,
+}: IExportMenuProps): ReactElement;
+```
+
+**Description** : bouton « Exporter » et son menu de formats : le document courant est écrit dans le format choisi puis téléchargé (ou passé à `onExport`). À placer sous un `ShapeEditorProvider` (`ShapeToolbar` l'affiche par défaut).
+
+**Paramètres**
+
+- `props` : voir `IExportMenuProps`.
+
+**Retour** : le bouton et son menu.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ExportMenu fileName="plaque" />
+</ShapeEditorProvider>;
+```
+
+### `GridSettings`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `mui-panels`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/mui-panels/grid-settings/grid-settings.tsx`      |
+| Tests          | `src/mui-panels/grid-settings/grid-settings.test.tsx` |
+
+**Signature**
+
+```ts
+function GridSettings(): ReactElement;
+```
+
+**Description** : panneau de la grille et de l'aimantation : pas de la grille et subdivisions (dans le document, donc annulables), unité d'affichage du document, aimantation active, rayon d'attraction (pixels à l'écran) et pas d'angle (degrés). À placer sous un `ShapeEditorProvider`.
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <GridSettings />
+</ShapeEditorProvider>;
+```
+
+### `PartList`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `mui-panels`                                  |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                   |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/mui-panels/part-list/part-list.tsx`      |
+| Tests          | `src/mui-panels/part-list/part-list.test.tsx` |
+
+**Signature**
+
+```ts
+function PartList(): ReactElement;
+```
+
+**Description** : panneau des pièces du document, dans l'ordre de dessin : renommer, sélectionner, verrouiller (une pièce verrouillée ne se sélectionne ni ne se modifie au canevas), monter / descendre, et supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). À placer sous un `ShapeEditorProvider`.
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <PartList />
+</ShapeEditorProvider>;
+```
+
+### `IImageFile`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/mui-panels/read-image-file/read-image-file.ts`      |
+| Tests          | `src/mui-panels/read-image-file/read-image-file.test.ts` |
+
+**Signature**
+
+```ts
+interface IImageFile {
+  readonly source: string;
+  readonly width: number;
+  readonly height: number;
+}
+```
+
+**Description** : image choisie par l'utilisateur, prête à devenir un calque de référence.
+
+**Membres**
+
+- `source` : uRL ou data URL de l'image.
+- `width` : largeur en pixels.
+- `height` : hauteur en pixels.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const image: IImageFile = { source: "data:image/png;base64,…", width: 800, height: 600 };
+```
+
+### `IReferenceImagePanelProps`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                          |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                           |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/mui-panels/reference-image-panel/reference-image-panel.tsx`      |
+| Tests          | `src/mui-panels/reference-image-panel/reference-image-panel.test.tsx` |
+
+**Signature**
+
+```ts
+interface IReferenceImagePanelProps {
+  readonly readImage?: (file: File) => Promise<IImageFile>;
+}
+```
+
+**Description** : props de `ReferenceImagePanel`.
+
+**Membres**
+
+- `readImage` : lit le fichier choisi (par défaut : data URL embarquée dans le document). À remplacer pour téléverser l'image et ne garder que son URL.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IReferenceImagePanelProps = { readImage: uploadAndMeasure };
+```
+
+### `ReferenceImagePanel`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                          |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                           |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/mui-panels/reference-image-panel/reference-image-panel.tsx`      |
+| Tests          | `src/mui-panels/reference-image-panel/reference-image-panel.test.tsx` |
+
+**Signature**
+
+```ts
+function ReferenceImagePanel({
+  readImage = readImageFile,
+}: IReferenceImagePanelProps): ReactElement;
+```
+
+**Description** : panneau des calques d'images de référence (photo, plan scanné, gabarit à recopier) : ajout d'une image depuis un fichier, opacité, affichage, verrou, suppression, et calibration à l'échelle réelle (bouton « Calibrer » : choisir deux points au canevas, puis saisir leur distance réelle ici). À placer sous un `ShapeEditorProvider`.
+
+**Paramètres**
+
+- `props` : voir `IReferenceImagePanelProps`.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <ReferenceImagePanel />
+</ShapeEditorProvider>;
+```
+
+### `SelectionInspector`
+
+| Champ          | Valeur                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                       |
+| Statut         | stable                                                            |
+| Depuis         | 0.1.0                                                             |
+| Source         | `src/mui-panels/selection-inspector/selection-inspector.tsx`      |
+| Tests          | `src/mui-panels/selection-inspector/selection-inspector.test.tsx` |
+
+**Signature**
+
+```ts
+function SelectionInspector(): ReactElement;
+```
+
+**Description** : panneau de la sélection courante : nombre d'éléments, déplacement d'une distance saisie (X / Y dans l'unité d'affichage), duplication (les copies deviennent la sélection) et suppression. Les éléments verrouillés sont ignorés, comme au canevas. Sans sélection, le panneau l'explique. À placer sous un `ShapeEditorProvider`.
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <SelectionInspector />
+</ShapeEditorProvider>;
+```
+
+### `ValidationPanel`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                 |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/mui-panels/validation-panel/validation-panel.tsx`      |
+| Tests          | `src/mui-panels/validation-panel/validation-panel.test.tsx` |
+
+**Signature**
+
+```ts
+function ValidationPanel(): ReactElement;
+```
+
+**Description** : panneau des problèmes du document (`validateDocument`) : contours qui se croisent, trous hors de leur contour, cotes cassées… Chaque problème indique sa gravité (erreur ou avertissement, en texte et non par la seule couleur) et sa pièce ; le choisir sélectionne cette pièce au canevas, où le problème est aussi marqué. Recalculé à chaque modification. À placer sous un `ShapeEditorProvider`.
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <ValidationPanel />
+</ShapeEditorProvider>;
+```
+
+## mui-configurator
+
+### `IConfiguratorStepperProps`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `mui-configurator`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                               |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/mui-configurator/configurator-stepper/configurator-stepper.tsx`      |
+| Tests          | `src/mui-configurator/configurator-stepper/configurator-stepper.test.tsx` |
+
+**Signature**
+
+```ts
+interface IConfiguratorStepperProps {
+  readonly configurator: IUseConfiguratorResult;
+  readonly children?: ReactNode | ((step: IStepStatus) => ReactNode);
+  readonly orientation?: "horizontal" | "vertical";
+}
+```
+
+**Description** : props de `ConfiguratorStepper`.
+
+**Membres**
+
+- `configurator` : état et navigation du configurateur (`useConfigurator`).
+- `children` : contenu de l'étape active, ou fonction qui le rend à partir de son statut.
+- `orientation` : disposition des étapes (`horizontal` par défaut ; `vertical` pour une colonne étroite).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const props: IConfiguratorStepperProps = { configurator, children: <PlateForm /> };
+```
+
+### `ConfiguratorStepper`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `mui-configurator`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                               |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/mui-configurator/configurator-stepper/configurator-stepper.tsx`      |
+| Tests          | `src/mui-configurator/configurator-stepper/configurator-stepper.test.tsx` |
+
+**Signature**
+
+```ts
+function ConfiguratorStepper(props: IConfiguratorStepperProps): ReactElement;
+```
+
+**Description** : configurateur par étapes (D-034) : suite d'étapes avec leur statut (à faire, modifiée, validée, à corriger), contenu de l'étape active, problèmes qui bloquent le passage, boutons Précédent / Suivant / Terminer, et message de reprise d'un brouillon. Une étape n'est cliquable que si elle est atteignable ; le focus passe au titre de l'étape à chaque changement, et la position (« Étape 2 sur 3 ») est annoncée. L'état vient de `useConfigurator` (`/react`), sous le même `ShapeEditorProvider` que l'éditeur.
+
+**Paramètres**
+
+- `props` : voir `IConfiguratorStepperProps`.
+
+**Retour** : le configurateur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const configurator = useConfigurator(STEPS, { onComplete: order });
+return (
+  <ConfiguratorStepper configurator={configurator}>
+    {(step) => <StepForm stepId={step.step.id} />}
+  </ConfiguratorStepper>
+);
 ```
