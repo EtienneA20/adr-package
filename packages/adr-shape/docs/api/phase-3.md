@@ -1,7 +1,8 @@
 # Proposition d'API : phase 3 (éditeur 2D headless)
 
-Statut : **proposée**, en attente de relecture (points du § 10). Les TSDoc ci-dessous sont
-résumés ; le code aura le TSDoc complet exigé par le `CLAUDE.md` racine.
+Statut : **validée** (points du § 10 tranchés le 2026-12-14 : recommandations retenues, une
+seule PR pour la phase ; voir D-023 à D-028). Les TSDoc ci-dessous sont résumés ; le code
+aura le TSDoc complet exigé par le `CLAUDE.md` racine.
 
 La phase livre un éditeur 2D utilisable sans MUI : la logique pure (aimantation, sélection,
 cotes, calques de référence) entre dans le cœur ; l'état de l'éditeur, les outils et le

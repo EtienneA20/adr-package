@@ -168,7 +168,7 @@ Chaque import renvoie le document et la liste des avertissements (éléments ign
   | `closestPoint`                                      | < 1 ms  | 0,21 ms |
 
 - **Taille** : le cœur sans les formats de fichier < 25 kB minifié + gzip ; chaque format (SVG, DXF, gabarit) et chaque sous-chemin ont leur budget, le point d'entrée principal entier une limite large (size-limit, D-022).
-- **Compatibilité** : navigateurs evergreen, Node ≥ 22 (comme le monorepo) pour le cœur, `./schema`, `./mesh`, `./texture`, `./texture-node`, `./three` ; React ≥ 18 ; Next.js App Router (seuls les sous-chemins React portent `"use client"`).
+- **Compatibilité** : navigateurs evergreen, Node ≥ 22 (comme le monorepo) pour le cœur, `./schema`, `./mesh`, `./texture`, `./texture-node`, `./three` ; React ≥ 18 pour `./react`, React ≥ 19.3 pour `./react-konva` et `./mui` (exigence de `react-konva` 19, D-028) ; Next.js App Router (seuls les sous-chemins React portent `"use client"`).
 - **Accessibilité** : WCAG AA pour `./mui`, éditeur utilisable au clavier.
 - **Sécurité** : imports SVG / DXF traités comme des données non fiables (pas d'exécution, pas de requête réseau, limites de taille et de nombre d'éléments).
 - **Stabilité de l'API** : versions 0.x pendant le développement, gérées par changesets comme les autres packages ; à la 1.0, semver strict, dépréciations (`@deprecated`, statut « déprécié » dans `SKILLS.md`) une version mineure avant suppression.

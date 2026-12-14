@@ -166,3 +166,44 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   de chaque format ; tout nouveau format y ajoute sa liste et son budget.
 - Alternatives écartées : relever le budget du point d'entrée entier à chaque phase ; sortir
   les formats dans un sous-chemin `/io` (changement d'API).
+
+## D-023 : store externe pour l'éditeur (2026-12-14, validée)
+
+- Choix : `createShapeEditorStore` (document, historique, sélection, outil, vue, aimantation)
+  lu par `useSyncExternalStore` avec sélecteurs ; pendant un glisser, seuls les composants
+  abonnés à ce qui change se rendent (budget de 60 images/s). Utilisable hors de React.
+- Alternative écartée : état React (`useReducer`) dans le fournisseur, qui rend tout l'arbre
+  à chaque mouvement du pointeur.
+
+## D-024 : cotes et calques de référence dans le document (2026-12-14, validée)
+
+- Choix : champs `dimensions` et `references` de `IShapeDocument`, modifiés par commandes
+  (annulables), validés par `/schema`, cotes exportables en SVG. Ajout sans migration
+  (D-020) ; défaut `[]` pour relire les documents de la phase 2.
+
+## D-025 : contrôleurs d'interaction purs (2026-12-14, validée)
+
+- Choix : chaque outil est une machine à états qui reçoit des événements pointeur en
+  coordonnées du document et produit des commandes ; testée sans canevas. `ShapeCanvas` est
+  une fine couche de rendu, testée en unitaire (canevas simulé) et de bout en bout.
+
+## D-026 : repère écran dans `/react` (2026-12-14, validée)
+
+- Choix : `IViewport` (zoom en pixels par mm, décalage écran) et ses conversions vivent dans
+  `/react` ; le cœur reste en millimètres, y vers le haut.
+
+## D-027 : cotes pilotantes sans solveur (2026-12-14, validée)
+
+- Choix : une cote pilotante applique une règle simple (mise à l'échelle ou déplacement d'une
+  extrémité) et produit une commande ordinaire (`dimensionCommand`).
+
+## D-028 : dépendances et périmètre de la phase 3 (2026-12-14, validée)
+
+- Dépendances ajoutées à la liste de D-006 : `vitest-canvas-mock` (devDependency d'adr-shape,
+  contexte 2D sous jsdom pour tester `ShapeCanvas`) et `@playwright/test` (devDependency
+  d'`apps/docs`, e2e de l'éditeur, navigateurs installés en CI).
+- `react-konva` 19 exige React ≥ 19.3 : `/react-konva` et `/mui` demandent React 19 ;
+  `/react` reste compatible React ≥ 18.
+- Périmètre : verrou de pièce (`IPart.locked`) dans la phase 3 ; verrou d'ancre et axe de
+  symétrie actif en phase 4 ; vue en coupe en phase 5 ; matériaux en 2D en phase 6.
+- Une seule PR pour toute la phase 3 (comme les phases 1 et 2).
