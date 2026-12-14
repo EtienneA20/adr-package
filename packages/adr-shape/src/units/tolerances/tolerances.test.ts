@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  DEFAULT_ARC_TOLERANCE,
+  DEFAULT_FIT_TOLERANCE,
+  DEFAULT_FLATTEN_TOLERANCE,
+  DEFAULT_MIN_SEGMENT_LENGTH,
+  DEFAULT_PRECISION,
+  EPSILON,
+} from "./tolerances";
+
+/** Précision exigée par la spécification (§ 11), en millimètres. */
+const REQUIRED_PRECISION = 0.01;
+
+describe("tolérances", () => {
+  it("restent au moins aussi fines que la précision exigée", () => {
+    expect(DEFAULT_FLATTEN_TOLERANCE).toBeLessThanOrEqual(REQUIRED_PRECISION);
+    expect(DEFAULT_PRECISION).toBeLessThan(REQUIRED_PRECISION);
+    expect(DEFAULT_MIN_SEGMENT_LENGTH).toBeLessThanOrEqual(REQUIRED_PRECISION);
+    expect(DEFAULT_ARC_TOLERANCE).toBeLessThan(REQUIRED_PRECISION);
+  });
+
+  it("lissent la saisie à main levée plus largement que la précision exigée", () => {
+    expect(DEFAULT_FIT_TOLERANCE).toBeGreaterThan(REQUIRED_PRECISION);
+  });
+
+  it("ordonnent EPSILON sous la précision de calcul", () => {
+    expect(EPSILON).toBeLessThan(DEFAULT_PRECISION);
+    expect(EPSILON).toBeGreaterThan(0);
+  });
+});

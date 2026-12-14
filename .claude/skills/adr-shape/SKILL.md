@@ -14,8 +14,14 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement** (phase 0 du plan) : les points d'entrée existent mais n'exportent encore
-aucun élément, et le package n'est pas encore publié sur npm.
+**En développement**, pas encore publié sur npm. Phase 1 (cœur géométrique) : le point
+d'entrée principal exporte les erreurs, unités, vecteurs, matrices, segments de Bézier, tracés,
+leur création et les mesures ; les sous-chemins sont encore vides.
+
+- Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
+  sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
+  garde son origine (`IArcOrigin`), effacée dès qu'une ancre de l'arc change.
+- Les erreurs sont des `ShapeError` au `code` stable (`EShapeErrorCode`), message en français.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -29,7 +35,18 @@ aucun élément, et le package n'est pas encore publié sur npm.
 
 ## Catégories
 
-Aucun élément public pour l'instant.
+- [errors](reference.md#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
+- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`)
+- [vector](reference.md#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
+- [transform](reference.md#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
+- [bezier](reference.md#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
+- [path](reference.md#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
+- [create](reference.md#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
+- [measure](reference.md#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
+- [validate](reference.md#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
+- [edit](reference.md#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
+- [offset](reference.md#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
+- [fit](reference.md#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 
 ## Retrouver un élément
 

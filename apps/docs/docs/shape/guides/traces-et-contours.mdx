@@ -1,0 +1,115 @@
+---
+title: Tracés et contours
+sidebar_position: 1
+---
+
+# Tracés et contours
+
+Le cœur d'`adr-shape` décrit une forme 2D par des **tracés** de Bézier cubiques et des
+**contours** (un extérieur et des trous). Tous les objets sont simples, en lecture seule, et
+aucune fonction ne modifie ses entrées : chaque opération renvoie un nouvel objet qui partage
+les parties inchangées.
+
+Les exemples de ces guides décrivent une **plaque découpée au laser** : un rectangle aux coins
+arrondis, percé de trous de fixation.
+
+## Unités et repère
+
+- Toutes les longueurs sont en **millimètres**, tous les angles en **radians**. Les conversions
+  (`toMillimeters`, `fromMillimeters`, `convertLength`) ne servent qu'aux frontières : saisie,
+  affichage, import et export.
+- Le repère est mathématique : **y vers le haut**, angles dans le sens trigonométrique. Le
+  passage au repère de l'écran (y vers le bas) est l'affaire du rendu.
+- Les tolérances par défaut sont centralisées (`EPSILON`, `DEFAULT_FLATTEN_TOLERANCE`,
+  `DEFAULT_PRECISION`…) et chaque fonction concernée accepte la sienne en option.
+
+## Ancres, tracés et contours
+
+Un tracé (`IPath`) est une suite d'**ancres** (`IAnchor`), ouverte ou fermée. Chaque ancre a :
+
+- un `id` stable, unique dans son contour ;
+- une `position` et deux poignées `handleIn` / `handleOut`, **relatives** à la position (une
+  poignée nulle donne un segment droit) ;
+- un type `kind` (`EAnchorKind`) qui guide l'édition : `CORNER` (poignées libres), `SMOOTH`
+  (poignées alignées), `SYMMETRIC` (alignées et de même longueur), `SHARP` (sans poignée).
+
+Le segment qui part d'une ancre est la cubique qui la relie à la suivante. Un contour
+(`IContour`) réunit un tracé extérieur fermé et des trous fermés ; par convention,
+l'extérieur tourne dans le sens trigonométrique et les trous dans le sens horaire.
+
+```ts title="src/plate/plate-contour.ts"
+import {
+  createCirclePath,
+  createContour,
+  createRectanglePath,
+  normalizeOrientation,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+/** Plaque de 120 × 80 mm aux coins arrondis, percée de deux trous de Ø 16 mm. */
+export function plateContour() {
+  const outer = createRectanglePath(vec2(0, 0), 120, 80, { cornerRadius: 10 });
+  const holes = [createCirclePath(vec2(30, 40), 8), createCirclePath(vec2(90, 40), 8)];
+  // Les fabriques tournent toutes dans le sens trigonométrique : on remet les trous à
+  // l'endroit.
+  return normalizeOrientation(createContour(outer, holes));
+}
+```
+
+Les fabriques (`createAnchor`, `createPath`, `createPolylinePath`, `createRectanglePath`,
+`createArcPath`, `createCirclePath`, `createContour`) génèrent les identifiants avec
+`crypto.randomUUID()`. Pour des ids lisibles ou déterministes (tests, exemples), passez
+`createId` :
+
+```ts
+let next = 0;
+const outer = createRectanglePath(vec2(0, 0), 120, 80, { createId: () => `p${next++}` });
+```
+
+`createPolylinePath` crée un tracé **fermé** par défaut ; passez `closed: false` pour une
+polyligne ouverte.
+
+## Arcs et cercles
+
+Les tracés ne contiennent que des cubiques. Une cubique n'est pas un arc de cercle exact :
+`createArcPath` et `createCirclePath` découpent l'arc en assez de segments pour rester sous la
+`tolerance` demandée (`DEFAULT_ARC_TOLERANCE` par défaut). Chaque segment ainsi créé porte une
+**origine d'arc** (`anchor.arc` : centre, rayon, angles) que les exports utiliseront pour écrire
+de vrais arcs (DXF `ARC` / `CIRCLE`, SVG `A`) sans détection approximative.
+
+Toute modification d'une ancre ou d'une poignée d'un tel segment supprime son origine d'arc :
+le segment redevient une cubique ordinaire. `arcOriginDeviation` mesure l'écart entre la
+cubique et son arc, et la validation le contrôle.
+
+## Désigner un point d'un tracé
+
+Une position sur un tracé (`IPathLocation`) est un couple `{ anchorId, t }` : l'ancre de départ
+du segment et un paramètre `t` dans [0, 1]. Une position reste valable quand on insère ou
+déplace d'autres ancres, ce qui en fait la bonne référence pour les cotes, les points nommés
+(`INamedPoint`) et les plages de bord (`IEdgeRange`).
+
+```ts
+import { resolveLocation, samplePath } from "@etiennea20/adr-shape";
+
+// Avec un rayon de coin, l'ancre 2 est en (120, 10) : son segment est le bord droit.
+const rightEdgeMiddle = { anchorId: outer.anchors[2].id, t: 0.5 }; // (120, 40)
+const { segment, t } = resolveLocation(outer, rightEdgeMiddle);
+const { point, tangent, normal, curvature } = samplePath(outer, rightEdgeMiddle);
+```
+
+Les opérations qui changent la topologie (insertion, suppression d'ancre) renvoient
+`remapLocation` pour reporter ces positions sur le nouveau tracé (voir
+[Édition](./edition.mdx)).
+
+## Aplatir pour dessiner
+
+`flattenPath` convertit un tracé en polyligne, à `tolerance` près (écart maximal entre la
+courbe et ses cordes). Chaque point garde sa position d'origine (`locations`), utile pour
+relier un clic sur le dessin à un point du tracé.
+
+```ts
+import { flattenPath } from "@etiennea20/adr-shape";
+
+const { points, locations, closed } = flattenPath(outer, { tolerance: 0.01 });
+const svgPoints = points.map(({ x, y }) => `${x},${-y}`).join(" "); // y vers le bas en SVG
+```

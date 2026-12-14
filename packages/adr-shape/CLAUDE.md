@@ -62,12 +62,18 @@ n'est pas une contrainte.
 
 | Dossier             | Sous-chemin     | Contenu                                                                          |
 | ------------------- | --------------- | -------------------------------------------------------------------------------- |
+| `src/errors/`       | principal       | `ShapeError` et ses codes stables (`EShapeErrorCode`)                            |
 | `src/units/`        | principal       | Unités, conversions, tolérances (`EPSILON`, tolérance d'aplatissement)           |
-| `src/vector/`       | principal       | Vecteurs et transformations 2D                                                   |
-| `src/path/`         | principal       | Ancres, segments de Bézier, tracés, contours avec trous, évaluation, découpe     |
+| `src/vector/`       | principal       | Vecteurs 2D et leurs opérations                                                  |
+| `src/transform/`    | principal       | Matrices affines 2D, droites (axes de symétrie)                                  |
+| `src/bezier/`       | principal       | Segment cubique isolé : évaluation, découpe, aplatissement                       |
+| `src/path/`         | principal       | Ancres, tracés, contours avec trous, positions, échantillonnage, aplatissement   |
+| `src/create/`       | principal       | Création d'ancres, de tracés (polyligne, rectangle, arc, cercle) et de contours  |
 | `src/measure/`      | principal       | Longueurs, aires, boîtes englobantes, distances, angles, plages de bord          |
 | `src/validate/`     | principal       | Auto-intersections, orientation, trous, problèmes localisés                      |
-| `src/edit/`         | principal       | Opérations d'édition pures (insertion, suppression, symétrie, échelle, offset…)  |
+| `src/edit/`         | principal       | Opérations d'édition pures (insertion, suppression, symétrie, échelle…)          |
+| `src/offset/`       | principal       | Décalage de contour (jointures, étranglements)                                   |
+| `src/fit/`          | principal       | Simplification de polyligne et ajustement en cubiques                            |
 | `src/snap/`         | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
 | `src/document/`     | principal       | Pièces, assemblage, document, sérialisation déterministe                         |
 | `src/command/`      | principal       | Commandes sérialisables et historique                                            |
@@ -84,6 +90,11 @@ n'est pas une contrainte.
 | `src/react-konva/`  | `/react-konva`  | `ShapeCanvas` et rendus 2D substituables                                         |
 | `src/react-three/`  | `/react-three`  | `ShapeViewer`                                                                    |
 | `src/mui/`          | `/mui`          | `ShapeEditor`, barres d'outils, panneaux, `ConfiguratorStepper`                  |
+
+Catégories privées (`@internal`, non réexportées, dans la liste `PURE`) : `src/assert/`
+(contrôles de paramètres, `itemAt` / `valueOf` à la place des assertions non nulles),
+`src/least-squares/` (ajustement de Schneider), `src/polygon/` (intersections, enroulement,
+aire de polygones) et `src/test-utils/` (générateurs fast-check, exclus de la couverture).
 
 Ce découpage est une proposition : il se valide en début de phase (voir `docs/plan.md`) et ses
 évolutions sont notées dans `docs/decisions.md`. Si une catégorie dépasse une quinzaine
@@ -171,16 +182,18 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
 ## Tests
 
 - Règles racine (Vitest, noms en français, un fichier à côté de chaque élément, seuil 90 %).
-- Seuil relevé à **100 %** (lignes, fonctions, branches) pour `src/units`, `src/vector`,
-  `src/path`, `src/measure`, `src/validate`, `src/edit`, `src/schema` et `src/mesh` (surcharge
-  de `thresholds` par motif dans `vitest.config.ts`).
+- Seuil relevé à **100 %** (lignes, fonctions, branches) pour toutes les catégories
+  géométriques du cœur (privées comprises), `src/schema` et `src/mesh` (liste
+  `STRICT_COVERAGE` de `vitest.config.ts`, à compléter avec toute nouvelle catégorie).
 - **Tests par propriétés** (`fast-check`) obligatoires pour la géométrie : invariants listés
   dans `docs/specification.md` (§ 13).
 - Environnements : `node` pour les catégories pures, `jsdom` pour `/react`, `/react-konva` et
   `/mui` (configuration par motif). Le rendu Konva et WebGL réel est testé en e2e dans
   `apps/docs` (Playwright, captures de référence).
-- Benchmarks `vitest bench` pour l'aplatissement, la validation et le maillage, avec budgets
-  documentés dans `docs/specification.md` (§ 11).
+- Benchmarks `vitest bench` (`pnpm bench`) pour l'aplatissement, la validation et le
+  maillage, avec budgets documentés dans `docs/specification.md` (§ 11). Chaque `*.bench.ts`
+  importe le package **par son nom** (code construit dans `dist/` ; `paths` de
+  `tsconfig.json` le ramène aux sources pour le typage) et vérifie son budget.
 
 ## Documentation (`apps/docs`)
 

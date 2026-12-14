@@ -7,13 +7,13 @@ Complète le `CLAUDE.md` racine (à lire d'abord).
 Application Docusaurus **privée** (jamais publiée sur npm) : documentation des packages
 dans une seule interface, avec un playground live pour `adr-react` (et les composants d'`adr-shape`).
 
-| Section   | Dossier       | Contenu                                                                               |
-| --------- | ------------- | ------------------------------------------------------------------------------------- |
-| Accueil   | `src/pages/`  | `index.tsx` (page React), composants dans `src/components/home/`                      |
-| adr-react | `docs/react/` | Une page `.mdx` par composant / hook, rangée par catégorie, avec démo live            |
-| adr-nest  | `docs/nest/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré             |
-| adr-misc  | `docs/misc/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré             |
-| adr-shape | `docs/shape/` | Présentation, skill, `api/` généré (sous-chemins non React) ; guides et démos à venir |
+| Section   | Dossier       | Contenu                                                                      |
+| --------- | ------------- | ---------------------------------------------------------------------------- |
+| Accueil   | `src/pages/`  | `index.tsx` (page React), composants dans `src/components/home/`             |
+| adr-react | `docs/react/` | Une page `.mdx` par composant / hook, rangée par catégorie, avec démo live   |
+| adr-nest  | `docs/nest/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré    |
+| adr-misc  | `docs/misc/`  | Présentation, `guides/` (cas d'usage, application fictive), `api/` généré    |
+| adr-shape | `docs/shape/` | Présentation, skill, `guides/` (cœur géométrique, démos live), `api/` généré |
 
 ## Commandes
 

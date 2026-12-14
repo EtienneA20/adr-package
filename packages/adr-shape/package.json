@@ -127,7 +127,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "bench": "vitest bench --run --passWithNoTests",
+    "bench": "tsup && vitest bench --run",
     "size": "size-limit",
     "build:skills": "node ../../scripts/install-skills.mjs --package adr-shape --skills-dir skills"
   },

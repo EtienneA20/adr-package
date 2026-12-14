@@ -1,0 +1,89 @@
+---
+title: Mesures
+sidebar_position: 2
+---
+
+# Mesures
+
+La catégorie `measure` calcule longueurs, aires, boîtes englobantes, distances et angles
+**directement sur les cubiques**, sans aplatir le tracé quand une forme exacte existe :
+
+| Mesure                                            | Méthode                                               |
+| ------------------------------------------------- | ----------------------------------------------------- |
+| Aire, centroïde (`signedArea`, `contourCentroid`) | exacte (formule de Green intégrée sur chaque cubique) |
+| Boîte englobante (`bezierBounds`, `pathBounds`)   | exacte (extremums par les racines de la dérivée)      |
+| Longueur (`bezierLength`, `pathLength`…)          | à `precision` près (subdivision et quadrature)        |
+| Point le plus proche (`closestPoint`)             | à `precision` près                                    |
+
+Reprenons la plaque de 120 × 80 mm aux coins de rayon 10 mm, percée de deux trous de
+Ø 16 mm (voir [Tracés et contours](./traces-et-contours.mdx)).
+
+## Aire, périmètre et encombrement
+
+```ts title="src/plate/plate-summary.ts"
+import {
+  contourArea,
+  contourCentroid,
+  measureExtent,
+  pathBounds,
+  pathLength,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+import { plateContour } from "./plate-contour";
+
+const plate = plateContour();
+
+contourArea(plate); // ≈ 9 112,0 mm² : extérieur moins les deux trous
+pathLength(plate.outer); // ≈ 382,83 mm : longueur de découpe de l'extérieur
+pathBounds(plate.outer); // { minX: 0, minY: 0, maxX: 120, maxY: 80 } (aux arrondis près)
+contourCentroid(plate); // { x: 60, y: 40 } : la plaque est symétrique
+
+// Encombrement le long d'une direction quelconque (ici à 45°) : utile pour placer une
+// pièce tournée sur une feuille.
+measureExtent(plate.outer, vec2(Math.SQRT1_2, Math.SQRT1_2)).size; // ≈ 133,14 mm
+```
+
+`signedArea` donne l'aire signée d'un tracé fermé (positive dans le sens trigonométrique) ;
+`pathOrientation` en déduit le sens de parcours (`EOrientation`).
+
+## Longueur entre deux points et plages de bord
+
+`lengthBetween` mesure la longueur parcourue d'une position à une autre, dans le sens du
+tracé (en passant par la fermeture si besoin). Une plage de bord (`IEdgeRange`) nomme une
+portion du contour, par exemple la zone à chanfreiner ; `edgeRangeLength` en donne la
+longueur.
+
+```ts
+import { edgeRangeLength, lengthBetween } from "@etiennea20/adr-shape";
+
+const [start, , rightEdge] = plate.outer.anchors;
+lengthBetween(plate.outer, { anchorId: start.id, t: 0 }, { anchorId: rightEdge.id, t: 0 });
+// ≈ 15,71 mm : le quart de cercle du coin inférieur droit
+
+const chamfer = {
+  name: "chanfrein",
+  start: { anchorId: rightEdge.id, t: 0 },
+  end: { anchorId: rightEdge.id, t: 1 },
+};
+edgeRangeLength(plate, chamfer); // 60 mm : le bord droit
+```
+
+## Point le plus proche et angles
+
+`closestPoint` renvoie la position, le point et la distance du point du tracé le plus proche
+d'un point donné : c'est la base de la sélection au clic et de l'aimantation.
+`cornerAngle` mesure l'angle entre les tangentes entrante et sortante d'une ancre : 0 pour
+une jonction lisse, π/2 pour un coin d'équerre, π pour un demi-tour.
+
+```ts
+import { closestPoint, cornerAngle, vec2 } from "@etiennea20/adr-shape";
+
+const hit = closestPoint(plate.outer, vec2(60, -5));
+// hit.point = { x: 60, y: 0 }, hit.distance = 5, hit.location = { anchorId: …, t: 0.5 }
+
+cornerAngle(plate.outer, start.id); // 0 : raccord lisse entre le bord et l'arrondi
+```
+
+La précision visée se règle par `precision` (`DEFAULT_PRECISION` par défaut) sur les fonctions
+qui acceptent `IPrecisionOptions`.

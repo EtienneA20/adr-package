@@ -1,0 +1,6 @@
+// Catégorie privée réservée aux tests (générateurs fast-check), jamais exportée.
+export * from "./geometry-arbitraries";
+export * from "./path-arbitraries";
+export * from "./contour-fixtures";
+export * from "./arc-arbitraries";
+export * from "./bench-fixtures";

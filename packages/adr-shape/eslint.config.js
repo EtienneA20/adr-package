@@ -11,12 +11,21 @@ const THREE = ["src/three/**", "src/react-three/**"];
  * `src/texture-node/` est exclu : il lit et écrit des fichiers.
  */
 const PURE = [
+  "assert",
+  "errors",
   "units",
   "vector",
+  "transform",
+  "bezier",
   "path",
+  "create",
   "measure",
   "validate",
   "edit",
+  "offset",
+  "fit",
+  "least-squares",
+  "polygon",
   "snap",
   "document",
   "command",

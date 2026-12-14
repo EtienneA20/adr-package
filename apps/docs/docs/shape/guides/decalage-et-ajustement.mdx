@@ -1,0 +1,135 @@
+---
+title: Décalage et ajustement
+sidebar_position: 5
+---
+
+# Décalage et ajustement
+
+## Décaler un contour
+
+`offsetContour` décale un contour et ses trous d'une distance signée : **positive vers
+l'extérieur** de la matière (l'extérieur grossit, les trous rétrécissent), **négative vers
+l'intérieur**. C'est l'opération derrière une marge de découpe, une compensation d'outil
+(rayon de fraise, largeur du faisceau laser) ou un liseré décoratif.
+
+```ts
+import { EOffsetJoin, offsetContour } from "@etiennea20/adr-shape";
+
+// Compensation d'un faisceau laser de 0,2 mm : on découpe 0,1 mm à l'extérieur.
+const [cutPath] = offsetContour(plate, 0.1);
+
+// Zone utile à 3 mm des bords, coins vifs, réajustée en cubiques.
+const usable = offsetContour(plate, -3, { join: EOffsetJoin.MITER, fit: true });
+```
+
+Le résultat est un **tableau** de contours :
+
+- vide si la matière disparaît (rétrécissement plus grand que la pièce) ;
+- de plusieurs contours si un étranglement se referme (deux parties reliées par un passage
+  plus étroit que deux fois la distance) ;
+- un trou disparaît quand la matière le recouvre.
+
+Les coins saillants suivent `join` (`EOffsetJoin`) : `ROUND` (arc, par défaut), `MITER`
+(prolongement des côtés, limité par `miterLimit`, 4 × la distance par défaut, au-delà duquel
+le coin est biseauté) ou `BEVEL`. Le contour est d'abord aplati à `tolerance` près ; le
+résultat reste une polyligne, sauf avec `fit: true` qui le réajuste en cubiques lisses. Les
+contours renvoyés sont orientés (extérieur trigonométrique, trous horaires) et sans
+auto-intersection : `validateContour` n'y trouve pas d'erreur (invariant vérifié par un test
+par propriétés).
+
+Méthode : décalage de chaque côté du polygone aplati, jointures aux coins, puis tri des
+boucles par nombre d'enroulement (X. Chen et S. McMains, « Polygon offsetting by computing
+winding numbers », 2005).
+
+```jsx live
+function Demo() {
+  const [distance, setDistance] = useState(4);
+  const plate = useMemo(
+    () =>
+      normalizeOrientation(
+        createContour(createRectanglePath(vec2(0, 0), 120, 80, { cornerRadius: 10 }), [
+          createCirclePath(vec2(30, 40), 8),
+          createCirclePath(vec2(90, 40), 8),
+        ]),
+      ),
+    [],
+  );
+  const offset = useMemo(
+    () => offsetContour(plate, distance, { tolerance: 0.05 }),
+    [plate, distance],
+  );
+  // Repère mathématique (y vers le haut) vers SVG (y vers le bas).
+  const toPoints = (path) =>
+    flattenPath(path, { tolerance: 0.05 })
+      .points.map(({ x, y }) => `${x},${-y}`)
+      .join(" ");
+  const pathsOf = (contours) => contours.flatMap((contour) => [contour.outer, ...contour.holes]);
+  const holes = offset.reduce((count, contour) => count + contour.holes.length, 0);
+  return (
+    <Stack spacing={2}>
+      <Typography id="offset-distance">Distance : {distance} mm</Typography>
+      <Slider
+        aria-labelledby="offset-distance"
+        value={distance}
+        min={-20}
+        max={12}
+        step={0.5}
+        onChange={(_, value) => setDistance(value)}
+      />
+      <svg
+        viewBox="-20 -100 160 120"
+        role="img"
+        aria-label="Plaque d'origine et contour décalé"
+        style={{ width: "100%", maxWidth: 480 }}
+      >
+        {pathsOf([plate]).map((path) => (
+          <polygon
+            key={path.anchors[0].id}
+            points={toPoints(path)}
+            fill="none"
+            stroke="var(--adr-muted)"
+            strokeWidth={0.5}
+          />
+        ))}
+        {pathsOf(offset).map((path) => (
+          <polygon
+            key={path.anchors[0].id}
+            points={toPoints(path)}
+            fill="none"
+            stroke="var(--adr-accent)"
+            strokeWidth={0.8}
+          />
+        ))}
+      </svg>
+      <Typography variant="body2">
+        {offset.length} contour(s), {holes} trou(s), aire{" "}
+        {offset.reduce((sum, contour) => sum + contourArea(contour), 0).toFixed(1)} mm²
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Simplifier et ajuster une polyligne
+
+Un tracé à main levée, un relevé de points ou un contour importé arrivent sous forme de
+polyligne trop dense. Deux outils :
+
+- `simplifyPolyline(points, tolerance)` retire les points inutiles (Ramer-Douglas-Peucker) :
+  la polyligne obtenue reste à moins de `tolerance` de l'originale ;
+- `fitPolyline(points, options)` construit un tracé de **cubiques** (P. J. Schneider,
+  « An Algorithm for Automatically Fitting Digitized Curves », 1990) : la polyligne est
+  coupée aux coins (déviation supérieure à `cornerAngle`, π/4 par défaut), puis chaque
+  portion est approchée par des cubiques raccordées en tangence, et chaque point d'entrée est
+  à moins de `tolerance` du résultat (`DEFAULT_FIT_TOLERANCE`, 0,1 mm, par défaut).
+
+```ts
+import { fitPolyline, simplifyPolyline } from "@etiennea20/adr-shape";
+
+const light = simplifyPolyline(pointerSamples, 0.1); // polyligne allégée
+const path = fitPolyline(pointerSamples, { tolerance: 0.1 }); // ancres SMOOTH et CORNER
+const outline = fitPolyline(scannedPoints, { closed: true, tolerance: 0.05 });
+```
+
+Les ancres obtenues sont `SMOOTH` là où la courbe est continue, `CORNER` aux coins, et
+`SHARP` (sans poignée) entre deux coins reliés par une droite.
