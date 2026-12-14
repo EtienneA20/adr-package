@@ -52,6 +52,7 @@ autres sous-chemins sont encore vides.
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
+- [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `findDimension`, `measureDimension`)
 - [reference](#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
@@ -8037,6 +8038,597 @@ function undo(state: IEditorState): IEditorState;
 
 ```ts
 if (canUndo(state.history)) state = undo(state);
+```
+
+## selection
+
+### `deleteSelectionCommand`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                                   |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/selection/delete-selection-command/delete-selection-command.ts`      |
+| Tests          | `src/selection/delete-selection-command/delete-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+function deleteSelectionCommand(
+  document: IShapeDocument,
+  selection: Selection,
+): ShapeCommand | undefined;
+```
+
+**Description** : commande qui supprime la sélection : les poignées sélectionnées sont rentrées (ramenées sur leur ancre, `SET_HANDLE`), puis les ancres sont retirées (`REMOVE_ANCHOR`), puis les pièces (`REMOVE_PART`, qui retire aussi leurs cotes). Les segments ne se suppriment pas (un contour reste fermé) ; les pièces verrouillées et les éléments disparus sont ignorés.
+
+**Paramètres**
+
+- `document` : document.
+- `selection` : sélection.
+
+**Retour** : la commande (un `BATCH` s'il y en a plusieurs), ou `undefined` si rien n'est à supprimer. Son application lève `INVALID_PATH` si un tracé garderait trop peu d'ancres.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const command = deleteSelectionCommand(document, selection); // touche Suppr
+if (command) state = execute(state, command);
+```
+
+### `IDuplicateSelectionOptions`
+
+| Champ          | Valeur                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                                         |
+| Statut         | stable                                                                          |
+| Depuis         | 0.1.0                                                                           |
+| Source         | `src/selection/duplicate-selection-command/duplicate-selection-command.ts`      |
+| Tests          | `src/selection/duplicate-selection-command/duplicate-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IDuplicateSelectionOptions extends IIdOptions {
+  readonly offset?: IVec2;
+}
+```
+
+**Description** : options de `duplicateSelectionCommand`.
+
+**Membres**
+
+- `offset` : décalage des copies dans le document (mm, défaut (10, -10)).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDuplicateSelectionOptions = { offset: vec2(0, 0), createId: nextId };
+```
+
+### `duplicateSelectionCommand`
+
+| Champ          | Valeur                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                                         |
+| Statut         | stable                                                                          |
+| Depuis         | 0.1.0                                                                           |
+| Source         | `src/selection/duplicate-selection-command/duplicate-selection-command.ts`      |
+| Tests          | `src/selection/duplicate-selection-command/duplicate-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+function duplicateSelectionCommand(
+  document: IShapeDocument,
+  selection: Selection,
+  options: IDuplicateSelectionOptions = {},
+): ShapeCommand | undefined;
+```
+
+**Description** : commande qui duplique les pièces sélectionnées (`ADD_PART`, à la fin du document) : chaque copie reçoit un nouvel identifiant, le nom « … (copie) », est déverrouillée et placée librement là où l'original est dessiné, décalée de `offset` (une pièce ancrée devient libre). Les ancres, segments et poignées sélectionnés sont ignorés, comme les cotes.
+
+**Paramètres**
+
+- `document` : document.
+- `selection` : sélection.
+- `options` : décalage et générateur d'identifiants.
+
+**Retour** : la commande (un `BATCH` s'il y en a plusieurs), ou `undefined` sans pièce sélectionnée.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const command = duplicateSelectionCommand(document, selection); // Ctrl+D
+if (command) state = execute(state, command);
+```
+
+### `EMPTY_SELECTION`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/empty-selection/empty-selection.ts`      |
+| Tests          | `src/selection/empty-selection/empty-selection.test.ts` |
+
+**Signature**
+
+```ts
+const EMPTY_SELECTION: Selection = Object.freeze([]);
+```
+
+**Description** : sélection vide, partagée : comparer à cette constante évite un rendu React inutile.
+
+**Valeurs**
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+setSelection(EMPTY_SELECTION);
+```
+
+### `IHit`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `selection`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/selection/hit-test/hit-test.ts`      |
+| Tests          | `src/selection/hit-test/hit-test.test.ts` |
+
+**Signature**
+
+```ts
+interface IHit {
+  readonly item: SelectionItem;
+  readonly location?: IPathLocation;
+  readonly point: IVec2;
+}
+```
+
+**Description** : élément atteint par un pointeur.
+
+**Membres**
+
+- `item` : élément atteint.
+- `location` : position sur le tracé, pour un segment (insertion d'ancre au double-clic).
+- `point` : point atteint dans le document (mm) : poignée, ancre, point du segment ou pointeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const hit = hitTest(document, pointer, { tolerance: 6 / zoom });
+if (hit) setSelection([hit.item]);
+```
+
+### `IHitTestOptions`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `selection`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/selection/hit-test/hit-test.ts`      |
+| Tests          | `src/selection/hit-test/hit-test.test.ts` |
+
+**Signature**
+
+```ts
+interface IHitTestOptions {
+  readonly tolerance: number;
+  readonly selection?: Selection;
+  readonly kinds?: readonly ESelectionKind[];
+}
+```
+
+**Description** : options de `hitTest`.
+
+**Membres**
+
+- `tolerance` : rayon d'atteinte (mm) : en général un rayon en pixels divisé par le zoom.
+- `selection` : sélection courante : seules les poignées des ancres sélectionnées sont atteignables.
+- `kinds` : types atteignables (défaut : tous), selon l'outil actif.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IHitTestOptions = { tolerance: 6 / zoom, selection, kinds: [ESelectionKind.PART] };
+```
+
+### `hitTest`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `selection`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/selection/hit-test/hit-test.ts`      |
+| Tests          | `src/selection/hit-test/hit-test.test.ts` |
+
+**Signature**
+
+```ts
+function hitTest(
+  document: IShapeDocument,
+  point: IVec2,
+  options: IHitTestOptions,
+): IHit | undefined;
+```
+
+**Description** : élément sous le pointeur, dans l'ordre de priorité : poignée des ancres sélectionnées, ancre, segment, puis pièce (intérieur hors trous, ou bord dans le rayon d'atteinte). Dans chaque niveau, le plus proche l'emporte ; à égalité, la pièce du dessus (la dernière du document). Les pièces verrouillées ne sont jamais atteintes.
+
+**Paramètres**
+
+- `document` : document.
+- `point` : pointeur dans le document (mm).
+- `options` : rayon d'atteinte, sélection courante et types atteignables.
+
+**Retour** : l'élément atteint, ou `undefined`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le rayon n'est pas strictement positif ; voir aussi `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const hit = hitTest(document, pointer, { tolerance: 6 / zoom, selection });
+```
+
+### `isSelected`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `selection`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/selection/is-selected/is-selected.ts`      |
+| Tests          | `src/selection/is-selected/is-selected.test.ts` |
+
+**Signature**
+
+```ts
+function isSelected(selection: Selection, item: SelectionItem): boolean;
+```
+
+**Description** : l'élément est-il dans la sélection ?
+
+**Paramètres**
+
+- `selection` : sélection.
+- `item` : élément cherché.
+
+**Retour** : `true` si un élément équivalent est sélectionné.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const highlighted = isSelected(selection, { kind: ESelectionKind.PART, partId: part.id });
+```
+
+### `moveSelectionCommand`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                               |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/selection/move-selection-command/move-selection-command.ts`      |
+| Tests          | `src/selection/move-selection-command/move-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+function moveSelectionCommand(
+  document: IShapeDocument,
+  selection: Selection,
+  delta: IVec2,
+): ShapeCommand | undefined;
+```
+
+**Description** : commande qui déplace la sélection de `delta` : pièces libres (`SET_PLACEMENT`), ancres et extrémités des segments (`MOVE_ANCHOR`), poignées (`SET_HANDLE`). Une pièce ancrée ne se déplace pas seule ; une pièce sélectionnée entière ne voit pas ses ancres déplacées en plus ; une poignée suit déjà son ancre déplacée ; les pièces verrouillées et les éléments disparus sont ignorés.
+
+**Paramètres**
+
+- `document` : document.
+- `selection` : sélection.
+- `delta` : déplacement dans le document (mm).
+
+**Retour** : la commande (un `BATCH` s'il y en a plusieurs), ou `undefined` si rien ne bouge.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le déplacement n'est pas fini ; voir aussi `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const command = moveSelectionCommand(document, selection, vec2(0, 1)); // flèche haut
+if (command) state = execute(state, command);
+```
+
+### `pruneSelection`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/prune-selection/prune-selection.ts`      |
+| Tests          | `src/selection/prune-selection/prune-selection.test.ts` |
+
+**Signature**
+
+```ts
+function pruneSelection(document: IShapeDocument, selection: Selection): Selection;
+```
+
+**Description** : retire de la sélection ce qui n'existe plus (après annuler, suppression d'une pièce ou d'une ancre, remplacement du document).
+
+**Paramètres**
+
+- `document` : document courant.
+- `selection` : sélection.
+
+**Retour** : la sélection nettoyée ; la même liste si rien n'a disparu.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+state = undo(state);
+selection = pruneSelection(state.document, selection);
+```
+
+### `selectInRect`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `selection`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/selection/select-in-rect/select-in-rect.ts`      |
+| Tests          | `src/selection/select-in-rect/select-in-rect.test.ts` |
+
+**Signature**
+
+```ts
+function selectInRect(
+  document: IShapeDocument,
+  rect: IBounds,
+  kind: typeof ESelectionKind.ANCHOR | typeof ESelectionKind.PART = ESelectionKind.ANCHOR,
+): Selection;
+```
+
+**Description** : sélection au rectangle (glisser sur le fond) : les ancres dans le rectangle, ou les pièces dont la boîte englobante exacte y est entièrement (`kind` = `PART`). Les pièces verrouillées sont ignorées ; l'ordre est celui du document.
+
+**Paramètres**
+
+- `document` : document.
+- `rect` : rectangle dans le document (mm).
+- `kind` : type sélectionné (défaut : ancres).
+
+**Retour** : la sélection.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+setSelection(selectInRect(document, { minX: 0, minY: 0, maxX: 50, maxY: 20 }));
+```
+
+### `selectionKey`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `selection`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/selection/selection-key/selection-key.ts`      |
+| Tests          | `src/selection/selection-key/selection-key.test.ts` |
+
+**Signature**
+
+```ts
+function selectionKey(item: SelectionItem): string;
+```
+
+**Description** : clé stable d'un élément sélectionné, égale pour deux éléments équivalents : pour un `Set`, une `Map` ou une clé React.
+
+**Paramètres**
+
+- `item` : élément.
+
+**Retour** : la clé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const selected = new Set(selection.map(selectionKey));
+```
+
+### `ESelectionKind`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `selection`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/selection/selection-kind/selection-kind.ts`      |
+| Tests          | `src/selection/selection-kind/selection-kind.test.ts` |
+
+**Signature**
+
+```ts
+const ESelectionKind = {
+  PART: "part",
+  ANCHOR: "anchor",
+  HANDLE: "handle",
+  SEGMENT: "segment",
+} as const;
+```
+
+**Description** : types d'élément sélectionnable dans l'éditeur, du plus grossier au plus fin.
+
+**Valeurs**
+
+- `PART` (`"part"`) : pièce entière.
+- `ANCHOR` (`"anchor"`) : ancre d'une pièce.
+- `HANDLE` (`"handle"`) : poignée d'une ancre.
+- `SEGMENT` (`"segment"`) : segment qui part d'une ancre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const item: SelectionItem = { kind: ESelectionKind.PART, partId: "a" };
+```
+
+### `SelectionItem`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/selection-model/selection-model.ts`      |
+| Tests          | `src/selection/selection-model/selection-model.test.ts` |
+
+**Signature**
+
+```ts
+type SelectionItem =
+  | {
+      readonly kind: typeof ESelectionKind.PART;
+      readonly partId: string;
+    }
+  | ({
+      readonly kind: typeof ESelectionKind.ANCHOR;
+    } & IAnchorRef)
+  | ({
+      readonly kind: typeof ESelectionKind.HANDLE;
+      readonly side: EHandleSide;
+    } & IAnchorRef)
+  | ({
+      readonly kind: typeof ESelectionKind.SEGMENT;
+    } & IAnchorRef);
+```
+
+**Description** : élément sélectionné : une pièce, une ancre, une poignée ou le segment qui part d'une ancre. Sérialisable, pour être gardé dans l'état de l'éditeur ou dans l'URL.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const handle: SelectionItem = {
+  kind: ESelectionKind.HANDLE,
+  partId: "a",
+  anchorId: "a2",
+  side: EHandleSide.OUT,
+};
+```
+
+### `Selection`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/selection-model/selection-model.ts`      |
+| Tests          | `src/selection/selection-model/selection-model.test.ts` |
+
+**Signature**
+
+```ts
+type Selection = readonly SelectionItem[];
+```
+
+**Description** : sélection : éléments sans doublon, dans l'ordre où ils ont été sélectionnés.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const selection: Selection = [{ kind: ESelectionKind.PART, partId: "a" }];
+```
+
+### `toggleSelection`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `selection`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                   |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/selection/toggle-selection/toggle-selection.ts`      |
+| Tests          | `src/selection/toggle-selection/toggle-selection.test.ts` |
+
+**Signature**
+
+```ts
+function toggleSelection(selection: Selection, item: SelectionItem): Selection;
+```
+
+**Description** : ajoute un élément à la sélection (à la fin), ou le retire s'il y est déjà (clic avec Maj).
+
+**Paramètres**
+
+- `selection` : sélection.
+- `item` : élément.
+
+**Retour** : la nouvelle sélection.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+setSelection(event.shiftKey ? toggleSelection(selection, hit.item) : [hit.item]);
 ```
 
 ## snap
