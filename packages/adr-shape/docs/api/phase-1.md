@@ -1,7 +1,6 @@
 # Proposition d'API : phase 1 (cœur géométrique)
 
-Statut : **implémentée**, relecture finale dans la PR de la phase 1 (commentaires ligne à
-ligne). Les écarts entre cette proposition et le code sont listés au § 16 ; l'inventaire exact
+Statut : **validée** (PR de la phase 1 fusionnée le 2026-12-14). Les écarts entre cette proposition et le code sont listés au § 16 ; l'inventaire exact
 des exports est `SKILLS.md`. Les TSDoc ci-dessous sont résumés : le code a le TSDoc complet
 exigé par le `CLAUDE.md` racine (`@param`, `@returns`, `@throws`, `@example`,
 `@since 0.1.0`).
@@ -671,9 +670,8 @@ Le tableau du § 1 donnait des estimations ; la colonne « Ajouts » compare aux
 | `src/offset/`    | 3       |                                                                              |
 | `src/fit/`       | 3       |                                                                              |
 
-`path` (19) et `measure` (18) dépassent la quinzaine d'éléments du `CLAUDE.md` du package :
-une division est possible (par exemple `location` pour les positions et l'échantillonnage,
-`length` pour les longueurs), à trancher dans la relecture.
+`path` (19) et `measure` (18) dépassent la quinzaine d'éléments du `CLAUDE.md` du package ;
+ils restent tels quels (relecture de la PR).
 
 Catégories privées (`@internal`, non réexportées, dans la liste `PURE` d'ESLint) :
 

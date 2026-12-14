@@ -99,16 +99,16 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - La proposition d'API de chaque phase est écrite dans `docs/api/phase-<n>.md`, relue dans la
   PR, puis conservée comme trace de conception.
 
-## D-015 : catégorie `create` séparée de `path` (2026-12-13, à valider dans la PR)
+## D-015 : catégorie `create` séparée de `path` (2026-12-13, validée le 2026-12-14)
 
 - Choix : les fabriques (`createAnchor`, `createPath`, `createContour`, `createPolylinePath`,
   `createRectanglePath`, `createArcPath`, `createCirclePath` et leurs options) forment la
   catégorie `src/create/`. `path` garde le modèle, les positions et l'échantillonnage.
 - Raison : `path` aurait compté plus de trente exports ; il en garde 19, et `measure` 18. Les
-  deux dépassent encore la quinzaine du `CLAUDE.md` : une division plus fine reste à trancher
-  (voir `docs/api/phase-1.md`, § 16).
+  deux dépassent la quinzaine du `CLAUDE.md` ; ils restent tels quels (relecture de la PR de
+  la phase 1).
 
-## D-016 : benchmarks sur le code construit (2026-12-13, à valider dans la PR)
+## D-016 : benchmarks sur le code construit (2026-12-13, validée le 2026-12-14)
 
 - Choix : les `*.bench.ts` importent le package par son nom, donc `dist/` (`pnpm bench`
   construit d'abord avec tsup). `paths` de `tsconfig.json` ramène ce nom aux sources pour le
