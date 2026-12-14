@@ -408,3 +408,92 @@ schéma, sans toucher la configuration globale de l'application).
    doit être fermée). Faut-il plutôt les garder comme pièces ouvertes (gravures, traits de
    pliage) ?
 6. **XML maison** (D-021) plutôt qu'une dépendance (`fast-xml-parser`, `saxes`) : d'accord ?
+
+## 10. Écarts de l'implémentation
+
+Constatés en codant la phase ; à valider avec le reste dans la PR.
+
+### Catégories et nombre d'exports
+
+| Dossier          | Exports | Ajouts par rapport à la proposition                                                      |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `src/document/`  | 22      | `namedPointPosition`, `IValidateDocumentOptions` ; `IPlacement` renommé `Placement`      |
+| `src/serialize/` | 3       |                                                                                          |
+| `src/command/`   | 26      | une interface exportée par commande (`IMoveAnchorCommand`…), annoncées au § 4 sans liste |
+| `src/history/`   | 13      |                                                                                          |
+| `src/io-svg/`    | 7       |                                                                                          |
+| `src/schema/`    | 13      | `vec2Schema` documenté à part ; `/schema` exporte aussi les types de ses résultats       |
+
+`command` (26, dont 21 interfaces de commande) et `document` (22) dépassent la quinzaine
+d'éléments du `CLAUDE.md` du package. Les interfaces de commande ne se séparent pas de
+l'union `ShapeCommand` sans dépendance circulaire ; les deux catégories restent telles
+quelles (relecture de la PR).
+
+Catégories privées ajoutées (`@internal`, liste `PURE` d'ESLint, `STRICT_COVERAGE`) :
+
+- `id` : génération séquentielle d'ids, partagée par `create`, `document` et `io-svg` ;
+- `xml` : lecteur XML minimal et sûr (D-021) : entités prédéfinies et références
+  numériques seulement, commentaires, instructions de traitement, CDATA et DOCTYPE ignorés
+  sans être interprétés, nombre d'éléments borné, parcours itératif (aucune pile d'appels
+  exposée à un document profond) ;
+- `svg-path-data` : lecture de l'attribut `d` (toutes les commandes, quadratiques élevées en
+  cubiques, réflexions `S` / `T`, arcs dégénérés retirés ou changés en droites).
+
+Éléments privés dans les catégories publiques : `placement-issues` (document),
+`command-handler`, `part-update`, `document-commands`, `geometry-commands`,
+`mark-commands`, `part-commands` (command), `compaction-key` (history), et dans `io-svg` la
+lecture des longueurs, transformations, `viewBox`, formes, arcs, sous-tracés et imbrications.
+`assert` reçoit `defined` (valeur présente, sinon `INVALID_ARGUMENT`) et `assertArgument`
+(contrôle générique d'un paramètre).
+
+### Changements d'API ou de comportement
+
+- **`Placement`** et non `IPlacement` : le préfixe `I` est réservé aux interfaces ; une union
+  de types suit la règle des types (`ShapeCommand`, `ParseShapeDocumentResult`).
+- **`namedPointPosition(part, name)`** : position locale d'un point nommé, utilisée par
+  `resolvePlacements` et utile aux applications (afficher un point d'accroche).
+- **`IValidateDocumentOptions`** nomme l'intersection `IFlattenOptions & { minSegmentLength }`
+  du § 2 (documentée, réutilisable).
+- **Codes de validation** : `UNKNOWN_NAMED_POINT` (prévu) et `INVALID_PLACEMENT` (cible
+  absente ou cycle dans un document construit sans `createDocument`, par exemple désérialisé
+  sans schéma) ; une ancre en double dans un contour donne `DUPLICATE_ANCHOR_ID`.
+- **Repères et topologie** : le § 4 prévoyait de retirer un repère dont la position
+  disparaît. Les contours étant toujours fermés, `insertAnchor` et `removeAnchor` reportent
+  toujours une position (sur le segment fusionné pour un retrait) : aucun repère n'est
+  retiré.
+- **`closeGroup`** retire le `group` de l'entrée du dessus (libellé gardé) au lieu de tenir
+  un état « groupe fermé » à part : l'historique reste une simple donnée sérialisable.
+- **`IHistory.future`** est rangé de la prochaine entrée à refaire à la plus lointaine
+  (`future[0]` est refaite en premier).
+- **Fusion des commandes** (`execute` avec `group`) : limitée aux commandes pour lesquelles
+  appliquer A puis B équivaut à B seul et l'inverse de A annule les deux (`MOVE_ANCHOR`,
+  `SET_HANDLE`, `SET_PLACEMENT`, `RENAME_PART`, réglages du document…) ; les autres
+  s'ajoutent à l'entrée du groupe.
+- **Migrations** : `IMigration.from` / `to` acceptent tout entier (les tests enchaînent des
+  migrations fictives −1 → 0 → 1, D-020) ; `migrateDocument` lève `INVALID_DOCUMENT` si
+  l'entrée n'est pas un objet (et `UNSUPPORTED_SCHEMA_VERSION` pour une version absente, non
+  entière, future ou sans chemin de migration).
+- **Messages Zod en français** : la locale `fr` de Zod est passée à chaque lecture
+  (`safeParse(input, { error })`) plutôt que par `z.config`, qui modifierait la
+  configuration globale de l'application. Les schémas utilisés directement gardent la locale
+  de l'application.
+- **Export SVG** : la boîte englobante (`width`, `height`, `viewBox`) est calculée
+  **exactement** sur les arcs (extrémités et points cardinaux balayés) : celle des cubiques
+  qui les approchent dépassait le cercle de quelques micromètres (un disque de 10 mm sortait
+  à 10,001 mm).
+- **Import SVG** :
+  - un sous-tracé qui revient à son point de départ sans `Z` est traité comme fermé (cas
+    fréquent des fichiers exportés par les logiciels de dessin) ;
+  - un `svg` imbriqué est décalé par `x` / `y`, mais sa propre `viewBox` n'est pas lue
+    (avertissement non émis : cas rare, à revoir si un fichier réel l'exige) ;
+  - l'origine du document est le coin inférieur gauche de la zone d'affichage (y retourné
+    autour de sa hauteur), ce qui rend l'aller-retour export / import exact ;
+  - les arcs circulaires gardent leur origine d'arc (y compris après une transformation
+    similitude) ; les arcs elliptiques deviennent des cubiques sans origine
+    (`ELLIPTIC_ARC_APPROXIMATED`).
+
+### Taille du cœur
+
+Voir la décision en attente sur le budget de taille (D-010) : avec `io-svg` et ses
+catégories privées, le cœur complet dépasse les 25 kB (minifié + gzip) fixés par la
+spécification.

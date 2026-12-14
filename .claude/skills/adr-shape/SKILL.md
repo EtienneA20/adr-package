@@ -14,14 +14,21 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phase 1 (cœur géométrique) : le point
-d'entrée principal exporte les erreurs, unités, vecteurs, matrices, segments de Bézier, tracés,
-leur création et les mesures ; les sous-chemins sont encore vides.
+**En développement**, pas encore publié sur npm. Phases 1 et 2 : le point d'entrée principal
+exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
+mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
+ancrés, sérialisation déterministe), les commandes avec leur inverse, l'historique annuler /
+refaire et l'import / export SVG ; `/schema` exporte les schémas zod et les migrations. Les
+autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
   sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
   garde son origine (`IArcOrigin`), effacée dès qu'une ancre de l'arc change.
 - Les erreurs sont des `ShapeError` au `code` stable (`EShapeErrorCode`), message en français.
+- Document (`IShapeDocument`) immuable : toute modification passe par une commande
+  sérialisable (`applyCommand` renvoie le document et l'inverse exact) ou par `execute` /
+  `undo` / `redo` sur un `IEditorState`. Une donnée externe se lit avec
+  `parseShapeDocument` (`/schema`), jamais avec un simple `JSON.parse`.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans

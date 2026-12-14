@@ -1,0 +1,110 @@
+---
+title: Import et export SVG
+sidebar_position: 8
+---
+
+# Import et export SVG
+
+Le SVG est le format d'échange des découpeuses laser, des machines à commande numérique et
+des logiciels de dessin. La bibliothèque l'écrit à l'**échelle 1:1** et le relit en pièces,
+sans dépendance et sans DOM : les deux fonctions tournent aussi sous Node (route d'API,
+script) et dans un Web Worker.
+
+## Exporter
+
+```ts
+import { exportSvg } from "@etiennea20/adr-shape";
+
+const svg = exportSvg(assembly, { margin: 5 });
+// <svg xmlns="http://www.w3.org/2000/svg" width="150mm" height="90mm" viewBox="0 0 150 90">
+//   <path id="plaque" data-name="Plaque" d="M 5 85 L 125 85 … A 10 10 0 0 0 68.09 35.489 … Z"
+//         fill="none" stroke="#000" stroke-width="0.1" fill-rule="evenodd"/>
+//   <path id="patte" data-name="Patte" d="…"/>
+// </svg>
+```
+
+- `width` et `height` sont en millimètres et la `viewBox` compte en millimètres : le fichier
+  s'imprime et se découpe à la bonne taille.
+- Une pièce donne un `<path>` : extérieur et trous en sous-tracés, `fill-rule="evenodd"`.
+- Les pièces sont placées (assemblage résolu) et l'axe y est retourné vers le bas **sans**
+  attribut `transform`, que certains logiciels de découpe ignorent.
+- Les segments droits s'écrivent `L`, les arcs de cercle créés par `createArcPath` ou
+  `createCirclePath` de **vrais arcs** `A`, les autres segments des cubiques `C`.
+- Chaque `<path>` porte l'identifiant (`id`) et le nom (`data-name`) de sa pièce.
+
+| Option        | Défaut         | Rôle                                                 |
+| ------------- | -------------- | ---------------------------------------------------- |
+| `partIds`     | toutes         | pièces à exporter                                    |
+| `decimals`    | 3 (micromètre) | précision des coordonnées (0 à 15)                   |
+| `margin`      | 0              | marge autour de la boîte englobante (mm)             |
+| `stroke`      | `"#000"`       | couleur du trait                                     |
+| `strokeWidth` | 0,1            | épaisseur du trait (mm), « filaire » pour la découpe |
+| `fill`        | `"none"`       | remplissage                                          |
+
+## Importer
+
+```ts
+import { importSvg } from "@etiennea20/adr-shape";
+
+const { document, warnings } = importSvg(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 100 50">
+    <rect id="plaque" x="10" y="10" width="80" height="30" rx="5"/>
+    <circle cx="30" cy="25" r="5"/>
+    <path d="M0 0 L10 10"/>
+    <text>Bonjour</text>
+  </svg>
+`);
+document.parts; // une pièce « plaque » : le rectangle arrondi, percé par le cercle
+warnings;
+// [
+//   { code: "open-path-ignored", message: "Tracé ouvert ignoré.", element: "path" },
+//   { code: "unsupported-element", message: "Élément « text » ignoré.", element: "text" },
+// ]
+```
+
+Ce qui est lu :
+
+- les formes `path` (toutes les commandes, relatives comprises), `rect` (coins arrondis),
+  `circle`, `ellipse`, `line`, `polyline` et `polygon` ;
+- les groupes et leurs transformations (`matrix`, `translate`, `scale`, `rotate`, `skewX`,
+  `skewY`), les `svg` imbriqués ;
+- les dimensions `width` et `height` (`mm`, `cm`, `Q`, `in`, `pt`, `pc`) rapportées à la
+  `viewBox` ; sans unité physique (nombre seul, `px` ou dimensions absentes), un pixel vaut
+  `1 / dpi` pouce (96 par défaut) et l'avertissement `UNKNOWN_UNIT` le signale.
+
+Les coordonnées sont converties en millimètres, y vers le haut, avec le coin inférieur gauche
+de la zone d'affichage à l'origine. Les sous-tracés fermés sont regroupés en contours par
+**imbrication** (profondeur paire : extérieur, impaire : trou) et orientés selon la
+convention de la bibliothèque. Un contour donne une pièce, nommée d'après `data-name` ou
+`id`. Un export relu redonne donc les mêmes pièces, aux mêmes positions.
+
+Ce qui est ignoré ou approché est signalé dans `warnings` (`ESvgImportWarningCode`), sans
+interrompre la lecture :
+
+| Code                        | Cas                                                           |
+| --------------------------- | ------------------------------------------------------------- |
+| `UNSUPPORTED_ELEMENT`       | `text`, `image`, `use`, `clipPath`… : élément sans contour lu |
+| `OPEN_PATH_IGNORED`         | sous-tracé ouvert : une pièce doit être fermée                |
+| `ELLIPTIC_ARC_APPROXIMATED` | arc non circulaire, approché par des cubiques (`tolerance`)   |
+| `UNKNOWN_UNIT`              | dimensions sans unité physique : pixels à `dpi`               |
+| `STYLE_IGNORED`             | feuille de style `<style>` : les classes CSS ne sont pas lues |
+
+## Un fichier SVG est une donnée non fiable
+
+Un fichier déposé par un utilisateur peut être malveillant. `importSvg` lit le XML avec un
+lecteur dédié : aucune DTD, aucune entité externe, aucune ressource chargée, et des limites
+sur la taille (`maxBytes`, 5 Mo par défaut) et le nombre d'éléments (`maxElements`, 10 000).
+Un texte illisible ou hors limites lève `ShapeError` `INVALID_SVG`.
+
+```ts
+import { EShapeErrorCode, importSvg, ShapeError } from "@etiennea20/adr-shape";
+
+try {
+  const { document, warnings } = importSvg(await file.text(), { maxBytes: 1_000_000 });
+  load(document, warnings);
+} catch (error) {
+  if (error instanceof ShapeError && error.code === EShapeErrorCode.INVALID_SVG) {
+    showError(error.message); // message en français
+  } else throw error;
+}
+```
