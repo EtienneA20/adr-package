@@ -7,7 +7,9 @@
  * - seuls les sous-chemins React portent la bannière `"use client"` (le cœur doit rester
  *   appelable depuis un composant serveur, un Web Worker ou Node) ;
  * - aucun fichier d'un sous-chemin pur n'importe une peerDependency qui ne lui est pas destinée
- *   (le point d'entrée principal n'en importe aucune).
+ *   (le point d'entrée principal n'en importe aucune) ;
+ * - aucun sous-chemin n'embarque de module du cœur : il l'importe par le nom du package (D-030),
+ *   pour qu'une application ne charge qu'un exemplaire du cœur (et de `ShapeError`).
  *
  * Le contrôle porte sur `dist/` (et non sur les sources, déjà couvertes par ESLint) : il détecte
  * aussi ce que tsup embarquerait ou réordonnerait. Lancé par le script `build`.
@@ -54,6 +56,22 @@ const PEERS = [
   "@etiennea20/adr-react",
 ];
 
+/** Catégories du point d'entrée principal (`export * from "./x"` dans `src/index.ts`). */
+const MAIN_CATEGORIES = [
+  ...readFileSync(path.join(PACKAGE_DIR, "src/index.ts"), "utf8").matchAll(/from "\.\/([\w-]+)"/g),
+].map((match) => match[1] ?? "");
+
+/**
+ * Catégories du cœur recopiées dans un fichier de sous-chemin, repérées par les commentaires de
+ * chemin qu'esbuild place avant chaque module embarqué (`// src/selection/hit-test/hit-test.ts`).
+ *
+ * @param {string} code - Contenu du fichier.
+ * @returns {string[]} Les catégories embarquées.
+ */
+function embeddedCategories(code) {
+  return MAIN_CATEGORIES.filter((category) => code.includes(`// src/${category}/`));
+}
+
 /**
  * Spécificateurs importés par un fichier JavaScript (ESM ou CJS) du build.
  *
@@ -94,6 +112,10 @@ async function checkSubpath(subpath, target) {
     const hasBanner = /^\s*["']use client["'];/.test(code);
     if (isClient !== hasBanner)
       problems.push(`${file} : bannière "use client" ${isClient ? "absente" : "interdite"}`);
+    if (subpath !== ".") {
+      for (const category of embeddedCategories(code))
+        problems.push(`${file} : embarque la catégorie ${category} du cœur`);
+    }
     const allowed = ALLOWED_PEERS[subpath];
     if (allowed === undefined) continue;
     const forbidden = importedSpecifiers(code)

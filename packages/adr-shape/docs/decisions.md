@@ -214,3 +214,18 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   et les cotes dans `exportSvg` portent le format SVG à 21,1 kB (budget 18 kB).
 - Choix : cœur sans les formats 25 → 30 kB, format SVG 18 → 23 kB, point d'entrée principal
   entier 35 → 40 kB. API inchangée (les cotes restent une option d'`exportSvg`).
+
+## D-030 : les sous-chemins importent le cœur par le nom du package (2026-12-14, appliquée, à relire)
+
+- Constat : `/react` (configuration tsup à part, pour la bannière `"use client"`) embarquait sa
+  propre copie du cœur, comme `/schema` en CJS (pas de morceaux partagés). Une application qui
+  importe deux points d'entrée chargeait deux cœurs : poids payé deux fois et deux classes
+  `ShapeError` (`instanceof` faux sur une erreur levée par un hook).
+- Choix : un plugin esbuild de `tsup.config.ts` remplace, dans les sous-chemins, tout import
+  d'une catégorie du point d'entrée principal par `@etiennea20/adr-shape` (auto-référence du
+  package, résolue par `exports`) ; les catégories privées restent embarquées. Les types
+  (`.d.ts`) restent recopiés, structurellement identiques.
+- Budgets : chaque sous-chemin mesure son propre code (`size-limit` ignore le cœur) ; `/react`
+  pèse 8,8 kB pour un budget de 15 kB, `/schema` 2,4 kB.
+- Alternative écartée : une seule configuration tsup à morceaux partagés (bannière
+  `"use client"` alors sur tout le build, et doublon en CJS).
