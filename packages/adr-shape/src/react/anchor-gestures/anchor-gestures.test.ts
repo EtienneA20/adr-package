@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { EShapeCommandType } from "../../command";
 import { findPart } from "../../document";
 import { EAnchorKind } from "../../path";
 import { ESelectionKind } from "../../selection";
@@ -100,5 +101,25 @@ describe("convertAnchorGesture", () => {
     expect(anchor?.handleIn).toEqual(vec2(-2, -1));
     expect(store.getState().editor.history.past).toHaveLength(1);
     expect(store.getState().editor.history.past[0]?.label).toBe("Convertir une ancre");
+  });
+});
+
+describe("verrou d'ancre", () => {
+  it("refuse de supprimer ou de convertir une ancre verrouillée, et l'annonce", () => {
+    for (const tool of [EEditorTool.DELETE_ANCHOR, EEditorTool.CONVERT_ANCHOR]) {
+      const { store, click, drag } = setup(tool);
+      store.execute({
+        type: EShapeCommandType.SET_ANCHOR_LOCKED,
+        partId: "a",
+        anchorId: "o2",
+        locked: true,
+      });
+      const before = store.getState().editor.document;
+      click(30, 10);
+      drag([30, 10], [35, 15]);
+      expect(store.getState().editor.document).toBe(before);
+      expect(store.getState().announcement).toBe("Ancre verrouillée");
+      expect(store.getState().editor.history.past).toHaveLength(1);
+    }
   });
 });

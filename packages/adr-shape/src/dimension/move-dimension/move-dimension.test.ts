@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyCommand } from "../../command";
+import { applyCommand, EShapeCommandType } from "../../command";
 import {
   createDocument,
   type Dimension,
@@ -137,6 +137,21 @@ describe("moveDimension", () => {
     expect(() => move(locked, findDimension(locked, "jeu"), 5)).toThrow(
       expect.objectContaining({
         message: "La cote « jeu » n'est pas pilotable : la pièce « Rondelle » est verrouillée.",
+      }),
+    );
+  });
+
+  it("refuse de déplacer une ancre verrouillée", () => {
+    const locked = applyCommand(document, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "b",
+      anchorId: "p2",
+      locked: true,
+    }).document;
+    expect(() => move(locked, distance({ anchorId: "p2", t: 0 }), 30)).toThrow(
+      expect.objectContaining({
+        code: EShapeErrorCode.NOT_DRIVABLE,
+        message: "La cote « m » n'est pas pilotable : son ancre déplacée est verrouillée.",
       }),
     );
   });

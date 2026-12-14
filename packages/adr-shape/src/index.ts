@@ -27,4 +27,6 @@ export * from "./snap";
 export * from "./dimension";
 export * from "./reference";
 export * from "./selection";
+export * from "./symmetry";
+export * from "./configurator";
 export * from "./io-svg";

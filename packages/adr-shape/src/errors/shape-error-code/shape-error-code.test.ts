@@ -20,6 +20,10 @@ describe("EShapeErrorCode", () => {
       "dimension-not-found",
       "reference-not-found",
       "not-drivable",
+      "step-not-found",
+      "step-not-reachable",
+      "step-invalid",
+      "invalid-draft",
     ]);
   });
 
@@ -40,6 +44,10 @@ describe("EShapeErrorCode", () => {
       | "dimension-not-found"
       | "reference-not-found"
       | "not-drivable"
+      | "step-not-found"
+      | "step-not-reachable"
+      | "step-invalid"
+      | "invalid-draft"
     >();
   });
 });

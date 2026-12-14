@@ -20,6 +20,7 @@ const TARGET_FIELDS: Partial<Record<EShapeCommandType, readonly string[]>> = {
   [EShapeCommandType.SET_CONTOUR]: ["partId"],
   [EShapeCommandType.MOVE_ANCHOR]: ["partId", "anchorId"],
   [EShapeCommandType.SET_ANCHOR_KIND]: ["partId", "anchorId"],
+  [EShapeCommandType.SET_ANCHOR_LOCKED]: ["partId", "anchorId"],
   [EShapeCommandType.SET_HANDLE]: ["partId", "anchorId", "side"],
   [EShapeCommandType.SET_DIMENSION]: ["dimension.id", "index"],
   [EShapeCommandType.SET_REFERENCE]: ["reference.id", "index"],

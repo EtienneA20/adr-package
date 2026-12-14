@@ -77,6 +77,10 @@ export function scaleDimension(
 ): ISetContourCommand {
   const { part, origin } = scaleTarget(document, dimension, matrices);
   if (part.locked) throw notDrivable(dimension, `la pièce « ${part.name} » est verrouillée`);
+  const paths = [part.contour.outer, ...part.contour.holes];
+  if (paths.some((path) => path.anchors.some((anchor) => anchor.locked))) {
+    throw notDrivable(dimension, `la pièce « ${part.name} » a des ancres verrouillées`);
+  }
   const current = dimensionValue(document, dimension, matrices);
   if (current < EPSILON) throw notDrivable(dimension, "sa valeur actuelle est nulle");
   const factor = value / current;

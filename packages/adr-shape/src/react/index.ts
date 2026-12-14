@@ -9,6 +9,7 @@
  * @module react
  */
 
+export * from "./draft-storage";
 export * from "./editor-locale";
 export * from "./editor-preview";
 export * from "./editor-tool";
@@ -21,6 +22,7 @@ export * from "./shape-editor-store";
 export * from "./shortcut-action";
 export * from "./shortcut-bindings";
 export * from "./snap-settings";
+export * from "./use-configurator";
 export * from "./use-dimensions";
 export * from "./use-history";
 export * from "./use-pointer-controller";
@@ -31,6 +33,7 @@ export * from "./use-shape-editor";
 export * from "./use-shape-editor-store";
 export * from "./use-shortcuts";
 export * from "./use-snapping";
+export * from "./use-symmetry";
 export * from "./use-tool";
 export * from "./use-viewport";
 export type * from "./viewport";

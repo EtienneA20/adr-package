@@ -31,6 +31,8 @@ const PURE = [
   "selection",
   "dimension",
   "reference",
+  "symmetry",
+  "configurator",
   "document",
   "serialize",
   "command",

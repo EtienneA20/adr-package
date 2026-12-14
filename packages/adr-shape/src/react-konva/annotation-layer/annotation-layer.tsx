@@ -9,10 +9,13 @@ import {
   validateDocument,
 } from "../../document";
 import { type IViewport, worldToScreen } from "../../react";
+import type { ISymmetryAxis } from "../../symmetry";
 import type { ICanvasRenderers } from "../canvas-renderers";
 import type { ICanvasTheme } from "../canvas-theme";
 import { issuePosition } from "../issue-position";
 import { dimensionToScreen } from "../screen-geometry";
+import { symmetryLine } from "../symmetry-line";
+import type { IElementSize } from "../use-element-size";
 
 /**
  * Propriétés de {@link AnnotationLayer}.
@@ -36,6 +39,10 @@ export interface IAnnotationLayerProps {
   readonly dimensions: boolean;
   /** Afficher les problèmes. */
   readonly issues: boolean;
+  /** Axe de symétrie actif. */
+  readonly symmetry: ISymmetryAxis | undefined;
+  /** Taille de la zone (pixels), pour tracer l'axe d'un bord à l'autre. */
+  readonly size: IElementSize;
 }
 
 /**
@@ -100,6 +107,7 @@ export function AnnotationLayer(props: IAnnotationLayerProps): ReactElement {
   }, [validated, props.issues]);
   return (
     <Layer name="annotations" listening={false}>
+      {symmetryLine(props.document, props.symmetry, viewport, { size: props.size, theme })}
       {props.dimensions ? dimensionNodes(props) : null}
       {located.map(({ issue, position }) =>
         renderers.issue({ issue, position: worldToScreen(viewport, position), theme }),

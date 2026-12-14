@@ -384,6 +384,34 @@ export interface ISetPartLockedCommand {
 }
 
 /**
+ * Verrouille ou déverrouille une ancre dans l'éditeur : une ancre verrouillée reste
+ * sélectionnable, mais l'éditeur ne la déplace plus, ne la supprime plus et ne change plus ses
+ * poignées (le déplacement de la pièce entière reste possible). Comme le verrou d'une pièce,
+ * il guide l'édition et ne bloque pas les commandes appliquées directement.
+ *
+ * @example
+ * ```ts
+ * const command: ISetAnchorLockedCommand = {
+ *   type: EShapeCommandType.SET_ANCHOR_LOCKED,
+ *   partId: plate.id,
+ *   anchorId: corner.id,
+ *   locked: true,
+ * };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetAnchorLockedCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_ANCHOR_LOCKED;
+  /** Identifiant de la pièce. */
+  readonly partId: string;
+  /** Identifiant de l'ancre. */
+  readonly anchorId: string;
+  /** Nouvel état du verrou. */
+  readonly locked: boolean;
+}
+
+/**
  * Ajoute une cote, ou remplace celle de même identifiant (à sa place). Refusée si la cote vise une pièce absente.
  *
  * @example
@@ -493,6 +521,7 @@ export type ShapeCommand =
   | ISetPartMetadataCommand
   | ISetPlacementCommand
   | ISetPartLockedCommand
+  | ISetAnchorLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand
   | ISetHandleCommand

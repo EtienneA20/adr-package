@@ -43,7 +43,7 @@ export function addAnchorGesture(context: IGestureContext): undefined {
 }
 
 /**
- * Outil Supprimer une ancre : un clic sur une ancre la retire (un refus, comme sous trois
+ * ancres pour un tracé fermé ou sur une ancre verrouillée, est annoncé).
  * ancres pour un tracé fermé, est annoncé).
  *
  * @param context - Contexte du geste.
@@ -55,6 +55,10 @@ export function deleteAnchorGesture(context: IGestureContext): undefined {
   const hit = hitOf(context, ESelectionKind.ANCHOR);
   if (hit?.item.kind !== ESelectionKind.ANCHOR) return undefined;
   const { partId, anchorId } = hit.item;
+  if (anchorFrame(store.getState().editor.document, hit.item).anchor.locked) {
+    store.announce(store.locale.announce.anchorLocked);
+    return undefined;
+  }
   const command = { type: EShapeCommandType.REMOVE_ANCHOR, partId, anchorId };
   safeExecute(store, command, { label: store.locale.actions.deleteAnchor });
   return undefined;
@@ -66,7 +70,7 @@ export function deleteAnchorGesture(context: IGestureContext): undefined {
  * seule entrée d'historique.
  *
  * @param context - Contexte du geste.
- * @returns Le geste, ou `undefined` sans ancre sous le pointeur.
+ * @returns Le geste, ou `undefined` sans ancre sous le pointeur ou si elle est verrouillée.
  * @internal
  */
 export function convertAnchorGesture(context: IGestureContext): IGesture | undefined {

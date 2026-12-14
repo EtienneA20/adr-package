@@ -28,6 +28,7 @@ function pointMoves(
   const local = applyToVector(invertMatrix(matrix), delta);
   if (item.kind === ESelectionKind.HANDLE) {
     const { anchor } = lookup;
+    if (anchor.locked) return [];
     const handle = item.side === EHandleSide.IN ? anchor.handleIn : anchor.handleOut;
     const command: ShapeCommand = {
       type: EShapeCommandType.SET_HANDLE,
@@ -40,23 +41,25 @@ function pointMoves(
   }
   const anchors =
     item.kind === ESelectionKind.SEGMENT ? [lookup.anchor, nextAnchor(lookup)] : [lookup.anchor];
-  return anchors.map((anchor) => ({
-    key: anchorRefKey({ partId: part.id, anchorId: anchor.id }),
-    command: {
-      type: EShapeCommandType.MOVE_ANCHOR,
-      partId: part.id,
-      anchorId: anchor.id,
-      position: vec2Add(anchor.position, local),
-    },
-  }));
+  return anchors
+    .filter((anchor) => !anchor.locked)
+    .map((anchor) => ({
+      key: anchorRefKey({ partId: part.id, anchorId: anchor.id }),
+      command: {
+        type: EShapeCommandType.MOVE_ANCHOR,
+        partId: part.id,
+        anchorId: anchor.id,
+        position: vec2Add(anchor.position, local),
+      },
+    }));
 }
 
 /**
  * Commande qui déplace la sélection de `delta` : pièces libres (`SET_PLACEMENT`), ancres et
  * extrémités des segments (`MOVE_ANCHOR`), poignées (`SET_HANDLE`). Une pièce ancrée ne se
  * déplace pas seule ; une pièce sélectionnée entière ne voit pas ses ancres déplacées en plus ;
- * une poignée suit déjà son ancre déplacée ; les pièces verrouillées et les éléments disparus
- * sont ignorés.
+ * une poignée suit déjà son ancre déplacée ; les pièces verrouillées, les ancres verrouillées
+ * (et leurs poignées) et les éléments disparus sont ignorés.
  *
  * @param document - Document.
  * @param selection - Sélection.

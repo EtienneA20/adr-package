@@ -69,6 +69,7 @@ export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
       anchorId: id,
       kind: z.enum(EAnchorKind),
     }),
+    command(EShapeCommandType.SET_ANCHOR_LOCKED, { partId: id, anchorId: id, locked: z.boolean() }),
     command(EShapeCommandType.INSERT_ANCHOR, {
       partId: id,
       location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),

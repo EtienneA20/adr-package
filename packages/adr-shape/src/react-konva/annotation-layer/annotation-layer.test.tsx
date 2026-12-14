@@ -37,6 +37,8 @@ function setup(
         decimalSeparator=","
         dimensions
         issues
+        symmetry={undefined}
+        size={{ width: 400, height: 300 }}
         {...options}
       />
     </Stage>,
@@ -82,5 +84,26 @@ describe("AnnotationLayer", () => {
     expect(stage.find(".issue")).toHaveLength(0);
     const dimensions = setup(dimensionDocument(), { dimensions: false, issues: false });
     expect(dimensions.find(".dimension")).toHaveLength(0);
+  });
+
+  it("trace l'axe de symétrie actif en trait mixte, placé avec sa pièce", () => {
+    const document = dimensionDocument();
+    const symmetry = { partId: "a", axis: { point: vec2(5, 0), direction: vec2(0, 1) } };
+    const stage = setup(document, { symmetry });
+    const [axis] = stage.find<Konva.Line>(".symmetry-axis");
+    expect(axis?.dash()).toEqual([12, 4, 2, 4]);
+    expect(axis?.stroke()).toBe(DEFAULT_CANVAS_THEME.colors.symmetryAxis);
+    const [x1, , x2] = axis?.points() ?? [];
+    expect(x1).toBeCloseTo(x2 ?? Number.NaN, 9);
+  });
+
+  it("ne trace pas d'axe sans pièce ou sans direction", () => {
+    const document = dimensionDocument();
+    for (const symmetry of [
+      { partId: "absente", axis: { point: vec2(0, 0), direction: vec2(0, 1) } },
+      { partId: "a", axis: { point: vec2(0, 0), direction: vec2(0, 0) } },
+    ]) {
+      expect(setup(document, { symmetry }).find(".symmetry-axis")).toHaveLength(0);
+    }
   });
 });

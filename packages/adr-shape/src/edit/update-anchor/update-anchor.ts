@@ -11,8 +11,9 @@ import type { IVec2 } from "../../vector";
  */
 export function withoutArc(anchor: IAnchor): IAnchor {
   if (!anchor.arc) return anchor;
-  const { id, position, handleIn, handleOut, kind } = anchor;
-  return { id, position, handleIn, handleOut, kind };
+  const { id, position, handleIn, handleOut, kind, locked } = anchor;
+  const plain = { id, position, handleIn, handleOut, kind };
+  return locked === undefined ? plain : { ...plain, locked };
 }
 
 /**

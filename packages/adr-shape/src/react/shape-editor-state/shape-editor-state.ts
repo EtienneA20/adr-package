@@ -1,6 +1,7 @@
 import type { IEditorState } from "../../history";
 import type { Selection } from "../../selection";
 import type { ISnapGuide } from "../../snap";
+import type { ISymmetryAxis } from "../../symmetry";
 import type { ICalibrationRequest, IEditorPreview } from "../editor-preview";
 import type { EEditorTool } from "../editor-tool";
 import type { ISnapSettings } from "../snap-settings";
@@ -33,6 +34,8 @@ export interface IShapeEditorState {
   readonly preview?: IEditorPreview;
   /** Calibration en attente de sa distance réelle. */
   readonly calibration?: ICalibrationRequest;
+  /** Axe de symétrie actif : chaque modification d'ancre est reportée sur sa partenaire. */
+  readonly symmetry?: ISymmetryAxis;
   /** Dernier message pour la région `aria-live`. */
   readonly announcement: string;
 }

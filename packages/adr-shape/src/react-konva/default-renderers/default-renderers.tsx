@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Circle, Group, Line, Rect, Shape, Text } from "react-konva";
 
 import type { IDimensionArrow } from "../../dimension";
+import type { IAnchor } from "../../path";
 import { EIssueSeverity } from "../../validate";
 import { type IVec2, vec2Add, vec2Perp, vec2Scale } from "../../vector";
 import type {
@@ -14,6 +15,7 @@ import type {
   IIssueRenderProps,
   IPartRenderProps,
 } from "../canvas-renderers";
+import type { ICanvasTheme } from "../canvas-theme";
 import { traceContour } from "../trace-contour";
 
 /** Largeur de la boîte d'un texte de cote, centrée sur sa position (pixels). */
@@ -63,7 +65,21 @@ function renderPart(props: IPartRenderProps): ReactNode {
 }
 
 /**
- * Ancre : carré centré, plein de la couleur de sélection si elle est sélectionnée.
+ * Remplissage d'une ancre : sélection, verrou (couleur des pièces verrouillées) ou neutre.
+ *
+ * @param anchor - Ancre.
+ * @param selected - Ancre sélectionnée.
+ * @param theme - Thème.
+ * @returns La couleur.
+ */
+function anchorFill(anchor: IAnchor, selected: boolean, theme: ICanvasTheme): string {
+  if (selected) return theme.colors.selection;
+  return anchor.locked ? theme.colors.partLocked : theme.colors.anchorFill;
+}
+
+/**
+ * Ancre : carré centré, plein de la couleur de sélection si elle est sélectionnée, de
+ * la couleur des pièces verrouillées si elle est verrouillée.
  *
  * @param props - Données du rendu.
  * @returns Le nœud.
@@ -85,7 +101,7 @@ function renderAnchor({
       y={position.y - size / 2}
       width={size}
       height={size}
-      fill={selected ? theme.colors.selection : theme.colors.anchorFill}
+      fill={anchorFill(anchor, selected, theme)}
       stroke={hovered ? theme.colors.hover : theme.colors.anchor}
       strokeWidth={1}
       listening={false}

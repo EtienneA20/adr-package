@@ -79,6 +79,10 @@ describe("DEFAULT_RENDERERS", () => {
     });
     const active = element(DEFAULT_RENDERERS.anchor({ ...base, selected: true, hovered: true }));
     expect(active.props).toMatchObject({ fill: colors.selection, stroke: colors.hover });
+    const locked = element(
+      DEFAULT_RENDERERS.anchor({ ...base, anchor: { ...anchor, locked: true } }),
+    );
+    expect(locked.props).toMatchObject({ fill: colors.partLocked });
   });
 
   it("dessine une poignée et son extrémité", () => {

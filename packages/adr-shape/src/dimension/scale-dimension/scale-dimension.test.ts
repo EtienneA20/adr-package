@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyCommand } from "../../command";
+import { applyCommand, EShapeCommandType } from "../../command";
 import {
   createDocument,
   type Dimension,
@@ -81,5 +81,20 @@ describe("scaleDimension", () => {
     const command = scale(document, findDimension(document, "largeur"), 30);
     const { document: next, inverse } = applyCommand(document, command);
     expect(applyCommand(next, inverse).document.parts).toEqual(document.parts);
+  });
+
+  it("refuse une pièce dont une ancre est verrouillée", () => {
+    const locked = applyCommand(document, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "a",
+      anchorId: "o2",
+      locked: true,
+    }).document;
+    expect(() => scale(locked, findDimension(locked, "largeur"), 5)).toThrow(
+      expect.objectContaining({
+        code: EShapeErrorCode.NOT_DRIVABLE,
+        message: expect.stringContaining("a des ancres verrouillées") as string,
+      }),
+    );
   });
 });

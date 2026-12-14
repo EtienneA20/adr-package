@@ -48,7 +48,7 @@ autres sous-chemins sont encore vides.
 ## Table des matières
 
 - [errors](#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
-- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`)
+- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`)
 - [vector](#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
 - [transform](#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
@@ -61,15 +61,17 @@ autres sous-chemins sont encore vides.
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 - [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
-- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetAnchorLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `IDimensionTextOptions`, `dimensionText`, `findDimension`, `measureDimension`)
 - [reference](#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
+- [symmetry](#symmetry) : édition symétrique : ancre partenaire, commandes reportées sur la partenaire (`mirrorPartner`, `symmetricCommand`, `ISymmetryAxis`)
+- [configurator](#configurator) : configurateur par étapes : statut des étapes, navigation, brouillon (`IConfiguratorDraft`, `serializeDraft`, `parseDraft`, `goToStep`, `nextStep`, `previousStep`, `isConfiguratorComplete`, `IConfiguratorState`, `createConfiguratorState`, `configuratorStatus`, `IConfiguratorIssue`, `IConfiguratorStep`, `EStepStatus`, `IStepStatus`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
-- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
+- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
 - [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `IShapeCanvasProps`, `ShapeCanvas`)
 
 ## errors
@@ -104,6 +106,10 @@ const EShapeErrorCode = {
   DIMENSION_NOT_FOUND: "dimension-not-found",
   REFERENCE_NOT_FOUND: "reference-not-found",
   NOT_DRIVABLE: "not-drivable",
+  STEP_NOT_FOUND: "step-not-found",
+  STEP_NOT_REACHABLE: "step-not-reachable",
+  STEP_INVALID: "step-invalid",
+  INVALID_DRAFT: "invalid-draft",
 } as const;
 ```
 
@@ -126,6 +132,10 @@ const EShapeErrorCode = {
 - `DIMENSION_NOT_FOUND` (`"dimension-not-found"`) : aucune cote ne porte l'identifiant demandé.
 - `REFERENCE_NOT_FOUND` (`"reference-not-found"`) : aucun calque de référence ne porte l'identifiant demandé.
 - `NOT_DRIVABLE` (`"not-drivable"`) : cote qui ne se pilote pas (cote de lecture, rayon, extrémité qui ne peut pas bouger).
+- `STEP_NOT_FOUND` (`"step-not-found"`) : aucune étape du configurateur ne porte l'identifiant demandé, ou aucune n'est affichée.
+- `STEP_NOT_REACHABLE` (`"step-not-reachable"`) : étape du configurateur pas encore atteignable : une étape précédente n'est pas validée.
+- `STEP_INVALID` (`"step-invalid"`) : étape du configurateur qui ne se valide pas : elle a encore des problèmes.
+- `INVALID_DRAFT` (`"invalid-draft"`) : brouillon de configurateur illisible : JSON invalide ou structure inattendue.
 
 **Erreurs** : aucune.
 
@@ -683,6 +693,37 @@ const DEFAULT_FIT_TOLERANCE = 0.1;
 
 ```ts
 fitPolyline(stroke, { tolerance: DEFAULT_FIT_TOLERANCE });
+```
+
+### `DEFAULT_SYMMETRY_TOLERANCE`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `units`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/units/tolerances/tolerances.ts`      |
+| Tests          | `src/units/tolerances/tolerances.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SYMMETRY_TOLERANCE = 0.01;
+```
+
+**Description** : écart maximal par défaut entre la position miroir d'une ancre et celle de sa partenaire pour l'édition symétrique, en millimètres (0,01 mm : la précision exigée ; au-delà, l'ancre n'a pas de partenaire et se modifie seule).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+mirrorPartner(part.contour, "a3", axis, DEFAULT_SYMMETRY_TOLERANCE);
 ```
 
 ## vector
@@ -2159,6 +2200,7 @@ interface IAnchor {
   readonly handleOut: IVec2;
   readonly kind: EAnchorKind;
   readonly arc?: IArcOrigin;
+  readonly locked?: boolean;
 }
 ```
 
@@ -2172,6 +2214,7 @@ interface IAnchor {
 - `handleOut` : poignée sortante, relative à `position`.
 - `kind` : contrainte des poignées pendant l'édition.
 - `arc` : origine circulaire du segment qui part de cette ancre, s'il en a une.
+- `locked` : verrou dans l'éditeur : l'ancre reste sélectionnable, mais n'est plus déplacée, supprimée ni convertie, et ses poignées ne changent plus (absent : déverrouillée).
 
 **Erreurs** : aucune.
 
@@ -6417,6 +6460,7 @@ const EShapeCommandType = {
   MOVE_ANCHOR: "move-anchor",
   SET_HANDLE: "set-handle",
   SET_ANCHOR_KIND: "set-anchor-kind",
+  SET_ANCHOR_LOCKED: "set-anchor-locked",
   INSERT_ANCHOR: "insert-anchor",
   REMOVE_ANCHOR: "remove-anchor",
   SET_NAMED_POINT: "set-named-point",
@@ -6450,6 +6494,7 @@ const EShapeCommandType = {
 - `MOVE_ANCHOR` (`"move-anchor"`) : déplacement d'une ancre.
 - `SET_HANDLE` (`"set-handle"`) : poignée d'une ancre.
 - `SET_ANCHOR_KIND` (`"set-anchor-kind"`) : type d'une ancre.
+- `SET_ANCHOR_LOCKED` (`"set-anchor-locked"`) : verrou d'une ancre dans l'éditeur.
 - `INSERT_ANCHOR` (`"insert-anchor"`) : insertion d'une ancre sans changer la forme.
 - `REMOVE_ANCHOR` (`"remove-anchor"`) : suppression d'une ancre.
 - `SET_NAMED_POINT` (`"set-named-point"`) : ajout ou remplacement (par nom) d'un point nommé.
@@ -7330,6 +7375,50 @@ const command: ISetPartLockedCommand = {
 };
 ```
 
+### `ISetAnchorLockedCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetAnchorLockedCommand {
+  readonly type: typeof EShapeCommandType.SET_ANCHOR_LOCKED;
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly locked: boolean;
+}
+```
+
+**Description** : verrouille ou déverrouille une ancre dans l'éditeur : une ancre verrouillée reste sélectionnable, mais l'éditeur ne la déplace plus, ne la supprime plus et ne change plus ses poignées (le déplacement de la pièce entière reste possible). Comme le verrou d'une pièce, il guide l'édition et ne bloque pas les commandes appliquées directement.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre.
+- `locked` : nouvel état du verrou.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetAnchorLockedCommand = {
+  type: EShapeCommandType.SET_ANCHOR_LOCKED,
+  partId: plate.id,
+  anchorId: corner.id,
+  locked: true,
+};
+```
+
 ### `ISetDimensionCommand`
 
 | Champ          | Valeur                                            |
@@ -7543,6 +7632,7 @@ type ShapeCommand =
   | ISetPartMetadataCommand
   | ISetPlacementCommand
   | ISetPartLockedCommand
+  | ISetAnchorLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand
   | ISetHandleCommand
@@ -8075,7 +8165,7 @@ function deleteSelectionCommand(
 ): ShapeCommand | undefined;
 ```
 
-**Description** : commande qui supprime la sélection : les poignées sélectionnées sont rentrées (ramenées sur leur ancre, `SET_HANDLE`), puis les ancres sont retirées (`REMOVE_ANCHOR`), puis les pièces (`REMOVE_PART`, qui retire aussi leurs cotes). Les segments ne se suppriment pas (un contour reste fermé) ; les pièces verrouillées et les éléments disparus sont ignorés.
+**Description** : commande qui supprime la sélection : les poignées sélectionnées sont rentrées (ramenées sur leur ancre, `SET_HANDLE`), puis les ancres sont retirées (`REMOVE_ANCHOR`), puis les pièces (`REMOVE_PART`, qui retire aussi leurs cotes). Les segments ne se suppriment pas (un contour reste fermé) ; les pièces et ancres verrouillées et les éléments disparus sont ignorés.
 
 **Paramètres**
 
@@ -8364,7 +8454,7 @@ function moveSelectionCommand(
 ): ShapeCommand | undefined;
 ```
 
-**Description** : commande qui déplace la sélection de `delta` : pièces libres (`SET_PLACEMENT`), ancres et extrémités des segments (`MOVE_ANCHOR`), poignées (`SET_HANDLE`). Une pièce ancrée ne se déplace pas seule ; une pièce sélectionnée entière ne voit pas ses ancres déplacées en plus ; une poignée suit déjà son ancre déplacée ; les pièces verrouillées et les éléments disparus sont ignorés.
+**Description** : commande qui déplace la sélection de `delta` : pièces libres (`SET_PLACEMENT`), ancres et extrémités des segments (`MOVE_ANCHOR`), poignées (`SET_HANDLE`). Une pièce ancrée ne se déplace pas seule ; une pièce sélectionnée entière ne voit pas ses ancres déplacées en plus ; une poignée suit déjà son ancre déplacée ; les pièces verrouillées, les ancres verrouillées (et leurs poignées) et les éléments disparus sont ignorés.
 
 **Paramètres**
 
@@ -9058,7 +9148,7 @@ function dimensionCommand(
 
 **Retour** : la commande, à passer à `applyCommand` ou à l'historique.
 
-**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur n'est pas strictement positive ; `DIMENSION_NOT_FOUND` si la cote n'existe pas ; `NOT_DRIVABLE` (cote de lecture, rayon, distance entre deux pièces en `SCALE`, pièce verrouillée, points confondus, extrémité qui n'est ni une ancre ni sur une pièce libre) ; voir aussi `measureDimension`.
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur n'est pas strictement positive ; `DIMENSION_NOT_FOUND` si la cote n'existe pas ; `NOT_DRIVABLE` (cote de lecture, rayon, distance entre deux pièces en `SCALE`, pièce ou ancre verrouillée, points confondus, extrémité qui n'est ni une ancre ni sur une pièce libre) ; voir aussi `measureDimension`.
 
 **Exemple**
 
@@ -9491,6 +9581,699 @@ function referenceMatrix(reference: IReferenceImage): IMatrix2D;
 const corner = applyToPoint(referenceMatrix(photo), vec2(0, photo.height)); // photo.position
 ```
 
+## symmetry
+
+### `mirrorPartner`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `symmetry`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/symmetry/mirror-partner/mirror-partner.ts`      |
+| Tests          | `src/symmetry/mirror-partner/mirror-partner.test.ts` |
+
+**Signature**
+
+```ts
+function mirrorPartner(
+  contour: IContour,
+  anchorId: string,
+  axis: ILine,
+  tolerance: number = DEFAULT_SYMMETRY_TOLERANCE,
+): string | undefined;
+```
+
+**Description** : cherche l'ancre symétrique d'une ancre par rapport à un axe : celle dont la position est la plus proche de la position miroir, à `tolerance` près, dans le contour extérieur ou un trou. Une ancre posée sur l'axe est sa propre partenaire. À utiliser pour l'édition symétrique (un contour construit par `mirrorComplete` a une partenaire pour chaque ancre) ou pour vérifier qu'une forme est symétrique.
+
+**Paramètres**
+
+- `contour` : contour de la pièce.
+- `anchorId` : ancre dont on cherche la partenaire.
+- `axis` : axe de symétrie, dans le repère du contour.
+- `tolerance` : écart maximal (mm). Par défaut `DEFAULT_SYMMETRY_TOLERANCE`.
+
+**Retour** : l'identifiant de la partenaire (l'ancre elle-même si elle est sur l'axe), ou `undefined` si aucune ancre n'est assez proche.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si l'ancre n'est pas dans le contour ; `INVALID_ARGUMENT` si la direction de l'axe est nulle.
+
+**Exemple**
+
+```ts
+const contour = createContour(mirrorComplete(half, axis));
+mirrorPartner(contour, contour.outer.anchors[1].id, axis); // id de l'ancre symétrique
+```
+
+### `symmetricCommand`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `symmetry`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/symmetry/symmetric-command/symmetric-command.ts`      |
+| Tests          | `src/symmetry/symmetric-command/symmetric-command.test.ts` |
+
+**Signature**
+
+```ts
+function symmetricCommand(
+  document: IShapeDocument,
+  command: ShapeCommand,
+  symmetry: ISymmetryAxis,
+  tolerance: number = DEFAULT_SYMMETRY_TOLERANCE,
+): ShapeCommand;
+```
+
+**Description** : complète une commande pour l'édition symétrique : chaque déplacement d'ancre, poignée, changement de type ou suppression d'ancre de la pièce symétrique est reporté sur l'ancre partenaire (`mirrorPartner`), une ancre posée sur l'axe y reste. Dans un lot, la première commande d'une paire l'emporte : sa partenaire suit, sa propre commande est ignorée. Les autres commandes, les ancres sans partenaire et les partenaires verrouillées sont laissées telles quelles ; une insertion d'ancre n'est pas reportée. À appeler juste avant `execute` (le store de `/react` le fait quand l'axe est actif) : le résultat forme une seule entrée d'historique.
+
+**Paramètres**
+
+- `document` : document avant la commande.
+- `command` : commande demandée.
+- `symmetry` : axe actif.
+- `tolerance` : écart maximal pour apparier deux ancres (mm). Par défaut `DEFAULT_SYMMETRY_TOLERANCE`.
+
+**Retour** : la commande complétée (un `BATCH` si des reports s'ajoutent), ou `command` elle-même si rien n'est à reporter.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la direction de l'axe est nulle.
+
+**Exemple**
+
+```ts
+const symmetry = { partId: "corps", axis: { point: vec2(0, 0), direction: vec2(0, 1) } };
+const move = {
+  type: EShapeCommandType.MOVE_ANCHOR,
+  partId: "corps",
+  anchorId: "a2",
+  position: vec2(12, 30),
+};
+state = execute(state, symmetricCommand(state.document, move, symmetry));
+```
+
+### `ISymmetryAxis`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `symmetry`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/symmetry/symmetry-axis/symmetry-axis.ts`      |
+| Tests          | `src/symmetry/symmetry-axis/symmetry-axis.test.ts` |
+
+**Signature**
+
+```ts
+interface ISymmetryAxis {
+  readonly partId: string;
+  readonly axis: ILine;
+}
+```
+
+**Description** : axe de symétrie actif pendant l'édition d'une pièce : chaque modification d'une ancre est reportée sur sa partenaire (voir `symmetricCommand`).
+
+**Membres**
+
+- `partId` : pièce éditée symétriquement.
+- `axis` : axe, dans le repère de la pièce (mm) : il suit le placement de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const symmetry: ISymmetryAxis = {
+  partId: "corps",
+  axis: { point: vec2(0, 0), direction: vec2(0, 1) },
+};
+```
+
+## configurator
+
+### `IConfiguratorDraft`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/configurator/configurator-draft/configurator-draft.ts`      |
+| Tests          | `src/configurator/configurator-draft/configurator-draft.test.ts` |
+
+**Signature**
+
+```ts
+interface IConfiguratorDraft {
+  readonly document: IShapeDocument;
+  readonly state: IConfiguratorState;
+  readonly savedAt: string;
+}
+```
+
+**Description** : brouillon d'un configurateur : document en cours et état, pour reprendre plus tard.
+
+**Membres**
+
+- `document` : document en cours.
+- `state` : état du configurateur.
+- `savedAt` : date d'enregistrement (ISO 8601), fournie par l'appelant : le cœur ne lit pas l'horloge.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const draft: IConfiguratorDraft = { document, state, savedAt: new Date().toISOString() };
+```
+
+### `serializeDraft`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/configurator/configurator-draft/configurator-draft.ts`      |
+| Tests          | `src/configurator/configurator-draft/configurator-draft.test.ts` |
+
+**Signature**
+
+```ts
+function serializeDraft(draft: IConfiguratorDraft): string;
+```
+
+**Description** : sérialise un brouillon en JSON déterministe (mêmes règles que `stableStringify`).
+
+**Paramètres**
+
+- `draft` : brouillon.
+
+**Retour** : le texte, à confier au stockage de l'application.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le document contient une valeur non sérialisable (métadonnée `Date`, nombre non fini…).
+
+**Exemple**
+
+```ts
+localStorage.setItem(
+  "brouillon",
+  serializeDraft({ document, state, savedAt: new Date().toISOString() }),
+);
+```
+
+### `parseDraft`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/configurator/configurator-draft/configurator-draft.ts`      |
+| Tests          | `src/configurator/configurator-draft/configurator-draft.test.ts` |
+
+**Signature**
+
+```ts
+function parseDraft(
+  text: string,
+  parseDocument: (input: unknown) => IShapeDocument,
+): IConfiguratorDraft;
+```
+
+**Description** : relit un brouillon écrit par `serializeDraft`. Le texte vient d'un stockage, donc n'est pas fiable : la structure est vérifiée et le document passe par `parseDocument` (`parseShapeDocument` de `@etiennea20/adr-shape/schema`, qui migre et valide).
+
+**Paramètres**
+
+- `text` : texte relu.
+- `parseDocument` : lecture validée du document brut.
+
+**Retour** : le brouillon.
+
+**Erreurs** : `ShapeError` `INVALID_DRAFT` si le texte n'est pas du JSON ou n'a pas la forme d'un brouillon ; les erreurs de `parseDocument` (`INVALID_DOCUMENT`…) sont propagées.
+
+**Exemple**
+
+```ts
+import { parseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+const draft = parseDraft(text, parseShapeDocument);
+```
+
+### `goToStep`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                                    |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/configurator/configurator-navigation/configurator-navigation.ts`      |
+| Tests          | `src/configurator/configurator-navigation/configurator-navigation.test.ts` |
+
+**Signature**
+
+```ts
+function goToStep(
+  steps: readonly IConfiguratorStep[],
+  state: IConfiguratorState,
+  document: IShapeDocument,
+  stepId: string,
+): IConfiguratorState;
+```
+
+**Description** : ouvre une étape atteignable (déjà validée, ou dont toutes les étapes précédentes le sont).
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre.
+- `state` : état du configurateur.
+- `document` : document courant.
+- `stepId` : étape à ouvrir.
+
+**Retour** : le nouvel état.
+
+**Erreurs** : `ShapeError` `STEP_NOT_FOUND` si l'étape n'existe pas ou n'est pas affichée ; `STEP_NOT_REACHABLE` si une étape précédente n'est pas validée.
+
+**Exemple**
+
+```ts
+if (status.reachable) state = goToStep(steps, state, document, status.step.id);
+```
+
+### `nextStep`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                                    |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/configurator/configurator-navigation/configurator-navigation.ts`      |
+| Tests          | `src/configurator/configurator-navigation/configurator-navigation.test.ts` |
+
+**Signature**
+
+```ts
+function nextStep(
+  steps: readonly IConfiguratorStep[],
+  state: IConfiguratorState,
+  document: IShapeDocument,
+): IConfiguratorState;
+```
+
+**Description** : valide l'étape courante et ouvre l'étape affichée suivante (sur la dernière étape, la valide seulement : le configurateur est alors complet, voir `isConfiguratorComplete`).
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre.
+- `state` : état du configurateur.
+- `document` : document courant.
+
+**Retour** : le nouvel état.
+
+**Erreurs** : `ShapeError` `STEP_INVALID` si l'étape courante a des problèmes (ils sont dans `details.issues`) ; `STEP_NOT_FOUND` si aucune étape n'est affichée.
+
+**Exemple**
+
+```ts
+try {
+  state = nextStep(steps, state, document);
+} catch (error) {
+  if (error instanceof ShapeError && error.code === EShapeErrorCode.STEP_INVALID) showIssues();
+}
+```
+
+### `previousStep`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                                    |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/configurator/configurator-navigation/configurator-navigation.ts`      |
+| Tests          | `src/configurator/configurator-navigation/configurator-navigation.test.ts` |
+
+**Signature**
+
+```ts
+function previousStep(
+  steps: readonly IConfiguratorStep[],
+  state: IConfiguratorState,
+  document: IShapeDocument,
+): IConfiguratorState;
+```
+
+**Description** : revient à l'étape affichée précédente, sans valider l'étape courante.
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre.
+- `state` : état du configurateur.
+- `document` : document courant.
+
+**Retour** : le nouvel état (`state` lui-même sur la première étape).
+
+**Erreurs** : `ShapeError` `STEP_NOT_FOUND` si aucune étape n'est affichée.
+
+**Exemple**
+
+```ts
+state = previousStep(steps, state, document);
+```
+
+### `isConfiguratorComplete`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                                    |
+| Statut         | stable                                                                     |
+| Depuis         | 0.1.0                                                                      |
+| Source         | `src/configurator/configurator-navigation/configurator-navigation.ts`      |
+| Tests          | `src/configurator/configurator-navigation/configurator-navigation.test.ts` |
+
+**Signature**
+
+```ts
+function isConfiguratorComplete(
+  steps: readonly IConfiguratorStep[],
+  state: IConfiguratorState,
+  document: IShapeDocument,
+): boolean;
+```
+
+**Description** : indique si toutes les étapes affichées sont validées et inchangées depuis.
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre.
+- `state` : état du configurateur.
+- `document` : document courant.
+
+**Retour** : `true` si le configurateur est complet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (isConfiguratorComplete(steps, state, document)) await order(document);
+```
+
+### `IConfiguratorState`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/configurator/configurator-state/configurator-state.ts`      |
+| Tests          | `src/configurator/configurator-state/configurator-state.test.ts` |
+
+**Signature**
+
+```ts
+interface IConfiguratorState {
+  readonly activeStepId: string;
+  readonly visited: Readonly<Record<string, string>>;
+  readonly validated: Readonly<Record<string, string>>;
+}
+```
+
+**Description** : état sérialisable d'un configurateur : étape courante et empreintes des parties du document éditées par chaque étape. Le statut des étapes en est déduit (`configuratorStatus`) : il suit le document, y compris après une annulation.
+
+**Membres**
+
+- `activeStepId` : étape courante.
+- `visited` : empreinte de chaque étape ouverte, prise à sa première ouverture.
+- `validated` : empreinte de chaque étape à sa dernière validation.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const state: IConfiguratorState = createConfiguratorState(steps, document);
+```
+
+### `createConfiguratorState`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/configurator/configurator-state/configurator-state.ts`      |
+| Tests          | `src/configurator/configurator-state/configurator-state.test.ts` |
+
+**Signature**
+
+```ts
+function createConfiguratorState(
+  steps: readonly IConfiguratorStep[],
+  document: IShapeDocument,
+): IConfiguratorState;
+```
+
+**Description** : crée l'état initial d'un configurateur : la première étape affichée est ouverte.
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre.
+- `document` : document de départ.
+
+**Retour** : l'état initial.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une étape sans identifiant ; `DUPLICATE_ID` pour deux étapes de même identifiant ; `STEP_NOT_FOUND` si aucune étape n'est affichée.
+
+**Exemple**
+
+```ts
+let state = createConfiguratorState(steps, document);
+```
+
+### `configuratorStatus`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `configurator`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/configurator/configurator-status/configurator-status.ts`      |
+| Tests          | `src/configurator/configurator-status/configurator-status.test.ts` |
+
+**Signature**
+
+```ts
+function configuratorStatus(
+  steps: readonly IConfiguratorStep[],
+  state: IConfiguratorState,
+  document: IShapeDocument,
+): IStepStatus[];
+```
+
+**Description** : calcule le statut de chaque étape affichée : problèmes, statut (jamais ouverte, modifiée, valide, en erreur), étape courante et étapes atteignables. Une étape est atteignable si elle est valide, ou si toutes les étapes affichées qui la précèdent le sont : l'utilisateur revient librement en arrière et avance jusqu'à la première étape non validée. Le statut suit le document : une étape validée repasse à « modifiée » (ou « en erreur ») dès que sa partie du document change, et redevient valide si la modification est annulée.
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre.
+- `state` : état du configurateur.
+- `document` : document courant.
+
+**Retour** : le statut des étapes affichées, dans l'ordre.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur suivie d'une étape (`select`) n'est pas sérialisable en JSON.
+
+**Exemple**
+
+```ts
+const statuses = configuratorStatus(steps, state, document);
+const current = statuses.find(({ active }) => active);
+```
+
+### `IConfiguratorIssue`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                        |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/configurator/configurator-step/configurator-step.ts`      |
+| Tests          | `src/configurator/configurator-step/configurator-step.test.ts` |
+
+**Signature**
+
+```ts
+interface IConfiguratorIssue {
+  readonly message: string;
+  readonly target?: SelectionItem;
+}
+```
+
+**Description** : problème bloquant d'une étape de configurateur, affiché à l'utilisateur.
+
+**Membres**
+
+- `message` : message, rédigé pour l'utilisateur final.
+- `target` : élément en cause, sélectionné quand l'utilisateur clique sur le problème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const issue: IConfiguratorIssue = {
+  message: "La plaque doit mesurer au moins 50 mm de large.",
+  target: { kind: ESelectionKind.PART, partId: "plaque" },
+};
+```
+
+### `IConfiguratorStep`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `configurator`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                        |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/configurator/configurator-step/configurator-step.ts`      |
+| Tests          | `src/configurator/configurator-step/configurator-step.test.ts` |
+
+**Signature**
+
+```ts
+interface IConfiguratorStep {
+  readonly id: string;
+  readonly title: string;
+  readonly description?: string;
+  readonly partIds?: readonly string[];
+  readonly select?: (document: IShapeDocument) => unknown;
+  readonly validate?: (document: IShapeDocument) => readonly IConfiguratorIssue[];
+  readonly isVisible?: (document: IShapeDocument) => boolean;
+}
+```
+
+**Description** : étape d'un configurateur : déclarative, elle dit quelle partie du document elle édite, quand elle est valide et quand elle s'affiche. Le moteur (`configuratorStatus`, `nextStep`…) en déduit le statut et la navigation.
+
+**Membres**
+
+- `id` : identifiant, unique dans le configurateur.
+- `title` : titre affiché.
+- `description` : texte d'aide affiché sous le titre.
+- `partIds` : pièces éditées à cette étape : seules leurs modifications (et celles de leurs cotes) changent le statut de l'étape. Par défaut : tout le document.
+- `select` : valeur suivie pour le statut « modifié », à la place des pièces de `partIds` : par exemple une métadonnée du document qui porte une option choisie à cette étape.
+- `validate` : problèmes bloquants de l'étape ; une liste vide (ou l'absence de fonction) la rend valide.
+- `isVisible` : condition d'affichage (option choisie à une étape précédente…). Par défaut : affichée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const shape: IConfiguratorStep = {
+  id: "forme",
+  title: "Forme",
+  partIds: ["plaque"],
+  validate: (document) =>
+    measureDimension(document, findDimension(document, "largeur")) < 50
+      ? [{ message: "Largeur minimale : 50 mm." }]
+      : [],
+};
+```
+
+### `EStepStatus`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `configurator`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/configurator/step-status/step-status.ts`      |
+| Tests          | `src/configurator/step-status/step-status.test.ts` |
+
+**Signature**
+
+```ts
+const EStepStatus = {
+  UNTOUCHED: "untouched",
+  MODIFIED: "modified",
+  VALID: "valid",
+  ERROR: "error",
+} as const;
+```
+
+**Description** : statut d'une étape de configurateur.
+
+**Valeurs**
+
+- `UNTOUCHED` (`"untouched"`) : jamais ouverte, ou ouverte sans modification.
+- `MODIFIED` (`"modified"`) : modifiée depuis son ouverture ou sa dernière validation, sans problème à signaler.
+- `VALID` (`"valid"`) : validée, et inchangée depuis.
+- `ERROR` (`"error"`) : a des problèmes : étape quittée ou déjà validée, puis rendue invalide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+statuses.filter(({ status }) => status === EStepStatus.ERROR);
+```
+
+### `IStepStatus`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `configurator`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/configurator/step-status/step-status.ts`      |
+| Tests          | `src/configurator/step-status/step-status.test.ts` |
+
+**Signature**
+
+```ts
+interface IStepStatus {
+  readonly step: IConfiguratorStep;
+  readonly status: EStepStatus;
+  readonly issues: readonly IConfiguratorIssue[];
+  readonly active: boolean;
+  readonly reachable: boolean;
+}
+```
+
+**Description** : état calculé d'une étape affichée.
+
+**Membres**
+
+- `step` : étape.
+- `status` : statut.
+- `issues` : problèmes actuels de l'étape (même quand le statut ne les signale pas encore).
+- `active` : étape courante.
+- `reachable` : étape atteignable par `goToStep`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const { step, status, reachable } of configuratorStatus(steps, state, document)) {
+  console.log(step.title, status, reachable);
+}
+```
+
 ## io-svg
 
 ### `exportSvg`
@@ -9807,6 +10590,7 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
       anchorId: id,
       kind: z.enum(EAnchorKind),
     }),
+    command(EShapeCommandType.SET_ANCHOR_LOCKED, { partId: id, anchorId: id, locked: z.boolean() }),
     command(EShapeCommandType.INSERT_ANCHOR, {
       partId: id,
       location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),
@@ -10008,6 +10792,7 @@ const anchorSchema: z.ZodType<IAnchor> = z.object({
   handleOut: vec2Schema,
   kind: z.enum(EAnchorKind),
   arc: arcOriginSchema.optional(),
+  locked: z.boolean().optional(),
 });
 ```
 
@@ -10413,6 +11198,86 @@ const reference = referenceImageSchema.parse(saved);
 
 ## react
 
+### `IDraftStorage`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/draft-storage/draft-storage.ts`      |
+| Tests          | `src/react/draft-storage/draft-storage.test.ts` |
+
+**Signature**
+
+```ts
+interface IDraftStorage {
+  readonly load: () => Promise<string | undefined>;
+  readonly save: (text: string) => Promise<void>;
+  readonly clear: () => Promise<void>;
+}
+```
+
+**Description** : stockage du brouillon d'un configurateur, fourni par l'application (stockage local, base de données, API) : du texte opaque, lu et écrit de façon asynchrone.
+
+**Membres**
+
+- `load` : lit le brouillon enregistré, `undefined` s'il n'y en a pas.
+- `save` : enregistre le brouillon.
+- `clear` : efface le brouillon (configuration terminée ou abandonnée).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const storage: IDraftStorage = {
+  load: async () => (await fetch("/api/brouillon")).text(),
+  save: async (text) => {
+    await fetch("/api/brouillon", { method: "PUT", body: text });
+  },
+  clear: async () => {
+    await fetch("/api/brouillon", { method: "DELETE" });
+  },
+};
+```
+
+### `createLocalStorageDraft`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/draft-storage/draft-storage.ts`      |
+| Tests          | `src/react/draft-storage/draft-storage.test.ts` |
+
+**Signature**
+
+```ts
+function createLocalStorageDraft(key: string): IDraftStorage;
+```
+
+**Description** : stockage de brouillon dans le `localStorage` du navigateur, sous une clé. Un stockage indisponible (navigation privée, quota dépassé, rendu serveur) n'interrompt pas la configuration : la lecture ne rend rien et l'écriture est ignorée.
+
+**Paramètres**
+
+- `key` : clé du brouillon (une par configurateur).
+
+**Retour** : le stockage.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const storage = useMemo(() => createLocalStorageDraft("configurateur-plaque"), []);
+const configurator = useConfigurator(steps, { storage, parseDocument: parseShapeDocument });
+```
+
 ### `IEditorLocale`
 
 | Champ          | Valeur                                          |
@@ -10456,6 +11321,7 @@ interface IEditorLocale {
     readonly dimension: string;
     readonly error: string;
     readonly calibration: string;
+    readonly anchorLocked: string;
   };
 }
 ```
@@ -11103,6 +11969,7 @@ interface IShapeEditorState {
   readonly guides: readonly ISnapGuide[];
   readonly preview?: IEditorPreview;
   readonly calibration?: ICalibrationRequest;
+  readonly symmetry?: ISymmetryAxis;
   readonly announcement: string;
 }
 ```
@@ -11119,6 +11986,7 @@ interface IShapeEditorState {
 - `guides` : aides d'aimantation du geste en cours.
 - `preview` : aperçu du geste en cours (rectangle de sélection, cote ou calibration).
 - `calibration` : calibration en attente de sa distance réelle.
+- `symmetry` : axe de symétrie actif : chaque modification d'ancre est reportée sur sa partenaire.
 - `announcement` : dernier message pour la région `aria-live`.
 
 **Erreurs** : aucune.
@@ -11159,6 +12027,7 @@ interface IShapeEditorStore {
   readonly setPreview: (preview: IEditorPreview | undefined) => void;
   readonly requestCalibration: (request: ICalibrationRequest | undefined) => void;
   readonly announce: (message: string) => void;
+  readonly setSymmetry: (symmetry: ISymmetryAxis | undefined) => void;
   readonly replaceDocument: (document: IShapeDocument) => void;
 }
 ```
@@ -11182,6 +12051,7 @@ interface IShapeEditorStore {
 - `setPreview` : remplace l'aperçu du geste en cours (contrôleurs de gestes).
 - `requestCalibration` : ouvre (et annonce) ou ferme une calibration en attente de sa distance.
 - `announce` : annonce un message dans la région `aria-live`.
+- `setSymmetry` : active (ou coupe, avec `undefined`) l'édition symétrique : `execute` complète alors chaque commande par `symmetricCommand`.
 - `replaceDocument` : ouvre un autre document : historique, sélection, aperçu et calibration sont vidés.
 
 **Erreurs** : aucune.
@@ -11215,6 +12085,7 @@ interface ICreateShapeEditorStoreOptions extends IIdOptions {
   readonly tool?: EEditorTool;
   readonly snapping?: Partial<ISnapSettings>;
   readonly onDocumentChange?: (document: IShapeDocument) => void;
+  readonly symmetry?: ISymmetryAxis;
 }
 ```
 
@@ -11228,6 +12099,7 @@ interface ICreateShapeEditorStoreOptions extends IIdOptions {
 - `tool` : outil initial (défaut `SELECT`).
 - `snapping` : réglages d'aimantation initiaux (complètent `DEFAULT_SNAP_SETTINGS`).
 - `onDocumentChange` : appelé après chaque changement du document (sauvegarde, synchronisation).
+- `symmetry` : axe de symétrie actif au départ.
 
 **Erreurs** : aucune.
 
@@ -11498,6 +12370,179 @@ const DEFAULT_SNAP_SETTINGS: ISnapSettings = { enabled: true, radius: 8 };
 
 ```ts
 const store = createShapeEditorStore(document, { snapping: DEFAULT_SNAP_SETTINGS });
+```
+
+### `IConfiguratorDraftOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `react`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/react/use-configurator/use-configurator.ts`       |
+| Tests          | `src/react/use-configurator/use-configurator.test.tsx` |
+
+**Signature**
+
+```ts
+interface IConfiguratorDraftOptions {
+  readonly storage: IDraftStorage;
+  readonly parseDocument: (input: unknown) => IShapeDocument;
+  readonly saveDelayMs?: number;
+}
+```
+
+**Description** : brouillon d'un configurateur : où l'enregistrer et comment relire son document.
+
+**Membres**
+
+- `storage` : stockage fourni par l'application.
+- `parseDocument` : lecture validée du document relu (`parseShapeDocument` de `@etiennea20/adr-shape/schema`) : le texte stocké n'est pas fiable.
+- `saveDelayMs` : délai entre la dernière modification et l'enregistrement (ms). Par défaut 500.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const draft: IConfiguratorDraftOptions = {
+  storage: createLocalStorageDraft("configurateur"),
+  parseDocument: parseShapeDocument,
+};
+```
+
+### `IUseConfiguratorOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `react`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/react/use-configurator/use-configurator.ts`       |
+| Tests          | `src/react/use-configurator/use-configurator.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseConfiguratorOptions {
+  readonly draft?: IConfiguratorDraftOptions;
+  readonly onComplete?: (document: IShapeDocument) => void;
+}
+```
+
+**Description** : options de `useConfigurator`.
+
+**Membres**
+
+- `draft` : brouillon : relu au montage, puis enregistré après chaque modification.
+- `onComplete` : appelé quand la dernière étape est validée et que toutes les étapes sont valides.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IUseConfiguratorOptions = { onComplete: (document) => order(document) };
+```
+
+### `IUseConfiguratorResult`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `react`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/react/use-configurator/use-configurator.ts`       |
+| Tests          | `src/react/use-configurator/use-configurator.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseConfiguratorResult {
+  readonly statuses: readonly IStepStatus[];
+  readonly active: IStepStatus | undefined;
+  readonly activeIndex: number;
+  readonly complete: boolean;
+  readonly showIssues: boolean;
+  readonly restoring: boolean;
+  readonly restored: boolean;
+  readonly state: IConfiguratorState;
+  readonly next: () => boolean;
+  readonly previous: () => void;
+  readonly goTo: (stepId: string) => boolean;
+  readonly discardDraft: () => Promise<void>;
+}
+```
+
+**Description** : résultat de `useConfigurator`.
+
+**Membres**
+
+- `statuses` : statut des étapes affichées, dans l'ordre.
+- `active` : étape courante (absente seulement si aucune étape n'est affichée).
+- `activeIndex` : position de l'étape courante dans `statuses` (-1 sans étape affichée).
+- `complete` : toutes les étapes affichées sont validées et inchangées depuis.
+- `showIssues` : les problèmes de l'étape courante sont à afficher : un passage à la suite a été refusé.
+- `restoring` : le brouillon est en cours de lecture : l'interface peut attendre avant d'afficher.
+- `restored` : un brouillon a été repris.
+- `state` : état sérialisable du configurateur.
+- `next` : valide l'étape courante et ouvre la suivante ; `false` si elle a des problèmes.
+- `previous` : revient à l'étape précédente, sans validation.
+- `goTo` : ouvre une étape atteignable ; `false` si elle ne l'est pas.
+- `discardDraft` : efface le brouillon enregistré (configuration terminée ou abandonnée).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { statuses, active, next, previous }: IUseConfiguratorResult = useConfigurator(steps);
+```
+
+### `useConfigurator`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `react`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/react/use-configurator/use-configurator.ts`       |
+| Tests          | `src/react/use-configurator/use-configurator.test.tsx` |
+
+**Signature**
+
+```ts
+function useConfigurator(
+  steps: readonly IConfiguratorStep[],
+  options: IUseConfiguratorOptions = {},
+): IUseConfiguratorResult;
+```
+
+**Description** : moteur headless d'un configurateur par étapes, au-dessus de l'éditeur : statut de chaque étape (suivi du document, annulation comprise), navigation libre vers les étapes validées, validation au passage à l'étape suivante et brouillon repris au retour de l'utilisateur. L'interface (stepper, boutons) est libre ; `ConfiguratorStepper` de `@etiennea20/adr-shape/mui` en fournit une.
+
+**Paramètres**
+
+- `steps` : étapes, dans l'ordre (référence stable : `useMemo` ou constante).
+- `options` : brouillon et fin de configuration.
+
+**Retour** : les statuts, l'étape courante et la navigation.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider` ; erreurs de `createConfiguratorState` pour des étapes invalides.
+
+**Exemple**
+
+```ts
+x;
+const draft = useMemo(
+  () => ({ storage: createLocalStorageDraft("plaque"), parseDocument: parseShapeDocument }),
+  [],
+);
+const { active, next, previous, showIssues } = useConfigurator(STEPS, { draft });
 ```
 
 ### `IUseDimensionsResult`
@@ -12172,6 +13217,78 @@ const { settings, setSettings } = useSnapping();
 <input type="checkbox" checked={settings.enabled} onChange={(e) => setSettings({ enabled: e.target.checked })} />;
 ```
 
+### `IUseSymmetryResult`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-symmetry/use-symmetry.ts`       |
+| Tests          | `src/react/use-symmetry/use-symmetry.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseSymmetryResult {
+  readonly symmetry: ISymmetryAxis | undefined;
+  readonly setSymmetry: (symmetry: ISymmetryAxis | undefined) => void;
+}
+```
+
+**Description** : résultat de `useSymmetry`.
+
+**Membres**
+
+- `symmetry` : axe actif, ou `undefined` si l'édition n'est pas symétrique.
+- `setSymmetry` : active un axe, ou coupe l'édition symétrique avec `undefined`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { symmetry, setSymmetry }: IUseSymmetryResult = useSymmetry();
+```
+
+### `useSymmetry`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-symmetry/use-symmetry.ts`       |
+| Tests          | `src/react/use-symmetry/use-symmetry.test.tsx` |
+
+**Signature**
+
+```ts
+function useSymmetry(): IUseSymmetryResult;
+```
+
+**Description** : édition symétrique : tant qu'un axe est actif, chaque déplacement d'ancre, poignée, changement de type ou suppression d'ancre de la pièce est reporté sur l'ancre partenaire (`symmetricCommand`), dans la même entrée d'historique. Pour dessiner une pièce symétrique (corps d'instrument, gabarit) en n'éditant qu'une moitié.
+
+**Paramètres** : aucun.
+
+**Retour** : l'axe actif et son changement.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { symmetry, setSymmetry } = useSymmetry();
+const axis = { point: vec2(0, 0), direction: vec2(0, 1) };
+<button type="button" aria-pressed={symmetry !== undefined} onClick={() => setSymmetry(symmetry ? undefined : { partId, axis })}>
+  Symétrie
+</button>;
+```
+
 ### `IUseToolResult`
 
 | Champ          | Valeur                                 |
@@ -12837,6 +13954,7 @@ interface ICanvasTheme {
     readonly error: string;
     readonly warning: string;
     readonly referenceFrame: string;
+    readonly symmetryAxis: string;
   };
   readonly sizes: {
     readonly anchor: number;
@@ -12906,6 +14024,7 @@ const DEFAULT_CANVAS_THEME: ICanvasTheme = Object.freeze({
     error: "#c92a2a",
     warning: "#e67700",
     referenceFrame: "#a39b92",
+    symmetryAxis: "#1c6e8c",
   }),
   sizes: SIZES,
   fontFamily: FONT_FAMILY,
@@ -12961,6 +14080,7 @@ const DARK_CANVAS_THEME: ICanvasTheme = Object.freeze({
     error: "#ff6b6b",
     warning: "#ffa94d",
     referenceFrame: "#6f6861",
+    symmetryAxis: "#66c2e0",
   }),
   sizes: SIZES,
   fontFamily: FONT_FAMILY,

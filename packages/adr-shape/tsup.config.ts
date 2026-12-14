@@ -59,6 +59,8 @@ const MAIN_CATEGORIES = new Set([
   "dimension",
   "reference",
   "selection",
+  "symmetry",
+  "configurator",
   "io-svg",
 ]);
 

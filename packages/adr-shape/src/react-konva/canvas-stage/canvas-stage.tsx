@@ -68,6 +68,7 @@ export function CanvasStage({
   const viewport = useShapeEditor((state) => state.viewport);
   const guides = useShapeEditor((state) => state.guides);
   const preview = useShapeEditor((state) => state.preview);
+  const symmetry = useShapeEditor((state) => state.symmetry);
   const validated = useDeferredValue(document);
   const { decimalSeparator } = store.locale;
   const common = { document, viewport, theme };
@@ -89,6 +90,8 @@ export function CanvasStage({
         decimalSeparator={decimalSeparator}
         dimensions={show.dimensions}
         issues={show.issues}
+        symmetry={symmetry}
+        size={size}
       />
       <EditLayer
         {...common}

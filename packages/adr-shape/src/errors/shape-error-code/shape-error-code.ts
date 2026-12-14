@@ -47,6 +47,14 @@ export const EShapeErrorCode = {
   REFERENCE_NOT_FOUND: "reference-not-found",
   /** Cote qui ne se pilote pas (cote de lecture, rayon, extrémité qui ne peut pas bouger). */
   NOT_DRIVABLE: "not-drivable",
+  /** Aucune étape du configurateur ne porte l'identifiant demandé, ou aucune n'est affichée. */
+  STEP_NOT_FOUND: "step-not-found",
+  /** Étape du configurateur pas encore atteignable : une étape précédente n'est pas validée. */
+  STEP_NOT_REACHABLE: "step-not-reachable",
+  /** Étape du configurateur qui ne se valide pas : elle a encore des problèmes. */
+  STEP_INVALID: "step-invalid",
+  /** Brouillon de configurateur illisible : JSON invalide ou structure inattendue. */
+  INVALID_DRAFT: "invalid-draft",
 } as const;
 
 /** Valeur possible de {@link EShapeErrorCode}. */

@@ -68,4 +68,18 @@ describe("deleteSelectionCommand", () => {
     ).toBeUndefined();
     expect(deleteSelectionCommand(document, [])).toBeUndefined();
   });
+
+  it("ne supprime ni une ancre verrouillée ni ses poignées", () => {
+    const locked = applyCommand(document, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "c",
+      anchorId: "c1",
+      locked: true,
+    }).document;
+    const selection: Selection = [
+      { kind: ESelectionKind.ANCHOR, partId: "c", anchorId: "c1" },
+      handle("c1", EHandleSide.IN),
+    ];
+    expect(deleteSelectionCommand(locked, selection)).toBeUndefined();
+  });
 });

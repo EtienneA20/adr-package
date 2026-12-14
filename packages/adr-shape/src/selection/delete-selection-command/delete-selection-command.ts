@@ -11,7 +11,7 @@ import type { Selection } from "../selection-model";
  * Commande qui supprime la sélection : les poignées sélectionnées sont rentrées (ramenées sur
  * leur ancre, `SET_HANDLE`), puis les ancres sont retirées (`REMOVE_ANCHOR`), puis les pièces
  * (`REMOVE_PART`, qui retire aussi leurs cotes). Les segments ne se suppriment pas (un contour
- * reste fermé) ; les pièces verrouillées et les éléments disparus sont ignorés.
+ * reste fermé) ; les pièces et ancres verrouillées et les éléments disparus sont ignorés.
  *
  * @param document - Document.
  * @param selection - Sélection.
@@ -40,7 +40,8 @@ export function deleteSelectionCommand(
   for (const item of selection) {
     const part = parts.get(item.partId);
     if (item.kind === ESelectionKind.PART || !part || removed.has(part.id)) continue;
-    if (!anchorLookup(part, item.anchorId)) continue;
+    const lookup = anchorLookup(part, item.anchorId);
+    if (!lookup || lookup.anchor.locked) continue;
     const ref = { partId: part.id, anchorId: item.anchorId };
     if (item.kind === ESelectionKind.ANCHOR) {
       anchors.set(anchorRefKey(ref), { type: EShapeCommandType.REMOVE_ANCHOR, ...ref });
