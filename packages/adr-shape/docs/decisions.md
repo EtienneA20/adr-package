@@ -118,3 +118,36 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Alternatives écartées : désactiver `experimental.viteModuleRunner` (Node natif ne résout pas
   les imports sans extension des sources) ; copier chaque fonction dans une variable locale
   (ne supprime que l'accesseur de l'appel de tête, pas ceux des appels internes).
+
+## D-017 : pièces directement dans le document (2026-12-14, validée)
+
+- Choix : `IShapeDocument.parts` ; l'assemblage est le placement relatif des pièces, résolu
+  par `resolvePlacements`, sans objet `IAssembly`.
+- Alternative écartée : objet assemblage distinct (une seule instance par document,
+  indirection sans gain).
+
+## D-018 : placement libre ou ancré, sans cycle (2026-12-14, validée)
+
+- Choix : `IPlacement` = libre (position, rotation, miroir) ou ancré (point nommé de la pièce
+  sur un point nommé d'une autre pièce, rotation relative, miroir). Les cycles sont refusés par
+  les commandes, `createDocument` et le schéma : un document est toujours résoluble.
+
+## D-019 : commandes fines, `SET_CONTOUR` et `BATCH` (2026-12-14, validée)
+
+- Choix : union fermée de commandes sérialisables et déterministes (ids fournis dans la charge
+  utile) ; inverse calculé à l'application : valeur précédente, ou instantané `RESTORE_PART`
+  quand l'opération n'est pas réversible. `SET_CONTOUR` enregistre toute opération d'`edit`.
+- Alternative écartée : tout passer par `SET_CONTOUR` (journaux lourds, intention perdue).
+
+## D-020 : version de schéma figée à 1 jusqu'à la publication (2026-12-14, validée)
+
+- Aucun document n'est diffusé avant la phase 8 : les champs ajoutés d'ici là ne créent pas de
+  migration. Le mécanisme de migration est testé avec des migrations fictives.
+- Les cotes de l'export SVG sont reportées à la phase 3, avec le modèle de cote.
+- Import SVG : les sous-tracés ouverts sont ignorés avec un avertissement.
+
+## D-021 : lecteur XML maison pour l'import SVG (2026-12-14, validée)
+
+- Choix : catégorie privée `src/xml/`, lecteur minimal sans DTD ni entité externe, limité en
+  taille et en nombre d'éléments ; aucune dépendance, utilisable sous Node et en Web Worker.
+- Alternative écartée : `fast-xml-parser` ou `saxes` en dépendance directe.

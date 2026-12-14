@@ -1,9 +1,8 @@
 # Proposition d'API : phase 2 (document, schéma, historique, SVG)
 
-Statut : **à valider** (relecture dans la PR de la phase 2, commentaires ligne à ligne).
-Rien n'est codé avant validation, sauf l'enregistrement de la validation de la phase 1. Les
-TSDoc ci-dessous sont résumés ; le code aura le TSDoc complet exigé par le `CLAUDE.md`
-racine.
+Statut : **validée** (points du § 9 tranchés le 2026-12-14 : recommandations retenues, voir
+D-017 à D-021). Les TSDoc ci-dessous sont résumés ; le code a le TSDoc complet exigé par le
+`CLAUDE.md` racine.
 
 Tout est exporté par le point d'entrée principal, sauf les schémas Zod (`/schema`). Les
 conventions de la phase 1 restent : millimètres, radians, objets en lecture seule sans
