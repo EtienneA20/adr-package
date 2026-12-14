@@ -1,4 +1,5 @@
 import type { IShapeDocument } from "../../document";
+import { annotationHandlers } from "../annotation-commands";
 import type { CommandHandlers } from "../command-handler";
 import type { ICommandResult } from "../command-result";
 import { EShapeCommandType } from "../command-type";
@@ -14,6 +15,7 @@ const HANDLERS: CommandHandlers = {
   ...partHandlers,
   ...geometryHandlers,
   ...markHandlers,
+  ...annotationHandlers,
   [EShapeCommandType.BATCH]: (document, { commands }) => {
     let current = document;
     const inverses: ShapeCommand[] = [];

@@ -34,6 +34,8 @@ export const EShapeCommandType = {
   SET_PART_METADATA: "set-part-metadata",
   /** Placement d'une pièce (refusé s'il crée un cycle). */
   SET_PLACEMENT: "set-placement",
+  /** Verrou d'une pièce dans l'éditeur. */
+  SET_PART_LOCKED: "set-part-locked",
   /** Contour d'une pièce : résultat de n'importe quelle opération d'édition. */
   SET_CONTOUR: "set-contour",
   /** Déplacement d'une ancre. */
@@ -54,6 +56,14 @@ export const EShapeCommandType = {
   SET_EDGE_RANGE: "set-edge-range",
   /** Suppression d'une plage de bord. */
   REMOVE_EDGE_RANGE: "remove-edge-range",
+  /** Ajout ou remplacement (par identifiant) d'une cote. */
+  SET_DIMENSION: "set-dimension",
+  /** Suppression d'une cote. */
+  REMOVE_DIMENSION: "remove-dimension",
+  /** Ajout ou remplacement (par identifiant) d'un calque de référence. */
+  SET_REFERENCE: "set-reference",
+  /** Suppression d'un calque de référence. */
+  REMOVE_REFERENCE: "remove-reference",
   /** Suite de commandes appliquées et annulées ensemble. */
   BATCH: "batch",
   /** Remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles). */

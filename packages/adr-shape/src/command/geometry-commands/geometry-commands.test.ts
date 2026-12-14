@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createContour } from "../../create";
-import { findPart, type IShapeDocument } from "../../document";
+import { EDimensionDrive, EDimensionKind, findPart, type IShapeDocument } from "../../document";
 import { EHandleSide } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
 import { EAnchorKind } from "../../path";
@@ -178,5 +178,34 @@ describe("commandes de géométrie", () => {
     expect(() => remove(reduced, "h2")).toThrow(
       expect.objectContaining({ code: EShapeErrorCode.INVALID_PATH }),
     );
+  });
+
+  it("reporte les cotes posées sur le segment coupé ; l'inverse les rétablit avec la pièce", () => {
+    const distance = {
+      id: "d",
+      kind: EDimensionKind.DISTANCE,
+      from: { partId: "a", location: { anchorId: "o0", t: 0 } },
+      to: { partId: "a", location: { anchorId: "o1", t: 0.5 } },
+      offset: 2,
+      drive: EDimensionDrive.NONE,
+    } as const;
+    const dimensioned = { ...document, dimensions: [distance] };
+    const { document: next, inverse } = applyCommand(dimensioned, {
+      type: EShapeCommandType.INSERT_ANCHOR,
+      partId: "a",
+      location: { anchorId: "o1", t: 0.5 },
+      anchorId: "n",
+    });
+    expect(next.dimensions).toEqual([
+      { ...distance, to: { partId: "a", location: { anchorId: "n", t: 0 } } },
+    ]);
+    expect(inverse).toEqual({
+      type: EShapeCommandType.BATCH,
+      commands: [
+        { type: EShapeCommandType.RESTORE_PART, part: findPart(document, "a") },
+        { type: EShapeCommandType.SET_DIMENSION, dimension: distance },
+      ],
+    });
+    expect(applyCommand(next, inverse).document).toEqual(dimensioned);
   });
 });

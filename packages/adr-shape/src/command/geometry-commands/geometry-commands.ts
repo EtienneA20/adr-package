@@ -13,10 +13,9 @@ import type { IPath, IPathLocation } from "../../path";
 import type { CommandHandlers } from "../command-handler";
 import type { ICommandResult } from "../command-result";
 import { EShapeCommandType } from "../command-type";
+import { remapDimensions, type Remap } from "../dimension-remap";
 import { updateAnchorPath, updatePart } from "../part-update";
-
-/** Report d'une position de l'ancien tracé sur le nouveau. */
-type Remap = (location: IPathLocation) => IPathLocation | undefined;
+import type { ShapeCommand } from "../shape-command";
 
 /**
  * Modifie le tracé qui porte une ancre ; l'inverse rétablit le contour précédent (exact, même
@@ -71,7 +70,8 @@ function remapMarks(part: IPart, remap: Remap): IPart {
 
 /**
  * Change la topologie du tracé qui porte une ancre (insertion, suppression) et reporte les
- * repères ; l'inverse est un instantané de la pièce.
+ * repères et les cotes de la pièce ; l'inverse est un instantané de la pièce, suivi des cotes
+ * d'avant si certaines ont bougé.
  *
  * @param document - Document.
  * @param partId - Identifiant de la pièce.
@@ -86,8 +86,8 @@ function topologyCommand(
   anchorId: string,
   edit: (path: IPath) => IEditResult,
 ): ICommandResult {
+  const remaps: Remap[] = [];
   const { document: next, previous } = updatePart(document, partId, (part) => {
-    const remaps: Remap[] = [];
     const contour = updateAnchorPath(part.contour, anchorId, (path) => {
       const result = edit(path);
       remaps.push(result.remapLocation);
@@ -95,7 +95,17 @@ function topologyCommand(
     });
     return remapMarks({ ...part, contour }, itemAt(remaps, 0));
   });
-  return { document: next, inverse: { type: EShapeCommandType.RESTORE_PART, part: previous } };
+  const { dimensions, changed } = remapDimensions(next.dimensions, partId, itemAt(remaps, 0));
+  const restorePart: ShapeCommand = { type: EShapeCommandType.RESTORE_PART, part: previous };
+  if (changed.length === 0) return { document: next, inverse: restorePart };
+  const restoreDimensions = changed.map((dimension): ShapeCommand => ({
+    type: EShapeCommandType.SET_DIMENSION,
+    dimension,
+  }));
+  return {
+    document: { ...next, dimensions },
+    inverse: { type: EShapeCommandType.BATCH, commands: [restorePart, ...restoreDimensions] },
+  };
 }
 
 /**

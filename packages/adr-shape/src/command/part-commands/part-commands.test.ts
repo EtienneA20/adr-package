@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { createContour } from "../../create";
-import { createPart, EPlacementKind, findPart, freePlacement } from "../../document";
+import {
+  createPart,
+  EDimensionDrive,
+  EDimensionKind,
+  EPlacementKind,
+  findPart,
+  freePlacement,
+} from "../../document";
+import { EAxis } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
 import { square, twoPartDocument } from "../../test-utils";
 import { vec2 } from "../../vector";
@@ -166,5 +174,43 @@ describe("commandes des pièces", () => {
     expect(() =>
       applyCommand(document, { type: EShapeCommandType.RESTORE_PART, part: extra }),
     ).toThrow(expect.objectContaining({ code: EShapeErrorCode.PART_NOT_FOUND }));
+  });
+
+  it("verrouille une pièce ; l'inverse rétablit l'état précédent", () => {
+    const { document: next, inverse } = applyCommand(document, {
+      type: EShapeCommandType.SET_PART_LOCKED,
+      partId: "a",
+      locked: true,
+    });
+    expect(findPart(next, "a").locked).toBe(true);
+    expect(inverse).toEqual({
+      type: EShapeCommandType.SET_PART_LOCKED,
+      partId: "a",
+      locked: false,
+    });
+    expect(applyCommand(next, inverse).document).toEqual(document);
+  });
+
+  it("retire avec une pièce les cotes qui la visent ; l'inverse les remet à leur place", () => {
+    const dimension = (id: string, partId: string) => ({
+      id,
+      kind: EDimensionKind.EXTENT,
+      partId,
+      axis: EAxis.X,
+      offset: 1,
+      drive: EDimensionDrive.NONE,
+    });
+    const withDimensions = {
+      ...document,
+      parts: [...document.parts, extra],
+      dimensions: [dimension("d1", "c"), dimension("d2", "a"), dimension("d3", "c")],
+    };
+    const { document: next, inverse } = applyCommand(withDimensions, {
+      type: EShapeCommandType.REMOVE_PART,
+      partId: "c",
+    });
+    expect(next.dimensions.map(({ id }) => id)).toEqual(["d2"]);
+    expect(inverse.type).toBe(EShapeCommandType.BATCH);
+    expect(applyCommand(next, inverse).document).toEqual(withDimensions);
   });
 });

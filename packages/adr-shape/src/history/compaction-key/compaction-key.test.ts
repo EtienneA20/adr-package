@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { EShapeCommandType } from "../../command";
-import { EHandleSide } from "../../edit";
+import { EDimensionDrive, EDimensionKind } from "../../document";
+import { EAxis, EHandleSide } from "../../edit";
 import { vec2 } from "../../vector";
 import { compactionKey } from "./compaction-key";
 
@@ -40,5 +41,27 @@ describe("compactionKey", () => {
     expect(
       compactionKey({ type: EShapeCommandType.REMOVE_ANCHOR, partId: "a", anchorId: "o1" }),
     ).toBeUndefined();
+  });
+
+  it("vise l'identifiant imbriqué d'une cote ou d'un calque, et sa place d'insertion", () => {
+    const dimension = (id: string, offset: number) => ({
+      id,
+      kind: EDimensionKind.EXTENT,
+      partId: "a",
+      axis: EAxis.X,
+      offset,
+      drive: EDimensionDrive.NONE,
+    });
+    const set = (id: string, offset: number, index?: number) => ({
+      type: EShapeCommandType.SET_DIMENSION,
+      dimension: dimension(id, offset),
+      ...(index === undefined ? {} : { index }),
+    });
+    expect(compactionKey(set("d1", 1))).toBe(compactionKey(set("d1", 2)));
+    expect(compactionKey(set("d1", 1))).not.toBe(compactionKey(set("d2", 1)));
+    expect(compactionKey(set("d1", 1, 0))).not.toBe(compactionKey(set("d1", 1)));
+    expect(
+      compactionKey({ type: EShapeCommandType.SET_PART_LOCKED, partId: "a", locked: true }),
+    ).toBe(JSON.stringify([EShapeCommandType.SET_PART_LOCKED, "a"]));
   });
 });

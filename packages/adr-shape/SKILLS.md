@@ -62,7 +62,7 @@ autres sous-chemins sont encore vides.
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 - [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
-- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
@@ -97,6 +97,9 @@ const EShapeErrorCode = {
   INVALID_DOCUMENT: "invalid-document",
   UNSUPPORTED_SCHEMA_VERSION: "unsupported-schema-version",
   INVALID_SVG: "invalid-svg",
+  DIMENSION_NOT_FOUND: "dimension-not-found",
+  REFERENCE_NOT_FOUND: "reference-not-found",
+  NOT_DRIVABLE: "not-drivable",
 } as const;
 ```
 
@@ -116,6 +119,9 @@ const EShapeErrorCode = {
 - `INVALID_DOCUMENT` (`"invalid-document"`) : donnée qui n'est pas un document valide (lecture validée par `/schema`).
 - `UNSUPPORTED_SCHEMA_VERSION` (`"unsupported-schema-version"`) : version de schéma absente, future ou sans chemin de migration.
 - `INVALID_SVG` (`"invalid-svg"`) : sVG illisible : XML mal formé, racine `<svg>` absente ou limites dépassées.
+- `DIMENSION_NOT_FOUND` (`"dimension-not-found"`) : aucune cote ne porte l'identifiant demandé.
+- `REFERENCE_NOT_FOUND` (`"reference-not-found"`) : aucun calque de référence ne porte l'identifiant demandé.
+- `NOT_DRIVABLE` (`"not-drivable"`) : cote qui ne se pilote pas (cote de lecture, rayon, extrémité qui ne peut pas bouger).
 
 **Erreurs** : aucune.
 
@@ -6398,6 +6404,7 @@ const EShapeCommandType = {
   RENAME_PART: "rename-part",
   SET_PART_METADATA: "set-part-metadata",
   SET_PLACEMENT: "set-placement",
+  SET_PART_LOCKED: "set-part-locked",
   SET_CONTOUR: "set-contour",
   MOVE_ANCHOR: "move-anchor",
   SET_HANDLE: "set-handle",
@@ -6408,6 +6415,10 @@ const EShapeCommandType = {
   REMOVE_NAMED_POINT: "remove-named-point",
   SET_EDGE_RANGE: "set-edge-range",
   REMOVE_EDGE_RANGE: "remove-edge-range",
+  SET_DIMENSION: "set-dimension",
+  REMOVE_DIMENSION: "remove-dimension",
+  SET_REFERENCE: "set-reference",
+  REMOVE_REFERENCE: "remove-reference",
   BATCH: "batch",
   RESTORE_PART: "restore-part",
 } as const;
@@ -6426,6 +6437,7 @@ const EShapeCommandType = {
 - `RENAME_PART` (`"rename-part"`) : nom d'une pièce.
 - `SET_PART_METADATA` (`"set-part-metadata"`) : métadonnées d'une pièce.
 - `SET_PLACEMENT` (`"set-placement"`) : placement d'une pièce (refusé s'il crée un cycle).
+- `SET_PART_LOCKED` (`"set-part-locked"`) : verrou d'une pièce dans l'éditeur.
 - `SET_CONTOUR` (`"set-contour"`) : contour d'une pièce : résultat de n'importe quelle opération d'édition.
 - `MOVE_ANCHOR` (`"move-anchor"`) : déplacement d'une ancre.
 - `SET_HANDLE` (`"set-handle"`) : poignée d'une ancre.
@@ -6436,6 +6448,10 @@ const EShapeCommandType = {
 - `REMOVE_NAMED_POINT` (`"remove-named-point"`) : suppression d'un point nommé (refusée s'il sert d'ancrage).
 - `SET_EDGE_RANGE` (`"set-edge-range"`) : ajout ou remplacement (par nom) d'une plage de bord.
 - `REMOVE_EDGE_RANGE` (`"remove-edge-range"`) : suppression d'une plage de bord.
+- `SET_DIMENSION` (`"set-dimension"`) : ajout ou remplacement (par identifiant) d'une cote.
+- `REMOVE_DIMENSION` (`"remove-dimension"`) : suppression d'une cote.
+- `SET_REFERENCE` (`"set-reference"`) : ajout ou remplacement (par identifiant) d'un calque de référence.
+- `REMOVE_REFERENCE` (`"remove-reference"`) : suppression d'un calque de référence.
 - `BATCH` (`"batch"`) : suite de commandes appliquées et annulées ensemble.
 - `RESTORE_PART` (`"restore-part"`) : remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles).
 
@@ -7265,6 +7281,200 @@ interface IBatchCommand {
 const command: IBatchCommand = { type: EShapeCommandType.BATCH, commands: [rename, move] };
 ```
 
+### `ISetPartLockedCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPartLockedCommand {
+  readonly type: typeof EShapeCommandType.SET_PART_LOCKED;
+  readonly partId: string;
+  readonly locked: boolean;
+}
+```
+
+**Description** : verrouille ou déverrouille une pièce dans l'éditeur.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `locked` : nouvel état du verrou.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPartLockedCommand = {
+  type: EShapeCommandType.SET_PART_LOCKED,
+  partId: plate.id,
+  locked: true,
+};
+```
+
+### `ISetDimensionCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetDimensionCommand {
+  readonly type: typeof EShapeCommandType.SET_DIMENSION;
+  readonly dimension: Dimension;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute une cote, ou remplace celle de même identifiant (à sa place). Refusée si la cote vise une pièce absente.
+
+**Membres**
+
+- `type` : type de la commande.
+- `dimension` : cote.
+- `index` : position d'une nouvelle cote dans la liste (défaut : à la fin) ; ignorée pour un remplacement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetDimensionCommand = { type: EShapeCommandType.SET_DIMENSION, dimension: width };
+```
+
+### `IRemoveDimensionCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveDimensionCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_DIMENSION;
+  readonly dimensionId: string;
+}
+```
+
+**Description** : supprime une cote.
+
+**Membres**
+
+- `type` : type de la commande.
+- `dimensionId` : identifiant de la cote.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveDimensionCommand = {
+  type: EShapeCommandType.REMOVE_DIMENSION,
+  dimensionId: "largeur",
+};
+```
+
+### `ISetReferenceCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetReferenceCommand {
+  readonly type: typeof EShapeCommandType.SET_REFERENCE;
+  readonly reference: IReferenceImage;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute un calque de référence, ou remplace celui de même identifiant (à sa place).
+
+**Membres**
+
+- `type` : type de la commande.
+- `reference` : calque.
+- `index` : position d'un nouveau calque dans la liste (défaut : au-dessus des autres) ; ignorée pour un remplacement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetReferenceCommand = {
+  type: EShapeCommandType.SET_REFERENCE,
+  reference: calibrated,
+};
+```
+
+### `IRemoveReferenceCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveReferenceCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_REFERENCE;
+  readonly referenceId: string;
+}
+```
+
+**Description** : supprime un calque de référence.
+
+**Membres**
+
+- `type` : type de la commande.
+- `referenceId` : identifiant du calque.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveReferenceCommand = {
+  type: EShapeCommandType.REMOVE_REFERENCE,
+  referenceId: photo.id,
+};
+```
+
 ### `IRestorePartCommand`
 
 | Champ          | Valeur                                            |
@@ -7324,6 +7534,7 @@ type ShapeCommand =
   | IRenamePartCommand
   | ISetPartMetadataCommand
   | ISetPlacementCommand
+  | ISetPartLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand
   | ISetHandleCommand
@@ -7334,6 +7545,10 @@ type ShapeCommand =
   | IRemoveNamedPointCommand
   | ISetEdgeRangeCommand
   | IRemoveEdgeRangeCommand
+  | ISetDimensionCommand
+  | IRemoveDimensionCommand
+  | ISetReferenceCommand
+  | IRemoveReferenceCommand
   | IBatchCommand
   | IRestorePartCommand;
 ```
@@ -8509,6 +8724,7 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.RENAME_PART, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
     command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
+    command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
     command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
     command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
     command(EShapeCommandType.SET_HANDLE, {
@@ -8532,6 +8748,16 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),
     command(EShapeCommandType.REMOVE_EDGE_RANGE, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_DIMENSION, {
+      dimension: dimensionSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_DIMENSION, { dimensionId: id }),
+    command(EShapeCommandType.SET_REFERENCE, {
+      reference: referenceImageSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_REFERENCE, { referenceId: id }),
     command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
     command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
   ]),

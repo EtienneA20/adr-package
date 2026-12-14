@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { EShapeCommandType, type ShapeCommand } from "../../command";
-import { findPart, freePlacement } from "../../document";
-import { EHandleSide } from "../../edit";
+import { EDimensionDrive, EDimensionKind, findPart, freePlacement } from "../../document";
+import { EAxis, EHandleSide } from "../../edit";
 import { EAnchorKind } from "../../path";
 import { twoPartDocument } from "../../test-utils";
 import { ELengthUnit } from "../../units";
@@ -59,6 +59,37 @@ const COMMANDS: readonly ShapeCommand[] = [
   },
   { type: EShapeCommandType.REMOVE_EDGE_RANGE, partId: "a", name: "r" },
   { type: EShapeCommandType.RESTORE_PART, part: a },
+  { type: EShapeCommandType.SET_PART_LOCKED, partId: "a", locked: true },
+  {
+    type: EShapeCommandType.SET_DIMENSION,
+    dimension: {
+      id: "d",
+      kind: EDimensionKind.EXTENT,
+      partId: "a",
+      axis: EAxis.X,
+      offset: 5,
+      drive: EDimensionDrive.SCALE,
+    },
+    index: 0,
+  },
+  { type: EShapeCommandType.REMOVE_DIMENSION, dimensionId: "d" },
+  {
+    type: EShapeCommandType.SET_REFERENCE,
+    reference: {
+      id: "r",
+      name: "Photo",
+      source: "data:image/png;base64,AAAA",
+      width: 400,
+      height: 300,
+      position: vec2(0, 0),
+      rotation: 0,
+      scale: 0.25,
+      opacity: 0.5,
+      visible: true,
+      locked: false,
+    },
+  },
+  { type: EShapeCommandType.REMOVE_REFERENCE, referenceId: "r" },
 ];
 
 describe("shapeCommandSchema", () => {

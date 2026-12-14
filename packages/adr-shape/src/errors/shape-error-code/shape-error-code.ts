@@ -41,6 +41,12 @@ export const EShapeErrorCode = {
   UNSUPPORTED_SCHEMA_VERSION: "unsupported-schema-version",
   /** SVG illisible : XML mal formé, racine `<svg>` absente ou limites dépassées. */
   INVALID_SVG: "invalid-svg",
+  /** Aucune cote ne porte l'identifiant demandé. */
+  DIMENSION_NOT_FOUND: "dimension-not-found",
+  /** Aucun calque de référence ne porte l'identifiant demandé. */
+  REFERENCE_NOT_FOUND: "reference-not-found",
+  /** Cote qui ne se pilote pas (cote de lecture, rayon, extrémité qui ne peut pas bouger). */
+  NOT_DRIVABLE: "not-drivable",
 } as const;
 
 /** Valeur possible de {@link EShapeErrorCode}. */
