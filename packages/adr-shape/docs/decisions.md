@@ -238,3 +238,63 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   2,4 kB.
 - Alternative écartée : une seule configuration tsup à morceaux partagés (bannière
   `"use client"` alors sur tout le build, et doublon en CJS).
+
+## D-031 : panneaux indépendants (2026-12-14, validée)
+
+- Chaque panneau de `/mui` lit le store par les hooks de `/react` et fonctionne seul sous un
+  `ShapeEditorProvider` ; `ShapeEditor` n'est qu'une mise en page qui les assemble (prop
+  `panels`, `null` pour aucun ; `toolbarActions` pour la barre d'outils).
+- Pas de `slots` ni d'onglets : sous `md`, les panneaux passent sous le canevas.
+
+## D-032 : thème du canevas dérivé du thème MUI (2026-12-14, validée, révisée à l'implémentation)
+
+- Konva dessine dans un canevas et ne lit pas les variables CSS : il lui faut des couleurs
+  résolues.
+- Proposition initiale : lire les variables CSS calculées sur le conteneur. Retenu : la palette
+  du mode actif dans `theme.colorSchemes[mode]` (mode = `data-theme` de `<html>`, lu par
+  `useColorMode` d'adr-react), à défaut `theme.palette`. Aucun accès au DOM ni observation de
+  styles ; `canvasThemeFromPalette` reste une fonction pure et testable.
+
+## D-033 : pas de react-hook-form dans l'éditeur (2026-12-14, validée)
+
+- Les champs numériques des panneaux sont contrôlés par le store (valeur affichée = document)
+  et valident à la sortie du champ ou sur Entrée, en une commande. Un formulaire RHF n'y
+  apporterait qu'une copie de l'état.
+
+## D-034 : moteur du configurateur pur (2026-12-14, validée)
+
+- `src/configurator/` (cœur, pur) : étapes déclaratives, statut calculé à partir du document
+  (empreinte FNV-1a), navigation, brouillon sérialisé. `useConfigurator` (`/react`) n'ajoute
+  que l'état React et l'écriture du brouillon ; `ConfiguratorStepper` (`/mui`) n'est qu'un
+  rendu.
+- `partIds` ne sert qu'à l'empreinte : aucun verrou des pièces hors de l'étape (l'application
+  utilise `SET_PART_LOCKED` si elle le veut).
+
+## D-035 : brouillon par adaptateur (2026-12-14, validée)
+
+- L'application fournit `IDraftStorage` (texte en lecture / écriture, asynchrone) ; `/react`
+  fournit l'adaptateur `localStorage`. Le document du brouillon est relu par un analyseur
+  injecté (`parseShapeDocument` de `/schema` en pratique), pour que le cœur ne dépende pas de
+  zod.
+- La restauration dépend de l'identité du stockage : le créer une fois (constante de module ou
+  état React).
+
+## D-036 : locale de l'interface (2026-12-14, validée)
+
+- `IShapeUiLocale` contient la locale de l'éditeur (`IEditorLocale`) et les textes des
+  panneaux ; `SHAPE_UI_LOCALE_FR` (par défaut) et `SHAPE_UI_LOCALE_EN`. Surcharge partielle à
+  toute profondeur par `mergeShapeUiLocale` ; `ShapeUiLocaleProvider` sert les panneaux
+  utilisés hors de `ShapeEditor`.
+
+## D-037 : verrou d'ancre et symétrie au niveau de l'éditeur ; `/mui` en catégories (2026-12-14, appliquée, à relire)
+
+- Verrou d'ancre : comme le verrou de pièce (phase 3), il relève de l'éditeur. Pas de code
+  `ANCHOR_LOCKED` : `applyCommand` ne le vérifie pas ; gestes, déplacement / suppression de la
+  sélection et cotes pilotantes le respectent (`NOT_DRIVABLE`).
+- Symétrie : catégorie pure `src/symmetry/` (`mirrorPartner`, `symmetricCommand`) ; le store
+  symétrise la commande dans `execute` quand un axe est actif, en une entrée d'historique. Une
+  insertion d'ancre n'est pas reflétée.
+- `/mui` est découpé en catégories `mui-theme`, `mui-editor`, `mui-panels`,
+  `mui-configurator` (publiques, réexportées par `src/mui/`) et `mui-icons`, `mui-shared`,
+  `mui-test-utils` (privées), pour éviter les cycles d'import et garder chaque catégorie sous
+  une quinzaine d'éléments. Budget de taille de `/mui` : 15 kB (10,4 kB mesurés).
