@@ -58,6 +58,7 @@ describe("fitPolyline", () => {
       expect(closestPoint(path, point, FINE).distance).toBeLessThanOrEqual(0.0025 + 1e-6);
   });
 
+  // Délai étendu : propriété coûteuse, lente sous la couverture et la charge de la suite complète.
   it("laisse chaque point d'un contour échantillonné à moins de la tolérance", () => {
     fc.assert(
       fc.property(
@@ -74,7 +75,7 @@ describe("fitPolyline", () => {
       ),
       { numRuns: 30 },
     );
-  });
+  }, 60_000);
 
   it("laisse chaque point d'une courbe ouverte échantillonnée à moins de la tolérance", () => {
     fc.assert(

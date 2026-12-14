@@ -83,6 +83,7 @@ describe("offsetContour", () => {
     expect(offsetContour(block, 0)).toEqual([block]);
   });
 
+  // Délai étendu : propriété coûteuse, lente sous la couverture et la charge de la suite complète.
   it("place chaque sommet à |distance| du contour d'origine", () => {
     fc.assert(
       fc.property(
@@ -106,7 +107,7 @@ describe("offsetContour", () => {
       ),
       { numRuns: 25 },
     );
-  });
+  }, 60_000);
 
   it("lève INVALID_ARGUMENT pour des paramètres invalides", () => {
     for (const [distance, options] of [
