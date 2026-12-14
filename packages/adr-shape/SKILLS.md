@@ -57,6 +57,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
+- [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 
 ## errors
 
@@ -7255,4 +7256,275 @@ function undo(state: IEditorState): IEditorState;
 
 ```ts
 if (canUndo(state.history)) state = undo(state);
+```
+
+## io-svg
+
+### `exportSvg`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `io-svg`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/io-svg/export-svg/export-svg.ts`      |
+| Tests          | `src/io-svg/export-svg/export-svg.test.ts` |
+
+**Signature**
+
+```ts
+function exportSvg(document: IShapeDocument, options: ISvgExportOptions = {}): string;
+```
+
+**Description** : exporte des pièces en SVG à l'échelle 1:1, pour une découpeuse laser, une machine à commande numérique ou un traceur. `width` et `height` sont en millimètres et la `viewBox` compte en millimètres : le fichier s'imprime et se découpe à la bonne taille. Une pièce donne un `<path>` (extérieur et trous en sous-tracés, `fill-rule="evenodd"`), placé dans le repère du document et retourné (y vers le bas) sans attribut `transform`, que certains logiciels de découpe ignorent. Les segments droits s'écrivent `L`, les segments à origine d'arc `A` (vrais arcs de cercle) et les autres `C`. Chaque `<path>` porte l'identifiant (`id`) et le nom (`data-name`) de la pièce : `importSvg` les relit.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : pièces, précision, marge et style du trait.
+
+**Retour** : le texte SVG.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si une pièce demandée n'existe pas ; `INVALID_ARGUMENT` pour des décimales, une marge ou une épaisseur invalides.
+
+**Exemple**
+
+```ts
+const svg = exportSvg(document, { margin: 5 });
+// <svg xmlns="http://www.w3.org/2000/svg" width="110mm" height="60mm" viewBox="0 0 110 60">…
+```
+
+### `importSvg`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `io-svg`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/io-svg/import-svg/import-svg.ts`      |
+| Tests          | `src/io-svg/import-svg/import-svg.test.ts` |
+
+**Signature**
+
+```ts
+function importSvg(svg: string, options: ISvgImportOptions = {}): ISvgImportResult;
+```
+
+**Description** : lit un fichier SVG en pièces : une par contour. Le texte est traité comme une donnée non fiable : lecteur XML sans DTD ni entité externe, aucune ressource chargée, taille et nombre d'éléments bornés. Sont lus : `path` (toutes les commandes, relatives comprises), `rect` (coins arrondis), `circle`, `ellipse`, `line`, `polyline`, `polygon`, les groupes et leurs transformations (`matrix`, `translate`, `scale`, `rotate`, `skewX`, `skewY`), et les unités de `width`, `height` et `viewBox` (sans unité physique : pixels à `dpi`). Les coordonnées sont converties en millimètres, y vers le haut, coin inférieur gauche de la fenêtre à l'origine. Les sous-tracés fermés sont regroupés en contours par imbrication (pair : extérieur, impair : trou), orientés (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après l'attribut `data-name` ou `id` de son élément et identifiée par cet `id` s'il est libre. Les arcs de cercle gardent leur origine d'arc ; les arcs elliptiques sont approchés par des cubiques. Ce qui est ignoré ou approché est signalé dans `warnings`.
+
+**Paramètres**
+
+- `svg` : texte SVG.
+- `options` : tolérance des arcs, points par pouce, limites et identifiants.
+
+**Retour** : le document et les avertissements.
+
+**Erreurs** : `ShapeError` `INVALID_SVG` si le texte dépasse `maxBytes` ou `maxElements`, n'est pas du XML bien formé, n'a pas de racine `svg`, ou contient une `viewBox`, une transformation ou des données de tracé mal formées ; `INVALID_ARGUMENT` pour une option invalide.
+
+**Exemple**
+
+```ts
+const { document, warnings } = importSvg(await file.text());
+for (const warning of warnings) console.warn(warning.message, warning.element);
+```
+
+### `ISvgExportOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-svg/svg-export-options/svg-export-options.ts`      |
+| Tests          | `src/io-svg/svg-export-options/svg-export-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgExportOptions {
+  readonly partIds?: readonly string[];
+  readonly decimals?: number;
+  readonly margin?: number;
+  readonly stroke?: string;
+  readonly strokeWidth?: number;
+  readonly fill?: string;
+}
+```
+
+**Description** : options de `exportSvg`.
+
+**Membres**
+
+- `partIds` : pièces exportées, dans l'ordre du document (défaut : toutes).
+- `decimals` : décimales des coordonnées, entier de 0 à 15 (défaut : 3, le micromètre).
+- `margin` : marge autour de la boîte englobante (mm, défaut : 0).
+- `stroke` : couleur du trait (défaut : `#000`).
+- `strokeWidth` : épaisseur du trait (mm, défaut : 0,1, le trait « filaire » des découpeuses).
+- `fill` : remplissage (défaut : `none`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ISvgExportOptions = { partIds: [plate.id], margin: 5, strokeWidth: 0.05 };
+```
+
+### `ISvgImportOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-svg/svg-import-options/svg-import-options.ts`      |
+| Tests          | `src/io-svg/svg-import-options/svg-import-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgImportOptions extends IIdOptions {
+  readonly tolerance?: number;
+  readonly dpi?: number;
+  readonly maxBytes?: number;
+  readonly maxElements?: number;
+}
+```
+
+**Description** : options de `importSvg`.
+
+**Membres**
+
+- `tolerance` : écart maximal de l'approximation des arcs (mm, défaut : `DEFAULT_ARC_TOLERANCE`).
+- `dpi` : points par pouce des pixels, quand le fichier n'a pas d'unité physique (défaut : 96).
+- `maxBytes` : taille maximale du texte, en octets UTF-8 (défaut : 5 Mo).
+- `maxElements` : nombre maximal d'éléments (défaut : 10 000).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ISvgImportOptions = { dpi: 72, maxBytes: 1_000_000 };
+```
+
+### `ISvgImportResult`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/io-svg/svg-import-result/svg-import-result.ts`      |
+| Tests          | `src/io-svg/svg-import-result/svg-import-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgImportResult {
+  readonly document: IShapeDocument;
+  readonly warnings: readonly ISvgImportWarning[];
+}
+```
+
+**Description** : résultat de `importSvg`.
+
+**Membres**
+
+- `document` : document lu : une pièce par contour, en millimètres.
+- `warnings` : ce qui a été ignoré ou approché, sans doublon par élément.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { document, warnings }: ISvgImportResult = importSvg(text);
+```
+
+### `ESvgImportWarningCode`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                              |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/io-svg/svg-import-warning-code/svg-import-warning-code.ts`      |
+| Tests          | `src/io-svg/svg-import-warning-code/svg-import-warning-code.test.ts` |
+
+**Signature**
+
+```ts
+const ESvgImportWarningCode = {
+  UNSUPPORTED_ELEMENT: "unsupported-element",
+  OPEN_PATH_IGNORED: "open-path-ignored",
+  ELLIPTIC_ARC_APPROXIMATED: "elliptic-arc-approximated",
+  UNKNOWN_UNIT: "unknown-unit",
+  STYLE_IGNORED: "style-ignored",
+} as const;
+```
+
+**Description** : codes stables des avertissements de `importSvg` : ce qui a été ignoré ou approché sans empêcher la lecture. L'application les traduit ou les affiche tels quels.
+
+**Valeurs**
+
+- `UNSUPPORTED_ELEMENT` (`"unsupported-element"`) : élément non pris en charge (`text`, `image`, `use`, `clipPath`…), ignoré.
+- `OPEN_PATH_IGNORED` (`"open-path-ignored"`) : sous-tracé ouvert (ou `line`, `polyline`), ignoré : seul un tracé fermé fait une pièce.
+- `ELLIPTIC_ARC_APPROXIMATED` (`"elliptic-arc-approximated"`) : arc non circulaire (ellipse, ou cercle déformé), approché par des cubiques.
+- `UNKNOWN_UNIT` (`"unknown-unit"`) : taille sans unité physique : les pixels sont convertis à `dpi` points par pouce.
+- `STYLE_IGNORED` (`"style-ignored"`) : feuille de style (`<style>`) ignorée : seuls les attributs de géométrie sont lus.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const skipped = warnings.filter(({ code }) => code === ESvgImportWarningCode.OPEN_PATH_IGNORED);
+```
+
+### `ISvgImportWarning`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-svg`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-svg/svg-import-warning/svg-import-warning.ts`      |
+| Tests          | `src/io-svg/svg-import-warning/svg-import-warning.test.ts` |
+
+**Signature**
+
+```ts
+interface ISvgImportWarning {
+  readonly code: ESvgImportWarningCode;
+  readonly message: string;
+  readonly element?: string;
+}
+```
+
+**Description** : avertissement de `importSvg` : une partie du fichier ignorée ou approchée.
+
+**Membres**
+
+- `code` : code stable.
+- `message` : message en français.
+- `element` : élément concerné : nom, suivi de `#id` s'il en a un.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const warning: ISvgImportWarning = {
+  code: ESvgImportWarningCode.UNSUPPORTED_ELEMENT,
+  message: "Élément « text » ignoré.",
+  element: "text#legende",
+};
 ```

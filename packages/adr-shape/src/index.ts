@@ -23,3 +23,4 @@ export * from "./document";
 export * from "./serialize";
 export * from "./command";
 export * from "./history";
+export * from "./io-svg";
