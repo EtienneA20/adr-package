@@ -5,6 +5,7 @@ import { polygon, square } from "../../test-utils";
 import { vec2 } from "../../vector";
 import { createDocument } from "../create-document";
 import { createPart } from "../create-part";
+import { EDimensionDrive, EDimensionKind } from "../dimension-model";
 import { EPlacementKind } from "../placement-kind";
 import { validateDocument } from "./validate-document";
 
@@ -64,6 +65,20 @@ describe("validateDocument", () => {
         code: "invalid-placement",
         severity: "error",
       }),
+    ]);
+  });
+
+  it("signale les cotes vers une cible absente", () => {
+    const dimension = {
+      id: "d",
+      kind: EDimensionKind.RADIUS,
+      at: { partId: "ok", namedPoint: "perdu" },
+      offset: 0,
+      drive: EDimensionDrive.NONE,
+    } as const;
+    const document = createDocument({ parts: [valid], dimensions: [dimension] });
+    expect(validateDocument(document)).toEqual([
+      expect.objectContaining({ partId: "ok", dimensionId: "d", code: "unknown-dimension-target" }),
     ]);
   });
 });

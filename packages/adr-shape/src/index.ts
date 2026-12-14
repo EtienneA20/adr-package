@@ -24,4 +24,5 @@ export * from "./serialize";
 export * from "./command";
 export * from "./history";
 export * from "./snap";
+export * from "./dimension";
 export * from "./io-svg";

@@ -39,6 +39,8 @@ export const EValidationIssueCode = {
   UNKNOWN_NAMED_POINT: "unknown-named-point",
   /** Placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle. */
   INVALID_PLACEMENT: "invalid-placement",
+  /** Cote vers une pièce, une ancre, un point nommé ou une plage de bord absents. */
+  UNKNOWN_DIMENSION_TARGET: "unknown-dimension-target",
 } as const;
 
 /** Valeur possible de {@link EValidationIssueCode}. */

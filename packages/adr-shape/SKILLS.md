@@ -65,6 +65,7 @@ autres sous-chemins sont encore vides.
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
+- [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `findDimension`, `measureDimension`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
 
@@ -3921,6 +3922,7 @@ const EValidationIssueCode = {
   UNKNOWN_LOCATION: "unknown-location",
   UNKNOWN_NAMED_POINT: "unknown-named-point",
   INVALID_PLACEMENT: "invalid-placement",
+  UNKNOWN_DIMENSION_TARGET: "unknown-dimension-target",
 } as const;
 ```
 
@@ -3943,6 +3945,7 @@ const EValidationIssueCode = {
 - `UNKNOWN_LOCATION` (`"unknown-location"`) : point nommé ou plage de bord sur une ancre absente du contour.
 - `UNKNOWN_NAMED_POINT` (`"unknown-named-point"`) : placement ancré vers un point nommé absent (de la pièce ou de sa cible).
 - `INVALID_PLACEMENT` (`"invalid-placement"`) : placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle.
+- `UNKNOWN_DIMENSION_TARGET` (`"unknown-dimension-target"`) : cote vers une pièce, une ancre, un point nommé ou une plage de bord absents.
 
 **Erreurs** : aucune.
 
@@ -5496,14 +5499,16 @@ if (bounds) zoomToFit(bounds);
 ```ts
 interface IDocumentIssue extends IValidationIssue {
   readonly partId: string;
+  readonly dimensionId?: string;
 }
 ```
 
-**Description** : problème localisé d'un document : un problème de validation rattaché à sa pièce.
+**Description** : problème localisé d'un document : un problème de validation rattaché à sa pièce (et à sa cote, pour `UNKNOWN_DIMENSION_TARGET`).
 
 **Membres**
 
 - `partId` : identifiant de la pièce concernée.
+- `dimensionId` : identifiant de la cote concernée, pour un problème de cote.
 
 **Erreurs** : aucune.
 
@@ -6147,7 +6152,7 @@ function validateDocument(
 ): readonly IDocumentIssue[];
 ```
 
-**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`). Chaque problème porte l'identifiant de sa pièce.
+**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa pièce.
 
 **Paramètres**
 
@@ -8424,6 +8429,229 @@ const target: ISnapTarget = {
   partId: "p1",
   anchorId: "a1",
 };
+```
+
+## dimension
+
+### `dimensionCommand`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `dimension`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/dimension/dimension-command/dimension-command.ts`      |
+| Tests          | `src/dimension/dimension-command/dimension-command.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionCommand(
+  document: IShapeDocument,
+  dimensionId: string,
+  value: number,
+): ShapeCommand;
+```
+
+**Description** : commande qui donne à une cote pilotante la valeur saisie (D-027, sans solveur) : - `SCALE` : `SET_CONTOUR` de la pièce mise à l'échelle proportionnellement autour de `from` (distance sur une seule pièce), du début de la plage (longueur de plage) ou du coin inférieur gauche de la boîte (largeur / hauteur) ; - `MOVE` : `SET_PLACEMENT` de la pièce de `to` si elle est libre et distincte de celle de `from`, sinon `MOVE_ANCHOR` de l'ancre de `to` (position à `t = 0`).
+
+**Paramètres**
+
+- `document` : document.
+- `dimensionId` : identifiant de la cote.
+- `value` : valeur visée (mm), finie et strictement positive.
+
+**Retour** : la commande, à passer à `applyCommand` ou à l'historique.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur n'est pas strictement positive ; `DIMENSION_NOT_FOUND` si la cote n'existe pas ; `NOT_DRIVABLE` (cote de lecture, rayon, distance entre deux pièces en `SCALE`, pièce verrouillée, points confondus, extrémité qui n'est ni une ancre ni sur une pièce libre) ; voir aussi `measureDimension`.
+
+**Exemple**
+
+```ts
+state = execute(state, dimensionCommand(state.document, "longueur", 210));
+```
+
+### `IDimensionArrow`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `dimension`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                                   |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/dimension/dimension-geometry-model/dimension-geometry-model.ts`      |
+| Tests          | `src/dimension/dimension-geometry-model/dimension-geometry-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionArrow {
+  readonly tip: IVec2;
+  readonly direction: IVec2;
+}
+```
+
+**Description** : flèche d'une ligne de cote.
+
+**Membres**
+
+- `tip` : pointe de la flèche (mm, repère du document).
+- `direction` : direction unitaire vers laquelle pointe la flèche.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const arrow: IDimensionArrow = { tip: vec2(0, 5), direction: vec2(-1, 0) };
+```
+
+### `IDimensionGeometry`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `dimension`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                                   |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/dimension/dimension-geometry-model/dimension-geometry-model.ts`      |
+| Tests          | `src/dimension/dimension-geometry-model/dimension-geometry-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionGeometry {
+  readonly value: number;
+  readonly extensionLines: readonly (readonly [IVec2, IVec2])[];
+  readonly line: readonly [IVec2, IVec2];
+  readonly arrows: readonly IDimensionArrow[];
+  readonly center?: IVec2;
+  readonly textPosition: IVec2;
+  readonly textAngle: number;
+}
+```
+
+**Description** : géométrie à dessiner d'une cote, dans le repère du document : partagée par le canevas et l'export SVG pour qu'ils dessinent la même chose.
+
+**Membres**
+
+- `value` : valeur de la cote (mm) ; `Infinity` pour un rayon sur une portion droite.
+- `extensionLines` : lignes d'attache, des points mesurés vers la ligne de cote (aucune pour un rayon).
+- `line` : ligne de cote.
+- `arrows` : flèches aux extrémités de la ligne de cote.
+- `center` : centre du cercle, pour un rayon hors portion droite.
+- `textPosition` : position du centre du texte.
+- `textAngle` : angle du texte (radians, repère du document), dans ]-π/2, π/2] pour rester lisible.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { line, arrows, textPosition, textAngle, value } = dimensionGeometry(document, dimension);
+```
+
+### `dimensionGeometry`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `dimension`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                       |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/dimension/dimension-geometry/dimension-geometry.ts`      |
+| Tests          | `src/dimension/dimension-geometry/dimension-geometry.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionGeometry(document: IShapeDocument, dimension: Dimension): IDimensionGeometry;
+```
+
+**Description** : géométrie à dessiner d'une cote, dans le repère du document : lignes d'attache, ligne de cote décalée de `offset`, flèches, centre (rayon), position et angle du texte, valeur. Distance : ligne parallèle à la mesure (ou à l'axe de projection), à gauche de `from` → `to` pour un décalage positif. Longueur de plage : parallèle à la corde de la plage. Largeur / hauteur : au-dessus / à gauche de la pièce pour un décalage positif. Rayon : du centre vers le point.
+
+**Paramètres**
+
+- `document` : document.
+- `dimension` : cote.
+
+**Retour** : la géométrie.
+
+**Erreurs** : `ShapeError` Voir `measureDimension`.
+
+**Exemple**
+
+```ts
+const { line, textPosition, value } = dimensionGeometry(document, dimension);
+```
+
+### `findDimension`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `dimension`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/dimension/find-dimension/find-dimension.ts`      |
+| Tests          | `src/dimension/find-dimension/find-dimension.test.ts` |
+
+**Signature**
+
+```ts
+function findDimension(document: IShapeDocument, dimensionId: string): Dimension;
+```
+
+**Description** : cote d'un document, par identifiant.
+
+**Paramètres**
+
+- `document` : document.
+- `dimensionId` : identifiant de la cote.
+
+**Retour** : la cote.
+
+**Erreurs** : `ShapeError` `DIMENSION_NOT_FOUND` si aucune cote ne porte cet identifiant.
+
+**Exemple**
+
+```ts
+const length = findDimension(document, "longueur");
+```
+
+### `measureDimension`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `dimension`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/dimension/measure-dimension/measure-dimension.ts`      |
+| Tests          | `src/dimension/measure-dimension/measure-dimension.test.ts` |
+
+**Signature**
+
+```ts
+function measureDimension(document: IShapeDocument, dimension: Dimension): number;
+```
+
+**Description** : valeur actuelle d'une cote (mm) : distance (directe ou projetée sur un axe) entre deux points du document, longueur d'une plage de bord le long du contour, largeur ou hauteur de la boîte englobante exacte d'une pièce, ou rayon (origine d'arc, sinon rayon de courbure).
+
+**Paramètres**
+
+- `document` : document.
+- `dimension` : cote (du document ou en cours de création).
+
+**Retour** : la valeur ; `Infinity` pour un rayon sur une portion droite.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND`, `ANCHOR_NOT_FOUND` ou `NAMED_POINT_NOT_FOUND` si une cible n'existe pas ; `INVALID_ARGUMENT` si la plage de bord n'existe pas ; `INVALID_PARAMETER` si une position est hors du segment.
+
+**Exemple**
+
+```ts
+const length = measureDimension(document, findDimension(document, "longueur")); // 210
 ```
 
 ## io-svg
