@@ -54,6 +54,7 @@ leur création et les mesures ; les sous-chemins sont encore vides.
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 - [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
+- [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 
 ## errors
 
@@ -5580,4 +5581,109 @@ function validateDocument(
 
 ```ts
 const blocking = validateDocument(document).some((issue) => issue.severity === "error");
+```
+
+## serialize
+
+### `serializeDocument`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `serialize`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                       |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/serialize/serialize-document/serialize-document.ts`      |
+| Tests          | `src/serialize/serialize-document/serialize-document.test.ts` |
+
+**Signature**
+
+```ts
+function serializeDocument(document: IShapeDocument, options: ISerializeOptions = {}): string;
+```
+
+**Description** : sérialise un document en JSON déterministe (voir `stableStringify`) : le format natif d'enregistrement, relu et validé par `parseShapeDocument` (`/schema`). Deux documents égaux donnent la même chaîne.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : décimales (défaut 6, le nanomètre) et indentation (défaut 2).
+
+**Retour** : le texte JSON.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si une métadonnée n'est pas une valeur JSON ou si une option est hors limites.
+
+**Exemple**
+
+```ts
+await writeFile("plaque.adr-shape.json", serializeDocument(document));
+```
+
+### `ISerializeOptions`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `serialize`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/serialize/serialize-options/serialize-options.ts`      |
+| Tests          | `src/serialize/serialize-options/serialize-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISerializeOptions {
+  readonly decimals?: number;
+  readonly indent?: number;
+}
+```
+
+**Description** : options de la sérialisation JSON déterministe (`serializeDocument`, `stableStringify`).
+
+**Membres**
+
+- `decimals` : décimales gardées pour chaque nombre (défaut 6 : le nanomètre, pour des valeurs en mm). Entier de 0 à 15.
+- `indent` : espaces d'indentation par niveau (défaut 2 ; 0 écrit tout sur une ligne). Entier de 0 à 10.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+serializeDocument(document, { decimals: 4, indent: 0 }); // une ligne, au dixième de µm
+```
+
+### `stableStringify`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `serialize`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                   |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/serialize/stable-stringify/stable-stringify.ts`      |
+| Tests          | `src/serialize/stable-stringify/stable-stringify.test.ts` |
+
+**Signature**
+
+```ts
+function stableStringify(value: unknown, options: ISerializeOptions = {}): string;
+```
+
+**Description** : sérialise une valeur JSON de façon déterministe : clés des objets triées (ordre des unités de code), nombres arrondis à `decimals` décimales (−0 écrit 0), propriétés `undefined` omises. Deux valeurs égales donnent la même chaîne, quel que soit l'ordre de création de leurs clés : diffs lisibles et comparaison par égalité de chaînes.
+
+**Paramètres**
+
+- `value` : valeur : objets simples, tableaux, chaînes, nombres finis, booléens, `null`.
+- `options` : décimales et indentation.
+
+**Retour** : le texte JSON.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur contient une fonction, un symbole, un `bigint`, `undefined` dans un tableau, un nombre non fini, un objet non simple (`Date`, `Map`, instance de classe) ou une référence circulaire, ou si une option est hors limites.
+
+**Exemple**
+
+```ts
+stableStringify({ b: 1, a: 0.1 + 0.2 }, { indent: 0 }); // '{"a":0.3,"b":1}'
 ```

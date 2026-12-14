@@ -20,3 +20,4 @@ export * from "./edit";
 export * from "./fit";
 export * from "./offset";
 export * from "./document";
+export * from "./serialize";
