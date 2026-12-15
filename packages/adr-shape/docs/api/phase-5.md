@@ -1,6 +1,6 @@
 # Proposition d'API : phase 5 (volume et 3D)
 
-Statut : **proposée**, en attente de validation (questions au § 10). Les TSDoc ci-dessous
+Statut : **validée** le 2026-12-15 (réponses au § 10). Les TSDoc ci-dessous
 sont résumés ; le code aura le TSDoc complet exigé par le `CLAUDE.md` racine.
 
 La phase donne un volume aux pièces : épaisseur, profils de bord, sections interpolées (loft).
@@ -476,3 +476,6 @@ d'`apps/docs` (démos live).
    l'OS : en (A), les captures ne se vérifient pas sur ce poste Windows.
 4. Loft ajusté au contour sans booléen (D-041) ?
 5. Toujours une seule PR pour la phase ?
+
+Réponses (2026-12-15) : 1. oui, liste du § 9 installée, paquets 3D ajoutés à `apps/docs` ; 2. oui ; 3. (B), contrôles de silhouette et captures en artefacts de la CI ; 4. oui ; 5. oui,
+une seule PR.
