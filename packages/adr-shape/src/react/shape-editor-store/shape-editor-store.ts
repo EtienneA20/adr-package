@@ -5,6 +5,7 @@ import { createEditorState, execute, type IExecuteOptions, redo, undo } from "..
 import { idGeneratorOf } from "../../id";
 import { EMPTY_SELECTION, pruneSelection, type Selection } from "../../selection";
 import type { ISnapGuide } from "../../snap";
+import { type ISymmetryAxis, symmetricCommand } from "../../symmetry";
 import { vec2 } from "../../vector";
 import { EDITOR_LOCALE_FR, type IEditorLocale } from "../editor-locale";
 import type { ICalibrationRequest, IEditorPreview } from "../editor-preview";
@@ -60,6 +61,11 @@ export interface IShapeEditorStore {
   readonly requestCalibration: (request: ICalibrationRequest | undefined) => void;
   /** Annonce un message dans la région `aria-live`. */
   readonly announce: (message: string) => void;
+  /**
+   * Active (ou coupe, avec `undefined`) l'édition symétrique : `execute` complète alors chaque
+   * commande par `symmetricCommand`.
+   */
+  readonly setSymmetry: (symmetry: ISymmetryAxis | undefined) => void;
   /** Ouvre un autre document : historique, sélection, aperçu et calibration sont vidés. */
   readonly replaceDocument: (document: IShapeDocument) => void;
 }
@@ -86,6 +92,8 @@ export interface ICreateShapeEditorStoreOptions extends IIdOptions {
   readonly snapping?: Partial<ISnapSettings>;
   /** Appelé après chaque changement du document (sauvegarde, synchronisation). */
   readonly onDocumentChange?: (document: IShapeDocument) => void;
+  /** Axe de symétrie actif au départ. */
+  readonly symmetry?: ISymmetryAxis;
 }
 
 /** Vue initiale par défaut. */
@@ -150,7 +158,9 @@ function documentActions(
   };
   return {
     execute: (command, options) => {
-      withEditor(execute(get().editor, command, options), get().announcement);
+      const { editor, symmetry, announcement } = get();
+      const effective = symmetry ? symmetricCommand(editor.document, command, symmetry) : command;
+      withEditor(execute(editor, effective, options), announcement);
     },
     undo: () => {
       const entry = get().editor.history.past.at(-1);
@@ -221,6 +231,9 @@ function interfaceActions(
     announce: (announcement) => {
       update({ announcement });
     },
+    setSymmetry: (symmetry) => {
+      update({ symmetry });
+    },
   };
 }
 
@@ -255,6 +268,7 @@ export function createShapeEditorStore(
       snapping: { ...DEFAULT_SNAP_SETTINGS, ...options.snapping },
       guides: [],
       announcement: "",
+      ...(options.symmetry && { symmetry: options.symmetry }),
     },
     options.onDocumentChange,
   );

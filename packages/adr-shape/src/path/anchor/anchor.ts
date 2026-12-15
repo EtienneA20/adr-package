@@ -58,4 +58,9 @@ export interface IAnchor {
   readonly kind: EAnchorKind;
   /** Origine circulaire du segment qui part de cette ancre, s'il en a une. */
   readonly arc?: IArcOrigin;
+  /**
+   * Verrou dans l'éditeur : l'ancre reste sélectionnable, mais n'est plus déplacée, supprimée
+   * ni convertie, et ses poignées ne changent plus (absent : déverrouillée).
+   */
+  readonly locked?: boolean;
 }

@@ -47,6 +47,7 @@ export const anchorSchema: z.ZodType<IAnchor> = z.object({
   handleOut: vec2Schema,
   kind: z.enum(EAnchorKind),
   arc: arcOriginSchema.optional(),
+  locked: z.boolean().optional(),
 });
 
 /**

@@ -74,3 +74,16 @@ export const DEFAULT_ARC_TOLERANCE = 0.001;
  * @since 0.1.0
  */
 export const DEFAULT_FIT_TOLERANCE = 0.1;
+
+/**
+ * Écart maximal par défaut entre la position miroir d'une ancre et celle de sa partenaire pour
+ * l'édition symétrique, en millimètres (0,01 mm : la précision exigée ; au-delà, l'ancre n'a pas
+ * de partenaire et se modifie seule).
+ *
+ * @example
+ * ```ts
+ * mirrorPartner(part.contour, "a3", axis, DEFAULT_SYMMETRY_TOLERANCE);
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_SYMMETRY_TOLERANCE = 0.01;

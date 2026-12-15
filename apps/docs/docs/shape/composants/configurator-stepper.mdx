@@ -1,0 +1,226 @@
+---
+title: ConfiguratorStepper
+sidebar_position: 4
+---
+
+# ConfiguratorStepper
+
+Configurateur par étapes : la suite des étapes avec leur statut (à faire, modifiée, validée, à
+corriger), le contenu de l'étape active, les problèmes qui bloquent le passage, les boutons
+Précédent / Suivant / Terminer et le message de reprise d'un brouillon. L'état vient de
+`useConfigurator` (`/react`) ; les règles (étapes, validation, statuts) sont expliquées dans le
+guide [Configurateur](../guides/configurateur.mdx).
+
+```tsx
+import { useConfigurator } from "@etiennea20/adr-shape/react";
+import { ConfiguratorStepper } from "@etiennea20/adr-shape/mui";
+```
+
+## Démo
+
+Une plaque de fixation en trois étapes. Chaque choix régénère la plaque (commande annulable) ;
+une étape incomplète bloque « Suivant » et dit pourquoi. La configuration est enregistrée dans
+le navigateur : recharger la page la reprend là où elle en était.
+
+```jsx live noInline
+const MARGIN = 15;
+
+// Contour de la plaque : rectangle arrondi percé de 0, 2 ou 4 trous de Ø 8 mm.
+function plateContour({ largeur, hauteur, trous }) {
+  const right = largeur - MARGIN;
+  const top = hauteur - MARGIN;
+  const centers = {
+    0: [],
+    2: [vec2(MARGIN, hauteur / 2), vec2(right, hauteur / 2)],
+    4: [vec2(MARGIN, MARGIN), vec2(right, MARGIN), vec2(right, top), vec2(MARGIN, top)],
+  }[trous];
+  const outer = createRectanglePath(vec2(0, 0), largeur, hauteur, { cornerRadius: 6 });
+  return normalizeOrientation(
+    createContour(
+      outer,
+      centers.map((center) => createCirclePath(center, 4)),
+    ),
+  );
+}
+
+function createPlateDocument() {
+  const metadata = { largeur: 120, hauteur: 80, trous: 2 };
+  const plate = createPart(plateContour(metadata), { id: "plaque", name: "Plaque" });
+  return createDocument({ parts: [plate], metadata });
+}
+
+const STEPS = [
+  {
+    id: "forme",
+    title: "Forme",
+    description: "Largeur et hauteur de la plaque, en millimètres.",
+    select: (document) => [document.metadata.largeur, document.metadata.hauteur],
+    validate: ({ metadata }) =>
+      metadata.largeur < 50 || metadata.largeur > 400
+        ? [{ message: "La largeur doit être comprise entre 50 et 400 mm." }]
+        : [],
+  },
+  {
+    id: "trous",
+    title: "Trous",
+    description: "Trous de fixation de Ø 8 mm, à 15 mm des bords.",
+    select: (document) => document.metadata.trous,
+    validate: ({ metadata }) =>
+      metadata.trous === 4 && metadata.hauteur < 50
+        ? [{ message: "Quatre trous demandent une hauteur d'au moins 50 mm." }]
+        : [],
+  },
+  {
+    id: "finition",
+    title: "Finition",
+    select: (document) => document.metadata.finition,
+    validate: ({ metadata }) =>
+      metadata.finition ? [] : [{ message: "Choisissez une finition." }],
+  },
+];
+
+// Modifie les réglages de la plaque et régénère son contour, en une commande.
+function usePlate() {
+  const { document, execute } = useShapeDocument();
+  const update = (changes) => {
+    const metadata = { ...document.metadata, ...changes };
+    execute({
+      type: EShapeCommandType.BATCH,
+      commands: [
+        { type: EShapeCommandType.SET_DOCUMENT_METADATA, metadata },
+        { type: EShapeCommandType.SET_CONTOUR, partId: "plaque", contour: plateContour(metadata) },
+      ],
+    });
+  };
+  return { metadata: document.metadata, update };
+}
+
+function MmField({ label, value, onCommit }) {
+  const commit = (event) => {
+    const next = Math.round(Number(event.target.value));
+    if (Number.isFinite(next) && next !== value) onCommit(Math.min(1000, Math.max(40, next)));
+  };
+  return (
+    <TextField
+      key={value}
+      size="small"
+      type="number"
+      label={label}
+      defaultValue={value}
+      onBlur={commit}
+      onKeyDown={(event) => event.key === "Enter" && commit(event)}
+      slotProps={{ htmlInput: { min: 40, step: 1 } }}
+    />
+  );
+}
+
+function Choice({ label, value, options, onChange }) {
+  const id = useId();
+  return (
+    <FormControl>
+      <FormLabel id={id}>{label}</FormLabel>
+      <RadioGroup
+        row
+        aria-labelledby={id}
+        value={value ?? ""}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {Object.entries(options).map(([option, text]) => (
+          <FormControlLabel key={option} value={option} control={<Radio />} label={text} />
+        ))}
+      </RadioGroup>
+    </FormControl>
+  );
+}
+
+function StepFields({ stepId }) {
+  const { metadata, update } = usePlate();
+  if (stepId === "forme") {
+    return (
+      <Stack direction="row" spacing={1.5}>
+        <MmField
+          label="Largeur (mm)"
+          value={metadata.largeur}
+          onCommit={(largeur) => update({ largeur })}
+        />
+        <MmField
+          label="Hauteur (mm)"
+          value={metadata.hauteur}
+          onCommit={(hauteur) => update({ hauteur })}
+        />
+      </Stack>
+    );
+  }
+  if (stepId === "trous") {
+    return (
+      <Choice
+        label="Nombre de trous"
+        value={String(metadata.trous)}
+        options={{ 0: "Aucun", 2: "Deux", 4: "Quatre" }}
+        onChange={(trous) => update({ trous: Number(trous) })}
+      />
+    );
+  }
+  return (
+    <Choice
+      label="Finition"
+      value={metadata.finition}
+      options={{ brut: "Brut", anodise: "Anodisé", peint: "Peint" }}
+      onChange={(finition) => update({ finition })}
+    />
+  );
+}
+
+function Configurator() {
+  const [storage] = useState(() => createLocalStorageDraft("adr-shape-demo-plaque"));
+  const configurator = useConfigurator(STEPS, {
+    draft: { storage, parseDocument: parseShapeDocument },
+  });
+  const theme = useMuiCanvasTheme();
+  return (
+    <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+      <Box sx={{ height: 360, flex: 1, border: 1, borderColor: "divider", borderRadius: 1 }}>
+        <ShapeCanvas theme={theme} show={{ rulers: false }} />
+      </Box>
+      <Box sx={{ width: { md: 380 } }}>
+        <ConfiguratorStepper configurator={configurator} orientation="vertical">
+          {(step) => <StepFields stepId={step.step.id} />}
+        </ConfiguratorStepper>
+        <Button size="small" sx={{ mt: 1 }} onClick={() => configurator.discardDraft()}>
+          Oublier la configuration enregistrée
+        </Button>
+      </Box>
+    </Stack>
+  );
+}
+
+function Demo() {
+  const [document] = useState(createPlateDocument);
+  return (
+    <Box component="section" aria-label="Démo du configurateur">
+      <ShapeEditorProvider document={document}>
+        <Configurator />
+      </ShapeEditorProvider>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Propriétés
+
+| Propriété      | Type                                              | Défaut         | Rôle                                                          |
+| -------------- | ------------------------------------------------- | -------------- | ------------------------------------------------------------- |
+| `configurator` | `IUseConfiguratorResult`                          | obligatoire    | État et navigation, résultat de `useConfigurator`.            |
+| `children`     | `ReactNode \| ((step: IStepStatus) => ReactNode)` | aucun          | Contenu de l'étape active, ou fonction qui le rend.           |
+| `orientation`  | `"horizontal" \| "vertical"`                      | `"horizontal"` | Disposition des étapes (`vertical` pour une colonne étroite). |
+
+## Accessibilité
+
+- Les étapes forment une liste d'onglets nommée (« Étapes de la configuration ») : flèches du
+  clavier pour passer de l'une à l'autre ; une étape non atteignable est inactive.
+- Le statut de chaque étape est écrit, pas seulement porté par la couleur.
+- À chaque changement d'étape, le focus passe au titre de l'étape ; la position (« Étape 2
+  sur 3 ») est annoncée par une région `aria-live`.
+- Les problèmes qui bloquent le passage s'affichent dans une alerte (`role="alert"`).

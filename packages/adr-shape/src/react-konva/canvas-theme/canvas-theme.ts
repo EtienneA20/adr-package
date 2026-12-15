@@ -52,6 +52,8 @@ export interface ICanvasTheme {
     readonly warning: string;
     /** Cadre d'un calque de référence. */
     readonly referenceFrame: string;
+    /** Axe de symétrie actif. */
+    readonly symmetryAxis: string;
   };
   /** Tailles (pixels). */
   readonly sizes: {
@@ -117,6 +119,7 @@ export const DEFAULT_CANVAS_THEME: ICanvasTheme = Object.freeze({
     error: "#c92a2a",
     warning: "#e67700",
     referenceFrame: "#a39b92",
+    symmetryAxis: "#1c6e8c",
   }),
   sizes: SIZES,
   fontFamily: FONT_FAMILY,
@@ -151,6 +154,7 @@ export const DARK_CANVAS_THEME: ICanvasTheme = Object.freeze({
     error: "#ff6b6b",
     warning: "#ffa94d",
     referenceFrame: "#6f6861",
+    symmetryAxis: "#66c2e0",
   }),
   sizes: SIZES,
   fontFamily: FONT_FAMILY,

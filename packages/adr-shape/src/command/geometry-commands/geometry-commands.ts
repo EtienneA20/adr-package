@@ -9,7 +9,7 @@ import {
   setHandle,
   type IEditResult,
 } from "../../edit";
-import type { IPath, IPathLocation } from "../../path";
+import { anchorIndex, type IAnchor, type IPath, type IPathLocation } from "../../path";
 import type { CommandHandlers } from "../command-handler";
 import type { ICommandResult } from "../command-result";
 import { EShapeCommandType } from "../command-type";
@@ -42,6 +42,23 @@ function pathCommand(
     document: next,
     inverse: { type: EShapeCommandType.SET_CONTOUR, partId, contour: previous.contour },
   };
+}
+
+/**
+ * Copie d'une ancre avec ou sans verrou : un déverrouillage retire le champ plutôt que de
+ * l'écrire à `false`, pour qu'un document reste identique (et sa sérialisation aussi) après
+ * verrouillage puis déverrouillage.
+ *
+ * @param anchor - Ancre.
+ * @param locked - Nouvel état du verrou.
+ * @returns La copie.
+ */
+function lockedAnchor(anchor: IAnchor, locked: boolean): IAnchor {
+  const { id, position, handleIn, handleOut, kind, arc } = anchor;
+  const plain = arc
+    ? { id, position, handleIn, handleOut, kind, arc }
+    : { id, position, handleIn, handleOut, kind };
+  return locked ? { ...plain, locked } : plain;
 }
 
 /**
@@ -119,6 +136,7 @@ export const geometryHandlers: Pick<
   | "move-anchor"
   | "set-handle"
   | "set-anchor-kind"
+  | "set-anchor-locked"
   | "insert-anchor"
   | "remove-anchor"
 > = {
@@ -139,6 +157,24 @@ export const geometryHandlers: Pick<
     pathCommand(document, partId, anchorId, (path) => setHandle(path, anchorId, side, handle)),
   [EShapeCommandType.SET_ANCHOR_KIND]: (document, { partId, anchorId, kind }) =>
     pathCommand(document, partId, anchorId, (path) => setAnchorKind(path, anchorId, kind)),
+  [EShapeCommandType.SET_ANCHOR_LOCKED]: (document, { partId, anchorId, locked }) => {
+    let previous = false;
+    const { document: next } = updatePart(document, partId, (part) => ({
+      ...part,
+      contour: updateAnchorPath(part.contour, anchorId, (path) => {
+        const index = anchorIndex(path, anchorId);
+        const anchors = [...path.anchors];
+        const anchor = itemAt(anchors, index);
+        previous = anchor.locked === true;
+        anchors[index] = lockedAnchor(anchor, locked);
+        return { ...path, anchors };
+      }),
+    }));
+    return {
+      document: next,
+      inverse: { type: EShapeCommandType.SET_ANCHOR_LOCKED, partId, anchorId, locked: previous },
+    };
+  },
   [EShapeCommandType.INSERT_ANCHOR]: (document, { partId, location, anchorId }) =>
     topologyCommand(document, partId, location.anchorId, (path) =>
       insertAnchor(path, location, { createId: () => anchorId }),

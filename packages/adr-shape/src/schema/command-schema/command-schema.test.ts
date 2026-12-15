@@ -60,6 +60,7 @@ const COMMANDS: readonly ShapeCommand[] = [
   { type: EShapeCommandType.REMOVE_EDGE_RANGE, partId: "a", name: "r" },
   { type: EShapeCommandType.RESTORE_PART, part: a },
   { type: EShapeCommandType.SET_PART_LOCKED, partId: "a", locked: true },
+  { type: EShapeCommandType.SET_ANCHOR_LOCKED, partId: "a", anchorId: "o0", locked: true },
   {
     type: EShapeCommandType.SET_DIMENSION,
     dimension: {

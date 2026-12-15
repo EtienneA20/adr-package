@@ -16,6 +16,18 @@ describe("withoutArc", () => {
     const plain = createAnchor(vec2(0, 0));
     expect(withoutArc(plain)).toBe(plain);
   });
+
+  it("garde le verrou de l'ancre", () => {
+    const [first] = circle.anchors;
+    expect(withoutArc({ ...first!, locked: true })).toEqual({
+      id: first!.id,
+      position: first!.position,
+      handleIn: first!.handleIn,
+      handleOut: first!.handleOut,
+      kind: first!.kind,
+      locked: true,
+    });
+  });
 });
 
 describe("updateAnchor", () => {

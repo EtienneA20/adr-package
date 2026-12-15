@@ -1,11 +1,14 @@
 /**
- * Sous-chemin `@etiennea20/adr-shape/mui` (exige `@mui/material`, emotion et
- * `@etiennea20/adr-react`, `"use client"`) : éditeur prêt à l'emploi et configurateur.
- *
- * Phase 0 : point d'entrée réservé, encore sans élément public (voir docs/plan.md).
+ * Sous-chemin `@etiennea20/adr-shape/mui` (exige `@mui/material` ≥ 9, emotion et
+ * `@etiennea20/adr-react` ≥ 0.6, `"use client"`) : éditeur prêt à l'emploi (`ShapeEditor`),
+ * barre d'outils, panneaux de saisie, menu d'export, configurateur par étapes
+ * (`ConfiguratorStepper`), locale de l'interface et thème du canevas dérivé du thème MUI.
  *
  * @packageDocumentation
  * @module mui
  */
 
-export {};
+export * from "../mui-configurator";
+export * from "../mui-editor";
+export * from "../mui-panels";
+export * from "../mui-theme";

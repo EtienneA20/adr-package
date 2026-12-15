@@ -31,18 +31,20 @@ const STRICT_COVERAGE = [
   "src/selection/**",
   "src/dimension/**",
   "src/reference/**",
+  "src/symmetry/**",
+  "src/configurator/**",
   "src/mesh/**",
 ];
 
 const FULL = { lines: 100, functions: 100, branches: 100, statements: 100 };
 
 /** Sous-chemins React : testés sous jsdom, avec un contexte 2D simulé pour Konva. */
-const DOM_TESTS = ["src/{react,react-konva,react-three,mui}/**"];
+const DOM_TESTS = ["src/{react,react-konva,react-three,mui,mui-*}/**"];
 /**
  * Catégories hors React, exclues du projet jsdom : les `include` d'un projet s'ajoutent à ceux
  * de la racine au lieu de les remplacer.
  */
-const NODE_TESTS = ["src/!(react|react-konva|react-three|mui)/**"];
+const NODE_TESTS = ["src/!(react|react-konva|react-three|mui|mui-*)/**"];
 
 export default mergeConfig(
   baseTestConfig,
@@ -69,7 +71,7 @@ export default mergeConfig(
       ],
       coverage: {
         // Générateurs de tests et benchmarks (exécutés par `pnpm bench`), jamais publiés.
-        exclude: ["src/test-utils/**", "src/**/*.bench.ts"],
+        exclude: ["src/test-utils/**", "src/mui-test-utils/**", "src/**/*.bench.ts"],
         thresholds: Object.fromEntries(STRICT_COVERAGE.map((glob) => [glob, FULL])),
       },
       // Benchmarks (`pnpm bench`) : ils importent le package par son nom, donc dist/ (voir

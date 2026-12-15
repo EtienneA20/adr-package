@@ -67,15 +67,22 @@ export interface IHandleGestureOptions extends IAnchorRef {
  *
  * @param context - Contexte du geste.
  * @param options - Poignée et options.
- * @returns Le geste.
+ * @returns Le geste, ou `undefined` si l'ancre est verrouillée (refus annoncé).
  * @throws {@link ShapeError} Voir `anchorFrame`.
  * @internal
  */
-export function handleGesture(context: IGestureContext, options: IHandleGestureOptions): IGesture {
+export function handleGesture(
+  context: IGestureContext,
+  options: IHandleGestureOptions,
+): IGesture | undefined {
   const { store, start, group } = context;
   const { partId, anchorId, side, grab, label } = options;
   const document = store.getState().editor.document;
-  const { origin, inverse } = anchorFrame(document, options);
+  const { anchor, origin, inverse } = anchorFrame(document, options);
+  if (anchor.locked) {
+    store.announce(store.locale.announce.anchorLocked);
+    return undefined;
+  }
   const index = createSnapIndex(document, { exclude: [{ partId, anchorId }] });
   let dragging = false;
   let changed = false;

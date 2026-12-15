@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { createContour } from "../../create";
-import { EDimensionDrive, EDimensionKind, findPart, type IShapeDocument } from "../../document";
+import { createCirclePath, createContour } from "../../create";
+import {
+  createDocument,
+  createPart,
+  EDimensionDrive,
+  EDimensionKind,
+  findPart,
+  type IShapeDocument,
+} from "../../document";
 import { EHandleSide } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
 import { EAnchorKind } from "../../path";
@@ -207,5 +214,56 @@ describe("commandes de géométrie", () => {
       ],
     });
     expect(applyCommand(next, inverse).document).toEqual(dimensioned);
+  });
+
+  it("verrouille une ancre, puis le déverrouillage rend le document d'origine", () => {
+    const locked = applyCommand(document, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "a",
+      anchorId: "h1",
+      locked: true,
+    });
+    expect(anchorOf(locked.document, "h1")?.locked).toBe(true);
+    expect(locked.inverse).toEqual({
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "a",
+      anchorId: "h1",
+      locked: false,
+    });
+    const unlocked = applyCommand(locked.document, locked.inverse).document;
+    expect(unlocked).toEqual(document);
+    expect(anchorOf(unlocked, "h1")).not.toHaveProperty("locked");
+  });
+
+  it("garde l'origine d'arc d'une ancre verrouillée", () => {
+    const circle = createDocument({
+      parts: [createPart(createContour(createCirclePath(vec2(0, 0), 5)), { id: "c" })],
+    });
+    const [first] = findPart(circle, "c").contour.outer.anchors;
+    const locked = applyCommand(circle, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "c",
+      anchorId: first?.id ?? "",
+      locked: true,
+    }).document;
+    const [lockedFirst] = findPart(locked, "c").contour.outer.anchors;
+    expect(lockedFirst).toEqual({ ...first, locked: true });
+    expect(lockedFirst?.arc).toBeDefined();
+  });
+
+  it("garde le verrou d'une ancre déplacée par une autre commande", () => {
+    const locked = applyCommand(document, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "a",
+      anchorId: "o1",
+      locked: true,
+    }).document;
+    const moved = applyCommand(locked, {
+      type: EShapeCommandType.MOVE_ANCHOR,
+      partId: "a",
+      anchorId: "o1",
+      position: vec2(12, 0),
+    }).document;
+    expect(anchorOf(moved, "o1")).toMatchObject({ position: vec2(12, 0), locked: true });
   });
 });

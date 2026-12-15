@@ -87,7 +87,8 @@ describe("bezierLength", () => {
         ).toBeLessThan(3e-6);
       }),
     );
-  });
+    // Précision fine sur 100 courbes : long sous la couverture, quand toute la suite tourne.
+  }, 60_000);
 
   it("lève INVALID_ARGUMENT pour une précision non positive", () => {
     expect(() => bezierLength(QUARTER, { precision: 0 })).toThrow("precision");

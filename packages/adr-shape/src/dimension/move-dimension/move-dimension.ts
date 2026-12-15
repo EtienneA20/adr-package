@@ -1,3 +1,4 @@
+import { defined, itemAt } from "../../assert";
 import {
   EShapeCommandType,
   type IMoveAnchorCommand,
@@ -7,9 +8,11 @@ import {
   type Dimension,
   EDimensionKind,
   EPlacementKind,
+  type IPart,
   type IShapeDocument,
 } from "../../document";
 import { EAxis } from "../../edit";
+import { anchorIndex, findPathOfAnchor } from "../../path";
 import { applyToVector, type IMatrix2D, invertMatrix } from "../../transform";
 import { EPSILON } from "../../units";
 import {
@@ -23,6 +26,18 @@ import {
 } from "../../vector";
 import { notDrivable } from "../not-drivable";
 import { pointRefSample } from "../point-ref-sample";
+
+/**
+ * Indique si l'ancre (présente, puisque la cote a été résolue) est verrouillée.
+ *
+ * @param part - Pièce de l'ancre.
+ * @param anchorId - Identifiant de l'ancre.
+ * @returns `true` si l'ancre est verrouillée.
+ */
+function anchorLocked(part: IPart, anchorId: string): boolean {
+  const path = defined(findPathOfAnchor(part.contour, anchorId), "tracé de l'ancre");
+  return itemAt(path.anchors, anchorIndex(path, anchorId)).locked === true;
+}
 
 /**
  * Position visée de `to` (document) pour que la distance vaille `value`, `from` restant fixe :
@@ -83,6 +98,9 @@ export function moveDimension(
     };
   }
   if (to.location.t !== 0) throw notDrivable(dimension, "son point déplacé n'est pas une ancre");
+  if (anchorLocked(to.part, to.location.anchorId)) {
+    throw notDrivable(dimension, "son ancre déplacée est verrouillée");
+  }
   return {
     type: EShapeCommandType.MOVE_ANCHOR,
     partId: to.part.id,

@@ -44,6 +44,8 @@ export const EShapeCommandType = {
   SET_HANDLE: "set-handle",
   /** Type d'une ancre. */
   SET_ANCHOR_KIND: "set-anchor-kind",
+  /** Verrou d'une ancre dans l'éditeur. */
+  SET_ANCHOR_LOCKED: "set-anchor-locked",
   /** Insertion d'une ancre sans changer la forme. */
   INSERT_ANCHOR: "insert-anchor",
   /** Suppression d'une ancre. */

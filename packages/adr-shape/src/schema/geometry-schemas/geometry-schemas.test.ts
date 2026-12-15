@@ -20,6 +20,11 @@ describe("anchorSchema", () => {
     expect(anchorSchema.parse(anchor)).toEqual(anchor);
   });
 
+  it("accepte une ancre verrouillée et refuse un verrou qui n'est pas booléen", () => {
+    expect(anchorSchema.parse({ ...anchor, locked: true })).toEqual({ ...anchor, locked: true });
+    expect(anchorSchema.safeParse({ ...anchor, locked: "oui" }).success).toBe(false);
+  });
+
   it("refuse un identifiant vide, un type inconnu ou un arc dégénéré", () => {
     expect(anchorSchema.safeParse({ ...anchor, id: "" }).success).toBe(false);
     expect(anchorSchema.safeParse({ ...anchor, kind: "round" }).success).toBe(false);

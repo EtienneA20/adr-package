@@ -20,7 +20,7 @@ import { scaleDimension } from "../scale-dimension";
  * @returns La commande, à passer à `applyCommand` ou à l'historique.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` si la valeur n'est pas strictement positive ;
  * `DIMENSION_NOT_FOUND` si la cote n'existe pas ; `NOT_DRIVABLE` (cote de lecture, rayon,
- * distance entre deux pièces en `SCALE`, pièce verrouillée, points confondus, extrémité qui
+ * distance entre deux pièces en `SCALE`, pièce ou ancre verrouillée, points confondus, extrémité qui
  * n'est ni une ancre ni sur une pièce libre) ; voir aussi {@link measureDimension}.
  * @example
  * ```ts

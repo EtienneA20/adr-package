@@ -69,6 +69,8 @@ export interface IEditorLocale {
     readonly error: string;
     /** Calibration : deux points choisis, distance réelle attendue. */
     readonly calibration: string;
+    /** Action refusée sur une ancre verrouillée. */
+    readonly anchorLocked: string;
   };
 }
 
@@ -87,6 +89,7 @@ const ANNOUNCE_FR: IEditorLocale["announce"] = {
   dimension: "Cote : {text}",
   error: "Impossible : {message}",
   calibration: "Deux points choisis : saisissez la distance réelle",
+  anchorLocked: "Ancre verrouillée",
 };
 
 /**
@@ -139,6 +142,7 @@ const ANNOUNCE_EN: IEditorLocale["announce"] = {
   dimension: "Dimension: {text}",
   error: "Not possible: {message}",
   calibration: "Two points chosen: enter the real distance",
+  anchorLocked: "Anchor locked",
 };
 
 /**

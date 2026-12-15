@@ -103,4 +103,20 @@ describe("moveSelectionCommand", () => {
       expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
     );
   });
+
+  it("ne déplace ni une ancre verrouillée ni ses poignées, même au bout d'un segment", () => {
+    const locked = applyCommand(document, {
+      type: EShapeCommandType.SET_ANCHOR_LOCKED,
+      partId: "a",
+      anchorId: "o0",
+      locked: true,
+    }).document;
+    const selection: Selection = [
+      anchor("a", "o0"),
+      { kind: ESelectionKind.HANDLE, partId: "a", anchorId: "o0", side: EHandleSide.OUT },
+      { kind: ESelectionKind.SEGMENT, partId: "a", anchorId: "o0" },
+    ];
+    const command = moveSelectionCommand(locked, selection, vec2(1, 0));
+    expect(command).toMatchObject({ type: EShapeCommandType.MOVE_ANCHOR, anchorId: "o1" });
+  });
 });

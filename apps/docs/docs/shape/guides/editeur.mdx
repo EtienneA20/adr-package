@@ -138,6 +138,33 @@ textOf("largeur"); // "120 mm"
 setValue("largeur", 150); // la plaque passe à 150 mm de large
 ```
 
+## Édition symétrique
+
+Un axe de symétrie (`ISymmetryAxis` : une pièce et une droite dans son repère) rend l'édition
+**symétrique** : déplacer une ancre déplace aussi son reflet, modifier une poignée modifie la
+poignée miroir, supprimer une ancre supprime son partenaire. L'axe se règle sur le store
+(`useSymmetry().setSymmetry(axis)`, ou l'option `symmetry`) ; `ShapeToolbar` (`/mui`) le
+propose en bascule.
+
+```tsx
+const { setSymmetry } = useSymmetry();
+setSymmetry({ partId: "plaque", axis: { point: vec2(60, 0), direction: vec2(0, 1) } });
+```
+
+Sans React, `symmetricCommand(document, command, axis)` complète une commande par son reflet ;
+`mirrorPartner(contour, anchorId, axis)` trouve le partenaire d'une ancre (le plus proche reflet,
+à `DEFAULT_SYMMETRY_TOLERANCE` près ; une ancre sur l'axe est son propre partenaire et y reste).
+Une ancre sans partenaire, ou dont le partenaire est verrouillé, est modifiée seule ; une
+insertion n'est pas reflétée.
+
+## Ancres verrouillées
+
+Une ancre verrouillée (`locked: true`, commande `SET_ANCHOR_LOCKED`, interrupteur de
+`AnchorInspector`) ne se déplace plus au canevas : un glisser, un déplacement de la sélection
+ou une suppression l'ignorent, et une cote qui la déplacerait est refusée (`NOT_DRIVABLE`).
+Comme pour une pièce verrouillée, le verrou relève de l'éditeur : `applyCommand` appliqué
+directement ne le vérifie pas.
+
 ## Locale
 
 Les textes (nom du canevas, outils, libellés de l'historique, annonces) viennent d'un objet
