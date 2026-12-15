@@ -13,6 +13,7 @@ import { EAxis } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
 import { square, twoPartDocument } from "../../test-utils";
 import { vec2 } from "../../vector";
+import { createExtrusion } from "../../volume";
 import { applyCommand } from "../apply-command";
 import { EShapeCommandType } from "../command-type";
 
@@ -189,6 +190,25 @@ describe("commandes des pièces", () => {
       locked: false,
     });
     expect(applyCommand(next, inverse).document).toEqual(document);
+  });
+
+  it("donne puis retire un volume ; chaque inverse rétablit le document exact", () => {
+    const volume = createExtrusion(4);
+    const { document: next, inverse } = applyCommand(document, {
+      type: EShapeCommandType.SET_PART_VOLUME,
+      partId: "a",
+      volume,
+    });
+    expect(findPart(next, "a").volume).toBe(volume);
+    expect(inverse).toEqual({ type: EShapeCommandType.SET_PART_VOLUME, partId: "a" });
+    const removed = applyCommand(next, inverse);
+    expect(removed.document).toEqual(document);
+    expect(findPart(removed.document, "a")).not.toHaveProperty("volume");
+    expect(removed.inverse).toEqual({
+      type: EShapeCommandType.SET_PART_VOLUME,
+      partId: "a",
+      volume,
+    });
   });
 
   it("retire avec une pièce les cotes qui la visent ; l'inverse les remet à leur place", () => {

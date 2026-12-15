@@ -35,6 +35,7 @@ const PURE = [
   "reference",
   "symmetry",
   "configurator",
+  "volume",
   "document",
   "serialize",
   "command",

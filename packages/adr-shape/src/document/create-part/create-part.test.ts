@@ -4,6 +4,7 @@ import { createContour } from "../../create";
 import { EShapeErrorCode } from "../../errors";
 import { square } from "../../test-utils";
 import { vec2 } from "../../vector";
+import { createExtrusion } from "../../volume";
 import { freePlacement } from "../free-placement";
 import { createPart } from "./create-part";
 
@@ -27,6 +28,12 @@ describe("createPart", () => {
 
   it("verrouille la pièce sur demande", () => {
     expect(createPart(contour, { locked: true }).locked).toBe(true);
+  });
+
+  it("reprend le volume demandé", () => {
+    const volume = createExtrusion(3);
+    expect(createPart(contour, { volume }).volume).toBe(volume);
+    expect(createPart(contour)).not.toHaveProperty("volume");
   });
 
   it("produit un UUID sans générateur", () => {

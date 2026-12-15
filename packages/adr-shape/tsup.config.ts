@@ -61,6 +61,7 @@ const MAIN_CATEGORIES = new Set([
   "selection",
   "symmetry",
   "configurator",
+  "volume",
   "io-svg",
 ]);
 

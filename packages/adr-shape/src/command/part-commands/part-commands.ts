@@ -1,4 +1,11 @@
-import { dimensionPartIds, findPart, type Dimension, type IShapeDocument } from "../../document";
+import {
+  dimensionPartIds,
+  findPart,
+  type Dimension,
+  type IPart,
+  type IShapeDocument,
+} from "../../document";
+import type { PartVolume } from "../../volume";
 import type { CommandHandlers } from "../command-handler";
 import type { ICommandResult } from "../command-result";
 import { EShapeCommandType } from "../command-type";
@@ -48,6 +55,20 @@ function removePart(document: IShapeDocument, partId: string): ICommandResult {
 }
 
 /**
+ * Pièce avec un autre volume. Sans volume, le champ disparaît (et non `volume: undefined`) :
+ * retirer le volume d'une pièce qui n'en avait pas rend un document identique à l'original.
+ *
+ * @param part - Pièce.
+ * @param volume - Nouveau volume, ou `undefined` pour le retirer.
+ * @returns La nouvelle pièce.
+ */
+function withVolume(part: IPart, volume: PartVolume | undefined): IPart {
+  const { id, name, contour, namedPoints, edgeRanges, placement, locked, metadata } = part;
+  const plain = { id, name, contour, namedPoints, edgeRanges, placement, locked, metadata };
+  return volume === undefined ? plain : { ...plain, volume };
+}
+
+/**
  * Commandes qui ajoutent, retirent, ordonnent ou modifient des pièces entières. Chaque nouveau
  * document est revalidé (identifiants, ancrages) par `withParts`.
  *
@@ -62,6 +83,7 @@ export const partHandlers: Pick<
   | "set-part-metadata"
   | "set-placement"
   | "set-part-locked"
+  | "set-part-volume"
   | "restore-part"
 > = {
   [EShapeCommandType.ADD_PART]: (document, { part, index = document.parts.length }) => {
@@ -122,6 +144,19 @@ export const partHandlers: Pick<
     return {
       document: next,
       inverse: { type: EShapeCommandType.SET_PART_LOCKED, partId, locked: previous.locked },
+    };
+  },
+  [EShapeCommandType.SET_PART_VOLUME]: (document, { partId, volume }) => {
+    const { document: next, previous } = updatePart(document, partId, (part) =>
+      withVolume(part, volume),
+    );
+    return {
+      document: next,
+      inverse: {
+        type: EShapeCommandType.SET_PART_VOLUME,
+        partId,
+        ...(previous.volume === undefined ? {} : { volume: previous.volume }),
+      },
     };
   },
   /**

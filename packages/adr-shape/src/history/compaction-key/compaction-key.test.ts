@@ -75,5 +75,8 @@ describe("compactionKey", () => {
     expect(
       compactionKey({ type: EShapeCommandType.SET_PART_LOCKED, partId: "a", locked: true }),
     ).toBe(JSON.stringify([EShapeCommandType.SET_PART_LOCKED, "a"]));
+    expect(compactionKey({ type: EShapeCommandType.SET_PART_VOLUME, partId: "a" })).toBe(
+      JSON.stringify([EShapeCommandType.SET_PART_VOLUME, "a"]),
+    );
   });
 });

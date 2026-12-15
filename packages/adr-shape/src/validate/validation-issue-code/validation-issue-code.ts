@@ -41,6 +41,14 @@ export const EValidationIssueCode = {
   INVALID_PLACEMENT: "invalid-placement",
   /** Cote vers une pièce, une ancre, un point nommé ou une plage de bord absents. */
   UNKNOWN_DIMENSION_TARGET: "unknown-dimension-target",
+  /** Traitement de bord qui vise une plage de bord absente de la pièce. */
+  UNKNOWN_EDGE_RANGE: "unknown-edge-range",
+  /** Volume impossible : largeur ou rayon invalide, courbe non monotone, section ouverte… */
+  INVALID_VOLUME: "invalid-volume",
+  /** Profil qui retirerait plus que l'épaisseur disponible : le maillage le borne. */
+  PROFILE_TOO_DEEP: "profile-too-deep",
+  /** Loft dont l'axe sort du contour, ou dont une perpendiculaire coupe le contour plus de deux fois. */
+  LOFT_OUTSIDE_CONTOUR: "loft-outside-contour",
 } as const;
 
 /** Valeur possible de {@link EValidationIssueCode}. */

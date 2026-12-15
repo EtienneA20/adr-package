@@ -5,6 +5,7 @@ import {
   DEFAULT_FIT_TOLERANCE,
   DEFAULT_FLATTEN_TOLERANCE,
   DEFAULT_MIN_SEGMENT_LENGTH,
+  DEFAULT_MIN_THICKNESS,
   DEFAULT_PRECISION,
   EPSILON,
 } from "./tolerances";
@@ -22,6 +23,11 @@ describe("tolérances", () => {
 
   it("lissent la saisie à main levée plus largement que la précision exigée", () => {
     expect(DEFAULT_FIT_TOLERANCE).toBeGreaterThan(REQUIRED_PRECISION);
+  });
+
+  it("gardent une épaisseur minimale fabricable et non nulle", () => {
+    expect(DEFAULT_MIN_THICKNESS).toBeGreaterThan(REQUIRED_PRECISION);
+    expect(DEFAULT_MIN_THICKNESS).toBeLessThan(0.1);
   });
 
   it("ordonnent EPSILON sous la précision de calcul", () => {

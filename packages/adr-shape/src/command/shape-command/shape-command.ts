@@ -3,6 +3,7 @@ import type { EHandleSide } from "../../edit";
 import type { EAnchorKind, IContour, IEdgeRange, INamedPoint, IPathLocation } from "../../path";
 import type { ELengthUnit } from "../../units";
 import type { IVec2 } from "../../vector";
+import type { PartVolume } from "../../volume";
 import type { EShapeCommandType } from "../command-type";
 
 /**
@@ -384,6 +385,29 @@ export interface ISetPartLockedCommand {
 }
 
 /**
+ * Donne un volume à une pièce, le remplace, ou le retire (`volume` absent : la pièce redevient
+ * plane).
+ *
+ * @example
+ * ```ts
+ * const command: ISetPartVolumeCommand = {
+ *   type: EShapeCommandType.SET_PART_VOLUME,
+ *   partId: plate.id,
+ *   volume: createExtrusion(6),
+ * };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetPartVolumeCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_PART_VOLUME;
+  /** Identifiant de la pièce. */
+  readonly partId: string;
+  /** Nouveau volume ; absent : retire le volume. */
+  readonly volume?: PartVolume;
+}
+
+/**
  * Verrouille ou déverrouille une ancre dans l'éditeur : une ancre verrouillée reste
  * sélectionnable, mais l'éditeur ne la déplace plus, ne la supprime plus et ne change plus ses
  * poignées (le déplacement de la pièce entière reste possible). Comme le verrou d'une pièce,
@@ -521,6 +545,7 @@ export type ShapeCommand =
   | ISetPartMetadataCommand
   | ISetPlacementCommand
   | ISetPartLockedCommand
+  | ISetPartVolumeCommand
   | ISetAnchorLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand

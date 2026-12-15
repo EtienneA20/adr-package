@@ -33,6 +33,7 @@ const STRICT_COVERAGE = [
   "src/reference/**",
   "src/symmetry/**",
   "src/configurator/**",
+  "src/volume/**",
   "src/mesh/**",
 ];
 

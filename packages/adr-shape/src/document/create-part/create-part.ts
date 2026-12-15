@@ -2,6 +2,7 @@ import type { IIdOptions } from "../../create";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { idGeneratorOf } from "../../id";
 import type { IContour, IEdgeRange, INamedPoint } from "../../path";
+import type { PartVolume } from "../../volume";
 import { freePlacement } from "../free-placement";
 import type { IPart } from "../part";
 import type { Placement } from "../placement";
@@ -33,6 +34,8 @@ export interface ICreatePartOptions extends IIdOptions {
   readonly locked?: boolean;
   /** Métadonnées (défaut : aucune). */
   readonly metadata?: Readonly<Record<string, unknown>>;
+  /** Volume (défaut : aucun, pièce plane). */
+  readonly volume?: PartVolume;
 }
 
 /**
@@ -61,7 +64,7 @@ function assertUniqueNames(marks: readonly { readonly name: string }[], label: s
  * confrontés au contour ici : `validateDocument` signale ceux dont l'ancre n'existe pas.
  *
  * @param contour - Contour de la pièce.
- * @param options - Identifiant, nom, repères, placement, verrou et métadonnées.
+ * @param options - Identifiant, nom, repères, placement, verrou, métadonnées et volume.
  * @returns La pièce.
  * @throws {@link ShapeError} `DUPLICATE_ID` si deux points nommés, ou deux plages de bord,
  * portent le même nom.
@@ -87,5 +90,6 @@ export function createPart(contour: IContour, options: ICreatePartOptions = {}):
     placement: options.placement ?? freePlacement(),
     locked: options.locked ?? false,
     metadata: options.metadata ?? {},
+    ...(options.volume === undefined ? {} : { volume: options.volume }),
   };
 }
