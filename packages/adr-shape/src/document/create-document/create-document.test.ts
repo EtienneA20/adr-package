@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { createContour } from "../../create";
+import { EAxis } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
 import { square } from "../../test-utils";
 import { ELengthUnit } from "../../units";
 import { vec2 } from "../../vector";
 import { createPart } from "../create-part";
+import { EDimensionDrive, EDimensionKind, type Dimension } from "../dimension-model";
 import { DEFAULT_GRID } from "../grid-settings";
 import { EPlacementKind } from "../placement-kind";
+import type { IReferenceImage } from "../reference-image";
 import { createDocument } from "./create-document";
 
 const contour = createContour(square("o", vec2(0, 0), 10));
@@ -28,6 +31,8 @@ describe("createDocument", () => {
       displayUnit: ELengthUnit.MILLIMETER,
       parts: [],
       grid: DEFAULT_GRID,
+      dimensions: [],
+      references: [],
       metadata: {},
     });
   });
@@ -74,5 +79,62 @@ describe("createDocument", () => {
     expect(() => createDocument({ parts: [a, b] })).toThrow(
       expect.objectContaining({ code: EShapeErrorCode.NAMED_POINT_NOT_FOUND }),
     );
+  });
+
+  describe("cotes et calques", () => {
+    const extent = (id: string, partId = "a"): Dimension => ({
+      id,
+      kind: EDimensionKind.EXTENT,
+      partId,
+      axis: EAxis.X,
+      offset: 5,
+      drive: EDimensionDrive.NONE,
+    });
+    const reference = (id: string): IReferenceImage => ({
+      id,
+      name: "Photo",
+      source: "photo.jpg",
+      width: 400,
+      height: 300,
+      position: vec2(0, 0),
+      rotation: 0,
+      scale: 0.1,
+      opacity: 0.5,
+      visible: true,
+      locked: false,
+    });
+
+    it("garde les cotes et les calques fournis", () => {
+      const a = createPart(contour, { id: "a" });
+      const document = createDocument({
+        parts: [a],
+        dimensions: [extent("d1")],
+        references: [reference("r1")],
+      });
+      expect(document.dimensions).toEqual([extent("d1")]);
+      expect(document.references).toEqual([reference("r1")]);
+    });
+
+    it("lève DUPLICATE_ID pour deux cotes ou deux calques de même identifiant", () => {
+      const parts = [createPart(contour, { id: "a" })];
+      for (const options of [
+        { parts, dimensions: [extent("d"), extent("d")] },
+        { references: [reference("r"), reference("r")] },
+      ]) {
+        expect(() => createDocument(options)).toThrow(
+          expect.objectContaining({ code: EShapeErrorCode.DUPLICATE_ID }),
+        );
+      }
+    });
+
+    it("lève PART_NOT_FOUND pour une cote sur une pièce absente", () => {
+      const parts = [createPart(contour, { id: "a" })];
+      expect(() => createDocument({ parts, dimensions: [extent("d", "z")] })).toThrow(
+        expect.objectContaining({
+          code: EShapeErrorCode.PART_NOT_FOUND,
+          details: { dimensionId: "d", partId: "z" },
+        }),
+      );
+    });
   });
 });

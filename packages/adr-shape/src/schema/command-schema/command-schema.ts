@@ -4,6 +4,7 @@ import { EShapeCommandType, type ShapeCommand } from "../../command";
 import { EHandleSide } from "../../edit";
 import { EAnchorKind } from "../../path";
 import { ELengthUnit } from "../../units";
+import { dimensionSchema } from "../dimension-schema";
 import { gridSchema } from "../document-schema";
 import { contourSchema, vec2Schema } from "../geometry-schemas";
 import {
@@ -13,6 +14,7 @@ import {
   partSchema,
   placementSchema,
 } from "../part-schema";
+import { referenceImageSchema } from "../reference-image-schema";
 
 /** Identifiant non vide. */
 const id = z.string().min(1);
@@ -53,6 +55,7 @@ export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.RENAME_PART, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
     command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
+    command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
     command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
     command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
     command(EShapeCommandType.SET_HANDLE, {
@@ -76,6 +79,16 @@ export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),
     command(EShapeCommandType.REMOVE_EDGE_RANGE, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_DIMENSION, {
+      dimension: dimensionSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_DIMENSION, { dimensionId: id }),
+    command(EShapeCommandType.SET_REFERENCE, {
+      reference: referenceImageSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_REFERENCE, { referenceId: id }),
     command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
     command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
   ]),

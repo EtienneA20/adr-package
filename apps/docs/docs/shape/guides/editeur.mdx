@@ -1,0 +1,150 @@
+---
+title: Éditeur
+sidebar_position: 9
+---
+
+# Éditeur headless (`/react`)
+
+Le sous-chemin `@etiennea20/adr-shape/react` fournit l'état et le comportement d'un éditeur
+de formes **sans aucun rendu** : un store, des hooks pour le lire et le modifier, un
+contrôleur de pointeur et des raccourcis clavier. Le canevas
+[`ShapeCanvas`](../composants/shape-canvas.mdx) (`/react-konva`) et, en phase 4, l'interface
+MUI (`/mui`) s'appuient dessus ; une application peut aussi construire sa propre interface
+avec les mêmes hooks.
+
+Il ne dépend que de `react` (≥ 18) et porte `"use client"`.
+
+## Store et fournisseur
+
+L'état vit dans un **store externe**, créé une fois et passé au fournisseur. Les composants
+le lisent par sélecteur (`useSyncExternalStore`) : une barre d'outils qui lit l'outil actif
+ne se redessine pas quand une ancre bouge.
+
+```tsx
+import { createDocument } from "@etiennea20/adr-shape";
+import { createShapeEditorStore, ShapeEditorProvider } from "@etiennea20/adr-shape/react";
+import { ShapeCanvas } from "@etiennea20/adr-shape/react-konva";
+
+const store = createShapeEditorStore(createDocument({ parts }), {
+  historyLimit: 200,
+  snapping: { radius: 12 }, // rayon d'attraction en pixels
+  onDocumentChange: (document) => save(document), // sauvegarde automatique
+});
+
+export function Editor() {
+  return (
+    <ShapeEditorProvider store={store}>
+      <Toolbar />
+      <div style={{ height: 480 }}>
+        <ShapeCanvas />
+      </div>
+    </ShapeEditorProvider>
+  );
+}
+```
+
+Le store est aussi utilisable hors de React (tests, intégration à un autre framework) :
+`getState`, `subscribe`, `execute`, `undo`, `redo`, `setSelection`, `setTool`,
+`setViewport`, `replaceDocument`…
+
+## Hooks
+
+| Hook                   | Rôle                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `useShapeDocument`     | Document courant et `execute(command)` (commande annulable)                     |
+| `useSelection`         | Sélection (pièces, ancres, segments, cotes), `select`, `clear`, `selectAll`     |
+| `useHistory`           | `canUndo`, `canRedo`, `undo`, `redo` et libellés des actions                    |
+| `useViewport`          | Vue (zoom, décalage), `zoomAt`, `panBy`, `fitToDocument`, conversions de repère |
+| `useTool`              | Outil actif (`EEditorTool`)                                                     |
+| `useSnapping`          | Réglages d'aimantation et aides affichées                                       |
+| `useDimensions`        | Cotes, valeur et texte, saisie d'une cote pilotante                             |
+| `useReferenceImages`   | Images de référence (calque d'arrière-plan) et calibration                      |
+| `useShortcuts`         | Raccourcis clavier sur un élément                                               |
+| `usePointerController` | Gestes du pointeur selon l'outil actif, élément survolé                         |
+| `useShapeEditor`       | Sélecteur libre sur l'état complet                                              |
+
+```tsx
+function Toolbar() {
+  const { tool, setTool } = useTool();
+  const { canUndo, undo, undoLabel } = useHistory();
+  const { selection } = useSelection();
+  return (
+    <div role="toolbar" aria-label="Outils">
+      <button
+        onClick={() => setTool(EEditorTool.ADD_ANCHOR)}
+        aria-pressed={tool === EEditorTool.ADD_ANCHOR}
+      >
+        Ajouter une ancre
+      </button>
+      <button onClick={undo} disabled={!canUndo} title={undoLabel}>
+        Annuler
+      </button>
+      <span>{selection.length} élément(s) sélectionné(s)</span>
+    </div>
+  );
+}
+```
+
+## Outils et gestes
+
+| Outil (`EEditorTool`) | Raccourci | Geste                                                                                  |
+| --------------------- | --------- | -------------------------------------------------------------------------------------- |
+| `SELECT`              | `V`       | Clic : sélection (Maj : ajout) ; glisser : déplacement ; vide : rectangle de sélection |
+| `ADD_ANCHOR`          | `A`       | Clic sur un segment : insertion d'une ancre sans changer la forme                      |
+| `DELETE_ANCHOR`       | `D`       | Clic sur une ancre : suppression (segments voisins réajustés)                          |
+| `CONVERT_ANCHOR`      | `C`       | Clic : coin ↔ lisse ; glisser : nouvelles poignées symétriques                         |
+| `PAN`                 | `H`       | Glisser : déplacement de la vue                                                        |
+| `DIMENSION`           | `M`       | Deux clics sur des ancres ou repères : nouvelle cote de distance                       |
+| `CALIBRATE`           | aucun     | Deux clics sur une image de référence, puis saisie de la distance réelle               |
+
+Un geste entier (un glisser) forme **une seule** entrée de l'historique. Le pointeur est
+aimanté (grille, points, axes, angles) ; maintenir `Alt` pendant un glisser désactive
+l'aimantation. Deux doigts zooment et déplacent la vue.
+
+`createPointerController` expose la même logique sans React, pour un canevas autre que
+Konva : il reçoit des `IPointerInput` en coordonnées du document.
+
+## Raccourcis clavier
+
+`DEFAULT_SHORTCUTS` associe chaque `EShortcutAction` à ses touches (`mod` = Ctrl, ou ⌘ sur
+macOS) ; `useShortcuts(ref, bindings)` en accepte une surcharge partielle :
+
+```tsx
+useShortcuts(ref, { [EShortcutAction.DUPLICATE]: ["mod+d", "mod+j"] });
+```
+
+| Action                     | Touches                                                         |
+| -------------------------- | --------------------------------------------------------------- |
+| Annuler / rétablir         | `mod+z` / `mod+shift+z`, `mod+y`                                |
+| Supprimer, dupliquer       | `Suppr`, `Retour arrière` ; `mod+d`                             |
+| Tout sélectionner, annuler | `mod+a` ; `Échap`                                               |
+| Déplacer la sélection      | flèches (0,1 mm), `Maj` + flèche (1 mm), `Alt` + flèche (10 mm) |
+| Parcourir les ancres       | `Tab`, `Maj+Tab`                                                |
+| Zoom                       | `+`, `-`, `0` (tout afficher)                                   |
+
+Les raccourcis sont ignorés dans un champ de saisie. Une action impossible n'est jamais
+levée : elle est **annoncée** (« Impossible : … ») dans l'état `announcement`, que
+`ShapeCanvas` lit dans une région `aria-live`.
+
+## Cotes pilotantes
+
+Une cote dont `drive` vaut `SCALE` ou `MOVE` **pilote** la géométrie : saisir sa valeur met
+la pièce à l'échelle ou la déplace, en une commande annulable. Il n'y a pas de solveur de
+contraintes : chaque cote agit seule, au moment de la saisie.
+
+```tsx
+const { textOf, setValue } = useDimensions();
+textOf("largeur"); // "120 mm"
+setValue("largeur", 150); // la plaque passe à 150 mm de large
+```
+
+## Locale
+
+Les textes (nom du canevas, outils, libellés de l'historique, annonces) viennent d'un objet
+de locale complet : `EDITOR_LOCALE_FR` (par défaut) ou `EDITOR_LOCALE_EN`, à surcharger :
+
+```ts
+const store = createShapeEditorStore(document, {
+  locale: { ...EDITOR_LOCALE_FR, canvasLabel: "Plan de découpe" },
+});
+```

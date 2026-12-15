@@ -6,6 +6,8 @@ import * as adrReactList from "@etiennea20/adr-react/list";
 import * as adrReactMui from "@etiennea20/adr-react/mui";
 import * as adrReactPermissions from "@etiennea20/adr-react/permissions";
 import * as adrShape from "@etiennea20/adr-shape";
+import * as adrShapeReact from "@etiennea20/adr-shape/react";
+import * as adrShapeReactKonva from "@etiennea20/adr-shape/react-konva";
 import * as adrShapeSchema from "@etiennea20/adr-shape/schema";
 import * as mui from "@mui/material";
 import * as muiDatePickers from "@mui/x-date-pickers";
@@ -17,8 +19,8 @@ import { DemoForm } from "../../components";
 
 // Portée des blocs ```tsx live : React, les composants MUI et MUI X (dates), react-hook-form, zod (`z`), le contrat
 // d'adr-misc, tous les exports publics de @etiennea20/adr-react (entrée principale et
-// sous-chemins) et le cœur géométrique pur de @etiennea20/adr-shape (ses sous-chemins entrent
-// avec leur premier export). Les exports adr passent en dernier : ils l'emportent en cas
+// sous-chemins) et @etiennea20/adr-shape (cœur, `/schema`, éditeur headless `/react` et canevas
+// `/react-konva` ; les autres sous-chemins entrent avec leur premier export). Les exports adr passent en dernier : ils l'emportent en cas
 // d'homonymie.
 const ReactLiveScope = {
   React,
@@ -36,6 +38,8 @@ const ReactLiveScope = {
   ...adrReactList,
   ...adrShape,
   ...adrShapeSchema,
+  ...adrShapeReact,
+  ...adrShapeReactKonva,
   // Formulaire des démos (valeurs affichées en direct), propre à la documentation.
   DemoForm,
 };

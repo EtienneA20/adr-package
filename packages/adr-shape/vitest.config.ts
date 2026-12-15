@@ -27,18 +27,46 @@ const STRICT_COVERAGE = [
   "src/xml/**",
   "src/svg-path-data/**",
   "src/schema/**",
+  "src/snap/**",
+  "src/selection/**",
+  "src/dimension/**",
+  "src/reference/**",
   "src/mesh/**",
 ];
 
 const FULL = { lines: 100, functions: 100, branches: 100, statements: 100 };
 
+/** Sous-chemins React : testés sous jsdom, avec un contexte 2D simulé pour Konva. */
+const DOM_TESTS = ["src/{react,react-konva,react-three,mui}/**"];
+/**
+ * Catégories hors React, exclues du projet jsdom : les `include` d'un projet s'ajoutent à ceux
+ * de la racine au lieu de les remplacer.
+ */
+const NODE_TESTS = ["src/!(react|react-konva|react-three|mui)/**"];
+
 export default mergeConfig(
   baseTestConfig,
   defineConfig({
     test: {
-      // Les catégories pures tournent sous Node. L'environnement jsdom des sous-chemins React
-      // (projets Vitest par motif) arrive avec la phase 3, qui installe jsdom.
-      environment: "node",
+      // Deux projets par motif : les catégories pures sous Node, les sous-chemins React sous
+      // jsdom. La couverture et ses seuils restent communs.
+      projects: [
+        {
+          extends: true,
+          test: { name: "node", environment: "node", exclude: DOM_TESTS },
+        },
+        {
+          extends: true,
+          test: {
+            name: "dom",
+            environment: "jsdom",
+            exclude: NODE_TESTS,
+            setupFiles: ["./vitest.setup.ts"],
+            // Les benchmarks (géométrie pure) tournent une seule fois, dans le projet Node.
+            benchmark: { exclude: ["**/*.bench.ts"] },
+          },
+        },
+      ],
       coverage: {
         // Générateurs de tests et benchmarks (exécutés par `pnpm bench`), jamais publiés.
         exclude: ["src/test-utils/**", "src/**/*.bench.ts"],

@@ -1,6 +1,8 @@
 import type { ELengthUnit } from "../../units";
+import type { Dimension } from "../dimension-model";
 import type { IGridSettings } from "../grid-settings";
 import type { IPart } from "../part";
+import type { IReferenceImage } from "../reference-image";
 
 /**
  * Version du schéma des documents produits par cette version de la bibliothèque. Figée à 1
@@ -15,9 +17,9 @@ import type { IPart } from "../part";
 export const SCHEMA_VERSION = 1;
 
 /**
- * Document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille et
- * métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par
- * `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau
+ * Document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille,
+ * cotes, calques de référence et métadonnées libres. Sérialisable en JSON
+ * (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau
  * document (voir `applyCommand`).
  *
  * @example
@@ -35,6 +37,10 @@ export interface IShapeDocument {
   readonly parts: readonly IPart[];
   /** Grille. */
   readonly grid: IGridSettings;
+  /** Cotes, dans l'ordre d'affichage. */
+  readonly dimensions: readonly Dimension[];
+  /** Calques de référence, du dessous vers le dessus (tous sous les pièces). */
+  readonly references: readonly IReferenceImage[];
   /** Métadonnées de l'application (valeurs JSON uniquement). */
   readonly metadata: Readonly<Record<string, unknown>>;
 }

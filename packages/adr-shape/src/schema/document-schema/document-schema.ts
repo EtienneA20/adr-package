@@ -8,7 +8,9 @@ import {
 } from "../../document";
 import type { ShapeError } from "../../errors";
 import { ELengthUnit } from "../../units";
+import { dimensionSchema } from "../dimension-schema";
 import { metadataSchema, partSchema } from "../part-schema";
+import { referenceImageSchema } from "../reference-image-schema";
 
 /**
  * Schéma des réglages de grille.
@@ -22,8 +24,9 @@ export const gridSchema: z.ZodType<IGridSettings> = z.object({
 
 /**
  * Schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides,
- * identifiants de pièces uniques, ancrages résolubles et sans cycle (mêmes règles que
- * `createDocument`). La validité géométrique reste l'affaire de `validateDocument`. Un
+ * identifiants uniques (pièces, cotes, calques), ancrages résolubles et sans cycle, cotes sur
+ * des pièces existantes (mêmes règles que `createDocument`). `dimensions` et `references`
+ * valent `[]` s'ils sont absents (documents antérieurs aux cotes). La validité géométrique reste l'affaire de `validateDocument`. Un
  * document d'une version antérieure passe d'abord par `migrateDocument` (voir
  * `parseShapeDocument`).
  *
@@ -39,12 +42,24 @@ export const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
     displayUnit: z.enum(ELengthUnit),
     parts: z.array(partSchema),
     grid: gridSchema,
+    // Absents des documents de la phase 2 (D-024).
+    dimensions: z.array(dimensionSchema).default([]),
+    references: z.array(referenceImageSchema).default([]),
     metadata: metadataSchema,
   })
   .superRefine((document, context) => {
-    try {
-      createDocument({ parts: document.parts });
-    } catch (error) {
-      context.addIssue({ code: "custom", message: (error as ShapeError).message, path: ["parts"] });
+    // Une vérification par champ, pour situer le problème : pièces, puis cotes, puis calques.
+    const checks = [
+      { field: "parts", options: { parts: document.parts } },
+      { field: "dimensions", options: { parts: document.parts, dimensions: document.dimensions } },
+      { field: "references", options: { references: document.references } },
+    ];
+    for (const { field, options } of checks) {
+      try {
+        createDocument(options);
+      } catch (error) {
+        context.addIssue({ code: "custom", message: (error as ShapeError).message, path: [field] });
+        return;
+      }
     }
   });

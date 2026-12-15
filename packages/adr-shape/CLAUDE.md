@@ -76,6 +76,9 @@ n'est pas une contrainte.
 | `src/offset/`       | principal       | Décalage de contour (jointures, étranglements)                                   |
 | `src/fit/`          | principal       | Simplification de polyligne et ajustement en cubiques                            |
 | `src/snap/`         | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
+| `src/selection/`    | principal       | Sélection, atteinte au pointeur, rectangle, déplacer / supprimer / dupliquer     |
+| `src/dimension/`    | principal       | Cotes : mesure, géométrie d'affichage, texte, cote pilotante                     |
+| `src/reference/`    | principal       | Calques d'images de référence, calibration par deux points                       |
 | `src/document/`     | principal       | Pièces, placements (assemblage), document, validation du document                |
 | `src/serialize/`    | principal       | Sérialisation JSON déterministe                                                  |
 | `src/command/`      | principal       | Commandes sérialisables, application et inverse exact                            |
@@ -114,7 +117,8 @@ au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----- |
 | `fast-check`, `size-limit`, `@size-limit/preset-small-lib`               | devDependencies (propriétés, tailles)                                         | 0 ✓   |
 | `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                        | 2 ✓   |
-| `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3     |
+| `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3 ✓   |
+| `vitest-canvas-mock` ; `@playwright/test` (dans `apps/docs`)             | devDependencies : contexte 2D sous jsdom ; e2e de l'éditeur (D-028)           | 3 ✓   |
 | `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.5, < 1) | peer optionnelles (`/mui`)                                                    | 4     |
 | `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5     |
 | `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`)                                  | 5     |
@@ -192,9 +196,10 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
   `STRICT_COVERAGE` de `vitest.config.ts`, à compléter avec toute nouvelle catégorie).
 - **Tests par propriétés** (`fast-check`) obligatoires pour la géométrie : invariants listés
   dans `docs/specification.md` (§ 13).
-- Environnements : `node` pour les catégories pures, `jsdom` pour `/react`, `/react-konva` et
-  `/mui` (configuration par motif). Le rendu Konva et WebGL réel est testé en e2e dans
-  `apps/docs` (Playwright, captures de référence).
+- Environnements : projets Vitest `node` (catégories pures) et `dom` (`/react`, `/react-konva`,
+  `/mui` : jsdom, `vitest.setup.ts` avec jest-dom, `vitest-canvas-mock` et nettoyage). Konva
+  fonctionne sous jsdom (inspection par `Konva.stages`) ; jsdom n'a pas `ResizeObserver`
+  (`vi.stubGlobal`). Le rendu réel est testé en e2e dans `apps/docs` (Playwright).
 - Benchmarks `vitest bench` (`pnpm bench`) pour l'aplatissement, la validation et le
   maillage, avec budgets documentés dans `docs/specification.md` (§ 11). Chaque `*.bench.ts`
   importe le package **par son nom** (code construit dans `dist/` ; `paths` de

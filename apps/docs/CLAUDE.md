@@ -25,6 +25,10 @@ dans une seule interface, avec un playground live pour `adr-react` (et les compo
   doc importe leurs `dist/`, un `dist/` périmé donne des erreurs d'import (sous-chemin absent,
   export introuvable).
 - `pnpm --filter @etiennea20/docs build` : build statique dans `build/`.
+- `pnpm --filter @etiennea20/docs e2e` : tests de bout en bout Playwright (`e2e/*.spec.ts`,
+  Chromium) sur le build statique (`docusaurus serve`, port 3100) : faire `build` d'abord.
+  Navigateur à installer une fois : `pnpm --filter @etiennea20/docs exec playwright install
+chromium`. En CI : job « Build », tâche turbo `e2e` (après `build`).
 
 ## Règles
 
@@ -52,8 +56,11 @@ dans une seule interface, avec un playground live pour `adr-react` (et les compo
   (sauf `/texture-node`) entre dans la portée des blocs live avec son premier export (un
   module vide fait échouer `import-x/namespace`) ; la référence API
   (`docs/shape/api/`) couvre les sous-chemins non React. Konva et WebGL ne s'exécutent pas au
-  rendu serveur : démos dans `BrowserOnly`, et un sous-chemin importé dans la portée ne doit
-  rien exécuter de navigateur au chargement (à revérifier en phase 3 avec konva).
+  rendu serveur : démos dans `BrowserOnly` (un bloc live l'est déjà), et un sous-chemin importé
+  dans la portée ne doit rien exécuter de navigateur au chargement (vérifié pour `/react` et
+  `/react-konva`). Composants : `docs/shape/composants/`, une page par composant avec démo
+  live ` ```jsx live noInline ` (plusieurs composants, puis `render(<Demo />)`). Chaque
+  composant a son scénario e2e dans `e2e/` (pointeur, clavier, budget d'images par seconde).
 - **Sous-chemins d'un package backend** (`@etiennea20/adr-misc/contract`) : les déclarer dans
   `typedocPlugin(section, subpaths)` ; chaque point d'entrée porte un commentaire de fichier
   `@packageDocumentation` + `@module <nom>` (tag déclaré dans `@etiennea20/config/tsdoc.json`),
@@ -89,6 +96,11 @@ dans une seule interface, avec un playground live pour `adr-react` (et les compo
 
 ## Pièges connus
 
+- Les packages du monorepo sont liés par symlink : hors de `node_modules`, leur `dist/` passait
+  par Babel (preset-env en mode `loose` : `[...set]` y devient `[].concat(set)`). Le plugin
+  `workspaceDistPlugin` de `docusaurus.config.ts` les exclut de la règle JS, comme une
+  dépendance installée. Après toute modification de la configuration webpack :
+  `pnpm --filter @etiennea20/docs clear` (cache persistant).
 - Pas de `"type": "module"` dans `package.json` : Docusaurus 3 échoue alors au build
   (`require.resolveWeak is not a function`). D'où `eslint.config.mjs`.
 - `docusaurus.config.ts` est linté via le projet par défaut de typescript-eslint : ne pas

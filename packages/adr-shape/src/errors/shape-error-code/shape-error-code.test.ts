@@ -17,6 +17,9 @@ describe("EShapeErrorCode", () => {
       "invalid-document",
       "unsupported-schema-version",
       "invalid-svg",
+      "dimension-not-found",
+      "reference-not-found",
+      "not-drivable",
     ]);
   });
 
@@ -34,6 +37,9 @@ describe("EShapeErrorCode", () => {
       | "invalid-document"
       | "unsupported-schema-version"
       | "invalid-svg"
+      | "dimension-not-found"
+      | "reference-not-found"
+      | "not-drivable"
     >();
   });
 });

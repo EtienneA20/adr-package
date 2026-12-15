@@ -8,11 +8,13 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 et 2 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 3 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
 mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
-ancrés, sérialisation déterministe), les commandes avec leur inverse, l'historique annuler /
-refaire et l'import / export SVG ; `/schema` exporte les schémas zod et les migrations. Les
+ancrés, cotes, calques de référence, sérialisation déterministe), les commandes avec leur
+inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes et
+l'import / export SVG ; `/schema` exporte les schémas zod et les migrations ; `/react` exporte
+l'éditeur headless (store, hooks, raccourcis, contrôleur pointeur des outils, locales). Les
 autres sous-chemins sont encore vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
@@ -23,6 +25,15 @@ autres sous-chemins sont encore vides.
   sérialisable (`applyCommand` renvoie le document et l'inverse exact) ou par `execute` /
   `undo` / `redo` sur un `IEditorState`. Une donnée externe se lit avec
   `parseShapeDocument` (`/schema`), jamais avec un simple `JSON.parse`.
+- Éditeur (`/react`) : `createShapeEditorStore` (store externe, lu par sélecteurs) sous
+  `ShapeEditorProvider` ; les hooks (`useShapeDocument`, `useSelection`, `useViewport`…)
+  lisent et modifient ; `usePointerController` traduit les Pointer Events (en coordonnées du
+  document) en gestes de l'outil actif ; `useShortcuts` branche le clavier. Un geste ou un
+  raccourci refusé est annoncé (`announcement`, région `aria-live`), jamais levé.
+- Canevas (`/react-konva`) : `ShapeCanvas`, placé sous `ShapeEditorProvider`, dessine le
+  document (grille, règles, pièces, cotes, problèmes, poignées) et branche pointeur, molette et
+  clavier ; apparence par `ICanvasTheme` (`DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`), dessin
+  de chaque élément substituable par `renderers`.
 
 - Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
 - Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
@@ -43,17 +54,23 @@ autres sous-chemins sont encore vides.
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
 - [path](#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
 - [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
-- [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
+- [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `curvatureAt`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
 - [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
-- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
-- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
+- [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
+- [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
+- [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `IDimensionTextOptions`, `dimensionText`, `findDimension`, `measureDimension`)
+- [reference](#reference) : calques d'images de référence : création, placement, calibration (`calibrateReference`, `ICreateReferenceImageOptions`, `createReferenceImage`, `referenceMatrix`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
-- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`)
+- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
+- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
+- [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `IShapeCanvasProps`, `ShapeCanvas`)
 
 ## errors
 
@@ -84,6 +101,9 @@ const EShapeErrorCode = {
   INVALID_DOCUMENT: "invalid-document",
   UNSUPPORTED_SCHEMA_VERSION: "unsupported-schema-version",
   INVALID_SVG: "invalid-svg",
+  DIMENSION_NOT_FOUND: "dimension-not-found",
+  REFERENCE_NOT_FOUND: "reference-not-found",
+  NOT_DRIVABLE: "not-drivable",
 } as const;
 ```
 
@@ -103,6 +123,9 @@ const EShapeErrorCode = {
 - `INVALID_DOCUMENT` (`"invalid-document"`) : donnée qui n'est pas un document valide (lecture validée par `/schema`).
 - `UNSUPPORTED_SCHEMA_VERSION` (`"unsupported-schema-version"`) : version de schéma absente, future ou sans chemin de migration.
 - `INVALID_SVG` (`"invalid-svg"`) : sVG illisible : XML mal formé, racine `<svg>` absente ou limites dépassées.
+- `DIMENSION_NOT_FOUND` (`"dimension-not-found"`) : aucune cote ne porte l'identifiant demandé.
+- `REFERENCE_NOT_FOUND` (`"reference-not-found"`) : aucun calque de référence ne porte l'identifiant demandé.
+- `NOT_DRIVABLE` (`"not-drivable"`) : cote qui ne se pilote pas (cote de lecture, rayon, extrémité qui ne peut pas bouger).
 
 **Erreurs** : aucune.
 
@@ -3444,6 +3467,41 @@ function cornerAngle(path: IPath, anchorId: string): number;
 cornerAngle(createRectanglePath(vec2(0, 0), 10, 10), id); // π / 2
 ```
 
+### `curvatureAt`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `measure`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/measure/curvature-at/curvature-at.ts`      |
+| Tests          | `src/measure/curvature-at/curvature-at.test.ts` |
+
+**Signature**
+
+```ts
+function curvatureAt(path: IPath, location: IPathLocation): number;
+```
+
+**Description** : courbure signée d'un tracé en une position : positive quand le tracé tourne à gauche (sens trigonométrique), négative à droite, nulle sur un segment droit. Le rayon de courbure vaut `1 / |courbure|` (rayon d'outil minimal, cote de rayon). Sur une ancre (`t = 0`), c'est la courbure du segment qui en part. Aux points singuliers (poignée nulle), la courbure vaut 0 (voir `bezierSample`).
+
+**Paramètres**
+
+- `path` : tracé.
+- `location` : position sur le tracé.
+
+**Retour** : la courbure (1/mm).
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND`, `INVALID_PARAMETER` ou `INVALID_PATH` : voir `resolveLocation`.
+
+**Exemple**
+
+```ts
+const circle = createCirclePath(vec2(0, 0), 10);
+1 / curvatureAt(circle, { anchorId: circle.anchors[0].id, t: 0.5 }); // ≈ 10
+```
+
 ### `lengthBetween`
 
 | Champ          | Valeur                                              |
@@ -3867,6 +3925,7 @@ const EValidationIssueCode = {
   UNKNOWN_LOCATION: "unknown-location",
   UNKNOWN_NAMED_POINT: "unknown-named-point",
   INVALID_PLACEMENT: "invalid-placement",
+  UNKNOWN_DIMENSION_TARGET: "unknown-dimension-target",
 } as const;
 ```
 
@@ -3889,6 +3948,7 @@ const EValidationIssueCode = {
 - `UNKNOWN_LOCATION` (`"unknown-location"`) : point nommé ou plage de bord sur une ancre absente du contour.
 - `UNKNOWN_NAMED_POINT` (`"unknown-named-point"`) : placement ancré vers un point nommé absent (de la pièce ou de sa cible).
 - `INVALID_PLACEMENT` (`"invalid-placement"`) : placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle.
+- `UNKNOWN_DIMENSION_TARGET` (`"unknown-dimension-target"`) : cote vers une pièce, une ancre, un point nommé ou une plage de bord absents.
 
 **Erreurs** : aucune.
 
@@ -4772,6 +4832,75 @@ simplifyPolyline([vec2(0, 0), vec2(5, 0.01), vec2(10, 0)], 0.1); // [vec2(0, 0),
 
 ## document
 
+### `IAnchorRef`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `document`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/document/anchor-ref/anchor-ref.ts`      |
+| Tests          | `src/document/anchor-ref/anchor-ref.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchorRef {
+  readonly partId: string;
+  readonly anchorId: string;
+}
+```
+
+**Description** : référence à une ancre d'une pièce du document : l'identifiant d'ancre n'est unique que dans sa pièce. Sert à la sélection, à l'aimantation et aux commandes de l'éditeur.
+
+**Membres**
+
+- `partId` : identifiant de la pièce.
+- `anchorId` : identifiant de l'ancre dans le contour de la pièce.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const corner: IAnchorRef = { partId: plate.id, anchorId: plate.contour.outer.anchors[0].id };
+```
+
+### `anchorRefKey`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `document`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/document/anchor-ref/anchor-ref.ts`      |
+| Tests          | `src/document/anchor-ref/anchor-ref.test.ts` |
+
+**Signature**
+
+```ts
+function anchorRefKey(ref: IAnchorRef): string;
+```
+
+**Description** : clé texte d'une référence d'ancre, pour un `Set` ou une `Map` (deux références égales donnent la même clé).
+
+**Paramètres**
+
+- `ref` : référence d'ancre.
+
+**Retour** : la clé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const moved = new Set(refs.map(anchorRefKey));
+moved.has(anchorRefKey({ partId: "p1", anchorId: "a3" }));
+```
+
 ### `ICreateDocumentOptions`
 
 | Champ          | Valeur                                                 |
@@ -4790,6 +4919,8 @@ interface ICreateDocumentOptions {
   readonly parts?: readonly IPart[];
   readonly displayUnit?: ELengthUnit;
   readonly grid?: IGridSettings;
+  readonly dimensions?: readonly Dimension[];
+  readonly references?: readonly IReferenceImage[];
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
 ```
@@ -4801,6 +4932,8 @@ interface ICreateDocumentOptions {
 - `parts` : pièces, dans l'ordre de dessin (défaut : aucune).
 - `displayUnit` : unité d'affichage préférée (défaut : millimètre).
 - `grid` : grille (défaut `DEFAULT_GRID`).
+- `dimensions` : cotes (défaut : aucune).
+- `references` : calques de référence (défaut : aucun).
 - `metadata` : métadonnées (défaut : aucune).
 
 **Erreurs** : aucune.
@@ -4828,15 +4961,15 @@ const options: ICreateDocumentOptions = { parts: [blade, handle], displayUnit: E
 function createDocument(options: ICreateDocumentOptions = {}): IShapeDocument;
 ```
 
-**Description** : crée un document et vérifie sa cohérence : identifiants de pièces uniques, placements ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018). La géométrie n'est pas validée ici (voir `validateDocument`).
+**Description** : crée un document et vérifie sa cohérence : identifiants uniques (pièces, cotes, calques), placements ancrés sur des pièces et des points nommés existants, sans cycle (décision D-018), cotes sur des pièces existantes. La géométrie n'est pas validée ici, ni les ancres et repères visés par les cotes (voir `validateDocument`).
 
 **Paramètres**
 
-- `options` : pièces, unité d'affichage, grille et métadonnées.
+- `options` : pièces, unité d'affichage, grille, cotes, calques et métadonnées.
 
 **Retour** : le document.
 
-**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces, deux cotes ou deux calques ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent ; `PART_NOT_FOUND` si une cote vise une pièce absente.
 
 **Exemple**
 
@@ -4864,6 +4997,7 @@ interface ICreatePartOptions extends IIdOptions {
   readonly namedPoints?: readonly INamedPoint[];
   readonly edgeRanges?: readonly IEdgeRange[];
   readonly placement?: Placement;
+  readonly locked?: boolean;
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
 ```
@@ -4877,6 +5011,7 @@ interface ICreatePartOptions extends IIdOptions {
 - `namedPoints` : points nommés (défaut : aucun).
 - `edgeRanges` : plages de bord (défaut : aucune).
 - `placement` : placement (défaut : libre, à l'origine).
+- `locked` : pièce verrouillée dans l'éditeur (défaut `false`).
 - `metadata` : métadonnées (défaut : aucune).
 
 **Erreurs** : aucune.
@@ -4909,7 +5044,7 @@ function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
 **Paramètres**
 
 - `contour` : contour de la pièce.
-- `options` : identifiant, nom, repères, placement et métadonnées.
+- `options` : identifiant, nom, repères, placement, verrou et métadonnées.
 
 **Retour** : la pièce.
 
@@ -4921,6 +5056,400 @@ function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
 const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
   name: "Plaque",
 });
+```
+
+### `EDimensionKind`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+const EDimensionKind = {
+  DISTANCE: "distance",
+  EDGE_LENGTH: "edge-length",
+  EXTENT: "extent",
+  RADIUS: "radius",
+} as const;
+```
+
+**Description** : types de cotes.
+
+**Valeurs**
+
+- `DISTANCE` (`"distance"`) : distance entre deux points, éventuellement de deux pièces (repère du document).
+- `EDGE_LENGTH` (`"edge-length"`) : longueur d'une plage de bord nommée, mesurée le long du contour.
+- `EXTENT` (`"extent"`) : largeur ou hauteur d'une pièce, dans son repère local (boîte englobante exacte).
+- `RADIUS` (`"radius"`) : rayon d'un arc (origine d'arc), ou rayon de courbure en un point.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const kind: EDimensionKind = EDimensionKind.DISTANCE;
+```
+
+### `EDimensionDrive`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+const EDimensionDrive = {
+  NONE: "none",
+  SCALE: "scale",
+  MOVE: "move",
+} as const;
+```
+
+**Description** : comportement d'une cote quand l'utilisateur saisit une nouvelle valeur (décision D-027 : règle simple, sans solveur de contraintes).
+
+**Valeurs**
+
+- `NONE` (`"none"`) : cote de lecture : sa valeur ne se saisit pas.
+- `SCALE` (`"scale"`) : met la pièce à l'échelle (proportionnellement) autour d'un point fixe.
+- `MOVE` (`"move"`) : déplace l'extrémité `to` d'une cote de distance le long de la cote.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const drive: EDimensionDrive = EDimensionDrive.SCALE;
+```
+
+### `PointRef`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+type PointRef =
+  | {
+      readonly partId: string;
+      readonly location: IPathLocation;
+    }
+  | {
+      readonly partId: string;
+      readonly namedPoint: string;
+    };
+```
+
+**Description** : point d'une pièce désigné par une position sur son contour (`location`) ou par le nom d'un de ses points nommés (`namedPoint`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const tip: PointRef = { partId: blade.id, namedPoint: "pointe" };
+const corner: PointRef = { partId: plate.id, location: { anchorId: "a0", t: 0 } };
+```
+
+### `IDimensionBase`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionBase {
+  readonly id: string;
+  readonly label?: string;
+  readonly offset: number;
+  readonly drive: EDimensionDrive;
+}
+```
+
+**Description** : champs communs à toutes les cotes.
+
+**Membres**
+
+- `id` : identifiant, unique dans le document.
+- `label` : texte affiché avant la valeur (« Longueur »), facultatif.
+- `offset` : décalage de la ligne de cote par rapport aux points mesurés (mm) ; le signe choisit le côté (positif : à gauche du sens `from` → `to`).
+- `drive` : comportement à la saisie d'une valeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const base: IDimensionBase = { id: "d1", offset: 8, drive: EDimensionDrive.NONE };
+```
+
+### `IDistanceDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDistanceDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.DISTANCE;
+  readonly from: PointRef;
+  readonly to: PointRef;
+  readonly axis?: EAxis;
+}
+```
+
+**Description** : cote de distance entre deux points, directe ou projetée sur un axe du document.
+
+**Membres**
+
+- `kind` : type de cote.
+- `from` : premier point (point fixe d'une cote pilotante).
+- `to` : second point (déplacé par une cote pilotante `MOVE`).
+- `axis` : projection horizontale (`X`) ou verticale (`Y`) ; absente : distance directe.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const length: IDistanceDimension = {
+  id: "longueur",
+  kind: EDimensionKind.DISTANCE,
+  from: { partId: "lame", namedPoint: "talon" },
+  to: { partId: "lame", namedPoint: "pointe" },
+  offset: -10,
+  drive: EDimensionDrive.SCALE,
+};
+```
+
+### `IEdgeLengthDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IEdgeLengthDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.EDGE_LENGTH;
+  readonly partId: string;
+  readonly edgeRange: string;
+}
+```
+
+**Description** : cote de longueur d'une plage de bord nommée.
+
+**Membres**
+
+- `kind` : type de cote.
+- `partId` : pièce de la plage.
+- `edgeRange` : nom de la plage de bord.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const edge: IEdgeLengthDimension = {
+  id: "tranchant",
+  kind: EDimensionKind.EDGE_LENGTH,
+  partId: "lame",
+  edgeRange: "tranchant",
+  offset: 6,
+  drive: EDimensionDrive.NONE,
+};
+```
+
+### `IExtentDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IExtentDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.EXTENT;
+  readonly partId: string;
+  readonly axis: EAxis;
+}
+```
+
+**Description** : cote d'encombrement : largeur (`X`) ou hauteur (`Y`) d'une pièce dans son repère local.
+
+**Membres**
+
+- `kind` : type de cote.
+- `partId` : pièce mesurée.
+- `axis` : largeur (`X`) ou hauteur (`Y`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const width: IExtentDimension = {
+  id: "largeur",
+  kind: EDimensionKind.EXTENT,
+  partId: "plaque",
+  axis: EAxis.X,
+  offset: -8,
+  drive: EDimensionDrive.SCALE,
+};
+```
+
+### `IRadiusDimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IRadiusDimension extends IDimensionBase {
+  readonly kind: typeof EDimensionKind.RADIUS;
+  readonly at: PointRef;
+}
+```
+
+**Description** : cote de rayon en un point : rayon de l'arc s'il a une origine d'arc, rayon de courbure sinon. Toujours de lecture.
+
+**Membres**
+
+- `kind` : type de cote.
+- `at` : point mesuré.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const fillet: IRadiusDimension = {
+  id: "congé",
+  kind: EDimensionKind.RADIUS,
+  at: { partId: "plaque", location: { anchorId: "a4", t: 0.5 } },
+  offset: 4,
+  drive: EDimensionDrive.NONE,
+};
+```
+
+### `Dimension`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+type Dimension = IDistanceDimension | IEdgeLengthDimension | IExtentDimension | IRadiusDimension;
+```
+
+**Description** : cote du document (union discriminée par `kind`) : annotation de mesure attachée aux pièces, recalculée à chaque modification, éventuellement pilotante.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const values = document.dimensions.map((dimension) => measureDimension(document, dimension));
+```
+
+### `dimensionPartIds`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/dimension-model/dimension-model.ts`      |
+| Tests          | `src/document/dimension-model/dimension-model.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionPartIds(dimension: Dimension): readonly string[];
+```
+
+**Description** : pièces visées par une cote.
+
+**Paramètres**
+
+- `dimension` : cote.
+
+**Retour** : les identifiants de pièces, sans doublon.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+dimensionPartIds(length); // ["lame"]
 ```
 
 ### `documentBounds`
@@ -4973,14 +5502,16 @@ if (bounds) zoomToFit(bounds);
 ```ts
 interface IDocumentIssue extends IValidationIssue {
   readonly partId: string;
+  readonly dimensionId?: string;
 }
 ```
 
-**Description** : problème localisé d'un document : un problème de validation rattaché à sa pièce.
+**Description** : problème localisé d'un document : un problème de validation rattaché à sa pièce (et à sa cote, pour `UNKNOWN_DIMENSION_TARGET`).
 
 **Membres**
 
 - `partId` : identifiant de la pièce concernée.
+- `dimensionId` : identifiant de la cote concernée, pour un problème de cote.
 
 **Erreurs** : aucune.
 
@@ -5251,6 +5782,7 @@ interface IPart {
   readonly namedPoints: readonly INamedPoint[];
   readonly edgeRanges: readonly IEdgeRange[];
   readonly placement: Placement;
+  readonly locked: boolean;
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 ```
@@ -5265,6 +5797,7 @@ interface IPart {
 - `namedPoints` : points nommés (assemblage, cotes), aux noms uniques dans la pièce.
 - `edgeRanges` : plages de bord nommées, aux noms uniques dans la pièce.
 - `placement` : placement dans le document.
+- `locked` : pièce verrouillée : l'éditeur ne la sélectionne ni ne la modifie au pointeur ou au clavier (les commandes restent applicables, pour annuler ou rejouer un journal).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
 
 **Erreurs** : aucune.
@@ -5439,6 +5972,59 @@ function describe(placement: Placement): string {
 }
 ```
 
+### `IReferenceImage`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `document`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/document/reference-image/reference-image.ts`      |
+| Tests          | `src/document/reference-image/reference-image.test.ts` |
+
+**Signature**
+
+```ts
+interface IReferenceImage {
+  readonly id: string;
+  readonly name: string;
+  readonly source: string;
+  readonly width: number;
+  readonly height: number;
+  readonly position: IVec2;
+  readonly rotation: number;
+  readonly scale: number;
+  readonly opacity: number;
+  readonly visible: boolean;
+  readonly locked: boolean;
+}
+```
+
+**Description** : calque de référence : image affichée sous les pièces (photo, croquis scanné) pour reproduire un objet existant. Le cœur ne charge jamais l'image : `source` est une URL ou une data URL fournie par l'application, que seul le rendu lit. L'image est posée par son coin inférieur gauche, tournée autour de ce coin, à l'échelle `scale` (mm par pixel), réglée par `calibrateReference`.
+
+**Membres**
+
+- `id` : identifiant, unique dans le document.
+- `name` : nom affiché.
+- `source` : uRL ou data URL de l'image.
+- `width` : largeur de l'image (pixels).
+- `height` : hauteur de l'image (pixels).
+- `position` : position du coin inférieur gauche dans le document (mm).
+- `rotation` : rotation autour du coin inférieur gauche (radians).
+- `scale` : échelle (mm par pixel).
+- `opacity` : opacité, de 0 à 1.
+- `visible` : calque affiché.
+- `locked` : calque verrouillé : ni sélectionnable ni déplaçable dans l'éditeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const photo = createReferenceImage(url, { width: 4000, height: 3000 });
+```
+
 ### `resolvePlacements`
 
 | Champ          | Valeur                                                       |
@@ -5523,11 +6109,13 @@ interface IShapeDocument {
   readonly displayUnit: ELengthUnit;
   readonly parts: readonly IPart[];
   readonly grid: IGridSettings;
+  readonly dimensions: readonly Dimension[];
+  readonly references: readonly IReferenceImage[];
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 ```
 
-**Description** : document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille et métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau document (voir `applyCommand`).
+**Description** : document : ensemble de pièces placées (l'assemblage), unité d'affichage préférée, grille, cotes, calques de référence et métadonnées libres. Sérialisable en JSON (`serializeDocument`), relu et validé par `parseShapeDocument` (`/schema`). Immuable : chaque modification produit un nouveau document (voir `applyCommand`).
 
 **Membres**
 
@@ -5535,6 +6123,8 @@ interface IShapeDocument {
 - `displayUnit` : unité d'affichage préférée ; les valeurs restent stockées en mm.
 - `parts` : pièces, dans l'ordre de dessin (la dernière au-dessus).
 - `grid` : grille.
+- `dimensions` : cotes, dans l'ordre d'affichage.
+- `references` : calques de référence, du dessous vers le dessus (tous sous les pièces).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
 
 **Erreurs** : aucune.
@@ -5565,7 +6155,7 @@ function validateDocument(
 ): readonly IDocumentIssue[];
 ```
 
-**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`). Chaque problème porte l'identifiant de sa pièce.
+**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa pièce.
 
 **Paramètres**
 
@@ -5822,6 +6412,7 @@ const EShapeCommandType = {
   RENAME_PART: "rename-part",
   SET_PART_METADATA: "set-part-metadata",
   SET_PLACEMENT: "set-placement",
+  SET_PART_LOCKED: "set-part-locked",
   SET_CONTOUR: "set-contour",
   MOVE_ANCHOR: "move-anchor",
   SET_HANDLE: "set-handle",
@@ -5832,6 +6423,10 @@ const EShapeCommandType = {
   REMOVE_NAMED_POINT: "remove-named-point",
   SET_EDGE_RANGE: "set-edge-range",
   REMOVE_EDGE_RANGE: "remove-edge-range",
+  SET_DIMENSION: "set-dimension",
+  REMOVE_DIMENSION: "remove-dimension",
+  SET_REFERENCE: "set-reference",
+  REMOVE_REFERENCE: "remove-reference",
   BATCH: "batch",
   RESTORE_PART: "restore-part",
 } as const;
@@ -5850,6 +6445,7 @@ const EShapeCommandType = {
 - `RENAME_PART` (`"rename-part"`) : nom d'une pièce.
 - `SET_PART_METADATA` (`"set-part-metadata"`) : métadonnées d'une pièce.
 - `SET_PLACEMENT` (`"set-placement"`) : placement d'une pièce (refusé s'il crée un cycle).
+- `SET_PART_LOCKED` (`"set-part-locked"`) : verrou d'une pièce dans l'éditeur.
 - `SET_CONTOUR` (`"set-contour"`) : contour d'une pièce : résultat de n'importe quelle opération d'édition.
 - `MOVE_ANCHOR` (`"move-anchor"`) : déplacement d'une ancre.
 - `SET_HANDLE` (`"set-handle"`) : poignée d'une ancre.
@@ -5860,6 +6456,10 @@ const EShapeCommandType = {
 - `REMOVE_NAMED_POINT` (`"remove-named-point"`) : suppression d'un point nommé (refusée s'il sert d'ancrage).
 - `SET_EDGE_RANGE` (`"set-edge-range"`) : ajout ou remplacement (par nom) d'une plage de bord.
 - `REMOVE_EDGE_RANGE` (`"remove-edge-range"`) : suppression d'une plage de bord.
+- `SET_DIMENSION` (`"set-dimension"`) : ajout ou remplacement (par identifiant) d'une cote.
+- `REMOVE_DIMENSION` (`"remove-dimension"`) : suppression d'une cote.
+- `SET_REFERENCE` (`"set-reference"`) : ajout ou remplacement (par identifiant) d'un calque de référence.
+- `REMOVE_REFERENCE` (`"remove-reference"`) : suppression d'un calque de référence.
 - `BATCH` (`"batch"`) : suite de commandes appliquées et annulées ensemble.
 - `RESTORE_PART` (`"restore-part"`) : remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles).
 
@@ -6689,6 +7289,200 @@ interface IBatchCommand {
 const command: IBatchCommand = { type: EShapeCommandType.BATCH, commands: [rename, move] };
 ```
 
+### `ISetPartLockedCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPartLockedCommand {
+  readonly type: typeof EShapeCommandType.SET_PART_LOCKED;
+  readonly partId: string;
+  readonly locked: boolean;
+}
+```
+
+**Description** : verrouille ou déverrouille une pièce dans l'éditeur.
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `locked` : nouvel état du verrou.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPartLockedCommand = {
+  type: EShapeCommandType.SET_PART_LOCKED,
+  partId: plate.id,
+  locked: true,
+};
+```
+
+### `ISetDimensionCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetDimensionCommand {
+  readonly type: typeof EShapeCommandType.SET_DIMENSION;
+  readonly dimension: Dimension;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute une cote, ou remplace celle de même identifiant (à sa place). Refusée si la cote vise une pièce absente.
+
+**Membres**
+
+- `type` : type de la commande.
+- `dimension` : cote.
+- `index` : position d'une nouvelle cote dans la liste (défaut : à la fin) ; ignorée pour un remplacement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetDimensionCommand = { type: EShapeCommandType.SET_DIMENSION, dimension: width };
+```
+
+### `IRemoveDimensionCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveDimensionCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_DIMENSION;
+  readonly dimensionId: string;
+}
+```
+
+**Description** : supprime une cote.
+
+**Membres**
+
+- `type` : type de la commande.
+- `dimensionId` : identifiant de la cote.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveDimensionCommand = {
+  type: EShapeCommandType.REMOVE_DIMENSION,
+  dimensionId: "largeur",
+};
+```
+
+### `ISetReferenceCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetReferenceCommand {
+  readonly type: typeof EShapeCommandType.SET_REFERENCE;
+  readonly reference: IReferenceImage;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute un calque de référence, ou remplace celui de même identifiant (à sa place).
+
+**Membres**
+
+- `type` : type de la commande.
+- `reference` : calque.
+- `index` : position d'un nouveau calque dans la liste (défaut : au-dessus des autres) ; ignorée pour un remplacement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetReferenceCommand = {
+  type: EShapeCommandType.SET_REFERENCE,
+  reference: calibrated,
+};
+```
+
+### `IRemoveReferenceCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveReferenceCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_REFERENCE;
+  readonly referenceId: string;
+}
+```
+
+**Description** : supprime un calque de référence.
+
+**Membres**
+
+- `type` : type de la commande.
+- `referenceId` : identifiant du calque.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveReferenceCommand = {
+  type: EShapeCommandType.REMOVE_REFERENCE,
+  referenceId: photo.id,
+};
+```
+
 ### `IRestorePartCommand`
 
 | Champ          | Valeur                                            |
@@ -6748,6 +7542,7 @@ type ShapeCommand =
   | IRenamePartCommand
   | ISetPartMetadataCommand
   | ISetPlacementCommand
+  | ISetPartLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand
   | ISetHandleCommand
@@ -6758,6 +7553,10 @@ type ShapeCommand =
   | IRemoveNamedPointCommand
   | ISetEdgeRangeCommand
   | IRemoveEdgeRangeCommand
+  | ISetDimensionCommand
+  | IRemoveDimensionCommand
+  | ISetReferenceCommand
+  | IRemoveReferenceCommand
   | IBatchCommand
   | IRestorePartCommand;
 ```
@@ -6986,7 +7785,7 @@ interface IExecuteOptions {
 
 **Membres**
 
-- `group` : regroupe la commande avec l'entrée la plus récente si elle porte le même groupe encore ouvert (un glisser = une entrée). Dans un groupe, les commandes successives de même type et même cible fusionnent (seule la dernière est gardée, avec le premier inverse) pour qu'un long glisser reste léger.
+- `group` : regroupe la commande avec l'entrée la plus récente si elle porte le même groupe encore ouvert (un glisser = une entrée). Dans un groupe, les commandes successives de même type et même cible fusionnent (seule la dernière est gardée, avec le premier inverse) pour qu'un long glisser reste léger ; de même pour des lots qui visent les mêmes cibles.
 - `label` : libellé affichable de l'entrée (celui de la première commande du groupe est gardé).
 
 **Erreurs** : aucune.
@@ -7254,6 +8053,1444 @@ function undo(state: IEditorState): IEditorState;
 if (canUndo(state.history)) state = undo(state);
 ```
 
+## selection
+
+### `deleteSelectionCommand`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                                   |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/selection/delete-selection-command/delete-selection-command.ts`      |
+| Tests          | `src/selection/delete-selection-command/delete-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+function deleteSelectionCommand(
+  document: IShapeDocument,
+  selection: Selection,
+): ShapeCommand | undefined;
+```
+
+**Description** : commande qui supprime la sélection : les poignées sélectionnées sont rentrées (ramenées sur leur ancre, `SET_HANDLE`), puis les ancres sont retirées (`REMOVE_ANCHOR`), puis les pièces (`REMOVE_PART`, qui retire aussi leurs cotes). Les segments ne se suppriment pas (un contour reste fermé) ; les pièces verrouillées et les éléments disparus sont ignorés.
+
+**Paramètres**
+
+- `document` : document.
+- `selection` : sélection.
+
+**Retour** : la commande (un `BATCH` s'il y en a plusieurs), ou `undefined` si rien n'est à supprimer. Son application lève `INVALID_PATH` si un tracé garderait trop peu d'ancres.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const command = deleteSelectionCommand(document, selection); // touche Suppr
+if (command) state = execute(state, command);
+```
+
+### `IDuplicateSelectionOptions`
+
+| Champ          | Valeur                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                                         |
+| Statut         | stable                                                                          |
+| Depuis         | 0.1.0                                                                           |
+| Source         | `src/selection/duplicate-selection-command/duplicate-selection-command.ts`      |
+| Tests          | `src/selection/duplicate-selection-command/duplicate-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IDuplicateSelectionOptions extends IIdOptions {
+  readonly offset?: IVec2;
+}
+```
+
+**Description** : options de `duplicateSelectionCommand`.
+
+**Membres**
+
+- `offset` : décalage des copies dans le document (mm, défaut (10, -10)).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDuplicateSelectionOptions = { offset: vec2(0, 0), createId: nextId };
+```
+
+### `duplicateSelectionCommand`
+
+| Champ          | Valeur                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                                         |
+| Statut         | stable                                                                          |
+| Depuis         | 0.1.0                                                                           |
+| Source         | `src/selection/duplicate-selection-command/duplicate-selection-command.ts`      |
+| Tests          | `src/selection/duplicate-selection-command/duplicate-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+function duplicateSelectionCommand(
+  document: IShapeDocument,
+  selection: Selection,
+  options: IDuplicateSelectionOptions = {},
+): ShapeCommand | undefined;
+```
+
+**Description** : commande qui duplique les pièces sélectionnées (`ADD_PART`, à la fin du document) : chaque copie reçoit un nouvel identifiant, le nom « … (copie) », est déverrouillée et placée librement là où l'original est dessiné, décalée de `offset` (une pièce ancrée devient libre). Les ancres, segments et poignées sélectionnés sont ignorés, comme les cotes.
+
+**Paramètres**
+
+- `document` : document.
+- `selection` : sélection.
+- `options` : décalage et générateur d'identifiants.
+
+**Retour** : la commande (un `BATCH` s'il y en a plusieurs), ou `undefined` sans pièce sélectionnée.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const command = duplicateSelectionCommand(document, selection); // Ctrl+D
+if (command) state = execute(state, command);
+```
+
+### `EMPTY_SELECTION`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/empty-selection/empty-selection.ts`      |
+| Tests          | `src/selection/empty-selection/empty-selection.test.ts` |
+
+**Signature**
+
+```ts
+const EMPTY_SELECTION: Selection = Object.freeze([]);
+```
+
+**Description** : sélection vide, partagée : comparer à cette constante évite un rendu React inutile.
+
+**Valeurs**
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+setSelection(EMPTY_SELECTION);
+```
+
+### `IHit`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `selection`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/selection/hit-test/hit-test.ts`      |
+| Tests          | `src/selection/hit-test/hit-test.test.ts` |
+
+**Signature**
+
+```ts
+interface IHit {
+  readonly item: SelectionItem;
+  readonly location?: IPathLocation;
+  readonly point: IVec2;
+}
+```
+
+**Description** : élément atteint par un pointeur.
+
+**Membres**
+
+- `item` : élément atteint.
+- `location` : position sur le tracé, pour un segment (insertion d'ancre au double-clic).
+- `point` : point atteint dans le document (mm) : poignée, ancre, point du segment ou pointeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const hit = hitTest(document, pointer, { tolerance: 6 / zoom });
+if (hit) setSelection([hit.item]);
+```
+
+### `IHitTestOptions`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `selection`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/selection/hit-test/hit-test.ts`      |
+| Tests          | `src/selection/hit-test/hit-test.test.ts` |
+
+**Signature**
+
+```ts
+interface IHitTestOptions {
+  readonly tolerance: number;
+  readonly selection?: Selection;
+  readonly kinds?: readonly ESelectionKind[];
+}
+```
+
+**Description** : options de `hitTest`.
+
+**Membres**
+
+- `tolerance` : rayon d'atteinte (mm) : en général un rayon en pixels divisé par le zoom.
+- `selection` : sélection courante : seules les poignées des ancres sélectionnées sont atteignables.
+- `kinds` : types atteignables (défaut : tous), selon l'outil actif.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IHitTestOptions = { tolerance: 6 / zoom, selection, kinds: [ESelectionKind.PART] };
+```
+
+### `hitTest`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `selection`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/selection/hit-test/hit-test.ts`      |
+| Tests          | `src/selection/hit-test/hit-test.test.ts` |
+
+**Signature**
+
+```ts
+function hitTest(
+  document: IShapeDocument,
+  point: IVec2,
+  options: IHitTestOptions,
+): IHit | undefined;
+```
+
+**Description** : élément sous le pointeur, dans l'ordre de priorité : poignée des ancres sélectionnées, ancre, segment, puis pièce (intérieur hors trous, ou bord dans le rayon d'atteinte). Dans chaque niveau, le plus proche l'emporte ; à égalité, la pièce du dessus (la dernière du document). Les pièces verrouillées ne sont jamais atteintes.
+
+**Paramètres**
+
+- `document` : document.
+- `point` : pointeur dans le document (mm).
+- `options` : rayon d'atteinte, sélection courante et types atteignables.
+
+**Retour** : l'élément atteint, ou `undefined`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le rayon n'est pas strictement positif ; voir aussi `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const hit = hitTest(document, pointer, { tolerance: 6 / zoom, selection });
+```
+
+### `isSelected`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `selection`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                         |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/selection/is-selected/is-selected.ts`      |
+| Tests          | `src/selection/is-selected/is-selected.test.ts` |
+
+**Signature**
+
+```ts
+function isSelected(selection: Selection, item: SelectionItem): boolean;
+```
+
+**Description** : l'élément est-il dans la sélection ?
+
+**Paramètres**
+
+- `selection` : sélection.
+- `item` : élément cherché.
+
+**Retour** : `true` si un élément équivalent est sélectionné.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const highlighted = isSelected(selection, { kind: ESelectionKind.PART, partId: part.id });
+```
+
+### `moveSelectionCommand`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `selection`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                               |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/selection/move-selection-command/move-selection-command.ts`      |
+| Tests          | `src/selection/move-selection-command/move-selection-command.test.ts` |
+
+**Signature**
+
+```ts
+function moveSelectionCommand(
+  document: IShapeDocument,
+  selection: Selection,
+  delta: IVec2,
+): ShapeCommand | undefined;
+```
+
+**Description** : commande qui déplace la sélection de `delta` : pièces libres (`SET_PLACEMENT`), ancres et extrémités des segments (`MOVE_ANCHOR`), poignées (`SET_HANDLE`). Une pièce ancrée ne se déplace pas seule ; une pièce sélectionnée entière ne voit pas ses ancres déplacées en plus ; une poignée suit déjà son ancre déplacée ; les pièces verrouillées et les éléments disparus sont ignorés.
+
+**Paramètres**
+
+- `document` : document.
+- `selection` : sélection.
+- `delta` : déplacement dans le document (mm).
+
+**Retour** : la commande (un `BATCH` s'il y en a plusieurs), ou `undefined` si rien ne bouge.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le déplacement n'est pas fini ; voir aussi `resolvePlacements`.
+
+**Exemple**
+
+```ts
+const command = moveSelectionCommand(document, selection, vec2(0, 1)); // flèche haut
+if (command) state = execute(state, command);
+```
+
+### `pruneSelection`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/prune-selection/prune-selection.ts`      |
+| Tests          | `src/selection/prune-selection/prune-selection.test.ts` |
+
+**Signature**
+
+```ts
+function pruneSelection(document: IShapeDocument, selection: Selection): Selection;
+```
+
+**Description** : retire de la sélection ce qui n'existe plus (après annuler, suppression d'une pièce ou d'une ancre, remplacement du document).
+
+**Paramètres**
+
+- `document` : document courant.
+- `selection` : sélection.
+
+**Retour** : la sélection nettoyée ; la même liste si rien n'a disparu.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+state = undo(state);
+selection = pruneSelection(state.document, selection);
+```
+
+### `selectInRect`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `selection`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/selection/select-in-rect/select-in-rect.ts`      |
+| Tests          | `src/selection/select-in-rect/select-in-rect.test.ts` |
+
+**Signature**
+
+```ts
+function selectInRect(
+  document: IShapeDocument,
+  rect: IBounds,
+  kind: typeof ESelectionKind.ANCHOR | typeof ESelectionKind.PART = ESelectionKind.ANCHOR,
+): Selection;
+```
+
+**Description** : sélection au rectangle (glisser sur le fond) : les ancres dans le rectangle, ou les pièces dont la boîte englobante exacte y est entièrement (`kind` = `PART`). Les pièces verrouillées sont ignorées ; l'ordre est celui du document.
+
+**Paramètres**
+
+- `document` : document.
+- `rect` : rectangle dans le document (mm).
+- `kind` : type sélectionné (défaut : ancres).
+
+**Retour** : la sélection.
+
+**Erreurs** : `ShapeError` Voir `resolvePlacements`.
+
+**Exemple**
+
+```ts
+setSelection(selectInRect(document, { minX: 0, minY: 0, maxX: 50, maxY: 20 }));
+```
+
+### `selectionKey`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `selection`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/selection/selection-key/selection-key.ts`      |
+| Tests          | `src/selection/selection-key/selection-key.test.ts` |
+
+**Signature**
+
+```ts
+function selectionKey(item: SelectionItem): string;
+```
+
+**Description** : clé stable d'un élément sélectionné, égale pour deux éléments équivalents : pour un `Set`, une `Map` ou une clé React.
+
+**Paramètres**
+
+- `item` : élément.
+
+**Retour** : la clé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const selected = new Set(selection.map(selectionKey));
+```
+
+### `ESelectionKind`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `selection`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/selection/selection-kind/selection-kind.ts`      |
+| Tests          | `src/selection/selection-kind/selection-kind.test.ts` |
+
+**Signature**
+
+```ts
+const ESelectionKind = {
+  PART: "part",
+  ANCHOR: "anchor",
+  HANDLE: "handle",
+  SEGMENT: "segment",
+} as const;
+```
+
+**Description** : types d'élément sélectionnable dans l'éditeur, du plus grossier au plus fin.
+
+**Valeurs**
+
+- `PART` (`"part"`) : pièce entière.
+- `ANCHOR` (`"anchor"`) : ancre d'une pièce.
+- `HANDLE` (`"handle"`) : poignée d'une ancre.
+- `SEGMENT` (`"segment"`) : segment qui part d'une ancre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const item: SelectionItem = { kind: ESelectionKind.PART, partId: "a" };
+```
+
+### `SelectionItem`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/selection-model/selection-model.ts`      |
+| Tests          | `src/selection/selection-model/selection-model.test.ts` |
+
+**Signature**
+
+```ts
+type SelectionItem =
+  | {
+      readonly kind: typeof ESelectionKind.PART;
+      readonly partId: string;
+    }
+  | ({
+      readonly kind: typeof ESelectionKind.ANCHOR;
+    } & IAnchorRef)
+  | ({
+      readonly kind: typeof ESelectionKind.HANDLE;
+      readonly side: EHandleSide;
+    } & IAnchorRef)
+  | ({
+      readonly kind: typeof ESelectionKind.SEGMENT;
+    } & IAnchorRef);
+```
+
+**Description** : élément sélectionné : une pièce, une ancre, une poignée ou le segment qui part d'une ancre. Sérialisable, pour être gardé dans l'état de l'éditeur ou dans l'URL.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const handle: SelectionItem = {
+  kind: ESelectionKind.HANDLE,
+  partId: "a",
+  anchorId: "a2",
+  side: EHandleSide.OUT,
+};
+```
+
+### `Selection`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `selection`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                 |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/selection/selection-model/selection-model.ts`      |
+| Tests          | `src/selection/selection-model/selection-model.test.ts` |
+
+**Signature**
+
+```ts
+type Selection = readonly SelectionItem[];
+```
+
+**Description** : sélection : éléments sans doublon, dans l'ordre où ils ont été sélectionnés.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const selection: Selection = [{ kind: ESelectionKind.PART, partId: "a" }];
+```
+
+### `toggleSelection`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `selection`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                   |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/selection/toggle-selection/toggle-selection.ts`      |
+| Tests          | `src/selection/toggle-selection/toggle-selection.test.ts` |
+
+**Signature**
+
+```ts
+function toggleSelection(selection: Selection, item: SelectionItem): Selection;
+```
+
+**Description** : ajoute un élément à la sélection (à la fin), ou le retire s'il y est déjà (clic avec Maj).
+
+**Paramètres**
+
+- `selection` : sélection.
+- `item` : élément.
+
+**Retour** : la nouvelle sélection.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+setSelection(event.shiftKey ? toggleSelection(selection, hit.item) : [hit.item]);
+```
+
+## snap
+
+### `ISnapIndex`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-index/snap-index.ts`      |
+| Tests          | `src/snap/snap-index/snap-index.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapIndex {
+  readonly targets: readonly ISnapTarget[];
+  readonly grid: IGridSettings;
+}
+```
+
+**Description** : points aimantables d'un document, dans son repère, et sa grille. Se calcule une fois au début d'un geste (`createSnapIndex`), puis sert à chaque mouvement du pointeur.
+
+**Membres**
+
+- `targets` : ancres, points nommés et milieux de segments.
+- `grid` : grille du document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const index: ISnapIndex = createSnapIndex(document, { exclude: dragged });
+```
+
+### `ICreateSnapIndexOptions`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-index/snap-index.ts`      |
+| Tests          | `src/snap/snap-index/snap-index.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateSnapIndexOptions {
+  readonly exclude?: readonly IAnchorRef[];
+}
+```
+
+**Description** : options de `createSnapIndex`.
+
+**Membres**
+
+- `exclude` : ancres déplacées par le geste : ni elles, ni les milieux des segments qui les touchent, ni les points nommés de ces segments ne sont des cibles (ils suivent le pointeur).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateSnapIndexOptions = { exclude: [{ partId, anchorId }] };
+```
+
+### `createSnapIndex`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-index/snap-index.ts`      |
+| Tests          | `src/snap/snap-index/snap-index.test.ts` |
+
+**Signature**
+
+```ts
+function createSnapIndex(
+  document: IShapeDocument,
+  options: ICreateSnapIndexOptions = {},
+): ISnapIndex;
+```
+
+**Description** : indexe les points aimantables d'un document : ancres, points nommés et milieux de segments de toutes les pièces, placées (assemblage résolu). Le milieu d'un segment est pris à mi-longueur. Un point nommé dont l'ancre n'existe plus est ignoré (`validateDocument` le signale).
+
+**Paramètres**
+
+- `document` : document.
+- `options` : ancres déplacées par le geste, exclues des cibles.
+
+**Retour** : l'index, à passer à `snapPoint`.
+
+**Erreurs** : `ShapeError` `ANCHOR_NOT_FOUND` si un point nommé d'ancrage désigne une ancre absente (voir `resolvePlacements`).
+
+**Exemple**
+
+```ts
+const index = createSnapIndex(document, { exclude: [{ partId, anchorId }] });
+const { point } = snapPoint(pointer, index, { radius: 1 });
+```
+
+### `ESnapKind`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `snap`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/snap/snap-kind/snap-kind.ts`      |
+| Tests          | `src/snap/snap-kind/snap-kind.test.ts` |
+
+**Signature**
+
+```ts
+const ESnapKind = {
+  ANCHOR: "anchor",
+  NAMED_POINT: "named-point",
+  MIDPOINT: "midpoint",
+  ALIGNMENT: "alignment",
+  ANGLE: "angle",
+  GRID: "grid",
+} as const;
+```
+
+**Description** : types d'aimantation, dans l'ordre de priorité par défaut : une cible ponctuelle (ancre, point nommé, milieu de segment) l'emporte sur un alignement, une direction ou la grille.
+
+**Valeurs**
+
+- `ANCHOR` (`"anchor"`) : ancre d'une pièce.
+- `NAMED_POINT` (`"named-point"`) : point nommé d'une pièce.
+- `MIDPOINT` (`"midpoint"`) : milieu d'un segment (à mi-longueur).
+- `ALIGNMENT` (`"alignment"`) : même abscisse ou même ordonnée qu'une ancre ou qu'un point nommé.
+- `ANGLE` (`"angle"`) : direction multiple d'un pas d'angle depuis le point de départ du geste.
+- `GRID` (`"grid"`) : lignes de la grille du document (subdivisions comprises).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+snapPoint(pointer, index, { radius: 1, kinds: [ESnapKind.ANCHOR, ESnapKind.GRID] });
+```
+
+### `DEFAULT_SNAP_KINDS`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `snap`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/snap/snap-kind/snap-kind.ts`      |
+| Tests          | `src/snap/snap-kind/snap-kind.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SNAP_KINDS: readonly ESnapKind[] = Object.values(ESnapKind);
+```
+
+**Description** : ordre de priorité par défaut des types d'aimantation (celui de `ESnapKind`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const withoutGrid = DEFAULT_SNAP_KINDS.filter((kind) => kind !== ESnapKind.GRID);
+```
+
+### `ISnapOptions`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `snap`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/snap/snap-options/snap-options.ts`      |
+| Tests          | `src/snap/snap-options/snap-options.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapOptions {
+  readonly radius: number;
+  readonly kinds?: readonly ESnapKind[];
+  readonly grid?: IGridSettings;
+  readonly angleStep?: number;
+  readonly origin?: IVec2;
+}
+```
+
+**Description** : réglages d'un appel à `snapPoint`.
+
+**Membres**
+
+- `radius` : rayon d'aimantation (mm, ≥ 0). Un éditeur le déduit d'un rayon en pixels divisé par le zoom, pour un comportement constant à l'écran.
+- `kinds` : types actifs, par priorité décroissante (défaut `DEFAULT_SNAP_KINDS`).
+- `grid` : grille (défaut : celle de l'index, donc du document).
+- `angleStep` : pas d'angle de `ANGLE` (radians, strictement positif, défaut π / 12, soit 15°).
+- `origin` : point de départ du geste, requis pour `ANGLE` (ignoré sinon).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ISnapOptions = { radius: 8 / viewport.zoom, origin: dragStart };
+```
+
+### `snapPoint`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `snap`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/snap/snap-point/snap-point.ts`      |
+| Tests          | `src/snap/snap-point/snap-point.test.ts` |
+
+**Signature**
+
+```ts
+function snapPoint(point: IVec2, index: ISnapIndex, options: ISnapOptions): ISnapResult;
+```
+
+**Description** : aimante un point (position du pointeur dans le repère du document). Une **cible ponctuelle** à portée (ancre, point nommé, milieu de segment) l'emporte : la plus proche du premier type actif qui en a une. Sinon, les aimantations **par axe** se combinent dans l'ordre de `kinds` : alignement sur l'abscisse ou l'ordonnée d'une ancre ou d'un point nommé, direction multiple de `angleStep` depuis `origin` (seulement si aucun axe n'est encore pris), lignes de la grille. Chaque axe est pris au plus une fois. L'ordre de `kinds` départage donc les cibles ponctuelles entre elles, puis les aimantations par axe.
+
+**Paramètres**
+
+- `point` : point à aimanter (mm).
+- `index` : cibles et grille (`createSnapIndex`).
+- `options` : rayon, types actifs, grille, pas d'angle et origine du geste.
+
+**Retour** : le point aimanté, les types appliqués, les cibles retenues et les traits d'aide.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si `radius` est négatif ou non fini, ou si `angleStep` n'est pas strictement positif.
+
+**Exemple**
+
+```ts
+const index = createSnapIndex(document, { exclude: dragged });
+const { point, guides } = snapPoint(pointer, index, { radius: 8 / zoom, origin: dragStart });
+```
+
+### `ISnapGuide`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `snap`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/snap/snap-result/snap-result.ts`      |
+| Tests          | `src/snap/snap-result/snap-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapGuide {
+  readonly kind: ESnapKind;
+  readonly from: IVec2;
+  readonly to: IVec2;
+}
+```
+
+**Description** : trait d'aide à afficher pendant un geste : ligne d'alignement, direction d'angle, ou point visé (`from` et `to` confondus).
+
+**Membres**
+
+- `kind` : type d'aimantation qui a produit le trait.
+- `from` : début du trait (repère du document).
+- `to` : fin du trait : le point aimanté.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const guide of result.guides) drawLine(guide.from, guide.to);
+```
+
+### `ISnapResult`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `snap`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/snap/snap-result/snap-result.ts`      |
+| Tests          | `src/snap/snap-result/snap-result.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapResult {
+  readonly point: IVec2;
+  readonly kinds: readonly ESnapKind[];
+  readonly targets: readonly ISnapTarget[];
+  readonly guides: readonly ISnapGuide[];
+}
+```
+
+**Description** : résultat de `snapPoint`.
+
+**Membres**
+
+- `point` : point aimanté, ou le point d'origine si rien n'est à portée.
+- `kinds` : types appliqués (un par axe au plus, ou une cible ponctuelle) ; vide si rien.
+- `targets` : cibles retenues (cible ponctuelle, ou points d'alignement).
+- `guides` : traits d'aide à afficher.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { point, guides } = snapPoint(pointer, index, options);
+```
+
+### `ISnapTarget`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `snap`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/snap/snap-target/snap-target.ts`      |
+| Tests          | `src/snap/snap-target/snap-target.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapTarget {
+  readonly kind: ESnapKind;
+  readonly position: IVec2;
+  readonly partId: string;
+  readonly anchorId?: string;
+  readonly name?: string;
+}
+```
+
+**Description** : point aimantable du document : ancre, point nommé ou milieu de segment, dans le repère du document.
+
+**Membres**
+
+- `kind` : type de cible : `ANCHOR`, `NAMED_POINT` ou `MIDPOINT`.
+- `position` : position dans le repère du document (mm).
+- `partId` : pièce de la cible.
+- `anchorId` : ancre visée (`ANCHOR`) ou ancre de départ du segment (`MIDPOINT`).
+- `name` : nom du point (`NAMED_POINT`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const target: ISnapTarget = {
+  kind: ESnapKind.ANCHOR,
+  position: vec2(10, 0),
+  partId: "p1",
+  anchorId: "a1",
+};
+```
+
+## dimension
+
+### `dimensionCommand`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `dimension`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/dimension/dimension-command/dimension-command.ts`      |
+| Tests          | `src/dimension/dimension-command/dimension-command.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionCommand(
+  document: IShapeDocument,
+  dimensionId: string,
+  value: number,
+): ShapeCommand;
+```
+
+**Description** : commande qui donne à une cote pilotante la valeur saisie (D-027, sans solveur) : - `SCALE` : `SET_CONTOUR` de la pièce mise à l'échelle proportionnellement autour de `from` (distance sur une seule pièce), du début de la plage (longueur de plage) ou du coin inférieur gauche de la boîte (largeur / hauteur) ; - `MOVE` : `SET_PLACEMENT` de la pièce de `to` si elle est libre et distincte de celle de `from`, sinon `MOVE_ANCHOR` de l'ancre de `to` (position à `t = 0`).
+
+**Paramètres**
+
+- `document` : document.
+- `dimensionId` : identifiant de la cote.
+- `value` : valeur visée (mm), finie et strictement positive.
+
+**Retour** : la commande, à passer à `applyCommand` ou à l'historique.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur n'est pas strictement positive ; `DIMENSION_NOT_FOUND` si la cote n'existe pas ; `NOT_DRIVABLE` (cote de lecture, rayon, distance entre deux pièces en `SCALE`, pièce verrouillée, points confondus, extrémité qui n'est ni une ancre ni sur une pièce libre) ; voir aussi `measureDimension`.
+
+**Exemple**
+
+```ts
+state = execute(state, dimensionCommand(state.document, "longueur", 210));
+```
+
+### `IDimensionArrow`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `dimension`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                                   |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/dimension/dimension-geometry-model/dimension-geometry-model.ts`      |
+| Tests          | `src/dimension/dimension-geometry-model/dimension-geometry-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionArrow {
+  readonly tip: IVec2;
+  readonly direction: IVec2;
+}
+```
+
+**Description** : flèche d'une ligne de cote.
+
+**Membres**
+
+- `tip` : pointe de la flèche (mm, repère du document).
+- `direction` : direction unitaire vers laquelle pointe la flèche.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const arrow: IDimensionArrow = { tip: vec2(0, 5), direction: vec2(-1, 0) };
+```
+
+### `IDimensionGeometry`
+
+| Champ          | Valeur                                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| Catégorie      | `dimension`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                                   |
+| Statut         | stable                                                                    |
+| Depuis         | 0.1.0                                                                     |
+| Source         | `src/dimension/dimension-geometry-model/dimension-geometry-model.ts`      |
+| Tests          | `src/dimension/dimension-geometry-model/dimension-geometry-model.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionGeometry {
+  readonly value: number;
+  readonly extensionLines: readonly (readonly [IVec2, IVec2])[];
+  readonly line: readonly [IVec2, IVec2];
+  readonly arrows: readonly IDimensionArrow[];
+  readonly center?: IVec2;
+  readonly textPosition: IVec2;
+  readonly textAngle: number;
+}
+```
+
+**Description** : géométrie à dessiner d'une cote, dans le repère du document : partagée par le canevas et l'export SVG pour qu'ils dessinent la même chose.
+
+**Membres**
+
+- `value` : valeur de la cote (mm) ; `Infinity` pour un rayon sur une portion droite.
+- `extensionLines` : lignes d'attache, des points mesurés vers la ligne de cote (aucune pour un rayon).
+- `line` : ligne de cote.
+- `arrows` : flèches aux extrémités de la ligne de cote.
+- `center` : centre du cercle, pour un rayon hors portion droite.
+- `textPosition` : position du centre du texte.
+- `textAngle` : angle du texte (radians, repère du document), dans ]-π/2, π/2] pour rester lisible.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { line, arrows, textPosition, textAngle, value } = dimensionGeometry(document, dimension);
+```
+
+### `dimensionGeometry`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `dimension`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                       |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/dimension/dimension-geometry/dimension-geometry.ts`      |
+| Tests          | `src/dimension/dimension-geometry/dimension-geometry.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionGeometry(document: IShapeDocument, dimension: Dimension): IDimensionGeometry;
+```
+
+**Description** : géométrie à dessiner d'une cote, dans le repère du document : lignes d'attache, ligne de cote décalée de `offset`, flèches, centre (rayon), position et angle du texte, valeur. Distance : ligne parallèle à la mesure (ou à l'axe de projection), à gauche de `from` → `to` pour un décalage positif. Longueur de plage : parallèle à la corde de la plage. Largeur / hauteur : au-dessus / à gauche de la pièce pour un décalage positif. Rayon : du centre vers le point.
+
+**Paramètres**
+
+- `document` : document.
+- `dimension` : cote.
+
+**Retour** : la géométrie.
+
+**Erreurs** : `ShapeError` Voir `measureDimension`.
+
+**Exemple**
+
+```ts
+const { line, textPosition, value } = dimensionGeometry(document, dimension);
+```
+
+### `IDimensionTextOptions`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `dimension`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/dimension/dimension-text/dimension-text.ts`      |
+| Tests          | `src/dimension/dimension-text/dimension-text.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionTextOptions {
+  readonly decimals?: number;
+  readonly decimalSeparator?: string;
+}
+```
+
+**Description** : options de `dimensionText`.
+
+**Membres**
+
+- `decimals` : décimales au plus, entier de 0 à 10 (défaut 2) ; les zéros finaux sont retirés.
+- `decimalSeparator` : séparateur décimal (défaut `,`, usage français).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDimensionTextOptions = { decimals: 1, decimalSeparator: "." };
+```
+
+### `dimensionText`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `dimension`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/dimension/dimension-text/dimension-text.ts`      |
+| Tests          | `src/dimension/dimension-text/dimension-text.test.ts` |
+
+**Signature**
+
+```ts
+function dimensionText(
+  dimension: Dimension,
+  value: number,
+  unit: ELengthUnit,
+  options: IDimensionTextOptions = {},
+): string;
+```
+
+**Description** : texte affiché d'une cote : libellé éventuel, préfixe `R` d'un rayon, valeur convertie dans l'unité d'affichage et symbole de l'unité (« Longueur : 210 mm », « R 12,5 mm »). Un rayon infini (portion droite) s'écrit « ∞ ». Partagé par le canevas et l'export SVG.
+
+**Paramètres**
+
+- `dimension` : cote.
+- `value` : valeur (mm), par exemple celle de `dimensionGeometry`.
+- `unit` : unité d'affichage (en général `document.displayUnit`).
+- `options` : décimales et séparateur décimal.
+
+**Retour** : le texte.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le nombre de décimales est invalide.
+
+**Exemple**
+
+```ts
+dimensionText(dimension, 210, ELengthUnit.MILLIMETER); // "Longueur : 210 mm"
+dimensionText(dimension, 25.4, ELengthUnit.INCH, { decimalSeparator: "." }); // "Longueur : 1 in"
+```
+
+### `findDimension`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `dimension`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/dimension/find-dimension/find-dimension.ts`      |
+| Tests          | `src/dimension/find-dimension/find-dimension.test.ts` |
+
+**Signature**
+
+```ts
+function findDimension(document: IShapeDocument, dimensionId: string): Dimension;
+```
+
+**Description** : cote d'un document, par identifiant.
+
+**Paramètres**
+
+- `document` : document.
+- `dimensionId` : identifiant de la cote.
+
+**Retour** : la cote.
+
+**Erreurs** : `ShapeError` `DIMENSION_NOT_FOUND` si aucune cote ne porte cet identifiant.
+
+**Exemple**
+
+```ts
+const length = findDimension(document, "longueur");
+```
+
+### `measureDimension`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `dimension`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/dimension/measure-dimension/measure-dimension.ts`      |
+| Tests          | `src/dimension/measure-dimension/measure-dimension.test.ts` |
+
+**Signature**
+
+```ts
+function measureDimension(document: IShapeDocument, dimension: Dimension): number;
+```
+
+**Description** : valeur actuelle d'une cote (mm) : distance (directe ou projetée sur un axe) entre deux points du document, longueur d'une plage de bord le long du contour, largeur ou hauteur de la boîte englobante exacte d'une pièce, ou rayon (origine d'arc, sinon rayon de courbure).
+
+**Paramètres**
+
+- `document` : document.
+- `dimension` : cote (du document ou en cours de création).
+
+**Retour** : la valeur ; `Infinity` pour un rayon sur une portion droite.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND`, `ANCHOR_NOT_FOUND` ou `NAMED_POINT_NOT_FOUND` si une cible n'existe pas ; `INVALID_ARGUMENT` si la plage de bord n'existe pas ; `INVALID_PARAMETER` si une position est hors du segment.
+
+**Exemple**
+
+```ts
+const length = measureDimension(document, findDimension(document, "longueur")); // 210
+```
+
+## reference
+
+### `calibrateReference`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `reference`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                                         |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/reference/calibrate-reference/calibrate-reference.ts`      |
+| Tests          | `src/reference/calibrate-reference/calibrate-reference.test.ts` |
+
+**Signature**
+
+```ts
+function calibrateReference(
+  reference: IReferenceImage,
+  a: IVec2,
+  b: IVec2,
+  distance: number,
+): IReferenceImage;
+```
+
+**Description** : calibre l'échelle d'un calque : `a` et `b` sont deux points de l'image (pixels, origine en haut à gauche) dont la distance réelle est `distance` (mm), par exemple les extrémités d'une règle photographiée. Le point `a` garde sa place dans le document.
+
+**Paramètres**
+
+- `reference` : calque.
+- `a` : premier point de l'image (pixels).
+- `b` : second point de l'image (pixels).
+- `distance` : distance réelle entre les deux points (mm), strictement positive.
+
+**Retour** : le calque recalibré.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si les points sont confondus ou si la distance n'est pas strictement positive.
+
+**Exemple**
+
+```ts
+// La règle de 300 mm va du pixel (120, 840) au pixel (3720, 860).
+const calibrated = calibrateReference(photo, vec2(120, 840), vec2(3720, 860), 300);
+```
+
+### `ICreateReferenceImageOptions`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `reference`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                               |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/reference/create-reference-image/create-reference-image.ts`      |
+| Tests          | `src/reference/create-reference-image/create-reference-image.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateReferenceImageOptions extends IIdOptions {
+  readonly id?: string;
+  readonly name?: string;
+  readonly position?: IVec2;
+  readonly rotation?: number;
+  readonly scale?: number;
+  readonly opacity?: number;
+  readonly visible?: boolean;
+  readonly locked?: boolean;
+}
+```
+
+**Description** : options de `createReferenceImage` : identifiant et réglages du calque.
+
+**Membres**
+
+- `id` : identifiant (défaut : produit par `createId`).
+- `name` : nom affiché (défaut « Image de référence »).
+- `position` : coin inférieur gauche dans le document (mm, défaut : origine).
+- `rotation` : rotation autour du coin inférieur gauche (radians, défaut 0).
+- `scale` : échelle (mm par pixel, défaut : pixel CSS à 96 ppp, soit 25,4 / 96).
+- `opacity` : opacité, de 0 à 1 (défaut 0,5).
+- `visible` : calque affiché (défaut `true`).
+- `locked` : calque verrouillé (défaut `false`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateReferenceImageOptions = { name: "Croquis", scale: 0.1, opacity: 0.3 };
+```
+
+### `createReferenceImage`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `reference`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                               |
+| Statut         | stable                                                                |
+| Depuis         | 0.1.0                                                                 |
+| Source         | `src/reference/create-reference-image/create-reference-image.ts`      |
+| Tests          | `src/reference/create-reference-image/create-reference-image.test.ts` |
+
+**Signature**
+
+```ts
+function createReferenceImage(
+  source: string,
+  size: {
+    readonly width: number;
+    readonly height: number;
+  },
+  options: ICreateReferenceImageOptions = {},
+): IReferenceImage;
+```
+
+**Description** : crée un calque d'image de référence (photo, croquis scanné) à placer sous les pièces. Le cœur ne charge jamais l'image : l'application fournit sa source et sa taille en pixels, puis règle l'échelle avec `calibrateReference`.
+
+**Paramètres**
+
+- `source` : uRL ou data URL de l'image.
+- `size` : taille de l'image (pixels), strictement positive.
+- `options` : identifiant et réglages du calque.
+
+**Retour** : le calque.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la taille, l'échelle ou la rotation est invalide, ou si l'opacité n'est pas dans [0, 1].
+
+**Exemple**
+
+```ts
+const photo = createReferenceImage("data:image/jpeg;base64,…", { width: 4000, height: 3000 });
+```
+
+### `referenceMatrix`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `reference`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                   |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/reference/reference-matrix/reference-matrix.ts`      |
+| Tests          | `src/reference/reference-matrix/reference-matrix.test.ts` |
+
+**Signature**
+
+```ts
+function referenceMatrix(reference: IReferenceImage): IMatrix2D;
+```
+
+**Description** : matrice pixels de l'image → document : les pixels ont leur origine en haut à gauche et l'axe y vers le bas (repère des images) ; ils sont retournés autour du bas de l'image, mis à l'échelle, tournés autour du coin inférieur gauche puis placés à `position`.
+
+**Paramètres**
+
+- `reference` : calque.
+
+**Retour** : la matrice.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const corner = applyToPoint(referenceMatrix(photo), vec2(0, photo.height)); // photo.position
+```
+
 ## io-svg
 
 ### `exportSvg`
@@ -7347,6 +9584,8 @@ interface ISvgExportOptions {
   readonly stroke?: string;
   readonly strokeWidth?: number;
   readonly fill?: string;
+  readonly dimensions?: boolean;
+  readonly dimensionFontSize?: number;
 }
 ```
 
@@ -7360,6 +9599,8 @@ interface ISvgExportOptions {
 - `stroke` : couleur du trait (défaut : `#000`).
 - `strokeWidth` : épaisseur du trait (mm, défaut : 0,1, le trait « filaire » des découpeuses).
 - `fill` : remplissage (défaut : `none`).
+- `dimensions` : exporter les cotes dont toutes les pièces sont exportées (défaut `false`) : groupe séparé au-dessus des pièces, compté dans la boîte englobante.
+- `dimensionFontSize` : taille du texte des cotes (mm, défaut 3,5).
 
 **Erreurs** : aucune.
 
@@ -7552,6 +9793,7 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.RENAME_PART, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
     command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
+    command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
     command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
     command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
     command(EShapeCommandType.SET_HANDLE, {
@@ -7575,6 +9817,16 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),
     command(EShapeCommandType.REMOVE_EDGE_RANGE, { partId: id, name: z.string() }),
+    command(EShapeCommandType.SET_DIMENSION, {
+      dimension: dimensionSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_DIMENSION, { dimensionId: id }),
+    command(EShapeCommandType.SET_REFERENCE, {
+      reference: referenceImageSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_REFERENCE, { referenceId: id }),
     command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
     command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
   ]),
@@ -7597,6 +9849,58 @@ socket.on("command", (data: unknown) => {
 });
 ```
 
+### `dimensionSchema`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `schema`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                         |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/schema/dimension-schema/dimension-schema.ts`      |
+| Tests          | `src/schema/dimension-schema/dimension-schema.test.ts` |
+
+**Signature**
+
+```ts
+const dimensionSchema: z.ZodType<Dimension> = z.discriminatedUnion("kind", [
+  z.object({
+    ...base,
+    kind: z.literal(EDimensionKind.DISTANCE),
+    from: pointRefSchema,
+    to: pointRefSchema,
+    axis: z.enum(EAxis).optional(),
+  }),
+  z.object({
+    ...base,
+    kind: z.literal(EDimensionKind.EDGE_LENGTH),
+    partId: z.string().min(1),
+    edgeRange: z.string().min(1),
+  }),
+  z.object({
+    ...base,
+    kind: z.literal(EDimensionKind.EXTENT),
+    partId: z.string().min(1),
+    axis: z.enum(EAxis),
+  }),
+  z.object({ ...base, kind: z.literal(EDimensionKind.RADIUS), at: pointRefSchema }),
+]);
+```
+
+**Description** : schéma d'une cote (union discriminée par `kind`). Vérifie la structure ; les pièces visées sont contrôlées par `shapeDocumentSchema`, les ancres et repères par `validateDocument`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const dimension = dimensionSchema.parse(JSON.parse(clipboardText));
+```
+
 ### `shapeDocumentSchema`
 
 | Champ          | Valeur                                               |
@@ -7617,18 +9921,28 @@ const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
     displayUnit: z.enum(ELengthUnit),
     parts: z.array(partSchema),
     grid: gridSchema,
+    dimensions: z.array(dimensionSchema).default([]),
+    references: z.array(referenceImageSchema).default([]),
     metadata: metadataSchema,
   })
   .superRefine((document, context) => {
-    try {
-      createDocument({ parts: document.parts });
-    } catch (error) {
-      context.addIssue({ code: "custom", message: (error as ShapeError).message, path: ["parts"] });
+    const checks = [
+      { field: "parts", options: { parts: document.parts } },
+      { field: "dimensions", options: { parts: document.parts, dimensions: document.dimensions } },
+      { field: "references", options: { references: document.references } },
+    ];
+    for (const { field, options } of checks) {
+      try {
+        createDocument(options);
+      } catch (error) {
+        context.addIssue({ code: "custom", message: (error as ShapeError).message, path: [field] });
+        return;
+      }
     }
   });
 ```
 
-**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants de pièces uniques, ancrages résolubles et sans cycle (mêmes règles que `createDocument`). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
+**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants uniques (pièces, cotes, calques), ancrages résolubles et sans cycle, cotes sur des pièces existantes (mêmes règles que `createDocument`). `dimensions` et `references` valent `[]` s'ils sont absents (documents antérieurs aux cotes). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
 
 **Paramètres** : aucun.
 
@@ -8030,6 +10344,7 @@ const partSchema: z.ZodType<IPart> = z
     namedPoints: z.array(namedPointSchema),
     edgeRanges: z.array(edgeRangeSchema),
     placement: placementSchema,
+    locked: z.boolean().default(false),
     metadata: metadataSchema,
   })
   .superRefine((part, context) => {
@@ -8039,7 +10354,7 @@ const partSchema: z.ZodType<IPart> = z
   });
 ```
 
-**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement et métadonnées.
+**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement, verrou (défaut `false`) et métadonnées.
 
 **Paramètres** : aucun.
 
@@ -8051,4 +10366,2710 @@ const partSchema: z.ZodType<IPart> = z
 
 ```ts
 const part = partSchema.parse(JSON.parse(clipboardText));
+```
+
+### `referenceImageSchema`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `schema`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                                     |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/schema/reference-image-schema/reference-image-schema.ts`      |
+| Tests          | `src/schema/reference-image-schema/reference-image-schema.test.ts` |
+
+**Signature**
+
+```ts
+const referenceImageSchema: z.ZodType<IReferenceImage> = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  source: z.string(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  position: vec2Schema,
+  rotation: z.number(),
+  scale: z.number().positive(),
+  opacity: z.number().min(0).max(1),
+  visible: z.boolean(),
+  locked: z.boolean(),
+});
+```
+
+**Description** : schéma d'un calque de référence : dimensions de l'image et échelle strictement positives, opacité de 0 à 1.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const reference = referenceImageSchema.parse(saved);
+```
+
+## react
+
+### `IEditorLocale`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/editor-locale/editor-locale.ts`      |
+| Tests          | `src/react/editor-locale/editor-locale.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditorLocale {
+  readonly canvasLabel: string;
+  readonly decimalSeparator: string;
+  readonly tools: Readonly<Record<EEditorTool, string>>;
+  readonly actions: {
+    readonly move: string;
+    readonly delete: string;
+    readonly duplicate: string;
+    readonly addAnchor: string;
+    readonly deleteAnchor: string;
+    readonly convertAnchor: string;
+    readonly addDimension: string;
+    readonly setDimension: string;
+    readonly calibrate: string;
+  };
+  readonly announce: {
+    readonly tool: string;
+    readonly selectionNone: string;
+    readonly selectionOne: string;
+    readonly selectionMany: string;
+    readonly anchor: string;
+    readonly undo: string;
+    readonly undoUnlabeled: string;
+    readonly redo: string;
+    readonly redoUnlabeled: string;
+    readonly nothing: string;
+    readonly dimension: string;
+    readonly error: string;
+    readonly calibration: string;
+  };
+}
+```
+
+**Description** : textes affichés et annoncés par l'éditeur (région `aria-live`, libellés d'historique, noms des outils). Objet complet et surchargeable : `{ ...EDITOR_LOCALE_FR, canvasLabel: "…" }`.
+
+**Membres**
+
+- `canvasLabel` : nom accessible du canevas.
+- `decimalSeparator` : séparateur décimal des valeurs annoncées.
+- `tools` : nom de chaque outil.
+- `actions` : libellés des entrées d'historique produites par l'éditeur.
+- `announce` : messages annoncés aux lecteurs d'écran. Gabarits : `{nom}` est remplacé par la valeur du même nom.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document, { locale: EDITOR_LOCALE_EN });
+```
+
+### `EDITOR_LOCALE_FR`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/editor-locale/editor-locale.ts`      |
+| Tests          | `src/react/editor-locale/editor-locale.test.ts` |
+
+**Signature**
+
+```ts
+const EDITOR_LOCALE_FR: IEditorLocale = {
+  canvasLabel: "Éditeur de formes",
+  decimalSeparator: ",",
+  tools: {
+    select: "Sélection",
+    "add-anchor": "Ajouter une ancre",
+    "delete-anchor": "Supprimer une ancre",
+    "convert-anchor": "Convertir une ancre",
+    pan: "Main",
+    dimension: "Cote",
+    calibrate: "Calibrer un calque",
+  },
+  actions: {
+    move: "Déplacer",
+    delete: "Supprimer",
+    duplicate: "Dupliquer",
+    addAnchor: "Ajouter une ancre",
+    deleteAnchor: "Supprimer une ancre",
+    convertAnchor: "Convertir une ancre",
+    addDimension: "Ajouter une cote",
+    setDimension: "Modifier une cote",
+    calibrate: "Calibrer un calque",
+  },
+  announce: ANNOUNCE_FR,
+};
+```
+
+**Description** : locale française de l'éditeur (défaut).
+
+**Valeurs**
+
+- `canvasLabel` (`"Éditeur de formes"`) :
+- `decimalSeparator` (`","`) :
+- `tools` (`{
+select: "Sélection",
+"add-anchor": "Ajouter une ancre",
+"delete-anchor": "Supprimer une ancre",
+"convert-anchor": "Convertir une ancre",
+pan: "Main",
+dimension: "Cote",
+calibrate: "Calibrer un calque",
+}`) :
+- `actions` (`{
+move: "Déplacer",
+delete: "Supprimer",
+duplicate: "Dupliquer",
+addAnchor: "Ajouter une ancre",
+deleteAnchor: "Supprimer une ancre",
+convertAnchor: "Convertir une ancre",
+addDimension: "Ajouter une cote",
+setDimension: "Modifier une cote",
+calibrate: "Calibrer un calque",
+}`) :
+- `announce` (`ANNOUNCE_FR`) :
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+EDITOR_LOCALE_FR.announce.selectionMany; // "{count} éléments sélectionnés"
+```
+
+### `EDITOR_LOCALE_EN`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/editor-locale/editor-locale.ts`      |
+| Tests          | `src/react/editor-locale/editor-locale.test.ts` |
+
+**Signature**
+
+```ts
+const EDITOR_LOCALE_EN: IEditorLocale = {
+  canvasLabel: "Shape editor",
+  decimalSeparator: ".",
+  tools: {
+    select: "Select",
+    "add-anchor": "Add anchor",
+    "delete-anchor": "Delete anchor",
+    "convert-anchor": "Convert anchor",
+    pan: "Hand",
+    dimension: "Dimension",
+    calibrate: "Calibrate image",
+  },
+  actions: {
+    move: "Move",
+    delete: "Delete",
+    duplicate: "Duplicate",
+    addAnchor: "Add anchor",
+    deleteAnchor: "Delete anchor",
+    convertAnchor: "Convert anchor",
+    addDimension: "Add dimension",
+    setDimension: "Edit dimension",
+    calibrate: "Calibrate image",
+  },
+  announce: ANNOUNCE_EN,
+};
+```
+
+**Description** : locale anglaise de l'éditeur.
+
+**Valeurs**
+
+- `canvasLabel` (`"Shape editor"`) :
+- `decimalSeparator` (`"."`) :
+- `tools` (`{
+select: "Select",
+"add-anchor": "Add anchor",
+"delete-anchor": "Delete anchor",
+"convert-anchor": "Convert anchor",
+pan: "Hand",
+dimension: "Dimension",
+calibrate: "Calibrate image",
+}`) :
+- `actions` (`{
+move: "Move",
+delete: "Delete",
+duplicate: "Duplicate",
+addAnchor: "Add anchor",
+deleteAnchor: "Delete anchor",
+convertAnchor: "Convert anchor",
+addDimension: "Add dimension",
+setDimension: "Edit dimension",
+calibrate: "Calibrate image",
+}`) :
+- `announce` (`ANNOUNCE_EN`) :
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+EDITOR_LOCALE_EN.announce.selectionOne; // "1 item selected"
+```
+
+### `EEditorPreviewKind`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `react`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/react/editor-preview/editor-preview.ts`      |
+| Tests          | `src/react/editor-preview/editor-preview.test.ts` |
+
+**Signature**
+
+```ts
+const EEditorPreviewKind = {
+  MARQUEE: "marquee",
+  DIMENSION: "dimension",
+  CALIBRATE: "calibrate",
+} as const;
+```
+
+**Description** : types d'aperçu dessinés pendant un geste.
+
+**Valeurs**
+
+- `MARQUEE` (`"marquee"`) : rectangle de sélection.
+- `DIMENSION` (`"dimension"`) : cote en cours de création (premier point posé).
+- `CALIBRATE` (`"calibrate"`) : mesure de calibration en cours (premier point posé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (state.preview?.kind === EEditorPreviewKind.MARQUEE) drawRect(state.preview);
+```
+
+### `IEditorPreview`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `react`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/react/editor-preview/editor-preview.ts`      |
+| Tests          | `src/react/editor-preview/editor-preview.test.ts` |
+
+**Signature**
+
+```ts
+interface IEditorPreview {
+  readonly kind: EEditorPreviewKind;
+  readonly from: IVec2;
+  readonly to: IVec2;
+}
+```
+
+**Description** : aperçu d'un geste en cours, dans le repère du document : le canevas le dessine, rien n'est encore dans le document.
+
+**Membres**
+
+- `kind` : type d'aperçu.
+- `from` : point de départ (mm).
+- `to` : point courant (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const preview: IEditorPreview = { kind: EEditorPreviewKind.MARQUEE, from, to };
+```
+
+### `ICalibrationRequest`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `react`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/react/editor-preview/editor-preview.ts`      |
+| Tests          | `src/react/editor-preview/editor-preview.test.ts` |
+
+**Signature**
+
+```ts
+interface ICalibrationRequest {
+  readonly referenceId: string;
+  readonly a: IVec2;
+  readonly b: IVec2;
+}
+```
+
+**Description** : calibration en attente : deux points choisis sur un calque, la distance réelle reste à saisir par l'application (`useReferenceImages().calibrate`).
+
+**Membres**
+
+- `referenceId` : identifiant du calque.
+- `a` : premier point (pixels de l'image).
+- `b` : second point (pixels de l'image).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { calibration } = store.getState();
+if (calibration) openDistanceDialog(calibration);
+```
+
+### `EEditorTool`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `react`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/react`               |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/react/editor-tool/editor-tool.ts`      |
+| Tests          | `src/react/editor-tool/editor-tool.test.ts` |
+
+**Signature**
+
+```ts
+const EEditorTool = {
+  SELECT: "select",
+  ADD_ANCHOR: "add-anchor",
+  DELETE_ANCHOR: "delete-anchor",
+  CONVERT_ANCHOR: "convert-anchor",
+  PAN: "pan",
+  DIMENSION: "dimension",
+  CALIBRATE: "calibrate",
+} as const;
+```
+
+**Description** : outils de l'éditeur : chacun donne un sens aux gestes du pointeur sur le canevas.
+
+**Valeurs**
+
+- `SELECT` (`"select"`) : sélectionner, déplacer (pièces, ancres, segments, poignées), rectangle de sélection.
+- `ADD_ANCHOR` (`"add-anchor"`) : clic sur un segment : insère une ancre.
+- `DELETE_ANCHOR` (`"delete-anchor"`) : clic sur une ancre : la retire.
+- `CONVERT_ANCHOR` (`"convert-anchor"`) : clic : coin ↔ lisse ; glisser depuis une ancre : tire des poignées symétriques.
+- `PAN` (`"pan"`) : glisser : fait défiler la vue.
+- `DIMENSION` (`"dimension"`) : deux clics sur des pièces : ajoute une cote de distance (aimantée).
+- `CALIBRATE` (`"calibrate"`) : deux clics sur un calque de référence, puis saisie de la distance réelle.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+store.setTool(EEditorTool.ADD_ANCHOR);
+```
+
+### `fitViewport`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `react`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react`                 |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/react/fit-viewport/fit-viewport.ts`      |
+| Tests          | `src/react/fit-viewport/fit-viewport.test.ts` |
+
+**Signature**
+
+```ts
+function fitViewport(
+  bounds: IBounds,
+  size: {
+    readonly width: number;
+    readonly height: number;
+  },
+  margin = 24,
+): IViewport;
+```
+
+**Description** : vue qui montre `bounds` en entier, centré, dans une zone de `size` pixels avec une marge (bouton « Ajuster », touche 0, ouverture d'un document).
+
+**Paramètres**
+
+- `bounds` : zone du document à montrer (mm), par exemple `documentBounds(document)`.
+- `size` : taille de la zone d'affichage (pixels), strictement positive.
+- `margin` : marge de chaque côté (pixels, défaut 24), inférieure à la moitié de la taille.
+
+**Retour** : la vue. Une zone vide (un point) est montrée au zoom 1, centrée.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la taille n'est pas strictement positive ou si la marge ne laisse aucune place.
+
+**Exemple**
+
+```ts
+setViewport(fitViewport(documentBounds(document), { width: 800, height: 600 }));
+```
+
+### `IPointerControllerOptions`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/pointer-controller/pointer-controller.ts`      |
+| Tests          | `src/react/pointer-controller/pointer-controller.test.ts` |
+
+**Signature**
+
+```ts
+interface IPointerControllerOptions {
+  readonly hitRadius?: number;
+  readonly onHover?: (hit: IHit | undefined) => void;
+}
+```
+
+**Description** : options du contrôleur pointeur.
+
+**Membres**
+
+- `hitRadius` : rayon d'atteinte des ancres, poignées et segments (pixels, défaut 8).
+- `onHover` : appelé quand l'élément survolé change (survol d'une souris ou d'un stylet).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IPointerControllerOptions = { hitRadius: 12 }; // écran tactile
+```
+
+### `IPointerController`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/pointer-controller/pointer-controller.ts`      |
+| Tests          | `src/react/pointer-controller/pointer-controller.test.ts` |
+
+**Signature**
+
+```ts
+interface IPointerController {
+  readonly down: (input: IPointerInput) => void;
+  readonly move: (input: IPointerInput) => void;
+  readonly up: (input: IPointerInput) => void;
+  readonly cancel: () => void;
+}
+```
+
+**Description** : contrôleur pointeur de l'outil actif (D-025) : reçoit les événements en coordonnées du document, aimante, prévisualise et exécute les commandes (un glisser = une entrée d'historique). Deux pointeurs pincent (zoom) et font défiler ; le bouton du milieu fait défiler avec tout outil ; le bouton droit est ignoré.
+
+**Membres**
+
+- `down` : appui d'un pointeur (`pointerdown`).
+- `move` : mouvement d'un pointeur, appuyé ou non (`pointermove`).
+- `up` : relâchement d'un pointeur (`pointerup`).
+- `cancel` : interruption (`pointercancel`, perte de capture) : le geste en cours est annulé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const controller = createPointerController(store);
+canvas.addEventListener("pointerdown", (event) => controller.down(toInput(event)));
+```
+
+### `createPointerController`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/pointer-controller/pointer-controller.ts`      |
+| Tests          | `src/react/pointer-controller/pointer-controller.test.ts` |
+
+**Signature**
+
+```ts
+function createPointerController(
+  store: IShapeEditorStore,
+  options: IPointerControllerOptions = {},
+): IPointerController;
+```
+
+**Description** : crée le contrôleur pointeur d'un store, sans React : pour un rendu maison (SVG, Canvas 2D, WebGL) ou des tests. `usePointerController` l'enveloppe pour un composant.
+
+**Paramètres**
+
+- `store` : store de l'éditeur.
+- `options` : rayon d'atteinte et suivi du survol.
+
+**Retour** : le contrôleur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const controller = createPointerController(store, { onHover: setHover });
+controller.down(input);
+controller.move({ ...input, point: vec2(12, 4) });
+controller.up({ ...input, point: vec2(12, 4) });
+```
+
+### `IPointerInput`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/pointer-input/pointer-input.ts`      |
+| Tests          | `src/react/pointer-input/pointer-input.test.ts` |
+
+**Signature**
+
+```ts
+interface IPointerInput {
+  readonly point: IVec2;
+  readonly screen: IVec2;
+  readonly pointerId: number;
+  readonly button: number;
+  readonly shift: boolean;
+  readonly alt: boolean;
+  readonly mod: boolean;
+}
+```
+
+**Description** : événement pointeur (souris, stylet, tactile) transmis au contrôleur de l'outil actif (`usePointerController`), déjà converti en coordonnées du document par le rendu.
+
+**Membres**
+
+- `point` : position dans le document (mm, y vers le haut).
+- `screen` : position à l'écran (pixels, relative au canevas), pour les seuils et le défilement.
+- `pointerId` : identifiant du pointeur (`PointerEvent.pointerId`) : deux pointeurs = pincement.
+- `button` : bouton (`PointerEvent.button`) : 0 principal, 1 milieu (défilement), 2 ignoré.
+- `shift` : maj : ajoute à la sélection (ou en retire).
+- `alt` : alt : désactive l'aimantation pendant le geste.
+- `mod` : ctrl ou Cmd : le rectangle de sélection prend les ancres au lieu des pièces.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const input: IPointerInput = {
+  point: screenToWorld(viewport, screen),
+  screen,
+  pointerId: event.pointerId,
+  button: event.button,
+  shift: event.shiftKey,
+  alt: event.altKey,
+  mod: event.ctrlKey || event.metaKey,
+};
+```
+
+### `IShapeEditorProviderProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `react`                                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                    |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/react/shape-editor-provider/shape-editor-provider.tsx`      |
+| Tests          | `src/react/shape-editor-provider/shape-editor-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeEditorProviderProps {
+  readonly store?: IShapeEditorStore;
+  readonly document?: IShapeDocument;
+  readonly options?: ICreateShapeEditorStoreOptions;
+  readonly children?: ReactNode;
+}
+```
+
+**Description** : props du composant `ShapeEditorProvider`.
+
+**Membres**
+
+- `store` : store créé par l'application (`createShapeEditorStore`) : prioritaire sur `document`.
+- `document` : document initial du store créé par le fournisseur (défaut : document vide).
+- `options` : options du store créé par le fournisseur (lues au premier rendu seulement).
+- `children` : hooks de l'éditeur, canevas et barres d'outils.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeEditorProviderProps = { document, options: { historyLimit: 200 } };
+```
+
+### `ShapeEditorProvider`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `react`                                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                    |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/react/shape-editor-provider/shape-editor-provider.tsx`      |
+| Tests          | `src/react/shape-editor-provider/shape-editor-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeEditorProvider({
+  store,
+  document,
+  options,
+  children,
+}: IShapeEditorProviderProps): ReactElement;
+```
+
+**Description** : fournit le store de l'éditeur aux hooks (`useShapeEditor`, `useSelection`…) et au canevas. Sans `store`, le fournisseur en crée un au premier rendu à partir de `document` : pour lire ou piloter l'éditeur hors de l'arbre (sauvegarde, tests), créer le store soi-même.
+
+**Paramètres**
+
+- `props` : props du composant, voir `IShapeEditorProviderProps`.
+
+**Retour** : le fournisseur de contexte.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document} options={{ onDocumentChange: save }}>
+  <ShapeCanvas />
+</ShapeEditorProvider>
+```
+
+### `IShapeEditorState`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-state/shape-editor-state.ts`      |
+| Tests          | `src/react/shape-editor-state/shape-editor-state.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeEditorState {
+  readonly editor: IEditorState;
+  readonly selection: Selection;
+  readonly tool: EEditorTool;
+  readonly viewport: IViewport;
+  readonly snapping: ISnapSettings;
+  readonly guides: readonly ISnapGuide[];
+  readonly preview?: IEditorPreview;
+  readonly calibration?: ICalibrationRequest;
+  readonly announcement: string;
+}
+```
+
+**Description** : état complet de l'éditeur, lu par les hooks (`useShapeEditor`) et le canevas. Immuable : chaque changement produit un nouvel objet, les parties inchangées sont partagées.
+
+**Membres**
+
+- `editor` : document et historique (voir `execute`, `undo`, `redo`).
+- `selection` : sélection courante.
+- `tool` : outil actif.
+- `viewport` : vue (zoom et défilement).
+- `snapping` : réglages d'aimantation.
+- `guides` : aides d'aimantation du geste en cours.
+- `preview` : aperçu du geste en cours (rectangle de sélection, cote ou calibration).
+- `calibration` : calibration en attente de sa distance réelle.
+- `announcement` : dernier message pour la région `aria-live`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const zoom = useShapeEditor((state) => state.viewport.zoom);
+```
+
+### `IShapeEditorStore`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-store/shape-editor-store.ts`      |
+| Tests          | `src/react/shape-editor-store/shape-editor-store.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeEditorStore {
+  readonly locale: IEditorLocale;
+  readonly createId: () => string;
+  readonly getState: () => IShapeEditorState;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly execute: (command: ShapeCommand, options?: IExecuteOptions) => void;
+  readonly undo: () => void;
+  readonly redo: () => void;
+  readonly setSelection: (selection: Selection) => void;
+  readonly setTool: (tool: EEditorTool) => void;
+  readonly setViewport: (viewport: IViewport) => void;
+  readonly setSnapping: (settings: Partial<ISnapSettings>) => void;
+  readonly setGuides: (guides: readonly ISnapGuide[]) => void;
+  readonly setPreview: (preview: IEditorPreview | undefined) => void;
+  readonly requestCalibration: (request: ICalibrationRequest | undefined) => void;
+  readonly announce: (message: string) => void;
+  readonly replaceDocument: (document: IShapeDocument) => void;
+}
+```
+
+**Description** : store de l'éditeur : état externe à React (D-023), lu par sélecteurs (`useSyncExternalStore`) pour qu'un mouvement de pointeur ne rende que ce qui change.
+
+**Membres**
+
+- `locale` : locale des textes annoncés.
+- `createId` : générateur d'identifiants des éléments créés (ancres, cotes, copies).
+- `getState` : état courant.
+- `subscribe` : abonne un écouteur, appelé après chaque changement ; renvoie le désabonnement.
+- `execute` : applique une commande et l'enregistre dans l'historique ; la sélection est nettoyée de ce qui a disparu. Lève l'erreur de la commande (`ShapeError`) sans changer l'état.
+- `undo` : annule la dernière entrée d'historique (et l'annonce).
+- `redo` : rétablit la dernière entrée annulée (et l'annonce).
+- `setSelection` : remplace la sélection (et annonce le nombre d'éléments).
+- `setTool` : change d'outil : l'aperçu et les aides en cours sont effacés.
+- `setViewport` : remplace la vue.
+- `setSnapping` : modifie les réglages d'aimantation.
+- `setGuides` : remplace les aides d'aimantation affichées (contrôleurs de gestes).
+- `setPreview` : remplace l'aperçu du geste en cours (contrôleurs de gestes).
+- `requestCalibration` : ouvre (et annonce) ou ferme une calibration en attente de sa distance.
+- `announce` : annonce un message dans la région `aria-live`.
+- `replaceDocument` : ouvre un autre document : historique, sélection, aperçu et calibration sont vidés.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document);
+store.execute(command, { label: "Déplacer" });
+store.undo();
+```
+
+### `ICreateShapeEditorStoreOptions`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-store/shape-editor-store.ts`      |
+| Tests          | `src/react/shape-editor-store/shape-editor-store.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateShapeEditorStoreOptions extends IIdOptions {
+  readonly historyLimit?: number;
+  readonly locale?: IEditorLocale;
+  readonly viewport?: IViewport;
+  readonly tool?: EEditorTool;
+  readonly snapping?: Partial<ISnapSettings>;
+  readonly onDocumentChange?: (document: IShapeDocument) => void;
+}
+```
+
+**Description** : options de `createShapeEditorStore`.
+
+**Membres**
+
+- `historyLimit` : nombre maximal d'entrées d'historique (défaut 100).
+- `locale` : textes affichés et annoncés (défaut `EDITOR_LOCALE_FR`).
+- `viewport` : vue initiale (défaut : 4 px par mm, origine en haut à gauche ; `ShapeCanvas` ajuste).
+- `tool` : outil initial (défaut `SELECT`).
+- `snapping` : réglages d'aimantation initiaux (complètent `DEFAULT_SNAP_SETTINGS`).
+- `onDocumentChange` : appelé après chaque changement du document (sauvegarde, synchronisation).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateShapeEditorStoreOptions = { historyLimit: 200, onDocumentChange: save };
+```
+
+### `createShapeEditorStore`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/shape-editor-store/shape-editor-store.ts`      |
+| Tests          | `src/react/shape-editor-store/shape-editor-store.test.ts` |
+
+**Signature**
+
+```ts
+function createShapeEditorStore(
+  document: IShapeDocument,
+  options: ICreateShapeEditorStoreOptions = {},
+): IShapeEditorStore;
+```
+
+**Description** : crée le store d'un éditeur pour un document. À créer une fois (hors rendu, ou dans `useState`) et à passer à `ShapeEditorProvider`, ou laisser le fournisseur le créer.
+
+**Paramètres**
+
+- `document` : document initial.
+- `options` : historique, locale, état initial et rappel de changement.
+
+**Retour** : le store.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la limite d'historique n'est pas un entier supérieur ou égal à 1.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document, { onDocumentChange: (next) => save(next) });
+```
+
+### `EShortcutAction`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/react`                       |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react/shortcut-action/shortcut-action.ts`      |
+| Tests          | `src/react/shortcut-action/shortcut-action.test.ts` |
+
+**Signature**
+
+```ts
+const EShortcutAction = {
+  UNDO: "undo",
+  REDO: "redo",
+  DELETE: "delete",
+  DUPLICATE: "duplicate",
+  SELECT_ALL: "select-all",
+  CANCEL: "cancel",
+  TOOL_SELECT: "tool-select",
+  TOOL_ADD_ANCHOR: "tool-add-anchor",
+  TOOL_DELETE_ANCHOR: "tool-delete-anchor",
+  TOOL_CONVERT_ANCHOR: "tool-convert-anchor",
+  TOOL_PAN: "tool-pan",
+  TOOL_DIMENSION: "tool-dimension",
+  TOOL_CALIBRATE: "tool-calibrate",
+  ZOOM_IN: "zoom-in",
+  ZOOM_OUT: "zoom-out",
+  ZOOM_FIT: "zoom-fit",
+  NUDGE_UP: "nudge-up",
+  NUDGE_DOWN: "nudge-down",
+  NUDGE_LEFT: "nudge-left",
+  NUDGE_RIGHT: "nudge-right",
+  NEXT_ANCHOR: "next-anchor",
+  PREVIOUS_ANCHOR: "previous-anchor",
+} as const;
+```
+
+**Description** : actions de l'éditeur déclenchables au clavier (`useShortcuts`), chacune liée à des combinaisons de touches par `IShortcutBindings`.
+
+**Valeurs**
+
+- `UNDO` (`"undo"`) : annuler.
+- `REDO` (`"redo"`) : rétablir.
+- `DELETE` (`"delete"`) : supprimer la sélection.
+- `DUPLICATE` (`"duplicate"`) : dupliquer les pièces sélectionnées (les copies sont sélectionnées).
+- `SELECT_ALL` (`"select-all"`) : sélectionner toutes les pièces non verrouillées.
+- `CANCEL` (`"cancel"`) : abandonner le geste en cours (aperçu, calibration), sinon vider la sélection.
+- `TOOL_SELECT` (`"tool-select"`) : outil Sélection.
+- `TOOL_ADD_ANCHOR` (`"tool-add-anchor"`) : outil Ajouter une ancre.
+- `TOOL_DELETE_ANCHOR` (`"tool-delete-anchor"`) : outil Supprimer une ancre.
+- `TOOL_CONVERT_ANCHOR` (`"tool-convert-anchor"`) : outil Convertir une ancre.
+- `TOOL_PAN` (`"tool-pan"`) : outil Main (défilement).
+- `TOOL_DIMENSION` (`"tool-dimension"`) : outil Cote.
+- `TOOL_CALIBRATE` (`"tool-calibrate"`) : outil Calibrer un calque.
+- `ZOOM_IN` (`"zoom-in"`) : zoomer autour du centre de l'élément.
+- `ZOOM_OUT` (`"zoom-out"`) : dézoomer autour du centre de l'élément.
+- `ZOOM_FIT` (`"zoom-fit"`) : ajuster la vue au document.
+- `NUDGE_UP` (`"nudge-up"`) : déplacer la sélection vers le haut (0,1 mm ; Maj : 1 mm ; Alt : 10 mm).
+- `NUDGE_DOWN` (`"nudge-down"`) : déplacer la sélection vers le bas.
+- `NUDGE_LEFT` (`"nudge-left"`) : déplacer la sélection vers la gauche.
+- `NUDGE_RIGHT` (`"nudge-right"`) : déplacer la sélection vers la droite.
+- `NEXT_ANCHOR` (`"next-anchor"`) : sélectionner l'ancre suivante de la pièce ; après la dernière, rend la main à la page.
+- `PREVIOUS_ANCHOR` (`"previous-anchor"`) : sélectionner l'ancre précédente de la pièce ; avant la première, rend la main.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const bindings = { [EShortcutAction.DUPLICATE]: ["mod+j"] };
+```
+
+### `IShortcutBindings`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `react`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/react`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/react/shortcut-bindings/shortcut-bindings.ts`      |
+| Tests          | `src/react/shortcut-bindings/shortcut-bindings.test.ts` |
+
+**Signature**
+
+```ts
+type IShortcutBindings = Readonly<Record<EShortcutAction, readonly string[]>>;
+```
+
+**Description** : combinaisons de touches de chaque action. Une combinaison s'écrit en minuscules, modificateurs d'abord, séparés par `+` : `mod` (Ctrl, ou Cmd sur macOS), `shift`, `alt`, puis la touche (`KeyboardEvent.key` : `z`, `delete`, `arrowup`, `tab`, `escape`, `+`…). Maj n'est pas comparée pour un caractère qui n'est pas une lettre (`+` s'obtient avec Maj sur certains claviers). Une liste vide désactive l'action.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const bindings: Partial<IShortcutBindings> = { [EShortcutAction.TOOL_CALIBRATE]: ["k"] };
+```
+
+### `DEFAULT_SHORTCUTS`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `react`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/react`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/react/shortcut-bindings/shortcut-bindings.ts`      |
+| Tests          | `src/react/shortcut-bindings/shortcut-bindings.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SHORTCUTS: IShortcutBindings = Object.freeze({
+  [EShortcutAction.UNDO]: ["mod+z"],
+  [EShortcutAction.REDO]: ["mod+shift+z", "mod+y"],
+  [EShortcutAction.DELETE]: ["delete", "backspace"],
+  [EShortcutAction.DUPLICATE]: ["mod+d"],
+  [EShortcutAction.SELECT_ALL]: ["mod+a"],
+  [EShortcutAction.CANCEL]: ["escape"],
+  [EShortcutAction.TOOL_SELECT]: ["v"],
+  [EShortcutAction.TOOL_ADD_ANCHOR]: ["a"],
+  [EShortcutAction.TOOL_DELETE_ANCHOR]: ["d"],
+  [EShortcutAction.TOOL_CONVERT_ANCHOR]: ["c"],
+  [EShortcutAction.TOOL_PAN]: ["h"],
+  [EShortcutAction.TOOL_DIMENSION]: ["m"],
+  [EShortcutAction.TOOL_CALIBRATE]: [],
+  [EShortcutAction.ZOOM_IN]: ["+", "="],
+  [EShortcutAction.ZOOM_OUT]: ["-"],
+  [EShortcutAction.ZOOM_FIT]: ["0"],
+  [EShortcutAction.NUDGE_UP]: ["arrowup", "shift+arrowup", "alt+arrowup"],
+  [EShortcutAction.NUDGE_DOWN]: ["arrowdown", "shift+arrowdown", "alt+arrowdown"],
+  [EShortcutAction.NUDGE_LEFT]: ["arrowleft", "shift+arrowleft", "alt+arrowleft"],
+  [EShortcutAction.NUDGE_RIGHT]: ["arrowright", "shift+arrowright", "alt+arrowright"],
+  [EShortcutAction.NEXT_ANCHOR]: ["tab"],
+  [EShortcutAction.PREVIOUS_ANCHOR]: ["shift+tab"],
+});
+```
+
+**Description** : raccourcis par défaut : Ctrl/Cmd+Z (annuler), Ctrl/Cmd+Maj+Z et Ctrl/Cmd+Y (rétablir), Suppr et Retour arrière, Ctrl/Cmd+D (dupliquer), Ctrl/Cmd+A (tout sélectionner), Échap, V / A / D / C / H / M (outils Sélection, Ajouter, Supprimer, Convertir, Main, Cote ; aucun pour Calibrer), + / = / − / 0 (zoom, ajuster), flèches (Maj et Alt changent le pas) et Tab / Maj+Tab (ancre suivante / précédente).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+useShortcuts(ref, { ...DEFAULT_SHORTCUTS, [EShortcutAction.DELETE]: ["delete"] });
+```
+
+### `ISnapSettings`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/snap-settings/snap-settings.ts`      |
+| Tests          | `src/react/snap-settings/snap-settings.test.ts` |
+
+**Signature**
+
+```ts
+interface ISnapSettings extends Omit<ISnapOptions, "radius" | "origin"> {
+  readonly enabled: boolean;
+  readonly radius: number;
+}
+```
+
+**Description** : réglages d'aimantation de l'éditeur : ceux de `snapPoint`, avec un rayon en pixels (converti en millimètres selon le zoom) et un interrupteur. La grille vient du document si `grid` n'est pas fourni ; l'origine est le début de chaque geste.
+
+**Membres**
+
+- `enabled` : aimantation active (Alt la suspend pendant un geste).
+- `radius` : rayon d'attraction (pixels).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+store.setSnapping({ kinds: [ESnapKind.ANCHOR, ESnapKind.GRID] });
+```
+
+### `DEFAULT_SNAP_SETTINGS`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `react`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/react`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/react/snap-settings/snap-settings.ts`      |
+| Tests          | `src/react/snap-settings/snap-settings.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_SNAP_SETTINGS: ISnapSettings = { enabled: true, radius: 8 };
+```
+
+**Description** : réglages d'aimantation par défaut : active, rayon de 8 pixels, tous les types.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const store = createShapeEditorStore(document, { snapping: DEFAULT_SNAP_SETTINGS });
+```
+
+### `IUseDimensionsResult`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `react`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                      |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/react/use-dimensions/use-dimensions.ts`       |
+| Tests          | `src/react/use-dimensions/use-dimensions.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseDimensionsResult {
+  readonly dimensions: readonly Dimension[];
+  readonly valueOf: (dimensionId: string) => number;
+  readonly textOf: (dimensionId: string) => string;
+  readonly setValue: (dimensionId: string, value: number) => void;
+  readonly add: (dimension: Dimension) => void;
+  readonly remove: (dimensionId: string) => void;
+}
+```
+
+**Description** : résultat de `useDimensions`.
+
+**Membres**
+
+- `dimensions` : cotes du document.
+- `valueOf` : valeur actuelle d'une cote (mm).
+- `textOf` : texte affiché d'une cote, dans l'unité d'affichage du document.
+- `setValue` : saisit la valeur d'une cote pilotante (mm), puis annonce la nouvelle valeur.
+- `add` : ajoute une cote, ou remplace celle qui porte le même identifiant.
+- `remove` : retire une cote.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { dimensions, setValue }: IUseDimensionsResult = useDimensions();
+```
+
+### `useDimensions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `react`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                      |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/react/use-dimensions/use-dimensions.ts`       |
+| Tests          | `src/react/use-dimensions/use-dimensions.test.tsx` |
+
+**Signature**
+
+```ts
+function useDimensions(): IUseDimensionsResult;
+```
+
+**Description** : cotes du document : lecture des valeurs et cotes pilotantes (panneau des cotes, champ de saisie au double-clic). Chaque action est une entrée d'historique.
+
+**Paramètres** : aucun.
+
+**Retour** : les cotes et les actions. Les actions lèvent les erreurs de `measureDimension`, `dimensionCommand` et `applyCommand` (`DIMENSION_NOT_FOUND`, `NOT_DRIVABLE`…).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { textOf, setValue } = useDimensions();
+<input defaultValue={textOf("longueur")} onBlur={(e) => setValue("longueur", Number(e.target.value))} />;
+```
+
+### `IUseHistoryResult`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `react`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/react`                |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/react/use-history/use-history.ts`       |
+| Tests          | `src/react/use-history/use-history.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseHistoryResult {
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly undo: () => void;
+  readonly redo: () => void;
+  readonly undoLabel?: string;
+  readonly redoLabel?: string;
+}
+```
+
+**Description** : résultat de `useHistory`.
+
+**Membres**
+
+- `canUndo` : une entrée peut être annulée.
+- `canRedo` : une entrée peut être rétablie.
+- `undo` : annule la dernière entrée.
+- `redo` : rétablit la dernière entrée annulée.
+- `undoLabel` : libellé de l'entrée qu'`undo` annulerait (infobulle « Annuler Déplacer »).
+- `redoLabel` : libellé de l'entrée que `redo` rétablirait.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { canUndo, undo }: IUseHistoryResult = useHistory();
+```
+
+### `useHistory`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `react`                                      |
+| Point d'entrée | `@etiennea20/adr-shape/react`                |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/react/use-history/use-history.ts`       |
+| Tests          | `src/react/use-history/use-history.test.tsx` |
+
+**Signature**
+
+```ts
+function useHistory(): IUseHistoryResult;
+```
+
+**Description** : historique de l'éditeur : état des boutons Annuler / Rétablir et leurs actions.
+
+**Paramètres** : aucun.
+
+**Retour** : l'état et les actions.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { canUndo, undo, undoLabel } = useHistory();
+<button type="button" disabled={!canUndo} onClick={undo} title={undoLabel}>Annuler</button>;
+```
+
+### `IUsePointerControllerOptions`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-pointer-controller/use-pointer-controller.ts`       |
+| Tests          | `src/react/use-pointer-controller/use-pointer-controller.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUsePointerControllerOptions {
+  readonly hitRadius?: number;
+}
+```
+
+**Description** : options de `usePointerController`.
+
+**Membres**
+
+- `hitRadius` : rayon d'atteinte des ancres, poignées et segments (pixels, défaut 8).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IUsePointerControllerOptions = { hitRadius: 12 };
+```
+
+### `IUsePointerControllerResult`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-pointer-controller/use-pointer-controller.ts`       |
+| Tests          | `src/react/use-pointer-controller/use-pointer-controller.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUsePointerControllerResult extends IPointerController {
+  readonly hover: IHit | undefined;
+}
+```
+
+**Description** : résultat de `usePointerController`.
+
+**Membres**
+
+- `hover` : élément survolé (pour le surligner), ou `undefined`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { down, move, up, cancel, hover }: IUsePointerControllerResult = usePointerController();
+```
+
+### `usePointerController`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-pointer-controller/use-pointer-controller.ts`       |
+| Tests          | `src/react/use-pointer-controller/use-pointer-controller.test.tsx` |
+
+**Signature**
+
+```ts
+function usePointerController(
+  options: IUsePointerControllerOptions = {},
+): IUsePointerControllerResult;
+```
+
+**Description** : contrôleur pointeur de l'outil actif pour un rendu React (`ShapeCanvas`, ou un rendu maison) : transmet les Pointer Events convertis en `IPointerInput` et expose l'élément survolé. Voir `createPointerController`.
+
+**Paramètres**
+
+- `options` : rayon d'atteinte.
+
+**Retour** : les gestionnaires d'événements et l'élément survolé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { down, move, up, cancel, hover } = usePointerController();
+<svg onPointerDown={(event) => down(toInput(event))} onPointerCancel={cancel} />;
+```
+
+### `IUseReferenceImagesResult`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-reference-images/use-reference-images.ts`       |
+| Tests          | `src/react/use-reference-images/use-reference-images.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseReferenceImagesResult {
+  readonly references: readonly IReferenceImage[];
+  readonly calibration?: ICalibrationRequest;
+  readonly add: (reference: IReferenceImage) => void;
+  readonly update: (referenceId: string, changes: Partial<Omit<IReferenceImage, "id">>) => void;
+  readonly remove: (referenceId: string) => void;
+  readonly calibrate: (referenceId: string, a: IVec2, b: IVec2, distance: number) => void;
+  readonly cancelCalibration: () => void;
+}
+```
+
+**Description** : résultat de `useReferenceImages`.
+
+**Membres**
+
+- `references` : calques de référence, du dessous vers le dessus.
+- `calibration` : calibration en attente de sa distance (outil `CALIBRATE`).
+- `add` : ajoute un calque, ou remplace celui qui porte le même identifiant.
+- `update` : modifie des réglages d'un calque (opacité, visibilité, verrou, position…).
+- `remove` : retire un calque.
+- `calibrate` : calibre un calque (voir `calibrateReference`) et ferme la calibration en attente.
+- `cancelCalibration` : abandonne la calibration en attente.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { references, add }: IUseReferenceImagesResult = useReferenceImages();
+```
+
+### `useReferenceImages`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-reference-images/use-reference-images.ts`       |
+| Tests          | `src/react/use-reference-images/use-reference-images.test.tsx` |
+
+**Signature**
+
+```ts
+function useReferenceImages(): IUseReferenceImagesResult;
+```
+
+**Description** : calques d'images de référence du document (photo, croquis) : ajout, réglages, calibration. Chaque action est une entrée d'historique.
+
+**Paramètres** : aucun.
+
+**Retour** : les calques et les actions. `update` et `calibrate` lèvent `REFERENCE_NOT_FOUND` pour un calque absent, `calibrate` aussi les erreurs de `calibrateReference`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const { calibration, calibrate } = useReferenceImages();
+if (calibration) calibrate(calibration.referenceId, calibration.a, calibration.b, 300);
+```
+
+### `IUseSelectionResult`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `react`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/react/use-selection/use-selection.ts`       |
+| Tests          | `src/react/use-selection/use-selection.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseSelectionResult {
+  readonly selection: Selection;
+  readonly setSelection: (selection: Selection) => void;
+  readonly select: (
+    item: SelectionItem,
+    options?: {
+      readonly additive?: boolean;
+    },
+  ) => void;
+  readonly clear: () => void;
+  readonly selectAll: () => void;
+}
+```
+
+**Description** : résultat de `useSelection`.
+
+**Membres**
+
+- `selection` : sélection courante.
+- `setSelection` : remplace la sélection.
+- `select` : sélectionne un élément seul, ou l'ajoute / le retire (`additive`, clic avec Maj).
+- `clear` : vide la sélection.
+- `selectAll` : sélectionne toutes les pièces non verrouillées.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { selection, select }: IUseSelectionResult = useSelection();
+```
+
+### `useSelection`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `react`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/react/use-selection/use-selection.ts`       |
+| Tests          | `src/react/use-selection/use-selection.test.tsx` |
+
+**Signature**
+
+```ts
+function useSelection(): IUseSelectionResult;
+```
+
+**Description** : sélection de l'éditeur et ses actions (liste des pièces, panneau de propriétés).
+
+**Paramètres** : aucun.
+
+**Retour** : la sélection et les actions.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { select } = useSelection();
+<li onClick={(event) => select({ kind: ESelectionKind.PART, partId }, { additive: event.shiftKey })} />;
+```
+
+### `IUseShapeDocumentResult`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `react`                                                    |
+| Point d'entrée | `@etiennea20/adr-shape/react`                              |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/react/use-shape-document/use-shape-document.ts`       |
+| Tests          | `src/react/use-shape-document/use-shape-document.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseShapeDocumentResult {
+  readonly document: IShapeDocument;
+  readonly execute: (command: ShapeCommand, options?: IExecuteOptions) => void;
+  readonly findPart: (partId: string) => IPart;
+}
+```
+
+**Description** : résultat de `useShapeDocument`.
+
+**Membres**
+
+- `document` : document courant.
+- `execute` : applique une commande (voir `IShapeEditorStore.execute`).
+- `findPart` : pièce du document courant, par identifiant (lève `PART_NOT_FOUND`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { document, execute }: IUseShapeDocumentResult = useShapeDocument();
+```
+
+### `useShapeDocument`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `react`                                                    |
+| Point d'entrée | `@etiennea20/adr-shape/react`                              |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/react/use-shape-document/use-shape-document.ts`       |
+| Tests          | `src/react/use-shape-document/use-shape-document.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeDocument(): IUseShapeDocumentResult;
+```
+
+**Description** : document courant de l'éditeur et application de commandes.
+
+**Paramètres** : aucun.
+
+**Retour** : le document, `execute` et `findPart`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const { document, execute } = useShapeDocument();
+execute({ type: EShapeCommandType.RENAME_PART, partId, name: "Lame" });
+```
+
+### `useShapeEditorStore`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `react`                                                            |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                      |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/react/use-shape-editor-store/use-shape-editor-store.ts`       |
+| Tests          | `src/react/use-shape-editor-store/use-shape-editor-store.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeEditorStore(): IShapeEditorStore;
+```
+
+**Description** : store de l'éditeur le plus proche : pour lire l'état à la demande (gestionnaire d'événement) ou appeler ses actions sans s'abonner aux changements.
+
+**Paramètres** : aucun.
+
+**Retour** : le store.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const store = useShapeEditorStore();
+const onSave = () => save(store.getState().editor.document);
+```
+
+### `useShapeEditor`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `react`                                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`                          |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/react/use-shape-editor/use-shape-editor.ts`       |
+| Tests          | `src/react/use-shape-editor/use-shape-editor.test.tsx` |
+
+**Signature**
+
+```ts
+function useShapeEditor<T>(
+  selector: (state: IShapeEditorState) => T,
+  equals: (a: T, b: T) => boolean = Object.is,
+): T;
+```
+
+**Description** : lit une partie de l'état de l'éditeur : le composant ne se rend à nouveau que si la valeur choisie change (`Object.is`, ou `equals` pour une valeur dérivée recréée à chaque lecture).
+
+**Paramètres**
+
+- `T` : type de la valeur choisie.
+- `selector` : choisit la valeur dans l'état.
+- `equals` : égalité de deux valeurs (défaut `Object.is`).
+
+**Retour** : la valeur choisie.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x;
+const zoom = useShapeEditor((state) => state.viewport.zoom);
+const count = useShapeEditor((state) => state.selection.length);
+```
+
+### `useShortcuts`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `react`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/react`                    |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/react/use-shortcuts/use-shortcuts.ts`       |
+| Tests          | `src/react/use-shortcuts/use-shortcuts.test.tsx` |
+
+**Signature**
+
+```ts
+function useShortcuts(
+  target: RefObject<HTMLElement | null>,
+  bindings?: Partial<IShortcutBindings>,
+): void;
+```
+
+**Description** : raccourcis clavier de l'éditeur sur un élément (le canevas, ou un conteneur de toute l'interface) : annuler / rétablir, supprimer, dupliquer, tout sélectionner, Échap, outils, zoom, flèches et Tab (voir `DEFAULT_SHORTCUTS`). Une touche consommée n'a plus son effet par défaut ; la frappe dans un champ de saisie est ignorée. Le zoom au clavier est centré sur l'élément, et l'ajustement utilise sa taille.
+
+**Paramètres**
+
+- `target` : élément qui reçoit les touches (il doit pouvoir prendre le focus).
+- `bindings` : liaisons qui remplacent celles de `DEFAULT_SHORTCUTS`, action par action.
+
+**Retour** : sans objet.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const ref = useRef<HTMLDivElement>(null);
+useShortcuts(ref, { [EShortcutAction.TOOL_CALIBRATE]: ["k"] });
+return <div ref={ref} tabIndex={0}>…</div>;
+```
+
+### `IUseSnappingResult`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-snapping/use-snapping.ts`       |
+| Tests          | `src/react/use-snapping/use-snapping.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseSnappingResult {
+  readonly settings: ISnapSettings;
+  readonly setSettings: (settings: Partial<ISnapSettings>) => void;
+  readonly guides: readonly ISnapGuide[];
+}
+```
+
+**Description** : résultat de `useSnapping`.
+
+**Membres**
+
+- `settings` : réglages d'aimantation.
+- `setSettings` : modifie les réglages (fusion avec les réglages courants).
+- `guides` : aides d'aimantation du geste en cours.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { settings, setSettings }: IUseSnappingResult = useSnapping();
+```
+
+### `useSnapping`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-snapping/use-snapping.ts`       |
+| Tests          | `src/react/use-snapping/use-snapping.test.tsx` |
+
+**Signature**
+
+```ts
+function useSnapping(): IUseSnappingResult;
+```
+
+**Description** : aimantation de l'éditeur : réglages (bouton « Aimanter », types de cibles) et aides du geste en cours.
+
+**Paramètres** : aucun.
+
+**Retour** : les réglages, leur modification et les aides.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { settings, setSettings } = useSnapping();
+<input type="checkbox" checked={settings.enabled} onChange={(e) => setSettings({ enabled: e.target.checked })} />;
+```
+
+### `IUseToolResult`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `react`                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`          |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/react/use-tool/use-tool.ts`       |
+| Tests          | `src/react/use-tool/use-tool.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseToolResult {
+  readonly tool: EEditorTool;
+  readonly setTool: (tool: EEditorTool) => void;
+}
+```
+
+**Description** : résultat de `useTool`.
+
+**Membres**
+
+- `tool` : outil actif.
+- `setTool` : change d'outil (annoncé).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { tool, setTool }: IUseToolResult = useTool();
+```
+
+### `useTool`
+
+| Champ          | Valeur                                 |
+| -------------- | -------------------------------------- |
+| Catégorie      | `react`                                |
+| Point d'entrée | `@etiennea20/adr-shape/react`          |
+| Statut         | stable                                 |
+| Depuis         | 0.1.0                                  |
+| Source         | `src/react/use-tool/use-tool.ts`       |
+| Tests          | `src/react/use-tool/use-tool.test.tsx` |
+
+**Signature**
+
+```ts
+function useTool(): IUseToolResult;
+```
+
+**Description** : outil actif de l'éditeur (barre d'outils).
+
+**Paramètres** : aucun.
+
+**Retour** : l'outil et son changement.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { tool, setTool } = useTool();
+<button type="button" aria-pressed={tool === EEditorTool.PAN} onClick={() => setTool(EEditorTool.PAN)}>Main</button>;
+```
+
+### `IUseViewportResult`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-viewport/use-viewport.ts`       |
+| Tests          | `src/react/use-viewport/use-viewport.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseViewportResult {
+  readonly viewport: IViewport;
+  readonly setViewport: (viewport: IViewport) => void;
+  readonly zoomAt: (anchor: IVec2, factor: number, limits?: IZoomLimits) => void;
+  readonly panBy: (delta: IVec2) => void;
+  readonly fitToDocument: (
+    size: {
+      readonly width: number;
+      readonly height: number;
+    },
+    margin?: number,
+  ) => void;
+  readonly worldToScreen: (point: IVec2) => IVec2;
+  readonly screenToWorld: (point: IVec2) => IVec2;
+}
+```
+
+**Description** : résultat de `useViewport`.
+
+**Membres**
+
+- `viewport` : vue courante.
+- `setViewport` : remplace la vue.
+- `zoomAt` : zoome de `factor` autour d'un point de l'écran (voir `zoomViewportAt`).
+- `panBy` : fait défiler la vue de `delta` pixels.
+- `fitToDocument` : montre tout le document dans une zone de `size` pixels (voir `fitViewport`).
+- `worldToScreen` : position à l'écran d'un point du document, dans la vue courante.
+- `screenToWorld` : point du document sous une position de l'écran, dans la vue courante.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { zoomAt, fitToDocument }: IUseViewportResult = useViewport();
+```
+
+### `useViewport`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `react`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                  |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/react/use-viewport/use-viewport.ts`       |
+| Tests          | `src/react/use-viewport/use-viewport.test.tsx` |
+
+**Signature**
+
+```ts
+function useViewport(): IUseViewportResult;
+```
+
+**Description** : vue de l'éditeur (zoom, défilement) et ses conversions entre écran et document.
+
+**Paramètres** : aucun.
+
+**Retour** : la vue et les actions.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+const { zoomAt } = useViewport();
+<button type="button" onClick={() => zoomAt(vec2(400, 300), 1.25)}>Zoom +</button>;
+```
+
+### `worldToScreen`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/viewport-transform/viewport-transform.ts`      |
+| Tests          | `src/react/viewport-transform/viewport-transform.test.ts` |
+
+**Signature**
+
+```ts
+function worldToScreen(viewport: IViewport, point: IVec2): IVec2;
+```
+
+**Description** : position à l'écran (pixels, y vers le bas) d'un point du document.
+
+**Paramètres**
+
+- `viewport` : vue.
+- `point` : point du document (mm, y vers le haut).
+
+**Retour** : le point à l'écran.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+worldToScreen({ zoom: 2, offset: vec2(10, 100) }, vec2(5, 5)); // { x: 20, y: 90 }
+```
+
+### `screenToWorld`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/react`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/react/viewport-transform/viewport-transform.ts`      |
+| Tests          | `src/react/viewport-transform/viewport-transform.test.ts` |
+
+**Signature**
+
+```ts
+function screenToWorld(viewport: IViewport, point: IVec2): IVec2;
+```
+
+**Description** : point du document sous une position de l'écran (inverse de `worldToScreen`).
+
+**Paramètres**
+
+- `viewport` : vue.
+- `point` : point à l'écran (pixels, y vers le bas).
+
+**Retour** : le point du document (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const pointer = screenToWorld(viewport, vec2(event.offsetX, event.offsetY));
+```
+
+### `IViewport`
+
+| Champ          | Valeur                                |
+| -------------- | ------------------------------------- |
+| Catégorie      | `react`                               |
+| Point d'entrée | `@etiennea20/adr-shape/react`         |
+| Statut         | stable                                |
+| Depuis         | 0.1.0                                 |
+| Source         | `src/react/viewport/viewport.ts`      |
+| Tests          | `src/react/viewport/viewport.test.ts` |
+
+**Signature**
+
+```ts
+interface IViewport {
+  readonly zoom: number;
+  readonly offset: IVec2;
+}
+```
+
+**Description** : vue de l'éditeur : passage du document (mm, y vers le haut) à l'écran (pixels, y vers le bas). Un point du document `p` s'affiche en `(offset.x + zoom · p.x, offset.y − zoom · p.y)`.
+
+**Membres**
+
+- `zoom` : échelle (pixels par millimètre), strictement positive.
+- `offset` : position à l'écran (pixels) de l'origine du document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const viewport: IViewport = { zoom: 4, offset: vec2(20, 300) }; // 4 px par mm
+```
+
+### `IZoomLimits`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `react`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react`                         |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/react/zoom-viewport-at/zoom-viewport-at.ts`      |
+| Tests          | `src/react/zoom-viewport-at/zoom-viewport-at.test.ts` |
+
+**Signature**
+
+```ts
+interface IZoomLimits {
+  readonly min?: number;
+  readonly max?: number;
+}
+```
+
+**Description** : limites du zoom (pixels par millimètre).
+
+**Membres**
+
+- `min` : zoom minimal (défaut 0,01 : 1 m tient dans 10 px).
+- `max` : zoom maximal (défaut 1 000 : 1 µm par pixel).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const limits: IZoomLimits = { min: 0.05, max: 200 };
+```
+
+### `zoomViewportAt`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `react`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react`                         |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/react/zoom-viewport-at/zoom-viewport-at.ts`      |
+| Tests          | `src/react/zoom-viewport-at/zoom-viewport-at.test.ts` |
+
+**Signature**
+
+```ts
+function zoomViewportAt(
+  viewport: IViewport,
+  anchor: IVec2,
+  factor: number,
+  limits: IZoomLimits = {},
+): IViewport;
+```
+
+**Description** : zoome de `factor` en gardant fixe le point de l'écran `anchor` (molette, pincement, boutons « + » et « − » autour du centre).
+
+**Paramètres**
+
+- `viewport` : vue.
+- `anchor` : point de l'écran qui reste immobile (pixels).
+- `factor` : facteur de zoom, strictement positif (2 : deux fois plus gros).
+- `limits` : zoom minimal et maximal.
+
+**Retour** : la nouvelle vue (zoom ramené dans les limites).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si le facteur ou une limite n'est pas strictement positif, ou si `min` dépasse `max`.
+
+**Exemple**
+
+```ts
+setViewport(zoomViewportAt(viewport, vec2(event.offsetX, event.offsetY), 1.1));
+```
+
+## react-konva
+
+### `IPartRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IPartRenderProps {
+  readonly part: IPart;
+  readonly matrix: IMatrix2D;
+  readonly selected: boolean;
+  readonly hovered: boolean;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une pièce. Le rendu est placé dans un groupe en **coordonnées du document** (mm, y vers le haut) : il ne se refait pas quand la vue défile ou zoome. Les épaisseurs de trait se donnent en pixels avec `strokeScaleEnabled={false}`.
+
+**Membres**
+
+- `part` : pièce.
+- `matrix` : placement de la pièce (repère de la pièce → document).
+- `selected` : vrai si la pièce entière est sélectionnée.
+- `hovered` : vrai si la pièce est survolée.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const part = ({ part, matrix, theme }: IPartRenderProps) => <MyPart key={part.id} part={part} matrix={matrix} />;
+```
+
+### `IAnchorRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IAnchorRenderProps {
+  readonly partId: string;
+  readonly anchor: IAnchor;
+  readonly position: IVec2;
+  readonly selected: boolean;
+  readonly hovered: boolean;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une ancre (pixels de l'écran).
+
+**Membres**
+
+- `partId` : pièce de l'ancre.
+- `anchor` : ancre (coordonnées de la pièce).
+- `position` : position à l'écran (pixels).
+- `selected` : vrai si l'ancre est sélectionnée.
+- `hovered` : vrai si l'ancre est survolée.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const anchor = ({ position, selected }: IAnchorRenderProps) => <Circle x={position.x} y={position.y} radius={selected ? 5 : 3} />;
+```
+
+### `IHandleRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IHandleRenderProps {
+  readonly partId: string;
+  readonly anchorId: string;
+  readonly side: EHandleSide;
+  readonly from: IVec2;
+  readonly to: IVec2;
+  readonly selected: boolean;
+  readonly hovered: boolean;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une poignée (pixels de l'écran).
+
+**Membres**
+
+- `partId` : pièce de l'ancre.
+- `anchorId` : ancre de la poignée.
+- `side` : côté de la poignée.
+- `from` : position de l'ancre à l'écran.
+- `to` : extrémité de la poignée à l'écran.
+- `selected` : vrai si la poignée est sélectionnée.
+- `hovered` : vrai si la poignée est survolée.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const handle = ({ from, to }: IHandleRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} stroke="gray" />;
+```
+
+### `IDimensionRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IDimensionRenderProps {
+  readonly dimension: Dimension;
+  readonly geometry: IDimensionGeometry;
+  readonly text: string;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une cote : sa géométrie déjà convertie en pixels de l'écran (y vers le bas, `textAngle` en radians dans le sens de l'écran, toujours lisible) et son texte.
+
+**Membres**
+
+- `dimension` : cote.
+- `geometry` : géométrie à l'écran ; `value` reste en mm.
+- `text` : texte affiché (« Largeur : 120 mm »).
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const dimension = ({ geometry, text }: IDimensionRenderProps) => <Text x={geometry.textPosition.x} y={geometry.textPosition.y} text={text} />;
+```
+
+### `IGuideRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IGuideRenderProps {
+  readonly guide: ISnapGuide;
+  readonly from: IVec2;
+  readonly to: IVec2;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'une aide d'aimantation (pixels de l'écran).
+
+**Membres**
+
+- `guide` : aide (coordonnées du document).
+- `from` : début à l'écran.
+- `to` : fin à l'écran (égale au début pour une cible ponctuelle).
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const guide = ({ from, to }: IGuideRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} dash={[4, 4]} stroke="orange" />;
+```
+
+### `IIssueRenderProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IIssueRenderProps {
+  readonly issue: IDocumentIssue;
+  readonly position: IVec2;
+  readonly theme: ICanvasTheme;
+}
+```
+
+**Description** : données du rendu d'un problème de validation localisé.
+
+**Membres**
+
+- `issue` : problème.
+- `position` : position à l'écran.
+- `theme` : thème.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const issue = ({ position, issue }: IIssueRenderProps) => <Circle x={position.x} y={position.y} radius={6} stroke={issue.severity === "error" ? "red" : "orange"} />;
+```
+
+### `ICanvasRenderers`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface ICanvasRenderers {
+  readonly part?: (props: IPartRenderProps) => ReactNode;
+  readonly anchor?: (props: IAnchorRenderProps) => ReactNode;
+  readonly handle?: (props: IHandleRenderProps) => ReactNode;
+  readonly dimension?: (props: IDimensionRenderProps) => ReactNode;
+  readonly guide?: (props: IGuideRenderProps) => ReactNode;
+  readonly issue?: (props: IIssueRenderProps) => ReactNode;
+}
+```
+
+**Description** : rendus substituables du canevas : chaque fonction reçoit l'élément, son état et le thème, et renvoie des nœuds react-konva (avec une `key`). Un rendu absent garde celui par défaut.
+
+**Membres**
+
+- `part` : pièce (coordonnées du document).
+- `anchor` : ancre.
+- `handle` : poignée.
+- `dimension` : cote.
+- `guide` : aide d'aimantation.
+- `issue` : problème de validation.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeCanvas renderers={{ anchor: ({ position, partId, anchor }) => <Star key={`${partId}/${anchor.id}`} x={position.x} y={position.y} numPoints={5} innerRadius={2} outerRadius={5} fill="gold" /> }} />;
+```
+
+### `ICanvasTheme`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react-konva`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                 |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react-konva/canvas-theme/canvas-theme.ts`      |
+| Tests          | `src/react-konva/canvas-theme/canvas-theme.test.ts` |
+
+**Signature**
+
+```ts
+interface ICanvasTheme {
+  readonly colors: {
+    readonly background: string;
+    readonly grid: string;
+    readonly gridMajor: string;
+    readonly part: string;
+    readonly partFill: string;
+    readonly partLocked: string;
+    readonly selection: string;
+    readonly hover: string;
+    readonly anchor: string;
+    readonly anchorFill: string;
+    readonly handle: string;
+    readonly guide: string;
+    readonly dimension: string;
+    readonly ruler: string;
+    readonly rulerText: string;
+    readonly error: string;
+    readonly warning: string;
+    readonly referenceFrame: string;
+  };
+  readonly sizes: {
+    readonly anchor: number;
+    readonly handle: number;
+    readonly strokeWidth: number;
+    readonly selectionWidth: number;
+    readonly hitRadius: number;
+    readonly fontSize: number;
+    readonly rulerSize: number;
+  };
+  readonly fontFamily: string;
+}
+```
+
+**Description** : apparence du canevas de l'éditeur (`ShapeCanvas`) : couleurs CSS, tailles en pixels et police. Aucune couleur n'est écrite en dur dans les rendus ; `/mui` dérive ce thème de celui de MUI.
+
+**Membres**
+
+- `colors` : couleurs (toute valeur CSS acceptée par le canevas).
+- `sizes` : tailles (pixels).
+- `fontFamily` : police des textes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const theme: ICanvasTheme = {
+  ...DEFAULT_CANVAS_THEME,
+  colors: { ...DEFAULT_CANVAS_THEME.colors, selection: "#0b7285" },
+};
+<ShapeCanvas theme={theme} />;
+```
+
+### `DEFAULT_CANVAS_THEME`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react-konva`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                 |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react-konva/canvas-theme/canvas-theme.ts`      |
+| Tests          | `src/react-konva/canvas-theme/canvas-theme.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_CANVAS_THEME: ICanvasTheme = Object.freeze({
+  colors: Object.freeze({
+    background: "#faf9f7",
+    grid: "#ece9e4",
+    gridMajor: "#d8d3cc",
+    part: "#2e2a26",
+    partFill: "rgba(46, 42, 38, 0.06)",
+    partLocked: "#9b948c",
+    selection: "#6b4fbb",
+    hover: "#9d86e0",
+    anchor: "#2e2a26",
+    anchorFill: "#ffffff",
+    handle: "#6b4fbb",
+    guide: "#d9480f",
+    dimension: "#1c6e8c",
+    ruler: "#f1eee9",
+    rulerText: "#5c554e",
+    error: "#c92a2a",
+    warning: "#e67700",
+    referenceFrame: "#a39b92",
+  }),
+  sizes: SIZES,
+  fontFamily: FONT_FAMILY,
+});
+```
+
+**Description** : thème clair et neutre du canevas, utilisé par défaut.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeCanvas theme={DEFAULT_CANVAS_THEME} />;
+```
+
+### `DARK_CANVAS_THEME`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `react-konva`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                 |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/react-konva/canvas-theme/canvas-theme.ts`      |
+| Tests          | `src/react-konva/canvas-theme/canvas-theme.test.ts` |
+
+**Signature**
+
+```ts
+const DARK_CANVAS_THEME: ICanvasTheme = Object.freeze({
+  colors: Object.freeze({
+    background: "#1c1a18",
+    grid: "#2a2724",
+    gridMajor: "#3a3632",
+    part: "#ece8e3",
+    partFill: "rgba(236, 232, 227, 0.07)",
+    partLocked: "#7d766e",
+    selection: "#a78bfa",
+    hover: "#c4b5fd",
+    anchor: "#ece8e3",
+    anchorFill: "#1c1a18",
+    handle: "#a78bfa",
+    guide: "#ff8a4c",
+    dimension: "#66c2e0",
+    ruler: "#24211f",
+    rulerText: "#b8b0a7",
+    error: "#ff6b6b",
+    warning: "#ffa94d",
+    referenceFrame: "#6f6861",
+  }),
+  sizes: SIZES,
+  fontFamily: FONT_FAMILY,
+});
+```
+
+**Description** : thème sombre du canevas.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />;
+```
+
+### `IShapeCanvasProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-konva`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-konva/shape-canvas/shape-canvas.tsx`      |
+| Tests          | `src/react-konva/shape-canvas/shape-canvas.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeCanvasProps {
+  readonly width?: number;
+  readonly height?: number;
+  readonly theme?: ICanvasTheme;
+  readonly renderers?: ICanvasRenderers;
+  readonly show?: {
+    readonly grid?: boolean;
+    readonly rulers?: boolean;
+    readonly issues?: boolean;
+    readonly dimensions?: boolean;
+    readonly references?: boolean;
+  };
+  readonly fitOnMount?: boolean;
+  readonly "aria-label"?: string;
+  readonly className?: string;
+}
+```
+
+**Description** : propriétés de `ShapeCanvas`.
+
+**Membres**
+
+- `width` : largeur (pixels) ; défaut : celle du parent, suivie par `ResizeObserver`.
+- `height` : hauteur (pixels) ; défaut : celle du parent.
+- `theme` : apparence (défaut `DEFAULT_CANVAS_THEME`).
+- `renderers` : rendus qui remplacent ceux par défaut, élément par élément.
+- `show` : éléments affichés (tous vrais par défaut).
+- `fitOnMount` : ajuste la vue au document dès que la taille est connue (défaut vrai).
+- `"aria-label"` : nom accessible (défaut : `canvasLabel` de la locale, « Éditeur de formes »).
+- `className` : classe CSS du conteneur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeCanvasProps = { height: 480, show: { rulers: false } };
+```
+
+### `ShapeCanvas`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-konva`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-konva/shape-canvas/shape-canvas.tsx`      |
+| Tests          | `src/react-konva/shape-canvas/shape-canvas.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeCanvas(props: IShapeCanvasProps): ReactElement;
+```
+
+**Description** : canevas 2D de l'éditeur (Konva) : calques de la scène (fond, grille, calques de référence, pièces), des annotations (cotes, problèmes), de l'édition (ancres, poignées, aides, aperçus) et des règles graduées, avec une région `aria-live`. Il reçoit les gestes (Pointer Events : souris, stylet, tactile ; molette = zoom ; espace maintenu ou bouton du milieu = défilement) et les raccourcis clavier une fois focalisé. Doit être sous `ShapeEditorProvider`.
+
+**Paramètres**
+
+- `props` : taille, thème, rendus, éléments affichés et nom accessible.
+
+**Retour** : le canevas.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <div style={{ height: 480 }}>
+    <ShapeCanvas />
+  </div>
+</ShapeEditorProvider>;
 ```

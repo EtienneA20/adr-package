@@ -23,4 +23,8 @@ export * from "./document";
 export * from "./serialize";
 export * from "./command";
 export * from "./history";
+export * from "./snap";
+export * from "./dimension";
+export * from "./reference";
+export * from "./selection";
 export * from "./io-svg";

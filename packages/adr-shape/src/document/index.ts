@@ -1,5 +1,7 @@
+export * from "./anchor-ref";
 export * from "./create-document";
 export * from "./create-part";
+export * from "./dimension-model";
 export * from "./document-bounds";
 export type * from "./document-issue";
 export * from "./find-part";
@@ -10,6 +12,7 @@ export type * from "./part";
 export * from "./part-world-contour";
 export type * from "./placement";
 export * from "./placement-kind";
+export type * from "./reference-image";
 export * from "./resolve-placements";
 export * from "./shape-document";
 export * from "./validate-document";

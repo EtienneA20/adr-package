@@ -2,7 +2,6 @@ import { defineConfig, type Options } from "tsup";
 
 /** Sous-chemins purs : appelables depuis un composant serveur, un Web Worker ou Node. */
 const PURE_ENTRIES = {
-  index: "src/index.ts",
   "schema/index": "src/schema/index.ts",
   "mesh/index": "src/mesh/index.ts",
   "texture/index": "src/texture/index.ts",
@@ -36,9 +35,68 @@ const EXTERNAL: NonNullable<Options["external"]> = [
 ];
 
 /**
+ * Catégories réexportées par le point d'entrée principal (`src/index.ts`). Une catégorie
+ * oubliée ici serait recopiée dans les sous-chemins : `scripts/check-dist.mjs` le détecte.
+ */
+const MAIN_CATEGORIES = new Set([
+  "errors",
+  "units",
+  "vector",
+  "transform",
+  "bezier",
+  "path",
+  "create",
+  "measure",
+  "validate",
+  "edit",
+  "fit",
+  "offset",
+  "document",
+  "serialize",
+  "command",
+  "history",
+  "snap",
+  "dimension",
+  "reference",
+  "selection",
+  "io-svg",
+]);
+
+/**
+ * Spécificateur public de chaque catégorie qui a son propre point d'entrée : le cœur, et chaque
+ * sous-chemin (`src/react` → `@etiennea20/adr-shape/react`).
+ */
+const ENTRY_SPECIFIERS = new Map<string, string>([
+  ...[...MAIN_CATEGORIES].map((category) => [category, "@etiennea20/adr-shape"] as const),
+  ...Object.keys({ ...PURE_ENTRIES, ...CLIENT_ENTRIES }).map((entry) => {
+    const category = entry.replace(/\/index$/, "");
+    return [category, `@etiennea20/adr-shape/${category}`] as const;
+  }),
+]);
+
+/**
+ * Un sous-chemin importe le cœur, ou un autre sous-chemin, par le nom du package au lieu de
+ * l'embarquer (D-030) : sans cela, chaque sous-chemin (et chaque format, le CJS n'ayant pas de
+ * morceaux partagés) aurait sa propre copie du cœur, donc sa propre classe `ShapeError`
+ * (`instanceof` faux d'un exemplaire à l'autre), et `/react-konva` son propre contexte React
+ * de l'éditeur (sans fournisseur). Un élément importe une autre catégorie par
+ * `../../<catégorie>` (règle ESLint des imports) ; les catégories privées (`assert`, `id`…)
+ * restent embarquées et leurs propres imports passent eux aussi par le package.
+ */
+const ENTRIES_AS_PACKAGE: NonNullable<Options["esbuildPlugins"]>[number] = {
+  name: "entries-as-package",
+  setup(build) {
+    build.onResolve({ filter: /^\.\.\/\.\.\/[\w-]+$/ }, ({ path }) => {
+      const specifier = ENTRY_SPECIFIERS.get(path.slice("../../".length));
+      return specifier === undefined ? undefined : { path: specifier, external: true };
+    });
+  },
+};
+
+/**
  * Options communes. `dist/` est vidé par le script `clean` avant le build (et non par
- * `clean: true`) : les deux configurations s'exécutent en parallèle et l'une effacerait la sortie
- * de l'autre.
+ * `clean: true`) : les configurations s'exécutent en parallèle et l'une effacerait la sortie
+ * des autres.
  */
 const COMMON = {
   format: ["esm", "cjs"],
@@ -50,6 +108,12 @@ const COMMON = {
 } satisfies Options;
 
 export default defineConfig([
-  { ...COMMON, entry: PURE_ENTRIES },
-  { ...COMMON, entry: CLIENT_ENTRIES, banner: { js: '"use client";' } },
+  { ...COMMON, entry: { index: "src/index.ts" } },
+  { ...COMMON, entry: PURE_ENTRIES, esbuildPlugins: [ENTRIES_AS_PACKAGE] },
+  {
+    ...COMMON,
+    entry: CLIENT_ENTRIES,
+    esbuildPlugins: [ENTRIES_AS_PACKAGE],
+    banner: { js: '"use client";' },
+  },
 ]);

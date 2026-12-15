@@ -1,8 +1,14 @@
-import { assertArgument, itemAt } from "../../assert";
+import { assertArgument, assertPositive, itemAt } from "../../assert";
 import { findPart, partWorldContour, type IShapeDocument } from "../../document";
 import { bezierBounds, type IBounds } from "../../measure";
 import { pathSegments, type IAnchor, type IArcOrigin, type IContour, type IPath } from "../../path";
 import { vec2, vec2Equals, type IVec2 } from "../../vector";
+import {
+  pointsBounds,
+  svgDimensionGroup,
+  svgDimensionPoints,
+  svgDimensions,
+} from "../svg-dimensions";
 import type { ISvgExportOptions } from "../svg-export-options";
 import { escapeXmlAttribute, formatSvgNumber } from "../svg-format";
 
@@ -13,18 +19,35 @@ interface IExportSettings {
   readonly stroke: string;
   readonly strokeWidth: number;
   readonly fill: string;
+  readonly fontSize: number;
 }
 
 /** Passage du repère du document (mm, y vers le haut) à celui du SVG (mm, y vers le bas). */
 type ToSvg = (point: IVec2) => IVec2;
+
+/** Taille par défaut du texte des cotes (mm) : hauteur courante en dessin technique. */
+const DEFAULT_DIMENSION_FONT_SIZE = 3.5;
+
+/**
+ * Taille du texte des cotes, validée.
+ *
+ * @param options - Options.
+ * @returns La taille (mm).
+ * @throws {@link ShapeError} `INVALID_ARGUMENT` si elle n'est pas strictement positive.
+ */
+function fontSizeOf(options: ISvgExportOptions): number {
+  const size = options.dimensionFontSize ?? DEFAULT_DIMENSION_FONT_SIZE;
+  assertPositive(size, "dimensionFontSize");
+  return size;
+}
 
 /**
  * Valide et complète les options.
  *
  * @param options - Options.
  * @returns Les réglages.
- * @throws {@link ShapeError} `INVALID_ARGUMENT` pour des décimales, une marge ou une
- * épaisseur invalides.
+ * @throws {@link ShapeError} `INVALID_ARGUMENT` pour des décimales, une marge, une épaisseur
+ * ou une taille de texte invalides.
  */
 function exportSettings(options: ISvgExportOptions): IExportSettings {
   const { decimals = 3, margin = 0, strokeWidth = 0.1 } = options;
@@ -45,6 +68,7 @@ function exportSettings(options: ISvgExportOptions): IExportSettings {
     decimals,
     margin,
     strokeWidth,
+    fontSize: fontSizeOf(options),
     stroke: options.stroke ?? "#000",
     fill: options.fill ?? "none",
   };
@@ -200,12 +224,12 @@ export function exportSvg(document: IShapeDocument, options: ISvgExportOptions =
     ? document.parts.filter(({ id }) => wanted.has(id))
     : document.parts;
   const contours = parts.map(({ id }) => partWorldContour(document, id));
-  const { minX, minY, maxX, maxY } = exportBounds(contours) ?? {
-    minX: 0,
-    minY: 0,
-    maxX: 0,
-    maxY: 0,
-  };
+  const ids = new Set(parts.map(({ id }) => id));
+  const dimensions = options.dimensions ? svgDimensions(document, ids, document.displayUnit) : [];
+  const points = svgDimensionPoints(dimensions, settings.fontSize);
+  const partBounds = exportBounds(contours);
+  const bounds = points.length > 0 ? union(partBounds, pointsBounds(points)) : partBounds;
+  const { minX, minY, maxX, maxY } = bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   const { margin, decimals } = settings;
   const toSvg: ToSvg = ({ x, y }) => vec2(x - minX + margin, maxY + margin - y);
   const width = formatSvgNumber(maxX - minX + 2 * margin, decimals);
@@ -224,6 +248,7 @@ export function exportSvg(document: IShapeDocument, options: ISvgExportOptions =
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">`,
     ...elements,
+    ...svgDimensionGroup(dimensions, toSvg, settings),
     "</svg>",
     "",
   ].join("\n");

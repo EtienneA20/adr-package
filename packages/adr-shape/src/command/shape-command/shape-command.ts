@@ -1,4 +1,4 @@
-import type { IGridSettings, IPart, Placement } from "../../document";
+import type { Dimension, IGridSettings, IPart, IReferenceImage, Placement } from "../../document";
 import type { EHandleSide } from "../../edit";
 import type { EAnchorKind, IContour, IEdgeRange, INamedPoint, IPathLocation } from "../../path";
 import type { ELengthUnit } from "../../units";
@@ -366,6 +366,92 @@ export interface IBatchCommand {
 }
 
 /**
+ * Verrouille ou déverrouille une pièce dans l'éditeur.
+ *
+ * @example
+ * ```ts
+ * const command: ISetPartLockedCommand = { type: EShapeCommandType.SET_PART_LOCKED, partId: plate.id, locked: true };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetPartLockedCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_PART_LOCKED;
+  /** Identifiant de la pièce. */
+  readonly partId: string;
+  /** Nouvel état du verrou. */
+  readonly locked: boolean;
+}
+
+/**
+ * Ajoute une cote, ou remplace celle de même identifiant (à sa place). Refusée si la cote vise une pièce absente.
+ *
+ * @example
+ * ```ts
+ * const command: ISetDimensionCommand = { type: EShapeCommandType.SET_DIMENSION, dimension: width };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetDimensionCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_DIMENSION;
+  /** Cote. */
+  readonly dimension: Dimension;
+  /** Position d'une nouvelle cote dans la liste (défaut : à la fin) ; ignorée pour un remplacement. */
+  readonly index?: number;
+}
+
+/**
+ * Supprime une cote.
+ *
+ * @example
+ * ```ts
+ * const command: IRemoveDimensionCommand = { type: EShapeCommandType.REMOVE_DIMENSION, dimensionId: "largeur" };
+ * ```
+ * @since 0.1.0
+ */
+export interface IRemoveDimensionCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.REMOVE_DIMENSION;
+  /** Identifiant de la cote. */
+  readonly dimensionId: string;
+}
+
+/**
+ * Ajoute un calque de référence, ou remplace celui de même identifiant (à sa place).
+ *
+ * @example
+ * ```ts
+ * const command: ISetReferenceCommand = { type: EShapeCommandType.SET_REFERENCE, reference: calibrated };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetReferenceCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_REFERENCE;
+  /** Calque. */
+  readonly reference: IReferenceImage;
+  /** Position d'un nouveau calque dans la liste (défaut : au-dessus des autres) ; ignorée pour un remplacement. */
+  readonly index?: number;
+}
+
+/**
+ * Supprime un calque de référence.
+ *
+ * @example
+ * ```ts
+ * const command: IRemoveReferenceCommand = { type: EShapeCommandType.REMOVE_REFERENCE, referenceId: photo.id };
+ * ```
+ * @since 0.1.0
+ */
+export interface IRemoveReferenceCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.REMOVE_REFERENCE;
+  /** Identifiant du calque. */
+  readonly referenceId: string;
+}
+
+/**
  * Remplace une pièce existante par un instantané de même identifiant : l'inverse exact des opérations qu'on ne sait pas défaire autrement (suppression d'ancre, changement de repères).
  *
  * @example
@@ -406,6 +492,7 @@ export type ShapeCommand =
   | IRenamePartCommand
   | ISetPartMetadataCommand
   | ISetPlacementCommand
+  | ISetPartLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand
   | ISetHandleCommand
@@ -416,5 +503,9 @@ export type ShapeCommand =
   | IRemoveNamedPointCommand
   | ISetEdgeRangeCommand
   | IRemoveEdgeRangeCommand
+  | ISetDimensionCommand
+  | IRemoveDimensionCommand
+  | ISetReferenceCommand
+  | IRemoveReferenceCommand
   | IBatchCommand
   | IRestorePartCommand;

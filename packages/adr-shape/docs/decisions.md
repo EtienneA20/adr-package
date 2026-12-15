@@ -166,3 +166,75 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   de chaque format ; tout nouveau format y ajoute sa liste et son budget.
 - Alternatives écartées : relever le budget du point d'entrée entier à chaque phase ; sortir
   les formats dans un sous-chemin `/io` (changement d'API).
+
+## D-023 : store externe pour l'éditeur (2026-12-14, validée)
+
+- Choix : `createShapeEditorStore` (document, historique, sélection, outil, vue, aimantation)
+  lu par `useSyncExternalStore` avec sélecteurs ; pendant un glisser, seuls les composants
+  abonnés à ce qui change se rendent (budget de 60 images/s). Utilisable hors de React.
+- Alternative écartée : état React (`useReducer`) dans le fournisseur, qui rend tout l'arbre
+  à chaque mouvement du pointeur.
+
+## D-024 : cotes et calques de référence dans le document (2026-12-14, validée)
+
+- Choix : champs `dimensions` et `references` de `IShapeDocument`, modifiés par commandes
+  (annulables), validés par `/schema`, cotes exportables en SVG. Ajout sans migration
+  (D-020) ; défaut `[]` pour relire les documents de la phase 2.
+
+## D-025 : contrôleurs d'interaction purs (2026-12-14, validée)
+
+- Choix : chaque outil est une machine à états qui reçoit des événements pointeur en
+  coordonnées du document et produit des commandes ; testée sans canevas. `ShapeCanvas` est
+  une fine couche de rendu, testée en unitaire (canevas simulé) et de bout en bout.
+
+## D-026 : repère écran dans `/react` (2026-12-14, validée)
+
+- Choix : `IViewport` (zoom en pixels par mm, décalage écran) et ses conversions vivent dans
+  `/react` ; le cœur reste en millimètres, y vers le haut.
+
+## D-027 : cotes pilotantes sans solveur (2026-12-14, validée)
+
+- Choix : une cote pilotante applique une règle simple (mise à l'échelle ou déplacement d'une
+  extrémité) et produit une commande ordinaire (`dimensionCommand`).
+
+## D-028 : dépendances et périmètre de la phase 3 (2026-12-14, validée)
+
+- Dépendances ajoutées à la liste de D-006 : `vitest-canvas-mock` (devDependency d'adr-shape,
+  contexte 2D sous jsdom pour tester `ShapeCanvas`) et `@playwright/test` (devDependency
+  d'`apps/docs`, e2e de l'éditeur, navigateurs installés en CI).
+- `react-konva` 19 exige React ≥ 19.3 : `/react-konva` et `/mui` demandent React 19 ;
+  `/react` reste compatible React ≥ 18.
+- Périmètre : verrou de pièce (`IPart.locked`) dans la phase 3 ; verrou d'ancre et axe de
+  symétrie actif en phase 4 ; vue en coupe en phase 5 ; matériaux en 2D en phase 6.
+- Une seule PR pour toute la phase 3 (comme les phases 1 et 2).
+
+## D-029 : budgets de taille relevés en phase 3 (2026-12-14, validée)
+
+- Constat : sélection, aimantation, cotes et calques portent le cœur à 24,7 kB (budget 25 kB)
+  et les cotes dans `exportSvg` portent le format SVG à 21,1 kB (budget 18 kB).
+- Choix : cœur sans les formats 25 → 30 kB, format SVG 18 → 23 kB, point d'entrée principal
+  entier 35 → 40 kB. API inchangée (les cotes restent une option d'`exportSvg`).
+
+## D-030 : les sous-chemins importent le cœur par le nom du package (2026-12-14, appliquée, à relire)
+
+- Constat : `/react` (configuration tsup à part, pour la bannière `"use client"`) embarquait sa
+  propre copie du cœur, comme `/schema` en CJS (pas de morceaux partagés). Une application qui
+  importe deux points d'entrée chargeait deux cœurs : poids payé deux fois et deux classes
+  `ShapeError` (`instanceof` faux sur une erreur levée par un hook).
+- Choix : un plugin esbuild de `tsup.config.ts` remplace, dans les sous-chemins, tout import
+  d'une catégorie du point d'entrée principal par `@etiennea20/adr-shape` (auto-référence du
+  package, résolue par `exports`) ; les catégories privées restent embarquées. Les types
+  (`.d.ts`) restent recopiés, structurellement identiques.
+- Même règle entre sous-chemins : `/react-konva` importe `@etiennea20/adr-shape/react`, si bien
+  qu'un `ShapeCanvas` lit le contexte de `ShapeEditorProvider` au lieu d'une copie qui ne le
+  verrait jamais. Le plugin résout `../../<catégorie>` vers le spécificateur du point d'entrée
+  qui la porte (liste des catégories du principal recopiée dans `tsup.config.ts`, faute de
+  types Node pour la lire).
+- Garde-fou : `scripts/check-dist.mjs` lit les catégories de `src/index.ts` et les noms des
+  sous-chemins, puis échoue si le code d'un point d'entrée embarque (commentaire
+  `// src/<catégorie>/`) une catégorie servie par un autre point d'entrée.
+- Budgets : chaque sous-chemin mesure son propre code (`size-limit` ignore le package) ;
+  `/react` pèse 8,8 kB pour un budget de 15 kB, `/react-konva` 6,6 kB (budget 25 kB), `/schema`
+  2,4 kB.
+- Alternative écartée : une seule configuration tsup à morceaux partagés (bannière
+  `"use client"` alors sur tout le build, et doublon en CJS).

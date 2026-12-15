@@ -2,7 +2,8 @@ import type { IFlattenOptions } from "../../bezier";
 import type { IValidationIssue } from "../../validate";
 
 /**
- * Problème localisé d'un document : un problème de validation rattaché à sa pièce.
+ * Problème localisé d'un document : un problème de validation rattaché à sa pièce (et à sa
+ * cote, pour `UNKNOWN_DIMENSION_TARGET`).
  *
  * @example
  * ```ts
@@ -13,6 +14,8 @@ import type { IValidationIssue } from "../../validate";
 export interface IDocumentIssue extends IValidationIssue {
   /** Identifiant de la pièce concernée. */
   readonly partId: string;
+  /** Identifiant de la cote concernée, pour un problème de cote. */
+  readonly dimensionId?: string;
 }
 
 /**

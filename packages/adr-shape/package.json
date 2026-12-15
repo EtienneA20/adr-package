@@ -132,9 +132,25 @@
     "build:skills": "node ../../scripts/install-skills.mjs --package adr-shape --skills-dir skills"
   },
   "peerDependencies": {
+    "konva": "^10.0.0",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "react-konva": "^19.3.0",
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "konva": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-konva": {
+      "optional": true
+    },
     "zod": {
       "optional": true
     }
@@ -142,13 +158,25 @@
   "devDependencies": {
     "@etiennea20/config": "workspace:*",
     "@size-limit/preset-small-lib": "^14.3.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",
     "fast-check": "^4.11.0",
+    "jsdom": "^31.2.0",
+    "konva": "^10.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-konva": "^19.3.2",
     "size-limit": "^14.3.0",
     "tsup": "^9.0.0",
     "typescript": "catalog:",
     "vitest": "catalog:",
+    "vitest-canvas-mock": "^1.2.0",
     "zod": "catalog:"
   },
   "publishConfig": {
