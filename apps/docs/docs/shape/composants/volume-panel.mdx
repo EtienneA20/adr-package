@@ -1,0 +1,124 @@
+---
+title: VolumePanel
+sidebar_position: 8
+---
+
+# VolumePanel
+
+Panneau MUI du volume de la pièce sélectionnée, relié au store de l'éditeur : aucun volume (la
+pièce reste plane), **plaque** (épaisseur, décalage en hauteur, profils de bord par plages,
+chacun avec son [`EdgeProfileEditor`](./edge-profile-editor.mdx)) ou **loft** (axe,
+interpolation, sections). Chaque modification est une commande `SET_PART_VOLUME`, annulable
+comme les autres ; une saisie impossible est refusée et annoncée. Il fait partie des panneaux
+par défaut de [`ShapeEditor`](./shape-editor.mdx).
+
+```tsx
+import { VolumePanel } from "@etiennea20/adr-shape/mui";
+```
+
+## Démo
+
+Un corps de guitare de démonstration, de 45 mm, aux bords arrondis et percé de trois
+cavités. Régler l'épaisseur ou le rayon dans le panneau « Volume » (sous le canevas sur un
+écran étroit) : l'aperçu 3D suit, et `Ctrl+Z` annule. Choisir « Loft » propose un axe le long
+du corps et deux sections, à éditer en JSON.
+
+```jsx live noInline
+// Contour lisse : une polyligne paramétrique (deux lobes et une taille) ajustée en Bézier.
+function bodyOutline() {
+  const points = Array.from({ length: 120 }, (_, index) => {
+    const t = (2 * Math.PI * index) / 120;
+    const c = Math.cos(t);
+    const halfWidth = 140 - 25 * c - 30 * Math.cos(2 * Math.PI * c);
+    return vec2(230 + 230 * c, 180 + Math.sin(t) * halfWidth);
+  });
+  return fitPolyline(points, { closed: true, tolerance: 0.2 });
+}
+
+function createBody() {
+  const body = createPart(
+    normalizeOrientation(
+      createContour(bodyOutline(), [
+        createRectanglePath(vec2(70, 155), 80, 50, { cornerRadius: 10 }),
+        createRectanglePath(vec2(250, 160), 75, 40, { cornerRadius: 10 }),
+        createCirclePath(vec2(120, 80), 18),
+      ]),
+    ),
+    {
+      id: "corps",
+      name: "Corps",
+      volume: createExtrusion(45, [
+        {
+          id: "arrondi",
+          faces: EEdgeFace.BOTH,
+          profile: { kind: EEdgeProfileKind.ROUNDED, radius: 6 },
+        },
+      ]),
+    },
+  );
+  const store = createShapeEditorStore(createDocument({ parts: [body] }));
+  store.setSelection([{ kind: ESelectionKind.PART, partId: "corps" }]);
+  return store;
+}
+
+function Preview({ store }) {
+  const document = useSyncExternalStore(store.subscribe, () => store.getState().editor.document);
+  return (
+    <ShapeViewer
+      document={document}
+      // Aperçu plus léger que les réglages par défaut : remaillé à chaque saisie.
+      meshOptions={{ tolerance: 0.2, profileEdgeLength: 2 }}
+      height={320}
+      label="Aperçu 3D du corps de guitare"
+    />
+  );
+}
+
+function Demo() {
+  const [store] = useState(createBody);
+  return (
+    <Box component="section" aria-label="Démo du panneau de volume">
+      <ShapeEditor store={store} height={420} />
+      <Box sx={{ mt: 2 }}>
+        <Preview store={store} />
+      </Box>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Utilisation seule
+
+Comme les autres panneaux, il s'utilise sous un `ShapeEditorProvider`, par exemple dans une
+interface composée :
+
+```tsx
+<ShapeEditorProvider store={store}>
+  <ShapeCanvas theme={useMuiCanvasTheme()} />
+  <VolumePanel />
+</ShapeEditorProvider>
+```
+
+Il n'a pas de props : la pièce éditée est celle du premier élément sélectionné, et les
+longueurs s'affichent dans l'unité du document (`displayUnit`). Ses textes sont dans la
+section `volume` de la locale (`IShapeUiLocale`).
+
+## Comportement
+
+- Les traitements de bord s'appliquent à tout le contour, ou aux plages de bord nommées
+  choisies (choix multiple) ; « Ajouter un profil de bord » propose un arrondi d'un quart de
+  l'épaisseur, sur les deux faces.
+- Un loft proposé a son axe le long de la plus grande dimension du contour, rentré de 5 % aux
+  deux bouts, et deux sections rectangulaires. Les sections s'éditent en JSON :
+  `[{ "position": 0, "points": [[x, y], …] }, …]` (au moins deux, positions croissantes de 0
+  à 1, au moins trois points chacune, en mm). Une section courbe s'affiche par ses sommets ;
+  elle n'est remplacée que si le texte est modifié.
+- Les champs d'une pièce verrouillée sont en lecture seule.
+
+## Accessibilité
+
+Le panneau est une région nommée « Volume » ; chaque profil de bord est un groupe nommé
+(« Profil 1 ») avec son bouton de suppression nommé. Toute saisie refusée est annoncée dans la
+région `aria-live` de l'éditeur.

@@ -19,19 +19,21 @@ import {
   ReferenceImagePanel,
   SelectionInspector,
   ValidationPanel,
+  VolumePanel,
 } from "@etiennea20/adr-shape/mui";
 ```
 
-| Panneau               | Rôle                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| `SelectionInspector`  | Nombre d'éléments sélectionnés, déplacement d'une distance saisie, duplication, suppression.  |
-| `AnchorInspector`     | Position X / Y d'une ancre, type (coin, lisse, symétrique, vif), verrou, poignées en polaire. |
-| `DimensionPanel`      | Valeur de chaque cote (saisissable si elle est pilotante), mode de saisie, suppression.       |
-| `PartList`            | Nom, sélection, verrou, ordre de dessin et suppression (avec confirmation) des pièces.        |
-| `ValidationPanel`     | Problèmes du document, gravité en texte ; choisir un problème sélectionne sa pièce.           |
-| `GridSettings`        | Pas et subdivisions de la grille, unité d'affichage, aimantation (rayon, pas d'angle).        |
-| `ReferenceImagePanel` | Calques d'images : ajout, opacité, affichage, verrou, calibration à l'échelle réelle.         |
-| `ExportMenu`          | Bouton « Exporter » : SVG à l'échelle 1:1, document JSON, ou formats de l'application.        |
+| Panneau               | Rôle                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `SelectionInspector`  | Nombre d'éléments sélectionnés, déplacement d'une distance saisie, duplication, suppression.               |
+| `AnchorInspector`     | Position X / Y d'une ancre, type (coin, lisse, symétrique, vif), verrou, poignées en polaire.              |
+| `DimensionPanel`      | Valeur de chaque cote (saisissable si elle est pilotante), mode de saisie, suppression.                    |
+| `VolumePanel`         | Volume de la pièce sélectionnée : plaque et profils de bord, ou loft (voir [sa page](./volume-panel.mdx)). |
+| `PartList`            | Nom, sélection, verrou, ordre de dessin et suppression (avec confirmation) des pièces.                     |
+| `ValidationPanel`     | Problèmes du document, gravité en texte ; choisir un problème sélectionne sa pièce.                        |
+| `GridSettings`        | Pas et subdivisions de la grille, unité d'affichage, aimantation (rayon, pas d'angle).                     |
+| `ReferenceImagePanel` | Calques d'images : ajout, opacité, affichage, verrou, calibration à l'échelle réelle.                      |
+| `ExportMenu`          | Bouton « Exporter » : SVG à l'échelle 1:1, document JSON, ou formats de l'application.                     |
 
 ## Démo
 

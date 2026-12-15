@@ -1,0 +1,104 @@
+---
+title: Vue 3D
+sidebar_position: 13
+---
+
+# Vue 3D
+
+Deux sous-chemins affichent le volume des pièces :
+
+- `/react-three` : la visionneuse prête à l'emploi [`ShapeViewer`](../composants/shape-viewer.mdx)
+  (react-three-fiber), et le hook `useDocumentMesh` qui maille un document en arrière-plan ;
+- `/three` : la conversion d'un maillage en objets three.js, pour une scène que l'application
+  construit elle-même.
+
+`three` (≥ 0.187), `@react-three/fiber` (^9, React < 19.4) et `@react-three/drei` (^10) sont
+des peerDependencies optionnelles. `/three` n'a pas de `"use client"` ; `/react-three` en a un.
+
+## Chargement différé
+
+three.js pèse plusieurs centaines de kilo-octets : ne le charger qu'à l'affichage de la vue.
+
+```tsx
+// React (Vite…)
+const ShapeViewer = lazy(() =>
+  import("@etiennea20/adr-shape/react-three").then((module) => ({ default: module.ShapeViewer })),
+);
+
+<Suspense fallback={<Skeleton height={400} />}>
+  <ShapeViewer document={document} />
+</Suspense>;
+```
+
+```tsx
+// Next.js (App Router), dans un composant client
+const ShapeViewer = dynamic(
+  () => import("@etiennea20/adr-shape/react-three").then((module) => module.ShapeViewer),
+  { ssr: false, loading: () => <Skeleton height={400} /> },
+);
+```
+
+WebGL ne s'exécute pas au rendu serveur : `ssr: false` (Next.js) ou `BrowserOnly`
+(Docusaurus).
+
+## Repères et unités
+
+Le document est en millimètres, y vers le haut dans le plan. La visionneuse pose les pièces
+à plat, z de la pièce vers le haut de la scène, et met la scène **à l'échelle du mètre**
+(comme glTF) : éclairage, ombres et contrôles de caméra gardent des réglages réalistes quelle
+que soit la taille de l'objet. Le cadrage suit la boîte englobante du document.
+
+## Vues, rotation, capture
+
+- Vues prédéfinies (`EViewPreset`) : `FRONT`, `TOP`, `SIDE`, `THREE_QUARTER` (défaut), en
+  prop contrôlée (`view`) ou par la poignée (`ref.current.setView`). `onViewChange` reçoit
+  `undefined` après une rotation libre.
+- Rotation à la souris ou au doigt (contrôles orbitaux de drei), zoom à la molette.
+- `ref.current.capture({ width, height, background, type })` rend la vue à la taille demandée
+  et renvoie un `Blob` (PNG par défaut), par exemple pour une vignette de commande.
+
+## Matériaux et éclairage
+
+Par défaut, chaque zone du maillage a un matériau d'aperçu neutre (faces, flancs, zones
+profilées en teintes voisines). `materialFor(group, partId)` les remplace ; les matériaux
+décrits (`IMaterial`, textures) arrivent avec la phase 6.
+
+```tsx
+<ShapeViewer
+  document={document}
+  materialFor={(group) =>
+    new MeshStandardMaterial({
+      color: group.kind === EMeshGroupKind.PROFILE ? "#d0d4d8" : "#8a6d4b",
+    })
+  }
+  environment={{ intensity: 0.8 }}
+/>
+```
+
+L'éclairage est un studio **procédural** (aucun fichier téléchargé) ; un HDRI se fournit par
+URL (`environment.files`). Une ombre de contact pose les pièces (`shadows`, défaut `true`).
+
+## Scène sur mesure (`/three`)
+
+```ts
+import { meshDocument } from "@etiennea20/adr-shape/mesh";
+import { createDocumentObject, disposeObject } from "@etiennea20/adr-shape/three";
+
+const object = createDocumentObject(meshDocument(document)); // Group, en mm, z vers le haut
+object.scale.setScalar(0.001); // en mètres
+scene.add(object);
+// … au remplacement :
+scene.remove(object);
+disposeObject(object); // géométries et matériaux, jamais les textures partagées
+```
+
+`toBufferGeometry(mesh)` convertit un seul maillage (groupes reportés, un matériau par zone),
+`placementMatrix(partMesh)` donne la matrice three.js d'un placement, et
+`createPreviewMaterials(colors)` les matériaux neutres de la visionneuse.
+
+## Accessibilité
+
+Le canevas est une image (`role="img"`) au nom accessible (`label`). Une scène 3D ne se
+décrit pas en texte : donner les informations utiles à côté (dimensions, épaisseur au bord,
+avec [`SectionView`](../composants/section-view.mdx)) et proposer les vues par des boutons
+nommés, utilisables au clavier.
