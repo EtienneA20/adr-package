@@ -1,6 +1,7 @@
 /**
  * Interpolation entre les sections d'un loft : linéaire (arêtes vives aux sections) ou lissée
- * (spline de Catmull-Rom centripète, qui passe par chaque section sans boucle parasite).
+ * (spline d'Hermite à tangentes de Catmull-Rom, qui passe par chaque section sans y faire de
+ * pli).
  *
  * @example
  * ```ts
@@ -11,7 +12,7 @@
 export const ESectionInterpolation = {
   /** Linéaire entre deux sections voisines. */
   LINEAR: "linear",
-  /** Lissée (Catmull-Rom centripète). */
+  /** Lissée (spline d'Hermite à tangentes de Catmull-Rom). */
   SMOOTH: "smooth",
 } as const;
 

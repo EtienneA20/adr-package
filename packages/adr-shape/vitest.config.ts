@@ -79,6 +79,9 @@ export default mergeConfig(
       // Benchmarks (`pnpm bench`) : ils importent le package par son nom, donc dist/ (voir
       // tsconfig.json) ; chaque fichier vérifie le budget de docs/specification.md (§ 11).
       benchmark: { include: ["src/**/*.bench.ts"] },
+      // dist/ est chargé par Node, hors du module runner : un sous-chemin (/mesh) appelle le
+      // cœur sans passer par les accesseurs d'export de Vitest, qui fausseraient la mesure.
+      server: { deps: { external: [/\/adr-shape\/dist\//] } },
     },
   }),
 );

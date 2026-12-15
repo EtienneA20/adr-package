@@ -293,8 +293,8 @@ export interface IPartSection {
   la recherche). Faces haute et basse, flancs reliant les sommets du pourtour (hauteur au bord
   ≥ `minThickness`, donc jamais nulle : maillage étanche).
 - Loft (D-041) : sections rééchantillonnées à `sectionSamples` points par abscisse curviligne,
-  départ au point le plus haut, sens trigonométrique ; interpolation linéaire ou Catmull-Rom
-  centripète entre sections ; à chaque station, largeur du contour le long de la
+  départ au point le plus haut, sens trigonométrique ; interpolation linéaire ou Hermite à
+  tangentes de Catmull-Rom entre sections (D-041) ; à chaque station, largeur du contour le long de la
   perpendiculaire à l'axe ; anneaux reliés, extrémités fermées par `earcut`.
 
 ### 3.3 `mesh-export`

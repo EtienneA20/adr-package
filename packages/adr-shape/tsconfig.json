@@ -6,7 +6,10 @@
     // Les benchmarks (*.bench.ts) importent le package par son nom : à l'exécution, Vitest le
     // résout vers dist/ (le code construit, sans le surcoût des accesseurs du module runner) ;
     // pour le typage et le lint, ce chemin le ramène aux sources, sans build préalable.
-    "paths": { "@etiennea20/adr-shape": ["./src/index.ts"] }
+    "paths": {
+      "@etiennea20/adr-shape": ["./src/index.ts"],
+      "@etiennea20/adr-shape/*": ["./src/*/index.ts"]
+    }
   },
   "include": ["src", "vitest.setup.ts"]
 }
