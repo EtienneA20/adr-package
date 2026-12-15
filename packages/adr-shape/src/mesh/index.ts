@@ -1,11 +1,13 @@
 /**
- * Sous-chemin `@etiennea20/adr-shape/mesh` : triangulation, épaisseur, profils de bord, loft
- * et exports STL / GLB, purs (utilisables dans un Web Worker).
- *
- * Phase 0 : point d'entrée réservé, encore sans élément public (voir docs/plan.md).
+ * Sous-chemin `@etiennea20/adr-shape/mesh` : maillage du volume des pièces (épaisseur, profils
+ * de bord, loft), analyse, coupe, exports STL / GLB et maillage dans un Web Worker, purs
+ * (utilisables dans un worker ou sous Node).
  *
  * @packageDocumentation
  * @module mesh
  */
 
-export {};
+export * from "../mesh-build";
+export * from "../mesh-data";
+export * from "../mesh-export";
+export * from "../mesh-worker";
