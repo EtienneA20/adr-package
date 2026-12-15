@@ -18,6 +18,7 @@ import {
   ShapeUiLocaleProvider,
   useMuiCanvasTheme,
 } from "../../mui-theme";
+import { VolumePanel } from "../../mui-volume";
 import {
   type EEditorTool,
   type ICreateShapeEditorStoreOptions,
@@ -68,6 +69,7 @@ const DEFAULT_PANELS = (
     <SelectionInspector />
     <AnchorInspector />
     <DimensionPanel />
+    <VolumePanel />
     <PartList />
     <ValidationPanel />
     <GridSettings />
@@ -77,8 +79,8 @@ const DEFAULT_PANELS = (
 
 /**
  * Éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du
- * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, pièces,
- * problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent
+ * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume,
+ * pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent
  * sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls
  * sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application
  * (`AdrThemeProvider` d'`adr-react`).

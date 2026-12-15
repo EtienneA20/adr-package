@@ -15,6 +15,8 @@ export interface ITextCommitFieldProps {
   readonly onCommit: (value: string) => void;
   /** Champ en lecture seule. */
   readonly disabled?: boolean;
+  /** Aide affichée sous le champ (format attendu). */
+  readonly helperText?: string;
 }
 
 /**
@@ -30,6 +32,7 @@ export function TextCommitField({
   value,
   onCommit,
   disabled,
+  helperText,
 }: ITextCommitFieldProps): ReactElement {
   const [draft, setDraft] = useState<string>();
   const commit = (): void => {
@@ -48,6 +51,7 @@ export function TextCommitField({
       size="small"
       fullWidth
       disabled={disabled}
+      helperText={helperText}
       value={draft ?? value}
       onChange={(event) => {
         setDraft(event.target.value);
