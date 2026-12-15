@@ -9,6 +9,10 @@ describe("itemAt", () => {
     expect(itemAt(["a", "b", "c"], -1)).toBe("c");
   });
 
+  it("lit aussi un tableau typé", () => {
+    expect(itemAt(new Float32Array([1.5, 2.5]), 1)).toBe(2.5);
+  });
+
   it("lève INVALID_ARGUMENT pour un index hors limites", () => {
     expect(() => itemAt([1], 3)).toThrow(
       expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),

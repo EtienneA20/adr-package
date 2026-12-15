@@ -161,13 +161,15 @@ const PROFILE_CHECKS: {
       : [invalid("la largeur et la hauteur du chanfrein doivent être strictement positives.")],
   [EEdgeProfileKind.CONCAVE]: (profile, context) => {
     const problems = thinningProblems(profile.width, profile.edgeThickness, context);
+    // Plus petit rayon dont l'arc reste au-dessus de la largeur du profil (sans surplomb) :
+    // les deux extrémités de l'arc sont alors du même côté de son centre.
     const depth = (context.thickness - profile.edgeThickness) / context.faces;
-    const chord = Math.hypot(profile.width, depth);
-    const radius = Number.isFinite(profile.radius) && profile.radius >= chord / 2;
+    const minimum = (profile.width ** 2 + depth ** 2) / (2 * profile.width);
+    const radius = Number.isFinite(profile.radius) && profile.radius >= minimum;
     return [
       ...problems,
       ...(problems.length === 0 && !radius
-        ? [invalid(`le rayon du creux doit valoir au moins ${(chord / 2).toFixed(2)} mm.`)]
+        ? [invalid(`le rayon du creux doit valoir au moins ${minimum.toFixed(2)} mm.`)]
         : []),
       ...microBevelProblems(profile.microBevel, profile.width),
     ];

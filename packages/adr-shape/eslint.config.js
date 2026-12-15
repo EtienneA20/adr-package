@@ -48,6 +48,12 @@ const PURE = [
   "material",
   "schema",
   "mesh",
+  "mesh-data",
+  "mesh-triangulate",
+  "mesh-field",
+  "mesh-build",
+  "mesh-export",
+  "mesh-worker",
   "texture",
 ];
 

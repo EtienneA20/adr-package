@@ -2,4 +2,5 @@
 export * from "./assert-argument";
 export * from "./defined";
 export * from "./item-at";
+export * from "./number-at";
 export * from "./value-of";

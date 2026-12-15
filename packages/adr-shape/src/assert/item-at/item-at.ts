@@ -1,7 +1,7 @@
 import { EShapeErrorCode, ShapeError } from "../../errors";
 
 /**
- * Lit l'élément d'un tableau à un index que l'algorithme sait valide.
+ * Lit l'élément d'un tableau (ou d'un tableau typé) à un index que l'algorithme sait valide.
  *
  * Remplace l'assertion non nulle (`array[index]!`, interdite par ESLint) : un index hors
  * limites trahit un tracé incohérent et lève une erreur explicite plutôt que de propager
@@ -14,8 +14,10 @@ import { EShapeErrorCode, ShapeError } from "../../errors";
  * @throws {@link ShapeError} `INVALID_ARGUMENT` si l'index est hors limites.
  * @internal
  */
-export function itemAt<T>(array: readonly T[], index: number): T {
-  const item = array.at(index);
+export function itemAt<T>(array: ArrayLike<T>, index: number): T {
+  // Lecture indexée plutôt que `Array.prototype.at` : appelée dans les boucles du maillage sur
+  // des tableaux et des tableaux typés, elle reste rapide là où `at` est un appel de fonction.
+  const item: T | undefined = array[index < 0 ? array.length + index : index];
   if (item === undefined) {
     throw new ShapeError(
       EShapeErrorCode.INVALID_ARGUMENT,

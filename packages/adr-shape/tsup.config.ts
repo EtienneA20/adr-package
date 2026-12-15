@@ -77,6 +77,29 @@ const ENTRY_SPECIFIERS = new Map<string, string>([
   }),
 ]);
 
+/** Sous-chemins découpés en catégories préfixées (`src/mesh-build/` appartient à `/mesh`). */
+const FAMILIES = ["mesh", "mui"];
+
+/**
+ * Sous-chemin d'une catégorie préfixée (`mesh-build` → `mesh`), ou `undefined`.
+ *
+ * @param category - Dossier de `src/`.
+ * @returns Le sous-chemin propriétaire.
+ */
+function familyOf(category: string): string | undefined {
+  return FAMILIES.find((family) => category.startsWith(`${family}-`));
+}
+
+/**
+ * Catégorie (dossier de `src/`) d'un fichier importateur.
+ *
+ * @param importer - Chemin absolu du fichier.
+ * @returns Le dossier, ou une chaîne vide hors de `src/`.
+ */
+function importerCategory(importer: string): string {
+  return /[/\\]src[/\\]([\w-]+)[/\\]/.exec(importer)?.[1] ?? "";
+}
+
 /**
  * Un sous-chemin importe le cœur, ou un autre sous-chemin, par le nom du package au lieu de
  * l'embarquer (D-030) : sans cela, chaque sous-chemin (et chaque format, le CJS n'ayant pas de
@@ -89,8 +112,18 @@ const ENTRY_SPECIFIERS = new Map<string, string>([
 const ENTRIES_AS_PACKAGE: NonNullable<Options["esbuildPlugins"]>[number] = {
   name: "entries-as-package",
   setup(build) {
-    build.onResolve({ filter: /^\.\.\/\.\.\/[\w-]+$/ }, ({ path }) => {
-      const specifier = ENTRY_SPECIFIERS.get(path.slice("../../".length));
+    build.onResolve({ filter: /^\.\.\/\.\.\/[\w-]+$/ }, ({ path, importer }) => {
+      const category = path.slice("../../".length);
+      const family = familyOf(category);
+      if (family !== undefined) {
+        // Une catégorie d'une famille (`mesh-build` de `/mesh`) est embarquée par son propre
+        // point d'entrée et importée par son nom ailleurs.
+        const from = familyOf(importerCategory(importer)) ?? importerCategory(importer);
+        return from === family
+          ? undefined
+          : { path: `@etiennea20/adr-shape/${family}`, external: true };
+      }
+      const specifier = ENTRY_SPECIFIERS.get(category);
       return specifier === undefined ? undefined : { path: specifier, external: true };
     });
   },
