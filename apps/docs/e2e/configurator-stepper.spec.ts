@@ -62,10 +62,18 @@ test("ConfiguratorStepper : bloque une étape invalide, avance puis reprend le b
   await demo.getByRole("button", { name: "Terminer" }).click();
   await expect(demo.getByRole("alert")).toContainText("Choisissez une finition.");
 
-  // Le brouillon est enregistré 500 ms après la dernière modification.
+  // Le brouillon est enregistré 500 ms après la dernière modification : attendre celui de
+  // l'étape « Finition » (un brouillon d'une étape précédente peut déjà être là).
   await expect
-    .poll(() => page.evaluate((key) => localStorage.getItem(key) !== null, DRAFT_KEY))
-    .toBe(true);
+    .poll(() =>
+      page.evaluate((key) => {
+        const draft = localStorage.getItem(key);
+        return draft === null
+          ? undefined
+          : (JSON.parse(draft) as { state?: { activeStepId?: string } }).state?.activeStepId;
+      }, DRAFT_KEY),
+    )
+    .toBe("finition");
   await page.reload();
   const restored = page.getByRole("region", { name: "Démo du configurateur" });
   await restored.scrollIntoViewIfNeeded();
