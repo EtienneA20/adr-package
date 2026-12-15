@@ -509,8 +509,9 @@ maillage.
 
 ### Maillage
 
-- Algorithme : rangées de profil et réseau intérieur au lieu de la bisection de Rivara
-  (D-040 révisée) ; défauts `tolerance` 0,1 mm et `profileEdgeLength` 1 mm, budget < 250 ms,
+- Algorithme : rangées de profil, plis des coins saillants et réseau intérieur au lieu de la
+  bisection de Rivara (D-040 révisée) ; la coupe concorde avec `surfaceHeightsAt` à 0,2 mm
+  près (propriété, réglages par défaut) ; défauts `tolerance` 0,1 mm et `profileEdgeLength` 1 mm, budget < 250 ms,
   135 ms mesurés (D-047).
 - Option `maxVertices` (défaut 1 000 000) : un réglage qui produirait plus de sommets lève
   `INVALID_ARGUMENT` au lieu d'épuiser la mémoire.

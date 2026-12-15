@@ -1,5 +1,5 @@
 import { itemAt, numberAt } from "../../assert";
-import { insertPoint, type TriangleMesh } from "../../mesh-triangulate";
+import { insertPoint, recoverSegment, type TriangleMesh } from "../../mesh-triangulate";
 import type { IVec2 } from "../../vector";
 import type { ITreatmentField } from "../height-field";
 import type { IProfileShape } from "../profile-shape";
@@ -101,9 +101,54 @@ interface IRowCorner {
 }
 
 /**
+ * Vrai si la bissectrice d'un coin saillant porte un pli à suivre. La profondeur y dépend de
+ * la plus petite des distances aux deux côtés : la surface y forme une arête, que des
+ * triangles posés en travers arrondiraient. Sur un triangle de taille h, l'écart vaut au plus
+ * la variation de profondeur fois sin(θ/2) (θ : angle entre les normales des côtés, |n₁ − n₂|
+ * = 2 sin(θ/2)) ; la profondeur au bord le borne. En deçà de la tolérance (coins à peine
+ * marqués d'un tracé courbe aplati), le pli est laissé aux triangles.
+ *
+ * @param corner - Sommet et normales.
+ * @param rows - Rangées.
+ * @param tolerance - Tolérance (mm).
+ * @returns `true` s'il faut suivre la bissectrice.
+ */
+function needsCrease(corner: IRowCorner, rows: readonly IRow[], tolerance: number): boolean {
+  const { previous, next } = corner;
+  if (previous.x * next.y - previous.y * next.x <= 0) return false;
+  const sinHalf = Math.sqrt(Math.max(0, (1 - (previous.x * next.x + previous.y * next.y)) / 2));
+  return rows.some(({ treatment }) => treatment.shape.depth(0) * sinHalf > tolerance);
+}
+
+/**
+ * Fait de la bissectrice d'un coin saillant une chaîne d'arêtes contraintes, du coin à la
+ * plus lointaine de ses rangées : le pli de la surface y reste net.
+ *
+ * @param mesh - Triangulation, modifiée en place.
+ * @param vertex - Sommet du coin.
+ * @param chain - Sommets posés sur la bissectrice et leur distance au bord.
+ * @param tolerance - Tolérance (mm), aussi plus courte arête de la chaîne.
+ */
+function followBisector(
+  mesh: TriangleMesh,
+  vertex: number,
+  chain: readonly { readonly vertex: number; readonly distance: number }[],
+  tolerance: number,
+): void {
+  const ordered = [
+    vertex,
+    ...[...chain].sort((a, b) => a.distance - b.distance).map((item) => item.vertex),
+  ];
+  for (let index = 1; index < ordered.length; index++) {
+    recoverSegment(mesh, numberAt(ordered, index - 1), numberAt(ordered, index), tolerance);
+  }
+}
+
+/**
  * Pose les rangées voulues autour d'un sommet du pourtour. Un point est écarté s'il n'est pas
  * à la distance voulue du bord traité (décalages qui se croisent, dans un creux ou une partie
- * étroite), hors d'atteinte depuis le bord ou trop proche d'un sommet existant.
+ * étroite), hors d'atteinte depuis le bord ou trop proche d'un sommet existant. À un coin
+ * saillant marqué, la bissectrice devient une chaîne d'arêtes (voir `needsCrease`).
  *
  * @param mesh - Triangulation, modifiée en place.
  * @param corner - Sommet et normales.
@@ -117,14 +162,19 @@ function insertRowsAt(
   tolerance: number,
 ): void {
   const { vertex, point, previous, next } = corner;
+  const chain: { vertex: number; distance: number }[] = [];
   for (const { treatment, distance } of rows) {
-    for (const direction of rowDirections(previous, next, distance, tolerance)) {
+    const directions = rowDirections(previous, next, distance, tolerance);
+    for (const direction of directions) {
       const target = { x: point.x + direction.x * distance, y: point.y + direction.y * distance };
       if (!(Math.abs(treatment.distance(target.x, target.y) - distance) <= tolerance)) continue;
       const start = mesh.requireOwner(vertex, mesh.nextOnBoundary(vertex));
-      insertPoint(mesh, target, start, tolerance);
+      const inserted = insertPoint(mesh, target, start, tolerance);
+      if (inserted !== undefined && directions.length === 1)
+        chain.push({ vertex: inserted, distance });
     }
   }
+  if (needsCrease(corner, rows, tolerance)) followBisector(mesh, vertex, chain, tolerance);
 }
 
 /**

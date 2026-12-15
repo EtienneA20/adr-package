@@ -323,8 +323,11 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   serrées pour suivre la courbe du profil à la tolérance près) et d'un **réseau triangulaire
   intérieur** régulier ; les ruptures de pente deviennent des arêtes (isolignes insérées). Une
   arête est encore coupée si elle dépasse `maxEdgeLength`, ou `profileEdgeLength` quand son
-  milieu s'écarte de la face de plus de la tolérance. Normales lissées par angle d'arête vive
-  (`creaseAngle`).
+  milieu s'écarte de la face de plus de la tolérance. À un coin saillant d'un bord traité, la
+  bissectrice (pli de la surface : la profondeur y suit la plus petite des deux distances)
+  devient une chaîne d'arêtes contraintes, récupérée par insertion de milieux (Delaunay
+  conforme : Ruppert, Shewchuk) dès que l'écart qu'elle éviterait dépasse la tolérance.
+  Normales lissées par angle d'arête vive (`creaseAngle`).
 
 ## D-041 : loft ajusté au contour, sans booléen (2026-12-15, validée)
 
