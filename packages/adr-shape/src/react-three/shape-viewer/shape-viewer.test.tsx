@@ -145,7 +145,7 @@ describe("ShapeViewer", () => {
       new Color("#ffffff"),
     );
     expect(fiber.environment.files).toBeUndefined();
-    expect(fiber.shadow).toBeDefined();
+    expect(fiber.shadow).toMatchObject({ frames: 1 });
   });
 
   it("change de vue par sa ref et l'annonce", async () => {

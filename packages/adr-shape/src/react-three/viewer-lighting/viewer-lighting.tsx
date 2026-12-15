@@ -17,7 +17,10 @@ export interface IViewerLightingProps {
 }
 
 /**
- * Ombre de contact posée juste sous la boîte englobante.
+ * Ombre de contact posée juste sous la boîte englobante. Elle est calculée une seule fois
+ * (`frames={1}`) : les pièces ne bougent pas quand la caméra tourne, et la recalculer à chaque
+ * image (carte de profondeur et deux passes de flou) ralentit la rotation, surtout sans GPU.
+ * `ViewerLighting` la recrée quand la boîte change.
  *
  * @param props - Boîte englobante de la scène (mètres).
  * @returns L'ombre.
@@ -34,6 +37,7 @@ function GroundShadow(props: { readonly bounds: Box3 }): ReactElement {
       blur={2}
       opacity={0.45}
       resolution={512}
+      frames={1}
     />
   );
 }
@@ -92,7 +96,12 @@ export function ViewerLighting(props: IViewerLightingProps): ReactElement {
       ) : (
         <Environment files={environment.files} environmentIntensity={intensity} />
       )}
-      {shadows && bounds ? <GroundShadow bounds={bounds} /> : null}
+      {shadows && bounds ? (
+        <GroundShadow
+          key={[...bounds.min.toArray(), ...bounds.max.toArray()].join(" ")}
+          bounds={bounds}
+        />
+      ) : null}
     </>
   );
 }
