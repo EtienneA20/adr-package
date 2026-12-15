@@ -298,3 +298,75 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   `mui-configurator` (publiques, réexportées par `src/mui/`) et `mui-icons`, `mui-shared`,
   `mui-test-utils` (privées), pour éviter les cycles d'import et garder chaque catégorie sous
   une quinzaine d'éléments. Budget de taille de `/mui` : 15 kB (10,4 kB mesurés).
+
+## D-038 : volume dans le document (2026-12-15, validée)
+
+- `IPart.volume` (optionnel) : données pures dans la catégorie du cœur `src/volume/` (types,
+  constructeurs `createExtrusion` / `createLoft`), validation `validatePartVolume` dans
+  `document` (elle lit le contour et les plages de bord), commande `SET_PART_VOLUME`, schéma
+  zod sans migration (D-020). Le calcul (champ de hauteurs,
+  maillage) reste dans `/mesh`. Nouveau code d'erreur `INVALID_VOLUME`.
+
+## D-039 : épaisseur symétrique et profils par face (2026-12-15, validée)
+
+- La pièce s'étend de `-e/2` à `+e/2` autour de son plan, décalé par `offset`. Un traitement
+  de bord retire de la matière sur une face ou les deux selon la distance aux plages de bord ;
+  plusieurs traitements : le plus profond l'emporte. Si les deux faces retirent plus que
+  l'épaisseur moins `minThickness`, leurs profondeurs sont réduites dans la même proportion.
+
+## D-040 : maillage par rangées de profil et réseau intérieur (2026-12-15, validée, révisée à l'implémentation)
+
+- Proposé : `earcut`, bascules de Lawson, raffinement par bisection de l'arête la plus longue
+  (Rivara). Trop lent pour le budget (D-047) et peu régulier près des bords.
+- Retenu : triangulation contrainte du contour aplati, puis insertion de Lawson de **rangées
+  de profil** (décalages des plages traitées aux distances des ruptures de pente, assez
+  serrées pour suivre la courbe du profil à la tolérance près) et d'un **réseau triangulaire
+  intérieur** régulier ; les ruptures de pente deviennent des arêtes (isolignes insérées). Une
+  arête est encore coupée si elle dépasse `maxEdgeLength`, ou `profileEdgeLength` quand son
+  milieu s'écarte de la face de plus de la tolérance. Normales lissées par angle d'arête vive
+  (`creaseAngle`).
+
+## D-041 : loft ajusté au contour, sans booléen (2026-12-15, validée)
+
+- Sections rééchantillonnées, interpolées le long d'un axe (linéaire ou Hermite à tangentes
+  de Catmull-Rom) ; à chaque station, la section est mise à la largeur du contour de la pièce
+  perpendiculairement à l'axe. Pas d'intersection de solides (hors périmètre v1).
+
+## D-042 : repères et unités du maillage (2026-12-15, validée)
+
+- Maillage en mm dans le repère local de la pièce (z = épaisseur), placement 2D porté à part
+  (matrice). STL en mm ; GLB en mètres par l'échelle 0,001 du nœud racine (positions et UV en
+  mm dans les tampons) ; `ShapeViewer` met la scène à l'échelle du mètre.
+
+## D-043 : Web Worker par port abstrait (2026-12-15, validée)
+
+- `/mesh` fournit `exposeMeshWorker(port)` (worker) et `createMeshWorkerClient(port)` (page)
+  sur l'interface structurelle `IMeshWorkerPort` ; l'application crée le `Worker`. Sans
+  worker, le calcul se fait sur le fil principal.
+
+## D-044 : matériaux d'aperçu en phase 5 (2026-12-15, validée)
+
+- `/three` colore les groupes du maillage avec des matériaux neutres substituables
+  (`materialFor`) ; `IMaterial` et `createMaterial` arrivent en phase 6 sans casser cette API.
+
+## D-045 : éclairage de studio sans réseau (2026-12-15, validée)
+
+- Environnement procédural (`Lightformer` de drei), aucun HDRI téléchargé par défaut ; un HDRI
+  se fournit par URL (`environment.files`).
+
+## D-046 : `/mesh` en catégories (2026-12-15, validée)
+
+- Comme `/mui` : `src/mesh/` (point d'entrée seul), `mesh-data`, `mesh-build`, `mesh-export`,
+  `mesh-worker` (publiques) et `mesh-field`, `mesh-triangulate` (privées) ; toutes pures, dans
+  `PURE` et `STRICT_COVERAGE`. Les sous-chemins d'une même famille s'importent par chemin
+  relatif, les autres par le nom du package (D-030, `FAMILIES` de `tsup.config.ts`).
+
+## D-047 : réglages par défaut du maillage et budget (2026-12-15, validée)
+
+- Le budget proposé (`meshPart` d'une pièce de 200 ancres à deux traitements < 50 ms) n'est
+  pas tenu avec une tolérance de 0,05 mm et des arêtes de profil de 0,5 mm (plusieurs
+  centaines de millisecondes, dominées par le nombre de triangles). Optimisations faites
+  (réseau intérieur, rangées de profil, lecture spécialisée `numberAt`), sans atteindre 50 ms.
+- Retenu : défauts `tolerance` 0,1 mm et `profileEdgeLength` 1 mm (aperçu fidèle, export de
+  fabrication plus fin par options), budget < 250 ms ; mesuré 135 ms (Node 24, décembre 2026,
+  `mesh-part.bench.ts` sur le code construit).

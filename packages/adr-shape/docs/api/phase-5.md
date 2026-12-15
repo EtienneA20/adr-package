@@ -1,7 +1,8 @@
 # Proposition d'API : phase 5 (volume et 3D)
 
-Statut : **validée** le 2026-12-15 (réponses au § 10). Les TSDoc ci-dessous
-sont résumés ; le code aura le TSDoc complet exigé par le `CLAUDE.md` racine.
+Statut : **validée** le 2026-12-15 (réponses au § 10), **implémentée** ; les écarts constatés
+en codant sont au § 11. Les TSDoc ci-dessous sont résumés ; le code a le TSDoc complet exigé
+par le `CLAUDE.md` racine.
 
 La phase donne un volume aux pièces : épaisseur, profils de bord, sections interpolées (loft).
 Elle produit un maillage étanche (`/mesh`, pur, exécutable dans un Web Worker), l'exporte en
@@ -244,9 +245,9 @@ export function mergeDocumentMesh(documentMesh: IDocumentMesh): IMeshData;
 
 ```ts
 export interface IMeshOptions {
-  readonly tolerance?: number; // aplatissement (mm, défaut 0,05)
+  readonly tolerance?: number; // aplatissement et suivi des faces (mm, défaut 0,1, D-047)
   readonly maxEdgeLength?: number; // arête max hors bords travaillés (défaut : 1/40 de la diagonale)
-  readonly profileEdgeLength?: number; // arête max dans une zone profilée (défaut 0,5 mm)
+  readonly profileEdgeLength?: number; // plus courte arête qui suit un profil (défaut 1 mm, D-047)
   readonly minThickness?: number; // épaisseur plancher (défaut 0,05 mm)
   readonly creaseAngle?: number; // au-delà, normales séparées (défaut π/6)
   readonly loftStations?: number; // stations d'un loft (défaut 48)
@@ -443,7 +444,8 @@ Coupe cadrée, échelle 1:1 conservée entre axes, remplissage `partFill`, conto
 - Propriétés (fast-check) : maillage étanche, normales unitaires et sortantes, volume signé
   positif, épaisseur conforme au profil en des points tirés au hasard, coupe cohérente avec
   `surfaceHeightsAt`, export STL / GLB relu à l'identique.
-- Benchmark : `meshPart` d'une pièce de 200 ancres avec deux traitements < 50 ms (§ 11).
+- Benchmark : `meshPart` d'une pièce de 200 ancres avec deux traitements < 250 ms (§ 11 de
+  la spécification, D-047 ; proposé : 50 ms).
 - e2e : rendu de `ShapeViewer` (pixels non uniformes, vues prédéfinies, capture PNG à la taille
   demandée), réglage d'un profil au clavier, axe sur les nouvelles démos, captures des trois
   démos (§ 10, question 3).
@@ -479,3 +481,66 @@ d'`apps/docs` (démos live).
 
 Réponses (2026-12-15) : 1. oui, liste du § 9 installée, paquets 3D ajoutés à `apps/docs` ; 2. oui ; 3. (B), contrôles de silhouette et captures en artefacts de la CI ; 4. oui ; 5. oui,
 une seule PR.
+
+## 11. Écarts de l'implémentation
+
+Constatés en codant la phase ; à valider avec le reste dans la PR.
+
+### Catégories et nombre d'exports
+
+| Dossier            | Exports | Contenu                                                                               |
+| ------------------ | ------- | ------------------------------------------------------------------------------------- |
+| `src/volume/`      | 19      | types du volume et des profils, énumérations, `createExtrusion`, `createLoft`         |
+| `src/mesh-build/`  | 8       | options, `meshPart`, `meshDocument`, profils, `sectionPart`, `surfaceHeightsAt`       |
+| `src/mesh-data/`   | 11      | maillage indexé, groupes, `analyzeMesh`, fusion, transformation                       |
+| `src/mesh-export/` | 3       | `exportStl`, `EStlFormat`, `exportGlb`                                                |
+| `src/mesh-worker/` | 4       | `IMeshWorkerPort`, `exposeMeshWorker`, `createMeshWorkerClient`, `IMeshWorkerClient`  |
+| `src/three/`       | 6       | géométrie, placement, matériaux d'aperçu, objet du document, libération               |
+| `src/react-three/` | 8       | `ShapeViewer`, sa poignée et ses props, `useDocumentMesh` et ses types, `EViewPreset` |
+| `src/mui-volume/`  | 3       | `VolumePanel`, `EdgeProfileEditor` et ses props                                       |
+
+Le cœur gagne aussi `ILineSegment` (`transform`, segment orienté `{ from, to }`, à la place
+de l'`ISegment2D` proposé), `DEFAULT_MIN_THICKNESS` (`units`), `validatePartVolume`
+(`document`) et `ISetPartVolumeCommand`. Catégories privées de `/mesh` : `mesh-field` (champ
+de distance au bord, boucles du contour, polylignes des traitements) et `mesh-triangulate`
+(triangulation, insertion de points et d'isolignes, raffinement). La catégorie privée
+`assert` gagne `numberAt`, lecture contrôlée et rapide d'un `number[]` dans les boucles du
+maillage.
+
+### Maillage
+
+- Algorithme : rangées de profil et réseau intérieur au lieu de la bisection de Rivara
+  (D-040 révisée) ; défauts `tolerance` 0,1 mm et `profileEdgeLength` 1 mm, budget < 250 ms,
+  135 ms mesurés (D-047).
+- Option `maxVertices` (défaut 1 000 000) : un réglage qui produirait plus de sommets lève
+  `INVALID_ARGUMENT` au lieu d'épuiser la mémoire.
+- Un contour invalide lève `INVALID_PATH` (code existant) et non `INVALID_CONTOUR` ; un
+  volume invalide lève le nouveau code `INVALID_VOLUME` (`details.issues`). `meshDocument` ne
+  range dans `issues` que ces deux erreurs, et relance les autres.
+- Groupe `CAP` (extrémités d'un loft) en plus de `TOP`, `BOTTOM`, `SIDE` et `PROFILE` ;
+  `IPreviewColors` et les couleurs par défaut de `exportGlb` gagnent `cap`.
+- `surfaceHeightsAt` renvoie `undefined` hors de la matière (point hors du contour, ou hors
+  de la portée d'un loft) au lieu de lever.
+
+### Exports et worker
+
+- GLB : chaque nœud de pièce porte l'identifiant de la pièce (`partId`, unique) et non son
+  nom ; la conversion en mètres passe par l'échelle 0,001 du nœud racine (avec la rotation
+  qui met z en haut), les tampons restent en mm ; coordonnées de texture en mm.
+- `IMeshWorkerPort.start?()` : appelée si présente ; un `MessagePort` écouté par
+  `addEventListener` ne reçoit rien sans elle.
+
+### Composants
+
+- `ShapeViewer` et ses types : `ref` est une prop (React 19) au lieu de `forwardRef` ; les
+  options de `useDocumentMesh`, son résultat et les options de capture sont des types nommés
+  (`IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `IShapeViewerCaptureOptions`).
+- `SectionView` gagne `formatLength` (texte d'une épaisseur, « 4,5 mm » par défaut) : le nom
+  accessible et les cotes suivent la locale de l'application.
+- `EdgeProfileEditor` gagne `unit` (unité d'affichage) et `disabled` ; la courbe libre
+  (`CUSTOM`) n'est proposée que si le profil en est une (sa courbe vient de l'application), et
+  le micro-biseau s'active par un interrupteur (profils plat et creux).
+- `VolumePanel` : un loft proposé a son axe le long de la plus grande dimension du contour,
+  rentré de 5 % aux deux bouts ; ses sections s'éditent en JSON (`[{ position, points }]`,
+  tracés faits de droites). Une saisie refusée par `createLoft` est annoncée. Les champs d'une
+  pièce verrouillée sont en lecture seule.

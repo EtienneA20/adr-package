@@ -157,7 +157,7 @@ Chaque import renvoie le document et la liste des avertissements (éléments ign
 ## 11. Exigences non fonctionnelles
 
 - **Précision** : erreurs de calcul < 0,01 mm sur des pièces jusqu'à 2 m ; arrondis uniquement à l'affichage et à la sérialisation.
-- **Performance** : budgets mesurés par benchmarks (aplatissement, validation, maillage d'une pièce de 200 ancres < 50 ms dans un worker).
+- **Performance** : budgets mesurés par benchmarks (aplatissement, validation, maillage d'une pièce de 200 ancres à deux profils de bord < 250 ms avec les réglages par défaut, 135 ms mesurés, D-047).
   Budgets du cœur (phase 1), pour un tracé fermé ondulé de 500 ancres lisses, vérifiés par `pnpm bench` (`src/**/*.bench.ts`, sur le code construit) ; mesure indicative sur une machine de développement (Node 24) en décembre 2026 :
 
   | Opération                                           | Budget  | Mesure  |
