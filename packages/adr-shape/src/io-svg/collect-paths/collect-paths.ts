@@ -1,10 +1,10 @@
 import { transformPath } from "../../edit";
+import { classifyAnchor } from "../../io-shared";
 import type { IPath } from "../../path";
 import type { SvgPathSegment } from "../../svg-path-data";
 import { multiplyMatrices, translationMatrix, type IMatrix2D } from "../../transform";
 import { EPSILON } from "../../units";
 import type { IXmlElement } from "../../xml";
-import { classifyAnchor } from "../anchor-classification";
 import { shapeSegments } from "../shape-segments";
 import { buildSubpaths } from "../subpath-builder";
 import { svgElementLabel, svgElementName } from "../svg-element-name";
