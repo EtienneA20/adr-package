@@ -9,6 +9,18 @@ import { byteAt, realAt } from "../texel";
 const MIN_LIGHT = 1e-3;
 
 /**
+ * Moyenne de valeurs, par une boucle simple (`reduce` appelle une fonction par pixel).
+ *
+ * @param values - Valeurs, au moins une.
+ * @returns La moyenne.
+ */
+function meanOf(values: Float64Array): number {
+  let sum = 0;
+  for (let index = 0; index < values.length; index += 1) sum += realAt(values, index);
+  return sum / values.length;
+}
+
+/**
  * Égalise l'éclairage d'une photo de matériau : supprime les variations lentes (vignetage,
  * lumière rasante, ombre portée) en gardant le grain. Chaque pixel est divisé par la luminance
  * moyenne de son voisinage (flou gaussien large, approché par trois flous de boîte, Wells 1986),
@@ -36,14 +48,15 @@ export function equalizeLighting(
   assertPositive(radius, "radius");
   const luminance = luminanceOf(image);
   const blurred = gaussianBlur(luminance, image, radius);
-  const mean = luminance.reduce((sum, value) => sum + value, 0) / luminance.length;
-  const data = new Uint8ClampedArray(image.data);
-  for (let index = 0; index < luminance.length; index++) {
+  const mean = meanOf(luminance);
+  const source = image.data;
+  const data = new Uint8ClampedArray(source.length);
+  for (let index = 0, offset = 0; index < luminance.length; index += 1, offset += 4) {
     const factor = mean / Math.max(MIN_LIGHT, realAt(blurred, index));
-    for (let channel = 0; channel < 3; channel++) {
-      const offset = index * 4 + channel;
-      data[offset] = byteAt(image.data, offset) * factor;
-    }
+    data[offset] = byteAt(source, offset) * factor;
+    data[offset + 1] = byteAt(source, offset + 1) * factor;
+    data[offset + 2] = byteAt(source, offset + 2) * factor;
+    data[offset + 3] = byteAt(source, offset + 3);
   }
   return { data, width, height };
 }
