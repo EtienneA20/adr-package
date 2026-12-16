@@ -137,16 +137,16 @@ d'éléments, proposer de la diviser.
 Aucune n'est installée sans accord explicite (règle racine). Liste validée (D-006), **installée
 au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien avant.
 
-| Paquet                                                                   | Rôle                                                                          | Phase |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----- |
-| `fast-check`, `size-limit`, `@size-limit/preset-small-lib`               | devDependencies (propriétés, tailles)                                         | 0 ✓   |
-| `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                        | 2 ✓   |
-| `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3 ✓   |
-| `vitest-canvas-mock` ; `@playwright/test` (dans `apps/docs`)             | devDependencies : contexte 2D sous jsdom ; e2e de l'éditeur (D-028)           | 3 ✓   |
-| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.6, < 1) | peer optionnelles (`/mui`) ; `@axe-core/playwright` dans `apps/docs` (audit)  | 4 ✓   |
-| `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5 ✓   |
-| `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`) ; aussi dans `apps/docs`         | 5 ✓   |
-| `sharp`                                                                  | peer optionnelle (`/texture-node`), binaire natif à régler dans `allowBuilds` | 6     |
+| Paquet                                                                   | Rôle                                                                              | Phase |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----- |
+| `fast-check`, `size-limit`, `@size-limit/preset-small-lib`               | devDependencies (propriétés, tailles)                                             | 0 ✓   |
+| `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                            | 2 ✓   |
+| `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                              | 3 ✓   |
+| `vitest-canvas-mock` ; `@playwright/test` (dans `apps/docs`)             | devDependencies : contexte 2D sous jsdom ; e2e de l'éditeur (D-028)               | 3 ✓   |
+| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.6, < 1) | peer optionnelles (`/mui`) ; `@axe-core/playwright` dans `apps/docs` (audit)      | 4 ✓   |
+| `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                                | 5 ✓   |
+| `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`) ; aussi dans `apps/docs`             | 5 ✓   |
+| `sharp` (≥ 0.34, testé en 0.35)                                          | peer optionnelle (`/texture-node`) ; binaires `@img/*` sans script d'installation | 6 ✓   |
 
 Toute peerDependency est aussi en devDependency pour les tests. Un paquet absent de cette liste
 se demande, comme ailleurs dans le monorepo.

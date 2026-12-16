@@ -1,6 +1,6 @@
 # Proposition d'API : phase 6 (matériaux, textures, formats de fabrication)
 
-Statut : **proposée** le 2026-12-16, à valider (questions au § 10). Les TSDoc ci-dessous sont
+Statut : **validée** le 2026-12-16 (réponses au § 10). Les TSDoc ci-dessous sont
 résumés ; le code aura le TSDoc complet exigé par le `CLAUDE.md` racine.
 
 La phase habille les pièces et ouvre les formats de fabrication :
@@ -32,7 +32,7 @@ Validées le 2026-12-16 (réponses A à H à la proposition de phase) :
 | D-054 | **Gabarit en SVG et HTML** : un SVG par page en mm et une page HTML (`@page`) ; le PDF s'obtient par l'impression du navigateur à 100 %, sans dépendance. Test e2e par `page.pdf()` de Playwright (nombre et format des pages) ; impression réelle vérifiée à la main.                  |
 | D-055 | **Une seule PR** pour la phase, après la fusion de la phase 5 (faite : #62).                                                                                                                                                                                                            |
 
-Proposées par cette conception, à valider :
+Proposées par cette conception, validées le 2026-12-16 (§ 10) :
 
 | Réf.  | Décision                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -543,3 +543,5 @@ dossier temporaire, avec ton accord au moment de la vérification.
 6. Teinte et finition portées par le matériau (partagé entre pièces), avec « Dupliquer pour
    cette pièce » dans `MaterialPanel` ?
 7. Budgets du § 8 (cœur 32 kB, point d'entrée entier 55 kB, `/mui` 20 kB) ?
+
+Réponses (2026-12-16) : oui aux sept questions.

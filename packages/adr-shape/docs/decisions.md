@@ -421,3 +421,36 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 ## D-055 : une seule PR pour la phase 6 (2026-12-16, validée)
 
 - Branche `feat/adr-shape-phase-6`, ouverte après la fusion de la phase 5 (#62).
+
+## D-056 : zones de surface au cœur (2026-12-16, validée)
+
+- `ESurfaceZone` (dessus, dessous, flanc, profil, extrémité, motif) est une énumération du
+  cœur : une pièce y associe ses matériaux sans dépendre de `/mesh`. `EMeshGroupKind` de
+  `/mesh` en devient un alias (même objet, mêmes valeurs).
+
+## D-057 : motifs de surface, zones du maillage à relief visuel (2026-12-16, validée)
+
+- La bande d'un motif (largeur depuis le bord, sur des plages) est bordée par une isoligne de
+  distance, insérée comme les rangées de profil ; ses triangles forment le groupe `PATTERN`,
+  aux UV (abscisse le long du bord, distance au bord) en mm.
+- Relief rendu par carte de normales, sans déplacement de la géométrie ; extrusions seulement
+  en v1 (un motif sur un loft est signalé par `validateDocument`).
+
+## D-058 : apparence résolue partagée par la 2D et la 3D (2026-12-16, validée)
+
+- `resolveMaterial` (pur) applique la teinte (multiplication en espace linéaire) et traduit la
+  finition en rugosité et vernis ; `/three` et `ShapeCanvas` s'en servent tous les deux.
+
+## D-059 : export PNG 2D et formats d'export asynchrones (2026-12-16, validée)
+
+- PNG par rastérisation de `exportSvg` dans le navigateur (`/mui`), indépendant de la vue du
+  canevas ; `IExportFormat.write` peut renvoyer une promesse ; STL et GLB chargent `/mesh` à la
+  demande (`import()`).
+
+## D-060 : tampon de pixels RGBA 8 bits (2026-12-16, validée)
+
+- `IPixelBuffer` (`Uint8ClampedArray`, largeur, hauteur), format d'`ImageData` et de la sortie
+  `raw` de `sharp` ; les algorithmes de `/texture` ne modifient jamais leur entrée.
+- Noms retenus : `IPart.appearance`, `createMaterial` (cœur), `toThreeMaterial` (`/three`) ;
+  teinte et finition portées par le matériau, « Dupliquer pour cette pièce » dans
+  `MaterialPanel` ; budgets : cœur 32 kB, point d'entrée entier 55 kB, `/mui` 20 kB.
