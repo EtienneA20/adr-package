@@ -1,7 +1,9 @@
 import { createContour } from "../../create";
 import { createDocument, findPart, type IPart, type IShapeDocument } from "../../document";
 import { EShapeErrorCode, ShapeError } from "../../errors";
+import type { IPartAppearance } from "../../material";
 import { findPathOfAnchor, type IContour, type IPath } from "../../path";
+import type { PartVolume } from "../../volume";
 
 /**
  * Document de mêmes réglages avec d'autres pièces, revalidé par `createDocument` : chaque
@@ -84,4 +86,49 @@ export function assertIndex(index: number, max: number): void {
       { index },
     );
   }
+}
+
+/**
+ * Champs obligatoires d'une pièce, sans ses champs facultatifs (volume, apparence).
+ *
+ * @param part - Pièce.
+ * @returns La pièce réduite.
+ */
+function requiredFields(part: IPart): IPart {
+  const { id, name, contour, namedPoints, edgeRanges, placement, locked, metadata } = part;
+  return { id, name, contour, namedPoints, edgeRanges, placement, locked, metadata };
+}
+
+/**
+ * Pièce avec un autre volume, apparence conservée. Sans volume, le champ disparaît (et non
+ * `volume: undefined`) : retirer le volume d'une pièce qui n'en avait pas rend un document
+ * identique à l'original.
+ *
+ * @param part - Pièce.
+ * @param volume - Nouveau volume, ou `undefined` pour le retirer.
+ * @returns La nouvelle pièce.
+ * @internal
+ */
+export function withVolume(part: IPart, volume: PartVolume | undefined): IPart {
+  return {
+    ...requiredFields(part),
+    ...(volume === undefined ? {} : { volume }),
+    ...(part.appearance === undefined ? {} : { appearance: part.appearance }),
+  };
+}
+
+/**
+ * Pièce avec une autre apparence, volume conservé ; sans apparence, le champ disparaît.
+ *
+ * @param part - Pièce.
+ * @param appearance - Nouvelle apparence, ou `undefined` pour la retirer.
+ * @returns La nouvelle pièce.
+ * @internal
+ */
+export function withAppearance(part: IPart, appearance: IPartAppearance | undefined): IPart {
+  return {
+    ...requiredFields(part),
+    ...(part.volume === undefined ? {} : { volume: part.volume }),
+    ...(appearance === undefined ? {} : { appearance }),
+  };
 }

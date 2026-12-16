@@ -1,5 +1,6 @@
 import type { Dimension, IGridSettings, IPart, IReferenceImage, Placement } from "../../document";
 import type { EHandleSide } from "../../edit";
+import type { IMaterial, IPartAppearance } from "../../material";
 import type { EAnchorKind, IContour, IEdgeRange, INamedPoint, IPathLocation } from "../../path";
 import type { ELengthUnit } from "../../units";
 import type { IVec2 } from "../../vector";
@@ -520,6 +521,64 @@ export interface IRestorePartCommand {
 }
 
 /**
+ * Ajoute un matériau au document, ou remplace celui de même identifiant (à sa place). Les
+ * pièces le désignent ensuite par son identifiant (`SET_PART_APPEARANCE`).
+ *
+ * @example
+ * ```ts
+ * const command: ISetMaterialCommand = { type: EShapeCommandType.SET_MATERIAL, material: walnut };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetMaterialCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_MATERIAL;
+  /** Matériau, revérifié par `createMaterial`. */
+  readonly material: IMaterial;
+  /** Position d'un nouveau matériau dans la liste (défaut : à la fin) ; ignorée pour un remplacement. */
+  readonly index?: number;
+}
+
+/**
+ * Retire un matériau du document ; refusé tant qu'une pièce ou un motif l'utilise.
+ *
+ * @example
+ * ```ts
+ * const command: IRemoveMaterialCommand = { type: EShapeCommandType.REMOVE_MATERIAL, materialId: "noyer" };
+ * ```
+ * @since 0.1.0
+ */
+export interface IRemoveMaterialCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.REMOVE_MATERIAL;
+  /** Identifiant du matériau. */
+  readonly materialId: string;
+}
+
+/**
+ * Donne une apparence à une pièce (matériaux, motifs de surface), la remplace, ou la retire
+ * (`appearance` absente : matériaux d'aperçu).
+ *
+ * @example
+ * ```ts
+ * const command: ISetPartAppearanceCommand = {
+ *   type: EShapeCommandType.SET_PART_APPEARANCE,
+ *   partId: plate.id,
+ *   appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [] },
+ * };
+ * ```
+ * @since 0.1.0
+ */
+export interface ISetPartAppearanceCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.SET_PART_APPEARANCE;
+  /** Identifiant de la pièce. */
+  readonly partId: string;
+  /** Nouvelle apparence ; absente : retire l'apparence. */
+  readonly appearance?: IPartAppearance;
+}
+
+/**
  * Commande de modification d'un document : union discriminée par `type`
  * ({@link EShapeCommandType}). Une commande est un objet JSON (sérialisable par
  * `stableStringify`, validable par `shapeCommandSchema`) qui contient tout ce qu'il faut pour
@@ -561,5 +620,8 @@ export type ShapeCommand =
   | IRemoveDimensionCommand
   | ISetReferenceCommand
   | IRemoveReferenceCommand
+  | ISetMaterialCommand
+  | IRemoveMaterialCommand
+  | ISetPartAppearanceCommand
   | IBatchCommand
   | IRestorePartCommand;

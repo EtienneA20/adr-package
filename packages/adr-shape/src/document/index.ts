@@ -9,6 +9,7 @@ export * from "./free-placement";
 export * from "./grid-settings";
 export * from "./named-point-position";
 export type * from "./part";
+export { partZoneMaterial } from "./part-zone-material";
 export * from "./part-world-contour";
 export type * from "./placement";
 export * from "./placement-kind";

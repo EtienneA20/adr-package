@@ -1,15 +1,8 @@
-import {
-  dimensionPartIds,
-  findPart,
-  type Dimension,
-  type IPart,
-  type IShapeDocument,
-} from "../../document";
-import type { PartVolume } from "../../volume";
+import { dimensionPartIds, findPart, type Dimension, type IShapeDocument } from "../../document";
 import type { CommandHandlers } from "../command-handler";
 import type { ICommandResult } from "../command-result";
 import { EShapeCommandType } from "../command-type";
-import { assertIndex, updatePart, withParts } from "../part-update";
+import { assertIndex, updatePart, withParts, withVolume } from "../part-update";
 import type { ShapeCommand } from "../shape-command";
 
 /**
@@ -52,20 +45,6 @@ function removePart(document: IShapeDocument, partId: string): ICommandResult {
         ? { type: EShapeCommandType.BATCH, commands: [addPart, ...restore] }
         : addPart,
   };
-}
-
-/**
- * Pièce avec un autre volume. Sans volume, le champ disparaît (et non `volume: undefined`) :
- * retirer le volume d'une pièce qui n'en avait pas rend un document identique à l'original.
- *
- * @param part - Pièce.
- * @param volume - Nouveau volume, ou `undefined` pour le retirer.
- * @returns La nouvelle pièce.
- */
-function withVolume(part: IPart, volume: PartVolume | undefined): IPart {
-  const { id, name, contour, namedPoints, edgeRanges, placement, locked, metadata } = part;
-  const plain = { id, name, contour, namedPoints, edgeRanges, placement, locked, metadata };
-  return volume === undefined ? plain : { ...plain, volume };
 }
 
 /**

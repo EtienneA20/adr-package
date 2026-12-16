@@ -1,4 +1,5 @@
 import { validateContour } from "../../validate";
+import { appearanceIssues } from "../appearance-issues";
 import { dimensionIssues } from "../dimension-issues";
 import type { IDocumentIssue, IValidateDocumentOptions } from "../document-issue";
 import { placementIssues } from "../placement-issues";
@@ -8,7 +9,8 @@ import { validatePartVolume } from "../volume-issues";
 /**
  * Valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`,
  * avec les points nommés et plages de bord de la pièce) et de son volume
- * (`validatePartVolume`), puis problèmes de placement
+ * (`validatePartVolume`), avertissements de son apparence (`UNKNOWN_MATERIAL`,
+ * `UNKNOWN_EDGE_RANGE` d'un motif, `INVALID_PATTERN`), puis problèmes de placement
  * (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes
  * (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa
  * pièce.
@@ -36,9 +38,13 @@ export function validateDocument(
   const volumeIssues = document.parts.flatMap((part) =>
     validatePartVolume(part).map((issue) => ({ ...issue, partId: part.id })),
   );
+  const materialIssues = document.parts.flatMap((part) =>
+    appearanceIssues(part, document.materials).map((issue) => ({ ...issue, partId: part.id })),
+  );
   return [
     ...contourIssues,
     ...volumeIssues,
+    ...materialIssues,
     ...placementIssues(document.parts),
     ...dimensionIssues(document.dimensions, document.parts),
   ];

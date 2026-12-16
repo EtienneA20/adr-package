@@ -30,6 +30,12 @@ describe("createPart", () => {
     expect(createPart(contour, { locked: true }).locked).toBe(true);
   });
 
+  it("reprend l'apparence demandée, absente par défaut", () => {
+    const appearance = { materialId: "noyer", zoneMaterials: {}, patterns: [] };
+    expect(createPart(contour, { appearance }).appearance).toBe(appearance);
+    expect(createPart(contour)).not.toHaveProperty("appearance");
+  });
+
   it("reprend le volume demandé", () => {
     const volume = createExtrusion(3);
     expect(createPart(contour, { volume }).volume).toBe(volume);

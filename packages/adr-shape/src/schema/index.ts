@@ -12,6 +12,7 @@ export * from "./dimension-schema";
 export { shapeDocumentSchema } from "./document-schema";
 export * from "./geometry-schemas";
 export * from "./history-schema";
+export * from "./material-schema";
 export * from "./migration";
 export * from "./parse-shape-document";
 export { partSchema } from "./part-schema";

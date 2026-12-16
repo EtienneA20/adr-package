@@ -1,3 +1,4 @@
+import type { IMaterial } from "../../material";
 import type { ELengthUnit } from "../../units";
 import type { Dimension } from "../dimension-model";
 import type { IGridSettings } from "../grid-settings";
@@ -41,6 +42,8 @@ export interface IShapeDocument {
   readonly dimensions: readonly Dimension[];
   /** Calques de référence, du dessous vers le dessus (tous sous les pièces). */
   readonly references: readonly IReferenceImage[];
+  /** Matériaux utilisés par les pièces, d'identifiants uniques (copies : le document reste autonome). */
+  readonly materials: readonly IMaterial[];
   /** Métadonnées de l'application (valeurs JSON uniquement). */
   readonly metadata: Readonly<Record<string, unknown>>;
 }

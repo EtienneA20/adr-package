@@ -20,6 +20,20 @@ describe("validateDocument", () => {
     expect(validateDocument(createDocument({ parts: [valid] }))).toEqual([]);
   });
 
+  it("rattache les avertissements d'apparence à leur pièce", () => {
+    const dressed = createPart(createContour(square("o", vec2(0, 0), 10)), {
+      id: "habillée",
+      appearance: { materialId: "absent", zoneMaterials: {}, patterns: [] },
+    });
+    expect(validateDocument(createDocument({ parts: [dressed] }))).toEqual([
+      expect.objectContaining({
+        partId: "habillée",
+        code: "unknown-material",
+        severity: "warning",
+      }),
+    ]);
+  });
+
   it("rattache les problèmes de contour et de repères à leur pièce", () => {
     const crossed = createPart(
       createContour(polygon("x", [vec2(0, 0), vec2(60, 50), vec2(60, 0), vec2(0, 30)])),

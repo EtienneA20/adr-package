@@ -1,3 +1,4 @@
+import type { IPartAppearance } from "../../material";
 import type { IContour, IEdgeRange, INamedPoint } from "../../path";
 import type { PartVolume } from "../../volume";
 import type { Placement } from "../placement";
@@ -39,4 +40,6 @@ export interface IPart {
   readonly metadata: Readonly<Record<string, unknown>>;
   /** Volume (épaisseur, profils de bord, loft) ; absent : la pièce reste plane. */
   readonly volume?: PartVolume;
+  /** Apparence (matériaux, motifs de surface) ; absente : matériaux d'aperçu. */
+  readonly appearance?: IPartAppearance;
 }

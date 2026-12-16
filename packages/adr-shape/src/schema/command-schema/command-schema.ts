@@ -7,6 +7,7 @@ import { ELengthUnit } from "../../units";
 import { dimensionSchema } from "../dimension-schema";
 import { gridSchema } from "../document-schema";
 import { contourSchema, vec2Schema } from "../geometry-schemas";
+import { materialSchema, partAppearanceSchema } from "../material-schema";
 import {
   edgeRangeSchema,
   metadataSchema,
@@ -92,6 +93,15 @@ export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
       index: z.int().min(0).optional(),
     }),
     command(EShapeCommandType.REMOVE_REFERENCE, { referenceId: id }),
+    command(EShapeCommandType.SET_MATERIAL, {
+      material: materialSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_MATERIAL, { materialId: id }),
+    command(EShapeCommandType.SET_PART_APPEARANCE, {
+      partId: id,
+      appearance: partAppearanceSchema.optional(),
+    }),
     command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
     command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
   ]),

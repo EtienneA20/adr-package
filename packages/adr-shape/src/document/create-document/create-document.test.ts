@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { createContour } from "../../create";
 import { EAxis } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
-import { square } from "../../test-utils";
+import { createMaterial } from "../../material";
+import { shapeErrorOf, square } from "../../test-utils";
 import { ELengthUnit } from "../../units";
 import { vec2 } from "../../vector";
 import { createPart } from "../create-part";
@@ -33,7 +34,17 @@ describe("createDocument", () => {
       grid: DEFAULT_GRID,
       dimensions: [],
       references: [],
+      materials: [],
       metadata: {},
+    });
+  });
+
+  it("garde les matériaux fournis et refuse deux matériaux de même identifiant", () => {
+    const walnut = createMaterial({ id: "noyer" });
+    expect(createDocument({ materials: [walnut] }).materials).toEqual([walnut]);
+    expect(shapeErrorOf(() => createDocument({ materials: [walnut, walnut] }))).toMatchObject({
+      code: EShapeErrorCode.DUPLICATE_ID,
+      details: { id: "noyer" },
     });
   });
 
