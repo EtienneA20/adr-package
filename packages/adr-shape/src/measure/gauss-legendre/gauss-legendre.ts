@@ -31,3 +31,30 @@ export function gaussLegendre(f: (t: number) => number, a: number, b: number): n
   }
   return sum * half;
 }
+
+/** Nœud de quadrature : abscisse et poids (intervalle compris). */
+export interface IQuadratureNode {
+  readonly t: number;
+  readonly weight: number;
+}
+
+/**
+ * Nœuds et poids de la quadrature de Gauss-Legendre à 8 points sur [a, b] : `∫f ≈ Σ wᵢ f(tᵢ)`.
+ *
+ * Pour intégrer plusieurs fonctions qui partagent un calcul coûteux (point et dérivée d'une
+ * cubique pour l'aire et les moments) : une seule évaluation par nœud au lieu d'une par
+ * intégrale.
+ *
+ * @param a - Borne inférieure.
+ * @param b - Borne supérieure.
+ * @returns Les huit nœuds, par paires symétriques.
+ * @internal
+ */
+export function gaussLegendreNodes(a: number, b: number): IQuadratureNode[] {
+  const half = (b - a) / 2;
+  const middle = (a + b) / 2;
+  return NODES.flatMap(([node, weight]) => [
+    { t: middle - half * node, weight: weight * half },
+    { t: middle + half * node, weight: weight * half },
+  ]);
+}

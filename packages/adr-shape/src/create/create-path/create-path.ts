@@ -1,22 +1,46 @@
+import { itemAt } from "../../assert";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import type { IAnchor, IContour, IPath } from "../../path";
 
+/** Au-delà de ce nombre d'ancres, les doublons se cherchent avec un `Set`. */
+const PAIRWISE_LIMIT = 8;
+
+/**
+ * Lève l'erreur d'un identifiant répété.
+ *
+ * @param id - Identifiant répété.
+ * @throws {@link ShapeError} `DUPLICATE_ID` toujours.
+ */
+function duplicateId(id: string): never {
+  throw new ShapeError(
+    EShapeErrorCode.DUPLICATE_ID,
+    `L'identifiant d'ancre « ${id} » est utilisé plusieurs fois.`,
+    { anchorId: id },
+  );
+}
+
 /**
  * Vérifie que les identifiants d'ancre sont uniques.
+ *
+ * Les petits tracés (une ligne, un arc, un rectangle) se comparent deux à deux : un `Set` par
+ * tracé coûtait plus que la comparaison, et l'import d'un DXF crée des milliers de tels tracés.
  *
  * @param anchors - Ancres.
  * @throws {@link ShapeError} `DUPLICATE_ID` au premier identifiant répété.
  */
 function assertUniqueIds(anchors: readonly IAnchor[]): void {
+  if (anchors.length <= PAIRWISE_LIMIT) {
+    for (let index = 0; index < anchors.length; index += 1) {
+      const { id } = itemAt(anchors, index);
+      for (let rank = index + 1; rank < anchors.length; rank += 1) {
+        if (itemAt(anchors, rank).id === id) duplicateId(id);
+      }
+    }
+    return;
+  }
   const seen = new Set<string>();
   for (const { id } of anchors) {
-    if (seen.has(id)) {
-      throw new ShapeError(
-        EShapeErrorCode.DUPLICATE_ID,
-        `L'identifiant d'ancre « ${id} » est utilisé plusieurs fois.`,
-        { anchorId: id },
-      );
-    }
+    if (seen.has(id)) duplicateId(id);
     seen.add(id);
   }
 }

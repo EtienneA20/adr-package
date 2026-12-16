@@ -2,7 +2,10 @@ import { bezierDerivative, bezierPoint, type ICubicBezier } from "../../bezier";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { pathSegments, type IPath } from "../../path";
 import { vec2Sub, type IVec2 } from "../../vector";
-import { gaussLegendre } from "../gauss-legendre";
+import { gaussLegendreNodes } from "../gauss-legendre";
+
+/** Nœuds de Gauss-Legendre sur [0, 1], l'intervalle de paramètre d'une cubique. */
+const UNIT_NODES = gaussLegendreNodes(0, 1);
 
 /**
  * Aire signée et moments du premier ordre de la surface bordée par un tracé fermé, dans un
@@ -27,17 +30,20 @@ export interface IPathMoments {
  * @returns Les contributions du segment à l'aire et aux moments.
  */
 function segmentMoments(segment: ICubicBezier, origin: IVec2): IPathMoments {
-  const integrate = (f: (point: IVec2, velocity: IVec2) => number): number =>
-    gaussLegendre(
-      (t) => f(vec2Sub(bezierPoint(segment, t), origin), bezierDerivative(segment, t)),
-      0,
-      1,
-    );
-  return {
-    area: integrate((p, v) => (p.x * v.y - p.y * v.x) / 2),
-    mx: integrate((p, v) => (p.x * p.x * v.y) / 2),
-    my: integrate((p, v) => (-p.y * p.y * v.x) / 2),
-  };
+  // Les trois intégrales partagent le point et la dérivée de la cubique : une seule
+  // évaluation par nœud (au lieu de trois), le calcul domine l'orientation des tracés à
+  // l'import de milliers de contours.
+  let area = 0;
+  let mx = 0;
+  let my = 0;
+  for (const { t, weight } of UNIT_NODES) {
+    const { x, y } = vec2Sub(bezierPoint(segment, t), origin);
+    const velocity = bezierDerivative(segment, t);
+    area += weight * (x * velocity.y - y * velocity.x);
+    mx += weight * x * x * velocity.y;
+    my -= weight * y * y * velocity.x;
+  }
+  return { area: area / 2, mx: mx / 2, my: my / 2 };
 }
 
 /**
