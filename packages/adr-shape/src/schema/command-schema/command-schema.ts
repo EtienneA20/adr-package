@@ -15,6 +15,7 @@ import {
   placementSchema,
 } from "../part-schema";
 import { referenceImageSchema } from "../reference-image-schema";
+import { partVolumeSchema } from "../volume-schema";
 
 /** Identifiant non vide. */
 const id = z.string().min(1);
@@ -56,6 +57,7 @@ export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
     command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
     command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
+    command(EShapeCommandType.SET_PART_VOLUME, { partId: id, volume: partVolumeSchema.optional() }),
     command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
     command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
     command(EShapeCommandType.SET_HANDLE, {

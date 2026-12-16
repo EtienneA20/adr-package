@@ -1,0 +1,104 @@
+---
+title: EdgeProfileEditor
+sidebar_position: 7
+---
+
+# EdgeProfileEditor
+
+Éditeur MUI d'un profil de bord, **contrôlé** : nature du profil (plat, chanfrein, creux,
+bombé, arrondi), ses cotes, le micro-biseau des profils plat et creux, et un aperçu en
+demi-coupe à l'échelle. Changer de nature propose des valeurs à l'échelle de l'épaisseur de
+la pièce. Il ne dépend pas de l'éditeur de formes : il sert aussi dans un configurateur.
+
+```tsx
+import { EdgeProfileEditor } from "@etiennea20/adr-shape/mui";
+```
+
+## Démo
+
+Le réglage d'une émouture : le profil s'applique au bord inférieur d'une lame de 4 mm, dont
+la coupe (à droite) est recalculée à chaque modification validée.
+
+```jsx live noInline
+function ids(prefix) {
+  let next = 0;
+  return () => `${prefix}${next++}`;
+}
+
+const CONTOUR = createContour(
+  createPolylinePath([vec2(0, 0), vec2(80, 0), vec2(80, 30), vec2(0, 30)], {
+    createId: ids("b"),
+  }),
+);
+
+function bladeWith(profile) {
+  return createPart(CONTOUR, {
+    name: "Lame",
+    edgeRanges: [
+      { name: "tranchant", start: { anchorId: "b0", t: 0 }, end: { anchorId: "b1", t: 0 } },
+    ],
+    volume: createExtrusion(4, [
+      { id: "emouture", edgeRanges: ["tranchant"], faces: EEdgeFace.BOTH, profile },
+    ]),
+  });
+}
+
+// Coupe perpendiculaire au tranchant, au milieu de la lame, du tranchant vers le dos.
+const LINE = { from: vec2(40, -2), to: vec2(40, 32) };
+
+function Demo() {
+  const [profile, setProfile] = useState({
+    kind: EEdgeProfileKind.FLAT,
+    width: 12,
+    edgeThickness: 0.4,
+  });
+  const blade = useMemo(() => bladeWith(profile), [profile]);
+  return (
+    <Box component="section" aria-label="Démo de l'éditeur de profil">
+      <Stack direction={{ xs: "column", md: "row" }} spacing={3}>
+        <Box sx={{ width: 280 }}>
+          <EdgeProfileEditor
+            value={profile}
+            onChange={setProfile}
+            thickness={4}
+            faces={EEdgeFace.BOTH}
+          />
+        </Box>
+        <SectionView
+          part={blade}
+          line={LINE}
+          width={360}
+          height={200}
+          theme={useMuiCanvasTheme()}
+          label="Coupe de la lame"
+        />
+      </Stack>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Propriétés
+
+| Propriété   | Type                             | Défaut     | Rôle                                                      |
+| ----------- | -------------------------------- | ---------- | --------------------------------------------------------- |
+| `value`     | `EdgeProfile`                    | requis     | Profil édité.                                             |
+| `onChange`  | `(profile: EdgeProfile) => void` | requis     | Nouveau profil, à chaque saisie validée (sortie, Entrée). |
+| `thickness` | `number`                         | requis     | Épaisseur de la pièce (mm) : aperçu et valeurs proposées. |
+| `faces`     | `EEdgeFace`                      | requis     | Faces touchées (aperçu).                                  |
+| `unit`      | `ELengthUnit`                    | millimètre | Unité d'affichage des longueurs (saisie convertie en mm). |
+| `disabled`  | `boolean`                        | `false`    | Champs en lecture seule.                                  |
+
+Une courbe libre (`CUSTOM`) n'est pas proposée dans la liste : sa courbe vient de
+l'application. Un profil `CUSTOM` reçu s'affiche avec ses cotes, sa nature en lecture seule.
+Le profil n'est pas validé ici : `validatePartVolume` (ou le panneau
+[`VolumePanel`](./volume-panel.mdx)) signale un profil trop profond ou incohérent.
+
+## Accessibilité
+
+Chaque champ a un libellé visible ; le choix de la nature est une liste déroulante au
+clavier ; l'interrupteur du micro-biseau est nommé. L'aperçu est une image (`role="img"`)
+dont le nom donne la nature et l'épaisseur au bord : « Demi-coupe du profil : Plat, épaisseur
+au bord 0,4 mm ».

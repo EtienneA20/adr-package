@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createContour, createPolylinePath } from "../../create";
 import { polygon, square } from "../../test-utils";
 import { vec2 } from "../../vector";
+import { createExtrusion, EEdgeFace, EEdgeProfileKind } from "../../volume";
 import { createDocument } from "../create-document";
 import { createPart } from "../create-part";
 import { EDimensionDrive, EDimensionKind } from "../dimension-model";
@@ -79,6 +80,21 @@ describe("validateDocument", () => {
     const document = createDocument({ parts: [valid], dimensions: [dimension] });
     expect(validateDocument(document)).toEqual([
       expect.objectContaining({ partId: "ok", dimensionId: "d", code: "unknown-dimension-target" }),
+    ]);
+  });
+
+  it("rattache les problèmes de volume à leur pièce", () => {
+    const volume = createExtrusion(4, [
+      {
+        id: "t",
+        edgeRanges: ["absente"],
+        faces: EEdgeFace.BOTH,
+        profile: { kind: EEdgeProfileKind.ROUNDED, radius: 1 },
+      },
+    ]);
+    const document = createDocument({ parts: [{ ...valid, volume }] });
+    expect(validateDocument(document)).toEqual([
+      expect.objectContaining({ partId: "ok", code: "unknown-edge-range" }),
     ]);
   });
 });

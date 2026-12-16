@@ -20,16 +20,20 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 à 4 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 5 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
-mesures, validation, édition, décalage, ajustement), le document (pièces, placements libres ou
-ancrés, cotes, calques de référence, sérialisation déterministe), les commandes avec leur
-inverse, l'historique annuler / refaire, la sélection, l'aimantation, les cotes pilotantes,
-l'édition symétrique, le moteur du configurateur par étapes et l'import / export SVG ;
-`/schema` exporte les schémas zod et les migrations ; `/react` exporte l'éditeur headless
-(store, hooks, raccourcis, contrôleur pointeur des outils, configurateur, brouillon, locales) ;
-`/react-konva` le canevas `ShapeCanvas` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux et
-le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
+mesures, validation, édition, décalage, ajustement), le document (pièces et leur volume,
+placements libres ou ancrés, cotes, calques de référence, sérialisation déterministe), les
+commandes avec leur inverse, l'historique annuler / refaire, la sélection, l'aimantation, les
+cotes pilotantes, l'édition symétrique, le moteur du configurateur par étapes et l'import /
+export SVG ; `/schema` exporte les schémas zod et les migrations ; `/mesh` le maillage
+(plaque à profils de bord, loft), la coupe, les exports STL / GLB et le Web Worker ; `/three`
+la conversion vers three.js ; `/react` l'éditeur headless (store, hooks, raccourcis,
+contrôleur pointeur des outils, configurateur, brouillon, locales) ; `/react-konva` le
+canevas `ShapeCanvas` et la vue en coupe `SectionView` ; `/react-three` la visionneuse
+`ShapeViewer` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux (dont `VolumePanel` et
+`EdgeProfileEditor`) et le `ConfiguratorStepper`. `/texture` et `/texture-node` sont encore
+vides.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
   sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
@@ -53,6 +57,12 @@ le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
   (`AnchorInspector`, `DimensionPanel`, `PartList`…) s'utilise seul sous `ShapeEditorProvider`.
   Textes par `IShapeUiLocale` (`SHAPE_UI_LOCALE_FR` par défaut, `SHAPE_UI_LOCALE_EN`,
   `mergeShapeUiLocale`). Un champ valide à la sortie ou sur Entrée, en une commande annulable.
+- Volume (`PartVolume`, champ `volume` d'une pièce) : plaque (`createExtrusion` : épaisseur,
+  décalage, profils de bord `EdgeProfile` appliqués à des plages de bord nommées) ou loft
+  (`createLoft` : sections le long d'un axe, largeur ajustée au contour). `meshPart` et
+  `meshDocument` (`/mesh`) le maillent (fermé, orienté, groupes de faces) ; `exportStl`,
+  `exportGlb` l'exportent ; `createMeshWorkerClient` / `exposeMeshWorker` déportent le
+  maillage dans un Web Worker ; `ShapeViewer` (`/react-three`) l'affiche (scène en mètres).
 - Configurateur : étapes déclaratives (`IConfiguratorStep` : `validate`, `isVisible`,
   `select`) ; moteur pur dans le cœur, `useConfigurator` (`/react`) pour l'état React et le
   brouillon (`IDraftStorage`), `ConfiguratorStepper` (`/mui`) pour l'affichage.
@@ -70,9 +80,9 @@ le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
 ## Table des matières
 
 - [errors](#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
-- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`)
+- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`, `DEFAULT_MIN_THICKNESS`)
 - [vector](#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
-- [transform](#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
+- [transform](#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `ILineSegment`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
 - [path](#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
 - [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
@@ -81,9 +91,9 @@ le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
-- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`, `validatePartVolume`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
-- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetAnchorLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetPartVolumeCommand`, `ISetAnchorLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
@@ -92,12 +102,20 @@ le `ConfiguratorStepper`. Les autres sous-chemins sont encore vides.
 - [symmetry](#symmetry) : édition symétrique : ancre partenaire, commandes reportées sur la partenaire (`mirrorPartner`, `symmetricCommand`, `ISymmetryAxis`)
 - [configurator](#configurator) : configurateur par étapes : statut des étapes, navigation, brouillon (`IConfiguratorDraft`, `serializeDraft`, `parseDraft`, `goToStep`, `nextStep`, `previousStep`, `isConfiguratorComplete`, `IConfiguratorState`, `createConfiguratorState`, `configuratorStatus`, `IConfiguratorIssue`, `IConfiguratorStep`, `EStepStatus`, `IStepStatus`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
-- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`)
+- [volume](#volume) : volume d'une pièce : plaque d'épaisseur avec profils de bord, loft de sections le long d'un axe (`createExtrusion`, `createLoft`, `EEdgeFace`, `EEdgeProfileKind`, `IMicroBevel`, `IFlatProfile`, `IBevelProfile`, `IConcaveProfile`, `IConvexProfile`, `IRoundedProfile`, `ICustomProfile`, `EdgeProfile`, `IEdgeTreatment`, `IExtrusionVolume`, `ILoftSection`, `ILoftVolume`, `PartVolume`, `ESectionInterpolation`, `EVolumeKind`)
+- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`, `edgeProfileSchema`, `partVolumeSchema`)
+- [mesh-build](#mesh-build) : maillage des pièces et du document, profils de bord, coupe et hauteurs de surface (sous-chemin `/mesh`) (`edgeProfileDepth`, `edgeProfileCurve`, `meshDocument`, `IMeshOptions`, `meshPart`, `IPartSection`, `sectionPart`, `surfaceHeightsAt`)
+- [mesh-data](#mesh-data) : données de maillage indexé, groupes de faces, fusion, transformation et analyse (sous-chemin `/mesh`) (`IBox3`, `IMeshReport`, `analyzeMesh`, `mergeDocumentMesh`, `IVec3`, `IMeshGroup`, `IMeshData`, `IPartMesh`, `IDocumentMesh`, `EMeshGroupKind`, `transformMesh`)
+- [mesh-export](#mesh-export) : exports de fabrication et d'aperçu : STL binaire ou ASCII, GLB (sous-chemin `/mesh`) (`exportGlb`, `exportStl`, `EStlFormat`)
+- [mesh-worker](#mesh-worker) : maillage dans un Web Worker : exposition côté worker et client à promesses (sous-chemin `/mesh`) (`exposeMeshWorker`, `IMeshWorkerClient`, `createMeshWorkerClient`, `IMeshWorkerPort`)
+- [three](#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu, libération (sous-chemin `/three`) (`disposeObject`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `toBufferGeometry`)
 - [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
-- [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `IShapeCanvasProps`, `ShapeCanvas`)
+- [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `ISectionViewProps`, `SectionView`, `IShapeCanvasProps`, `ShapeCanvas`)
+- [react-three](#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`)
 - [mui-theme](#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
 - [mui-editor](#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor` et `ShapeToolbar` (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`)
 - [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export (`AnchorInspector`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `defaultExportFormats`, `IExportMenuProps`, `ExportMenu`, `GridSettings`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `ValidationPanel`)
+- [mui-volume](#mui-volume) : volume dans l'interface MUI (sous-chemin `/mui`) : `VolumePanel` et `EdgeProfileEditor` (`IEdgeProfileEditorProps`, `EdgeProfileEditor`, `VolumePanel`)
 - [mui-configurator](#mui-configurator) : configurateur MUI (sous-chemin `/mui`) : `ConfiguratorStepper` (`IConfiguratorStepperProps`, `ConfiguratorStepper`)
 
 ## errors
@@ -136,6 +154,7 @@ const EShapeErrorCode = {
   STEP_NOT_REACHABLE: "step-not-reachable",
   STEP_INVALID: "step-invalid",
   INVALID_DRAFT: "invalid-draft",
+  INVALID_VOLUME: "invalid-volume",
 } as const;
 ```
 
@@ -162,6 +181,7 @@ const EShapeErrorCode = {
 - `STEP_NOT_REACHABLE` (`"step-not-reachable"`) : étape du configurateur pas encore atteignable : une étape précédente n'est pas validée.
 - `STEP_INVALID` (`"step-invalid"`) : étape du configurateur qui ne se valide pas : elle a encore des problèmes.
 - `INVALID_DRAFT` (`"invalid-draft"`) : brouillon de configurateur illisible : JSON invalide ou structure inattendue.
+- `INVALID_VOLUME` (`"invalid-volume"`) : volume de pièce impossible à mailler (voir `validatePartVolume`).
 
 **Erreurs** : aucune.
 
@@ -752,6 +772,37 @@ const DEFAULT_SYMMETRY_TOLERANCE = 0.01;
 mirrorPartner(part.contour, "a3", axis, DEFAULT_SYMMETRY_TOLERANCE);
 ```
 
+### `DEFAULT_MIN_THICKNESS`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `units`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/units/tolerances/tolerances.ts`      |
+| Tests          | `src/units/tolerances/tolerances.test.ts` |
+
+**Signature**
+
+```ts
+const DEFAULT_MIN_THICKNESS = 0.05;
+```
+
+**Description** : épaisseur minimale par défaut d'une pièce en volume, en millimètres (0,05 mm : un bord plus fin n'est pas fabricable, et une épaisseur nulle rendrait le maillage non étanche). Un profil de bord qui descendrait plus bas est borné à cette valeur et signalé (`PROFILE_TOO_DEEP`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+meshPart(blade, { minThickness: DEFAULT_MIN_THICKNESS });
+```
+
 ## vector
 
 ### `vec2Add`
@@ -1335,6 +1386,41 @@ function applyToVector(matrix: IMatrix2D, vector: IVec2): IVec2;
 
 ```ts
 applyToVector(translationMatrix(10, 0), vec2(1, 1)); // { x: 1, y: 1 }
+```
+
+### `ILineSegment`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `transform`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/transform/line-segment/line-segment.ts`      |
+| Tests          | `src/transform/line-segment/line-segment.test.ts` |
+
+**Signature**
+
+```ts
+interface ILineSegment {
+  readonly from: IVec2;
+  readonly to: IVec2;
+}
+```
+
+**Description** : segment de droite orienté, de `from` vers `to` (axe d'un loft, ligne de coupe).
+
+**Membres**
+
+- `from` : origine (mm).
+- `to` : extrémité (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const axis: ILineSegment = { from: { x: 0, y: 10 }, to: { x: 120, y: 10 } };
 ```
 
 ### `IMatrix2D`
@@ -3995,6 +4081,10 @@ const EValidationIssueCode = {
   UNKNOWN_NAMED_POINT: "unknown-named-point",
   INVALID_PLACEMENT: "invalid-placement",
   UNKNOWN_DIMENSION_TARGET: "unknown-dimension-target",
+  UNKNOWN_EDGE_RANGE: "unknown-edge-range",
+  INVALID_VOLUME: "invalid-volume",
+  PROFILE_TOO_DEEP: "profile-too-deep",
+  LOFT_OUTSIDE_CONTOUR: "loft-outside-contour",
 } as const;
 ```
 
@@ -4018,6 +4108,10 @@ const EValidationIssueCode = {
 - `UNKNOWN_NAMED_POINT` (`"unknown-named-point"`) : placement ancré vers un point nommé absent (de la pièce ou de sa cible).
 - `INVALID_PLACEMENT` (`"invalid-placement"`) : placement ancré impossible : pièce cible absente, ancrage sur soi-même ou cycle.
 - `UNKNOWN_DIMENSION_TARGET` (`"unknown-dimension-target"`) : cote vers une pièce, une ancre, un point nommé ou une plage de bord absents.
+- `UNKNOWN_EDGE_RANGE` (`"unknown-edge-range"`) : traitement de bord qui vise une plage de bord absente de la pièce.
+- `INVALID_VOLUME` (`"invalid-volume"`) : volume impossible : largeur ou rayon invalide, courbe non monotone, section ouverte…
+- `PROFILE_TOO_DEEP` (`"profile-too-deep"`) : profil qui retirerait plus que l'épaisseur disponible : le maillage le borne.
+- `LOFT_OUTSIDE_CONTOUR` (`"loft-outside-contour"`) : loft dont l'axe sort du contour, ou dont une perpendiculaire coupe le contour plus de deux fois.
 
 **Erreurs** : aucune.
 
@@ -5068,6 +5162,7 @@ interface ICreatePartOptions extends IIdOptions {
   readonly placement?: Placement;
   readonly locked?: boolean;
   readonly metadata?: Readonly<Record<string, unknown>>;
+  readonly volume?: PartVolume;
 }
 ```
 
@@ -5082,6 +5177,7 @@ interface ICreatePartOptions extends IIdOptions {
 - `placement` : placement (défaut : libre, à l'origine).
 - `locked` : pièce verrouillée dans l'éditeur (défaut `false`).
 - `metadata` : métadonnées (défaut : aucune).
+- `volume` : volume (défaut : aucun, pièce plane).
 
 **Erreurs** : aucune.
 
@@ -5113,7 +5209,7 @@ function createPart(contour: IContour, options: ICreatePartOptions = {}): IPart;
 **Paramètres**
 
 - `contour` : contour de la pièce.
-- `options` : identifiant, nom, repères, placement, verrou et métadonnées.
+- `options` : identifiant, nom, repères, placement, verrou, métadonnées et volume.
 
 **Retour** : la pièce.
 
@@ -5853,6 +5949,7 @@ interface IPart {
   readonly placement: Placement;
   readonly locked: boolean;
   readonly metadata: Readonly<Record<string, unknown>>;
+  readonly volume?: PartVolume;
 }
 ```
 
@@ -5868,6 +5965,7 @@ interface IPart {
 - `placement` : placement dans le document.
 - `locked` : pièce verrouillée : l'éditeur ne la sélectionne ni ne la modifie au pointeur ou au clavier (les commandes restent applicables, pour annuler ou rejouer un journal).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
+- `volume` : volume (épaisseur, profils de bord, loft) ; absent : la pièce reste plane.
 
 **Erreurs** : aucune.
 
@@ -6224,7 +6322,7 @@ function validateDocument(
 ): readonly IDocumentIssue[];
 ```
 
-**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa pièce.
+**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce) et de son volume (`validatePartVolume`), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa pièce.
 
 **Paramètres**
 
@@ -6239,6 +6337,39 @@ function validateDocument(
 
 ```ts
 const blocking = validateDocument(document).some((issue) => issue.severity === "error");
+```
+
+### `validatePartVolume`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `document`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                            |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/document/volume-issues/volume-issues.ts`      |
+| Tests          | `src/document/volume-issues/volume-issues.test.ts` |
+
+**Signature**
+
+```ts
+function validatePartVolume(part: IPart): readonly IValidationIssue[];
+```
+
+**Description** : valide le volume d'une pièce sans lever d'erreur : épaisseur et décalage, traitements de bord (plages absentes : `UNKNOWN_EDGE_RANGE` ; profil impossible : `INVALID_VOLUME` ; profil plus profond que l'épaisseur : avertissement `PROFILE_TOO_DEEP`, borné au maillage), axe et sections d'un loft. L'ajustement d'un loft au contour est contrôlé au maillage (`LOFT_OUTSIDE_CONTOUR`).
+
+**Paramètres**
+
+- `part` : pièce.
+
+**Retour** : les problèmes ; une liste vide pour une pièce sans volume ou au volume valide.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const blocking = validatePartVolume(blade).some((issue) => issue.severity === "error");
 ```
 
 ## serialize
@@ -6482,6 +6613,7 @@ const EShapeCommandType = {
   SET_PART_METADATA: "set-part-metadata",
   SET_PLACEMENT: "set-placement",
   SET_PART_LOCKED: "set-part-locked",
+  SET_PART_VOLUME: "set-part-volume",
   SET_CONTOUR: "set-contour",
   MOVE_ANCHOR: "move-anchor",
   SET_HANDLE: "set-handle",
@@ -6516,6 +6648,7 @@ const EShapeCommandType = {
 - `SET_PART_METADATA` (`"set-part-metadata"`) : métadonnées d'une pièce.
 - `SET_PLACEMENT` (`"set-placement"`) : placement d'une pièce (refusé s'il crée un cycle).
 - `SET_PART_LOCKED` (`"set-part-locked"`) : verrou d'une pièce dans l'éditeur.
+- `SET_PART_VOLUME` (`"set-part-volume"`) : volume d'une pièce (épaisseur, profils de bord, loft), ou son retrait.
 - `SET_CONTOUR` (`"set-contour"`) : contour d'une pièce : résultat de n'importe quelle opération d'édition.
 - `MOVE_ANCHOR` (`"move-anchor"`) : déplacement d'une ancre.
 - `SET_HANDLE` (`"set-handle"`) : poignée d'une ancre.
@@ -7401,6 +7534,47 @@ const command: ISetPartLockedCommand = {
 };
 ```
 
+### `ISetPartVolumeCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPartVolumeCommand {
+  readonly type: typeof EShapeCommandType.SET_PART_VOLUME;
+  readonly partId: string;
+  readonly volume?: PartVolume;
+}
+```
+
+**Description** : donne un volume à une pièce, le remplace, ou le retire (`volume` absent : la pièce redevient plane).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `volume` : nouveau volume ; absent : retire le volume.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPartVolumeCommand = {
+  type: EShapeCommandType.SET_PART_VOLUME,
+  partId: plate.id,
+  volume: createExtrusion(6),
+};
+```
+
 ### `ISetAnchorLockedCommand`
 
 | Champ          | Valeur                                            |
@@ -7658,6 +7832,7 @@ type ShapeCommand =
   | ISetPartMetadataCommand
   | ISetPlacementCommand
   | ISetPartLockedCommand
+  | ISetPartVolumeCommand
   | ISetAnchorLockedCommand
   | ISetContourCommand
   | IMoveAnchorCommand
@@ -10575,6 +10750,750 @@ const warning: ISvgImportWarning = {
 };
 ```
 
+## volume
+
+### `createExtrusion`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `volume`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/volume/create-volume/create-volume.ts`      |
+| Tests          | `src/volume/create-volume/create-volume.test.ts` |
+
+**Signature**
+
+```ts
+function createExtrusion(
+  thickness: number,
+  edges: readonly IEdgeTreatment[] = [],
+  offset = 0,
+): IExtrusionVolume;
+```
+
+**Description** : crée le volume d'une plaque d'épaisseur constante.
+
+**Paramètres**
+
+- `thickness` : épaisseur (mm), strictement positive.
+- `edges` : traitements de bord (aucun par défaut).
+- `offset` : décalage du plan médian selon z (mm, 0 par défaut).
+
+**Retour** : le volume.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si l'épaisseur n'est pas strictement positive ou si le décalage n'est pas fini ; `DUPLICATE_ID` si deux traitements ont le même identifiant.
+
+**Exemple**
+
+```ts
+const body = createExtrusion(45, [
+  { id: "round", faces: EEdgeFace.BOTH, profile: { kind: EEdgeProfileKind.ROUNDED, radius: 6 } },
+]);
+```
+
+### `createLoft`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `volume`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/volume/create-volume/create-volume.ts`      |
+| Tests          | `src/volume/create-volume/create-volume.test.ts` |
+
+**Signature**
+
+```ts
+function createLoft(
+  axis: ILineSegment,
+  sections: readonly ILoftSection[],
+  interpolation: ESectionInterpolation = ESectionInterpolation.SMOOTH,
+  offset = 0,
+): ILoftVolume;
+```
+
+**Description** : crée un loft : sections interpolées le long d'un axe, ajustées au contour de la pièce.
+
+**Paramètres**
+
+- `axis` : axe dans le repère de la pièce (mm), de longueur non nulle.
+- `sections` : sections, au moins deux, de positions strictement croissantes dans [0, 1].
+- `interpolation` : interpolation entre sections (défaut `SMOOTH`).
+- `offset` : décalage selon z (mm, 0 par défaut).
+
+**Retour** : le volume.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si l'axe est de longueur nulle, s'il y a moins de deux sections, si leurs positions ne sont pas strictement croissantes dans [0, 1], si une section n'est pas fermée ou si le décalage n'est pas fini.
+
+**Exemple**
+
+```ts
+const handle = createLoft({ from: vec2(0, 0), to: vec2(110, 0) }, [
+  { position: 0, path: octagon(18, 20) },
+  { position: 1, path: octagon(21, 25) },
+]);
+```
+
+### `EEdgeFace`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `volume`                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/volume/edge-face/edge-face.ts`      |
+| Tests          | `src/volume/edge-face/edge-face.test.ts` |
+
+**Signature**
+
+```ts
+const EEdgeFace = {
+  BOTH: "both",
+  TOP: "top",
+  BOTTOM: "bottom",
+} as const;
+```
+
+**Description** : faces d'une plaque touchées par un traitement de bord : la face haute (z positif), la face basse, ou les deux (profil symétrique, comme une émouture des deux côtés).
+
+**Valeurs**
+
+- `BOTH` (`"both"`) : les deux faces, symétriquement.
+- `TOP` (`"top"`) : face haute seulement.
+- `BOTTOM` (`"bottom"`) : face basse seulement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const chamfer: IEdgeTreatment = { id: "c", faces: EEdgeFace.TOP, profile };
+```
+
+### `EEdgeProfileKind`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `volume`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/volume/edge-profile-kind/edge-profile-kind.ts`      |
+| Tests          | `src/volume/edge-profile-kind/edge-profile-kind.test.ts` |
+
+**Signature**
+
+```ts
+const EEdgeProfileKind = {
+  FLAT: "flat",
+  BEVEL: "bevel",
+  CONCAVE: "concave",
+  CONVEX: "convex",
+  ROUNDED: "rounded",
+  CUSTOM: "custom",
+} as const;
+```
+
+**Description** : préréglages de profil de bord : comment la matière est retirée en s'approchant du bord. - `FLAT` : pente plate, de l'épaisseur pleine à l'épaisseur au bord ; - `BEVEL` : chanfrein d'une largeur et d'une hauteur données ; - `CONCAVE` : creux en arc de cercle (rayon donné) ; - `CONVEX` : bombé en arc de cercle ; - `ROUNDED` : arrondi en quart de cercle ; - `CUSTOM` : courbe fournie par l'application.
+
+**Valeurs**
+
+- `FLAT` (`"flat"`) : pente plate.
+- `BEVEL` (`"bevel"`) : chanfrein.
+- `CONCAVE` (`"concave"`) : creux.
+- `CONVEX` (`"convex"`) : bombé.
+- `ROUNDED` (`"rounded"`) : arrondi.
+- `CUSTOM` (`"custom"`) : courbe personnalisée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const profile: EdgeProfile = { kind: EEdgeProfileKind.ROUNDED, radius: 3 };
+```
+
+### `IMicroBevel`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface IMicroBevel {
+  readonly width: number;
+  readonly angle: number;
+}
+```
+
+**Description** : micro-biseau au bord : sur une petite largeur, une pente plus raide que le profil, qui amincit encore le bord (affûtage).
+
+**Membres**
+
+- `width` : largeur depuis le bord (mm).
+- `angle` : angle de la pente avec le plan de la pièce (radians, dans ]0, π/2[).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const microBevel: IMicroBevel = { width: 0.5, angle: (20 * Math.PI) / 180 };
+```
+
+### `IFlatProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface IFlatProfile {
+  readonly kind: typeof EEdgeProfileKind.FLAT;
+  readonly width: number;
+  readonly edgeThickness: number;
+  readonly microBevel?: IMicroBevel;
+}
+```
+
+**Description** : pente plate : la matière est retirée linéairement sur `width`, jusqu'à ne laisser que `edgeThickness` au bord.
+
+**Membres**
+
+- `kind` : nature du profil.
+- `width` : distance au bord sur laquelle la matière est retirée (mm).
+- `edgeThickness` : épaisseur restante au bord (mm).
+- `microBevel` : micro-biseau facultatif.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const grind: IFlatProfile = { kind: EEdgeProfileKind.FLAT, width: 25, edgeThickness: 0.3 };
+```
+
+### `IBevelProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface IBevelProfile {
+  readonly kind: typeof EEdgeProfileKind.BEVEL;
+  readonly width: number;
+  readonly height: number;
+}
+```
+
+**Description** : chanfrein : sur chaque face touchée, `height` retirée au bord, décroissant linéairement jusqu'à `width`.
+
+**Membres**
+
+- `kind` : nature du profil.
+- `width` : largeur du chanfrein (mm).
+- `height` : hauteur retirée au bord, par face (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const chamfer: IBevelProfile = { kind: EEdgeProfileKind.BEVEL, width: 1, height: 1 };
+```
+
+### `IConcaveProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface IConcaveProfile {
+  readonly kind: typeof EEdgeProfileKind.CONCAVE;
+  readonly width: number;
+  readonly edgeThickness: number;
+  readonly radius: number;
+  readonly microBevel?: IMicroBevel;
+}
+```
+
+**Description** : creux : arc de cercle de rayon `radius` qui relie l'épaisseur au bord à la face, sous la corde (plus de matière retirée qu'une pente plate).
+
+**Membres**
+
+- `kind` : nature du profil.
+- `width` : distance au bord sur laquelle la matière est retirée (mm).
+- `edgeThickness` : épaisseur restante au bord (mm).
+- `radius` : rayon de l'arc (mm), au moins la moitié de la corde.
+- `microBevel` : micro-biseau facultatif.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const hollow: IConcaveProfile = {
+  kind: EEdgeProfileKind.CONCAVE,
+  width: 20,
+  edgeThickness: 0.3,
+  radius: 125,
+};
+```
+
+### `IConvexProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface IConvexProfile {
+  readonly kind: typeof EEdgeProfileKind.CONVEX;
+  readonly width: number;
+  readonly edgeThickness: number;
+  readonly bulge: number;
+}
+```
+
+**Description** : bombé : arc de cercle au-dessus de la corde (moins de matière retirée qu'une pente plate).
+
+**Membres**
+
+- `kind` : nature du profil.
+- `width` : distance au bord sur laquelle la matière est retirée (mm).
+- `edgeThickness` : épaisseur restante au bord (mm).
+- `bulge` : bombé, de 0 (pente plate) à 1 (arc tangent à la face).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const convex: IConvexProfile = {
+  kind: EEdgeProfileKind.CONVEX,
+  width: 15,
+  edgeThickness: 0.5,
+  bulge: 0.6,
+};
+```
+
+### `IRoundedProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface IRoundedProfile {
+  readonly kind: typeof EEdgeProfileKind.ROUNDED;
+  readonly radius: number;
+}
+```
+
+**Description** : arrondi : quart de cercle de rayon `radius` sur chaque face touchée (largeur et profondeur égales au rayon).
+
+**Membres**
+
+- `kind` : nature du profil.
+- `radius` : rayon (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const rounded: IRoundedProfile = { kind: EEdgeProfileKind.ROUNDED, radius: 3 };
+```
+
+### `ICustomProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+interface ICustomProfile {
+  readonly kind: typeof EEdgeProfileKind.CUSTOM;
+  readonly width: number;
+  readonly depth: number;
+  readonly curve: IPath;
+}
+```
+
+**Description** : courbe personnalisée, dans un repère normalisé : x = distance au bord rapportée à `width` (de 0 à 1), y = part de `depth` retirée (1 au bord, 0 à la fin de la courbe). La courbe est un tracé ouvert, monotone en x.
+
+**Membres**
+
+- `kind` : nature du profil.
+- `width` : distance au bord sur laquelle la matière est retirée (mm).
+- `depth` : profondeur maximale retirée par face (mm).
+- `curve` : courbe normalisée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const custom: ICustomProfile = {
+  kind: EEdgeProfileKind.CUSTOM,
+  width: 10,
+  depth: 1.5,
+  curve: createPolylinePath([vec2(0, 1), vec2(0.3, 0.2), vec2(1, 0)], { closed: false }),
+};
+```
+
+### `EdgeProfile`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `volume`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                        |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/volume/edge-profile/edge-profile.ts`      |
+| Tests          | `src/volume/edge-profile/edge-profile.test.ts` |
+
+**Signature**
+
+```ts
+type EdgeProfile =
+  | IFlatProfile
+  | IBevelProfile
+  | IConcaveProfile
+  | IConvexProfile
+  | IRoundedProfile
+  | ICustomProfile;
+```
+
+**Description** : profil de bord : un des préréglages d'`EEdgeProfileKind`, avec ses paramètres.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const profile: EdgeProfile = { kind: EEdgeProfileKind.BEVEL, width: 2, height: 1 };
+```
+
+### `IEdgeTreatment`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `volume`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/volume/part-volume/part-volume.ts`      |
+| Tests          | `src/volume/part-volume/part-volume.test.ts` |
+
+**Signature**
+
+```ts
+interface IEdgeTreatment {
+  readonly id: string;
+  readonly edgeRanges?: readonly string[];
+  readonly faces: EEdgeFace;
+  readonly profile: EdgeProfile;
+}
+```
+
+**Description** : traitement de bord : un profil appliqué sur une ou plusieurs plages de bord nommées de la pièce (ou sur tout son pourtour), d'un côté ou des deux. L'épaisseur en un point dépend de sa distance à ces plages ; quand plusieurs traitements se recouvrent, le plus profond l'emporte.
+
+**Membres**
+
+- `id` : identifiant, unique dans le volume.
+- `edgeRanges` : noms des plages de bord de la pièce ; absent : tout le pourtour, trous compris.
+- `faces` : faces touchées.
+- `profile` : profil appliqué.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const grind: IEdgeTreatment = {
+  id: "grind",
+  edgeRanges: ["edge"],
+  faces: EEdgeFace.BOTH,
+  profile: { kind: EEdgeProfileKind.FLAT, width: 25, edgeThickness: 0.3 },
+};
+```
+
+### `IExtrusionVolume`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `volume`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/volume/part-volume/part-volume.ts`      |
+| Tests          | `src/volume/part-volume/part-volume.test.ts` |
+
+**Signature**
+
+```ts
+interface IExtrusionVolume {
+  readonly kind: typeof EVolumeKind.EXTRUSION;
+  readonly thickness: number;
+  readonly offset?: number;
+  readonly edges: readonly IEdgeTreatment[];
+}
+```
+
+**Description** : volume d'une plaque d'épaisseur constante, centrée sur le plan de la pièce (de `offset - thickness / 2` à `offset + thickness / 2` selon z), bords éventuellement travaillés.
+
+**Membres**
+
+- `kind` : nature du volume.
+- `thickness` : épaisseur (mm).
+- `offset` : décalage du plan médian selon z (mm, 0 par défaut) : superposer des pièces.
+- `edges` : traitements de bord.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const plate: IExtrusionVolume = createExtrusion(6, [roundedEdges]);
+```
+
+### `ILoftSection`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `volume`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/volume/part-volume/part-volume.ts`      |
+| Tests          | `src/volume/part-volume/part-volume.test.ts` |
+
+**Signature**
+
+```ts
+interface ILoftSection {
+  readonly position: number;
+  readonly path: IPath;
+}
+```
+
+**Description** : section transversale d'un loft, dans le plan perpendiculaire à l'axe : x en travers de l'axe (dans le plan de la pièce, vers la gauche de l'axe), y selon z. Seule sa forme compte : sa largeur est ajustée à celle du contour de la pièce à cet endroit, sa hauteur est gardée.
+
+**Membres**
+
+- `position` : position le long de l'axe, de 0 (origine) à 1 (extrémité).
+- `path` : contour fermé de la section (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const section: ILoftSection = { position: 0, path: createRectanglePath(vec2(-9, -10), 18, 20) };
+```
+
+### `ILoftVolume`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `volume`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/volume/part-volume/part-volume.ts`      |
+| Tests          | `src/volume/part-volume/part-volume.test.ts` |
+
+**Signature**
+
+```ts
+interface ILoftVolume {
+  readonly kind: typeof EVolumeKind.LOFT;
+  readonly axis: ILineSegment;
+  readonly sections: readonly ILoftSection[];
+  readonly interpolation: ESectionInterpolation;
+  readonly offset?: number;
+}
+```
+
+**Description** : volume interpolé entre des sections placées le long d'un axe, ajusté au contour de la pièce : à chaque station, la section prend la largeur du contour mesurée perpendiculairement à l'axe. Les trous de la pièce sont ignorés (pas d'opération booléenne).
+
+**Membres**
+
+- `kind` : nature du volume.
+- `axis` : axe, dans le repère de la pièce (mm).
+- `sections` : sections, au moins deux, de positions croissantes.
+- `interpolation` : interpolation entre sections.
+- `offset` : décalage selon z (mm, 0 par défaut).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const handle: ILoftVolume = createLoft(axis, [start, end], ESectionInterpolation.SMOOTH);
+```
+
+### `PartVolume`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `volume`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/volume/part-volume/part-volume.ts`      |
+| Tests          | `src/volume/part-volume/part-volume.test.ts` |
+
+**Signature**
+
+```ts
+type PartVolume = IExtrusionVolume | ILoftVolume;
+```
+
+**Description** : volume d'une pièce : plaque (`EXTRUSION`) ou loft (`LOFT`).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const volume: PartVolume = createExtrusion(4);
+```
+
+### `ESectionInterpolation`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `volume`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                          |
+| Statut         | stable                                                           |
+| Depuis         | 0.1.0                                                            |
+| Source         | `src/volume/section-interpolation/section-interpolation.ts`      |
+| Tests          | `src/volume/section-interpolation/section-interpolation.test.ts` |
+
+**Signature**
+
+```ts
+const ESectionInterpolation = {
+  LINEAR: "linear",
+  SMOOTH: "smooth",
+} as const;
+```
+
+**Description** : interpolation entre les sections d'un loft : linéaire (arêtes vives aux sections) ou lissée (spline d'Hermite à tangentes de Catmull-Rom, qui passe par chaque section sans y faire de pli).
+
+**Valeurs**
+
+- `LINEAR` (`"linear"`) : linéaire entre deux sections voisines.
+- `SMOOTH` (`"smooth"`) : lissée (spline d'Hermite à tangentes de Catmull-Rom).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+createLoft(axis, sections, ESectionInterpolation.SMOOTH);
+```
+
+### `EVolumeKind`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `volume`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/volume/volume-kind/volume-kind.ts`      |
+| Tests          | `src/volume/volume-kind/volume-kind.test.ts` |
+
+**Signature**
+
+```ts
+const EVolumeKind = {
+  EXTRUSION: "extrusion",
+  LOFT: "loft",
+} as const;
+```
+
+**Description** : nature du volume d'une pièce. - `EXTRUSION` : plaque d'épaisseur constante, bords éventuellement travaillés ; - `LOFT` : volume interpolé entre des sections transversales placées le long d'un axe.
+
+**Valeurs**
+
+- `EXTRUSION` (`"extrusion"`) : plaque d'épaisseur constante.
+- `LOFT` (`"loft"`) : sections interpolées le long d'un axe.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (part.volume?.kind === EVolumeKind.LOFT) showSections(part.volume.sections);
+```
+
 ## schema
 
 ### `shapeCommandSchema`
@@ -10603,6 +11522,7 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
     command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
     command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
+    command(EShapeCommandType.SET_PART_VOLUME, { partId: id, volume: partVolumeSchema.optional() }),
     command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
     command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
     command(EShapeCommandType.SET_HANDLE, {
@@ -11157,6 +12077,7 @@ const partSchema: z.ZodType<IPart> = z
     placement: placementSchema,
     locked: z.boolean().default(false),
     metadata: metadataSchema,
+    volume: partVolumeSchema.optional(),
   })
   .superRefine((part, context) => {
     checkUniqueNames(part.namedPoints, "namedPoints", context);
@@ -11165,7 +12086,7 @@ const partSchema: z.ZodType<IPart> = z
   });
 ```
 
-**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement, verrou (défaut `false`) et métadonnées.
+**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement, verrou (défaut `false`), métadonnées et volume facultatif.
 
 **Paramètres** : aucun.
 
@@ -11220,6 +12141,1350 @@ const referenceImageSchema: z.ZodType<IReferenceImage> = z.object({
 
 ```ts
 const reference = referenceImageSchema.parse(saved);
+```
+
+### `edgeProfileSchema`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `schema`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                   |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/schema/volume-schema/volume-schema.ts`      |
+| Tests          | `src/schema/volume-schema/volume-schema.test.ts` |
+
+**Signature**
+
+```ts
+const edgeProfileSchema: z.ZodType<EdgeProfile> = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal(EEdgeProfileKind.FLAT),
+    width: length,
+    edgeThickness: z.number().min(0),
+    microBevel: microBevelSchema.optional(),
+  }),
+  z.object({ kind: z.literal(EEdgeProfileKind.BEVEL), width: length, height: length }),
+  z.object({
+    kind: z.literal(EEdgeProfileKind.CONCAVE),
+    width: length,
+    edgeThickness: z.number().min(0),
+    radius: length,
+    microBevel: microBevelSchema.optional(),
+  }),
+  z.object({
+    kind: z.literal(EEdgeProfileKind.CONVEX),
+    width: length,
+    edgeThickness: z.number().min(0),
+    bulge: z.number().min(0).max(1),
+  }),
+  z.object({ kind: z.literal(EEdgeProfileKind.ROUNDED), radius: length }),
+  z.object({
+    kind: z.literal(EEdgeProfileKind.CUSTOM),
+    width: length,
+    depth: length,
+    curve: pathSchema,
+  }),
+]);
+```
+
+**Description** : schéma d'un profil de bord : préréglage et paramètres. Les règles qui dépendent de la pièce (épaisseur au bord sous l'épaisseur, rayon du creux, courbe monotone) relèvent de `validatePartVolume`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const profile = edgeProfileSchema.parse({ kind: "rounded", radius: 3 });
+```
+
+### `partVolumeSchema`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `schema`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                   |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/schema/volume-schema/volume-schema.ts`      |
+| Tests          | `src/schema/volume-schema/volume-schema.test.ts` |
+
+**Signature**
+
+```ts
+const partVolumeSchema: z.ZodType<PartVolume> = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal(EVolumeKind.EXTRUSION),
+    thickness: length,
+    offset: z.number().optional(),
+    edges: z.array(edgeTreatmentSchema),
+  }),
+  z.object({
+    kind: z.literal(EVolumeKind.LOFT),
+    axis: z.object({ from: vec2Schema, to: vec2Schema }),
+    sections: z.array(z.object({ position: z.number().min(0).max(1), path: pathSchema })).min(2),
+    interpolation: z.enum(ESectionInterpolation),
+    offset: z.number().optional(),
+  }),
+]);
+```
+
+**Description** : schéma du volume d'une pièce : plaque (épaisseur strictement positive, traitements aux identifiants quelconques) ou loft (axe, au moins deux sections de positions dans [0, 1]).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const volume = partVolumeSchema.parse({ kind: "extrusion", thickness: 4, edges: [] });
+```
+
+## mesh-build
+
+### `edgeProfileDepth`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `mesh-build`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/mesh-build/edge-profile-depth/edge-profile-depth.ts`      |
+| Tests          | `src/mesh-build/edge-profile-depth/edge-profile-depth.test.ts` |
+
+**Signature**
+
+```ts
+function edgeProfileDepth(
+  profile: EdgeProfile,
+  distance: number,
+  thickness: number,
+  faces: EEdgeFace,
+): number;
+```
+
+**Description** : profondeur qu'un profil de bord retire sur une face, à une distance donnée du bord. C'est la fonction que le maillage applique en chaque point : la face descend de cette profondeur.
+
+**Paramètres**
+
+- `profile` : profil.
+- `distance` : distance au bord (mm, positive ou nulle).
+- `thickness` : épaisseur de la pièce (mm).
+- `faces` : faces touchées (la profondeur d'un amincissement se partage entre elles).
+
+**Retour** : la profondeur (mm), nulle au-delà de la largeur du profil. Elle n'est pas bornée par l'épaisseur minimale (le maillage le fait).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si l'épaisseur n'est pas strictement positive ou si la distance est négative.
+
+**Exemple**
+
+```ts
+const grind = { kind: EEdgeProfileKind.FLAT, width: 20, edgeThickness: 0.4 } as const;
+edgeProfileDepth(grind, 0, 4, EEdgeFace.BOTH); // 1,8 : (4 − 0,4) / 2
+edgeProfileDepth(grind, 10, 4, EEdgeFace.BOTH); // 0,9
+```
+
+### `edgeProfileCurve`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `mesh-build`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                   |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/mesh-build/edge-profile-depth/edge-profile-depth.ts`      |
+| Tests          | `src/mesh-build/edge-profile-depth/edge-profile-depth.test.ts` |
+
+**Signature**
+
+```ts
+function edgeProfileCurve(
+  profile: EdgeProfile,
+  thickness: number,
+  faces: EEdgeFace,
+  samples = 64,
+): readonly IVec2[];
+```
+
+**Description** : courbe d'un profil de bord dans le plan (distance au bord, profondeur retirée), du bord à la fin du profil, ruptures de pente comprises : pour dessiner l'aperçu d'un éditeur de profil.
+
+**Paramètres**
+
+- `profile` : profil.
+- `thickness` : épaisseur de la pièce (mm).
+- `faces` : faces touchées.
+- `samples` : nombre d'intervalles réguliers (défaut 64).
+
+**Retour** : les points (x : distance, y : profondeur, en mm), de distance croissante.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si l'épaisseur n'est pas strictement positive ou si `samples` n'est pas un entier ≥ 1.
+
+**Exemple**
+
+```ts
+const points = edgeProfileCurve({ kind: EEdgeProfileKind.ROUNDED, radius: 3 }, 6, EEdgeFace.BOTH);
+const d = points.map(({ x, y }) => `${x},${-y}`).join(" ");
+```
+
+### `meshDocument`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `mesh-build`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                         |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/mesh-build/mesh-document/mesh-document.ts`      |
+| Tests          | `src/mesh-build/mesh-document/mesh-document.test.ts` |
+
+**Signature**
+
+```ts
+function meshDocument(document: IShapeDocument, options: IMeshOptions = {}): IDocumentMesh;
+```
+
+**Description** : maille toutes les pièces d'un document, chacune dans son repère local avec la matrice de son placement. Une pièce dont le contour ou le volume est invalide n'est pas maillée : ses problèmes rejoignent `issues`, rattachés à la pièce. Un placement impossible laisse les pièces à l'identité. À utiliser pour l'aperçu 3D d'un document en cours d'édition, qui ne doit jamais lever.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : réglages du maillage, communs à toutes les pièces.
+
+**Retour** : les pièces maillées et les problèmes des autres.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si un réglage est hors de son domaine ou si une pièce dépasse `maxVertices` sommets.
+
+**Exemple**
+
+```ts
+const { parts, issues } = meshDocument(document, { tolerance: 0.2 });
+const merged = mergeDocumentMesh({ parts, issues });
+```
+
+### `IMeshOptions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `mesh-build`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                       |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/mesh-build/mesh-options/mesh-options.ts`      |
+| Tests          | `src/mesh-build/mesh-options/mesh-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IMeshOptions {
+  readonly tolerance?: number;
+  readonly maxEdgeLength?: number;
+  readonly profileEdgeLength?: number;
+  readonly minThickness?: number;
+  readonly creaseAngle?: number;
+  readonly loftStations?: number;
+  readonly sectionSamples?: number;
+  readonly defaultVolume?: PartVolume;
+  readonly maxVertices?: number;
+}
+```
+
+**Description** : réglages du maillage d'une pièce : précision, densité, épaisseur minimale, arêtes vives, finesse d'un loft et volume par défaut.
+
+**Membres**
+
+- `tolerance` : écart toléré entre la surface vraie et le maillage, contour aplati compris (mm, défaut 0,1).
+- `maxEdgeLength` : plus longue arête du maillage (mm, défaut : un quarantième de la diagonale de la pièce).
+- `profileEdgeLength` : plus courte arête créée pour suivre un profil de bord (mm, défaut 1).
+- `minThickness` : épaisseur plancher : un profil plus profond est borné (mm, défaut `DEFAULT_MIN_THICKNESS`).
+- `creaseAngle` : angle au-delà duquel deux faces voisines gardent une arête vive (radians, défaut π/6).
+- `loftStations` : nombre de stations le long de l'axe d'un loft (défaut 48).
+- `sectionSamples` : nombre de points de chaque section d'un loft (défaut 64).
+- `defaultVolume` : volume d'une pièce qui n'en a pas (défaut : plaque de 3 mm).
+- `maxVertices` : nombre maximal de sommets du plan d'une pièce (défaut 1 000 000).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const preview: IMeshOptions = { tolerance: 0.2, maxEdgeLength: 20 };
+const fabrication: IMeshOptions = { tolerance: 0.01, profileEdgeLength: 0.2 };
+```
+
+### `meshPart`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `mesh-build`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                 |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/mesh-build/mesh-part/mesh-part.ts`      |
+| Tests          | `src/mesh-build/mesh-part/mesh-part.test.ts` |
+
+**Signature**
+
+```ts
+function meshPart(part: IPart, options: IMeshOptions = {}): IMeshData;
+```
+
+**Description** : maille le volume d'une pièce dans son repère local : plaque d'épaisseur constante aux bords éventuellement profilés, ou loft ajusté au contour. Une pièce sans volume reçoit `options.defaultVolume`. Le maillage est fermé, orienté vers l'extérieur, et ses zones (faces, flanc, profils, extrémités) permettent un matériau par zone. À utiliser pour l'aperçu 3D, un export STL / GLB ou un calcul de volume ; pour un document entier, préférer `meshDocument`, qui ne lève pas.
+
+**Paramètres**
+
+- `part` : pièce.
+- `options` : réglages du maillage.
+
+**Retour** : le maillage, dans le repère local de la pièce (mm).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si un réglage est hors de son domaine ou si le plan dépasse `maxVertices` sommets, `INVALID_PATH` si le contour a une erreur, `INVALID_VOLUME` si le volume en a une (section plate, loft hors du contour…) ; les problèmes dans `details.issues`.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 60, 40)), {
+  volume: createExtrusion(4),
+});
+const mesh = meshPart(plate, { tolerance: 0.05 });
+analyzeMesh(mesh).volume; // ≈ 9600
+```
+
+### `IPartSection`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `mesh-build`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                       |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/mesh-build/section-part/section-part.ts`      |
+| Tests          | `src/mesh-build/section-part/section-part.test.ts` |
+
+**Signature**
+
+```ts
+interface IPartSection {
+  readonly polygons: readonly (readonly IVec2[])[];
+}
+```
+
+**Description** : coupe d'une pièce par un plan vertical.
+
+**Membres**
+
+- `polygons` : polygones fermés, dans le sens trigonométrique : x = abscisse le long de la droite depuis `from` (mm), y = cote z (mm). Plusieurs polygones si la droite traverse un trou ou sort de la pièce puis y rentre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { polygons }: IPartSection = sectionPart(plate, { from: vec2(0, 20), to: vec2(60, 20) });
+```
+
+### `sectionPart`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `mesh-build`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                       |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/mesh-build/section-part/section-part.ts`      |
+| Tests          | `src/mesh-build/section-part/section-part.test.ts` |
+
+**Signature**
+
+```ts
+function sectionPart(part: IPart, line: ILineSegment, options: IMeshOptions = {}): IPartSection;
+```
+
+**Description** : coupe une pièce par le plan vertical qui contient une droite de son repère : le maillage de la pièce est tranché, la coupe a donc sa précision (`options.tolerance`). La droite est prolongée au-delà de ses extrémités ; seule sa direction et son origine comptent. À utiliser pour afficher le profil d'une pièce en coupe (épaisseur, bords profilés, loft).
+
+**Paramètres**
+
+- `part` : pièce.
+- `line` : droite de coupe, dans le repère de la pièce (mm), de longueur non nulle.
+- `options` : réglages du maillage.
+
+**Retour** : la coupe ; sans polygone si la droite ne traverse pas la pièce.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la droite est de longueur nulle ou si un réglage est hors de son domaine, `INVALID_PATH` si le contour a une erreur, `INVALID_VOLUME` si le volume en a une.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 60, 40)), {
+  volume: createExtrusion(4),
+});
+sectionPart(plate, { from: vec2(-10, 20), to: vec2(70, 20) }).polygons;
+// [[{ x: 10, y: -2 }, { x: 70, y: -2 }, { x: 70, y: 2 }, …]] (à l'ordre des points près)
+```
+
+### `surfaceHeightsAt`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `mesh-build`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                             |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/mesh-build/surface-heights/surface-heights.ts`      |
+| Tests          | `src/mesh-build/surface-heights/surface-heights.test.ts` |
+
+**Signature**
+
+```ts
+function surfaceHeightsAt(
+  part: IPart,
+  point: IVec2,
+  options: IMeshOptions = {},
+):
+  | {
+      readonly top: number;
+      readonly bottom: number;
+    }
+  | undefined;
+```
+
+**Description** : cotes des faces supérieure et inférieure d'une pièce en un point de son repère, telles que les donne le maillage (profils de bord, épaisseur plancher et loft compris, à la tolérance près). Une pièce sans volume reçoit `options.defaultVolume`. À utiliser pour poser un élément sur une pièce, afficher une cote d'épaisseur ou vérifier une épaisseur minimale sans mailler.
+
+**Paramètres**
+
+- `part` : pièce.
+- `point` : point du repère de la pièce (mm).
+- `options` : réglages du maillage.
+
+**Retour** : les cotes (mm), ou `undefined` si le point est hors de la matière (hors du contour, dans un trou, hors du loft).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si un réglage est hors de son domaine, `INVALID_PATH` si le contour a une erreur, `INVALID_VOLUME` si le volume en a une.
+
+**Exemple**
+
+```ts
+const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 60, 40)), {
+  volume: createExtrusion(4),
+});
+surfaceHeightsAt(plate, vec2(30, 20)); // { top: 2, bottom: -2 }
+surfaceHeightsAt(plate, vec2(80, 20)); // undefined
+```
+
+## mesh-data
+
+### `IBox3`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mesh-data`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                      |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mesh-data/analyze-mesh/analyze-mesh.ts`      |
+| Tests          | `src/mesh-data/analyze-mesh/analyze-mesh.test.ts` |
+
+**Signature**
+
+```ts
+interface IBox3 {
+  readonly min: IVec3;
+  readonly max: IVec3;
+}
+```
+
+**Description** : boîte englobante de l'espace (mm).
+
+**Membres**
+
+- `min` : coin minimal.
+- `max` : coin maximal.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const height = bounds.max.z - bounds.min.z;
+```
+
+### `IMeshReport`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mesh-data`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                      |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mesh-data/analyze-mesh/analyze-mesh.ts`      |
+| Tests          | `src/mesh-data/analyze-mesh/analyze-mesh.test.ts` |
+
+**Signature**
+
+```ts
+interface IMeshReport {
+  readonly watertight: boolean;
+  readonly boundaryEdges: number;
+  readonly nonManifoldEdges: number;
+  readonly volume: number;
+  readonly area: number;
+  readonly bounds: IBox3;
+}
+```
+
+**Description** : bilan d'un maillage : étanchéité, défauts de topologie, volume et aire.
+
+**Membres**
+
+- `watertight` : maillage fermé et orienté : chaque arête (sommets soudés par position) est partagée par exactement deux triangles qui la parcourent en sens opposés.
+- `boundaryEdges` : arêtes portées par un seul triangle (bords ouverts).
+- `nonManifoldEdges` : arêtes portées par plus de deux triangles, ou deux fois dans le même sens.
+- `volume` : volume (mm³), positif si les triangles sont orientés vers l'extérieur.
+- `area` : aire de la surface (mm²).
+- `bounds` : boîte englobante des sommets.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+if (!report.watertight) warn(`${report.boundaryEdges} arêtes ouvertes`);
+```
+
+### `analyzeMesh`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `mesh-data`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                      |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/mesh-data/analyze-mesh/analyze-mesh.ts`      |
+| Tests          | `src/mesh-data/analyze-mesh/analyze-mesh.test.ts` |
+
+**Signature**
+
+```ts
+function analyzeMesh(mesh: IMeshData, weldTolerance = 0): IMeshReport;
+```
+
+**Description** : analyse un maillage : étanchéité (arêtes soudées par position), défauts de topologie, volume, aire et boîte englobante. Sert aux tests, à l'estimation d'une masse (volume × masse volumique) et au contrôle d'un fichier avant impression 3D.
+
+**Paramètres**
+
+- `mesh` : maillage.
+- `weldTolerance` : pas de soudure des sommets (mm, défaut 0 : positions identiques).
+
+**Retour** : le bilan.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { watertight, volume } = analyzeMesh(meshPart(plate));
+const grams = (volume / 1000) * 7.85; // acier, g/cm³
+```
+
+### `mergeDocumentMesh`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `mesh-data`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                    |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/mesh-data/merge-document-mesh/merge-document-mesh.ts`      |
+| Tests          | `src/mesh-data/merge-document-mesh/merge-document-mesh.test.ts` |
+
+**Signature**
+
+```ts
+function mergeDocumentMesh(documentMesh: IDocumentMesh): IMeshData;
+```
+
+**Description** : fusionne les pièces d'un maillage de document en un seul maillage, dans le repère du document : placements appliqués, zones conservées et rattachées à leur pièce (`partId`). Pour un export (STL), une analyse globale ou un rendu en une seule géométrie.
+
+**Paramètres**
+
+- `documentMesh` : maillage du document.
+
+**Retour** : le maillage fusionné ; vide si aucune pièce n'est maillée.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const merged = mergeDocumentMesh(meshDocument(document));
+analyzeMesh(merged).volume;
+```
+
+### `IVec3`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `mesh-data`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/mesh-data/mesh-data/mesh-data.ts`      |
+| Tests          | `src/mesh-data/mesh-data/mesh-data.test.ts` |
+
+**Signature**
+
+```ts
+interface IVec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+```
+
+**Description** : point ou vecteur de l'espace (mm). Le plan de la pièce est le plan (x, y), l'épaisseur va selon z.
+
+**Membres**
+
+- `x` : abscisse (mm).
+- `y` : ordonnée (mm).
+- `z` : cote (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const up: IVec3 = { x: 0, y: 0, z: 1 };
+```
+
+### `IMeshGroup`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `mesh-data`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/mesh-data/mesh-data/mesh-data.ts`      |
+| Tests          | `src/mesh-data/mesh-data/mesh-data.test.ts` |
+
+**Signature**
+
+```ts
+interface IMeshGroup {
+  readonly kind: EMeshGroupKind;
+  readonly start: number;
+  readonly count: number;
+  readonly treatmentId?: string;
+  readonly partId?: string;
+}
+```
+
+**Description** : zone d'un maillage : une plage contiguë de `indices`, d'une seule nature.
+
+**Membres**
+
+- `kind` : nature de la zone.
+- `start` : premier indice de la zone dans `indices`.
+- `count` : nombre d'indices (multiple de 3).
+- `treatmentId` : traitement de bord de la zone (`PROFILE`).
+- `partId` : pièce de la zone, dans un maillage fusionné (`mergeDocumentMesh`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const triangles = group.count / 3;
+```
+
+### `IMeshData`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `mesh-data`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/mesh-data/mesh-data/mesh-data.ts`      |
+| Tests          | `src/mesh-data/mesh-data/mesh-data.test.ts` |
+
+**Signature**
+
+```ts
+interface IMeshData {
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  readonly uvs: Float32Array;
+  readonly indices: Uint32Array;
+  readonly groups: readonly IMeshGroup[];
+}
+```
+
+**Description** : maillage indexé en tableaux typés, transférables d'un Web Worker sans copie. Les triangles sont orientés dans le sens trigonométrique vus de l'extérieur ; un sommet est dupliqué là où la normale ou les coordonnées de texture changent (arêtes vives, couture).
+
+**Membres**
+
+- `positions` : positions x, y, z (mm), trois valeurs par sommet.
+- `normals` : normales unitaires vers l'extérieur, trois valeurs par sommet.
+- `uvs` : coordonnées de texture en mm, deux valeurs par sommet : (x, y) sur les faces, (abscisse curviligne, z) sur les flancs, (abscisse curviligne, position sur l'axe) sur un loft. Une texture garde ainsi son échelle réelle.
+- `indices` : indices des sommets, trois par triangle.
+- `groups` : zones, contiguës, qui couvrent tous les indices.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const triangleCount = mesh.indices.length / 3;
+```
+
+### `IPartMesh`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `mesh-data`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/mesh-data/mesh-data/mesh-data.ts`      |
+| Tests          | `src/mesh-data/mesh-data/mesh-data.test.ts` |
+
+**Signature**
+
+```ts
+interface IPartMesh {
+  readonly partId: string;
+  readonly mesh: IMeshData;
+  readonly matrix: IMatrix2D;
+}
+```
+
+**Description** : maillage d'une pièce, dans son repère local, avec son placement dans le document.
+
+**Membres**
+
+- `partId` : identifiant de la pièce.
+- `mesh` : maillage, repère local de la pièce.
+- `matrix` : matrice locale → document (placement résolu).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const world = transformMesh(partMesh.mesh, partMesh.matrix);
+```
+
+### `IDocumentMesh`
+
+| Champ          | Valeur                                      |
+| -------------- | ------------------------------------------- |
+| Catégorie      | `mesh-data`                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                |
+| Statut         | stable                                      |
+| Depuis         | 0.1.0                                       |
+| Source         | `src/mesh-data/mesh-data/mesh-data.ts`      |
+| Tests          | `src/mesh-data/mesh-data/mesh-data.test.ts` |
+
+**Signature**
+
+```ts
+interface IDocumentMesh {
+  readonly parts: readonly IPartMesh[];
+  readonly issues: readonly IDocumentIssue[];
+}
+```
+
+**Description** : maillage d'un document : une entrée par pièce maillée, et les problèmes des pièces écartées.
+
+**Membres**
+
+- `parts` : pièces maillées, dans l'ordre du document.
+- `issues` : problèmes bloquants des pièces non maillées (contour ou volume invalide).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { parts, issues } = meshDocument(document);
+```
+
+### `EMeshGroupKind`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `mesh-data`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                            |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/mesh-data/mesh-group-kind/mesh-group-kind.ts`      |
+| Tests          | `src/mesh-data/mesh-group-kind/mesh-group-kind.test.ts` |
+
+**Signature**
+
+```ts
+const EMeshGroupKind = {
+  TOP: "top",
+  BOTTOM: "bottom",
+  SIDE: "side",
+  PROFILE: "profile",
+  CAP: "cap",
+} as const;
+```
+
+**Description** : zones d'un maillage, pour leur donner chacune un matériau : - `TOP`, `BOTTOM` : faces planes haute et basse d'une plaque ; - `SIDE` : flancs d'une plaque, surface latérale d'un loft ; - `PROFILE` : parties des faces amincies par un traitement de bord (`treatmentId`) ; - `CAP` : extrémités d'un loft.
+
+**Valeurs**
+
+- `TOP` (`"top"`) : face haute (z positif).
+- `BOTTOM` (`"bottom"`) : face basse.
+- `SIDE` (`"side"`) : flancs, surface latérale.
+- `PROFILE` (`"profile"`) : zone profilée par un traitement de bord.
+- `CAP` (`"cap"`) : extrémité d'un loft.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const edges = mesh.groups.filter((group) => group.kind === EMeshGroupKind.PROFILE);
+```
+
+### `transformMesh`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `mesh-data`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                          |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/mesh-data/transform-mesh/transform-mesh.ts`      |
+| Tests          | `src/mesh-data/transform-mesh/transform-mesh.test.ts` |
+
+**Signature**
+
+```ts
+function transformMesh(mesh: IMeshData, matrix: IMatrix2D): IMeshData;
+```
+
+**Description** : applique une transformation du plan (placement d'une pièce) à un maillage : positions et normales en x, y ; z et coordonnées de texture inchangés. Un miroir inverse le sens des triangles, pour que les normales restent sortantes.
+
+**Paramètres**
+
+- `mesh` : maillage, dans le repère local de la pièce.
+- `matrix` : matrice locale → document, inversible.
+
+**Retour** : le maillage transformé (nouveaux tableaux).
+
+**Erreurs** : `ShapeError` `SINGULAR_MATRIX` si la matrice n'est pas inversible.
+
+**Exemple**
+
+```ts
+const world = transformMesh(partMesh.mesh, partMesh.matrix);
+```
+
+## mesh-export
+
+### `exportGlb`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `mesh-export`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                    |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/mesh-export/export-glb/export-glb.ts`      |
+| Tests          | `src/mesh-export/export-glb/export-glb.test.ts` |
+
+**Signature**
+
+```ts
+function exportGlb(
+  mesh: IDocumentMesh,
+  options: {
+    readonly name?: string;
+    readonly colors?: Partial<Readonly<Record<EMeshGroupKind, string>>>;
+  } = {},
+): Uint8Array;
+```
+
+**Description** : exporte un maillage de document au format GLB (glTF 2.0 binaire), pour un aperçu fidèle dans un visualiseur ou un logiciel 3D : un nœud par pièce (nommé d'après `partId`, avec la matrice de son placement), une primitive par zone avec son matériau PBR de base (une couleur par nature de zone), normales lissées et coordonnées de texture (mm) conservées. Les données restent en millimètres, z vers le haut ; le nœud racine les ramène aux conventions de glTF (mètres, y vers le haut) par une échelle de 0,001 et une rotation.
+
+**Paramètres**
+
+- `mesh` : maillage du document.
+- `options` : nom de la scène (`adr-shape` par défaut) et couleurs des zones (`#rgb` ou `#rrggbb`, sRGB).
+
+**Retour** : les octets du fichier.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si une couleur n'est pas hexadécimale.
+
+**Exemple**
+
+```ts
+const bytes = exportGlb(meshDocument(document), { colors: { profile: "#f0c080" } });
+const blob = new Blob([bytes], { type: "model/gltf-binary" });
+```
+
+### `exportStl`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `mesh-export`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                    |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/mesh-export/export-stl/export-stl.ts`      |
+| Tests          | `src/mesh-export/export-stl/export-stl.test.ts` |
+
+**Signature**
+
+```ts
+function exportStl(
+  mesh: IMeshData | IDocumentMesh,
+  options: {
+    readonly format?: EStlFormat;
+    readonly name?: string;
+  } = {},
+): Uint8Array | string;
+```
+
+**Description** : exporte un maillage au format STL, en millimètres (l'unité attendue par les logiciels d'impression 3D et d'usinage). Un maillage de document est d'abord fusionné, placements appliqués. Les normales de facette sont recalculées depuis les sommets ; les zones, normales lissées et coordonnées de texture ne sont pas conservées (le format ne les connaît pas). À utiliser pour l'impression 3D ou la fabrication ; pour un aperçu fidèle, préférer GLB.
+
+**Paramètres**
+
+- `mesh` : maillage d'une pièce, ou d'un document.
+- `options` : encodage (binaire par défaut) et nom du solide (`mesh` par défaut).
+
+**Retour** : les octets du fichier en binaire, son texte en ASCII.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const bytes = exportStl(meshDocument(document)) as Uint8Array;
+const blob = new Blob([bytes], { type: "model/stl" });
+const text = exportStl(meshPart(part), { format: EStlFormat.ASCII, name: "plaque" });
+```
+
+### `EStlFormat`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `mesh-export`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                    |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/mesh-export/stl-format/stl-format.ts`      |
+| Tests          | `src/mesh-export/export-stl/export-stl.test.ts` |
+
+**Signature**
+
+```ts
+const EStlFormat = {
+  BINARY: "binary",
+  ASCII: "ascii",
+} as const;
+```
+
+**Description** : encodage d'un fichier STL : binaire (compact, le plus répandu) ou texte ASCII (lisible).
+
+**Valeurs**
+
+- `BINARY` (`"binary"`) : sTL binaire : 50 octets par triangle.
+- `ASCII` (`"ascii"`) : sTL ASCII : `solid` … `endsolid`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const text = exportStl(mesh, { format: EStlFormat.ASCII });
+```
+
+## mesh-worker
+
+### `exposeMeshWorker`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `mesh-worker`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                    |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/mesh-worker/expose-mesh-worker/expose-mesh-worker.ts`      |
+| Tests          | `src/mesh-worker/mesh-worker-client/mesh-worker-client.test.ts` |
+
+**Signature**
+
+```ts
+function exposeMeshWorker(port: IMeshWorkerPort): () => void;
+```
+
+**Description** : côté worker : répond aux requêtes de `createMeshWorkerClient` reçues sur le canal, en maillant le document hors du fil principal. Les tampons des maillages sont transférés (sans copie) ; une erreur est renvoyée à la page, qui la relève avec sa classe (`ShapeError` comprise). Les autres messages du canal sont ignorés. À appeler une fois dans le module du worker ; le maillage d'un document modifié se fait ainsi sans figer l'interface.
+
+**Paramètres**
+
+- `port` : canal : `self` dans un worker, ou un `MessagePort`.
+
+**Retour** : la fonction qui cesse d'écouter le canal.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+// mesh.worker.ts
+import { exposeMeshWorker } from "@etiennea20/adr-shape/mesh";
+exposeMeshWorker(self);
+```
+
+### `IMeshWorkerClient`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `mesh-worker`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                    |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/mesh-worker/mesh-worker-client/mesh-worker-client.ts`      |
+| Tests          | `src/mesh-worker/mesh-worker-client/mesh-worker-client.test.ts` |
+
+**Signature**
+
+```ts
+interface IMeshWorkerClient {
+  meshDocument(document: IShapeDocument, options?: IMeshOptions): Promise<IDocumentMesh>;
+  dispose(): void;
+}
+```
+
+**Description** : client d'un worker de maillage, créé par `createMeshWorkerClient`.
+
+**Membres**
+
+- `meshDocument` : maille un document dans le worker ; même résultat et mêmes erreurs que `meshDocument`. Rejetée si le client est fermé.
+- `dispose` : cesse d'écouter le canal et rejette les requêtes en attente (le worker n'est pas arrêté).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const client: IMeshWorkerClient = createMeshWorkerClient(worker);
+const mesh = await client.meshDocument(document);
+client.dispose();
+```
+
+### `createMeshWorkerClient`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `mesh-worker`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                    |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/mesh-worker/mesh-worker-client/mesh-worker-client.ts`      |
+| Tests          | `src/mesh-worker/mesh-worker-client/mesh-worker-client.test.ts` |
+
+**Signature**
+
+```ts
+function createMeshWorkerClient(port: IMeshWorkerPort): IMeshWorkerClient;
+```
+
+**Description** : côté page : client d'un worker qui appelle `exposeMeshWorker`. Chaque requête porte un identifiant, ce qui permet d'en avoir plusieurs en cours ; les maillages reçus sont transférés sans copie. À utiliser pour mailler un document en cours d'édition sans figer l'interface (aperçu 3D).
+
+**Paramètres**
+
+- `port` : canal : un `Worker`, ou un `MessagePort`.
+
+**Retour** : le client.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const worker = new Worker(new URL("./mesh.worker.ts", import.meta.url), { type: "module" });
+const client = createMeshWorkerClient(worker);
+const { parts, issues } = await client.meshDocument(document, { tolerance: 0.2 });
+```
+
+### `IMeshWorkerPort`
+
+| Champ          | Valeur                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Catégorie      | `mesh-worker`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                                    |
+| Statut         | stable                                                          |
+| Depuis         | 0.1.0                                                           |
+| Source         | `src/mesh-worker/mesh-worker-port/mesh-worker-port.ts`          |
+| Tests          | `src/mesh-worker/mesh-worker-client/mesh-worker-client.test.ts` |
+
+**Signature**
+
+```ts
+interface IMeshWorkerPort {
+  postMessage(message: unknown, transfer?: Transferable[]): void;
+  addEventListener(type: "message", listener: (event: { data: unknown }) => void): void;
+  removeEventListener(type: "message", listener: (event: { data: unknown }) => void): void;
+  start?(): void;
+}
+```
+
+**Description** : canal de messages commun à `Worker`, `MessagePort` et au `self` d'un worker : ce dont ont besoin `exposeMeshWorker` et `createMeshWorkerClient`, sans dépendre du DOM.
+
+**Membres**
+
+- `postMessage` : envoie un message, en transférant les tampons listés (sans copie).
+- `addEventListener` : écoute les messages.
+- `removeEventListener` : cesse d'écouter.
+- `start` : démarre la réception (exigé par un `MessagePort` écouté par `addEventListener`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const port: IMeshWorkerPort = new Worker(new URL("./mesh.worker.ts", import.meta.url), {
+  type: "module",
+});
+```
+
+## three
+
+### `disposeObject`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `three`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/three`                     |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/three/dispose-object/dispose-object.ts`      |
+| Tests          | `src/three/dispose-object/dispose-object.test.ts` |
+
+**Signature**
+
+```ts
+function disposeObject(object: Object3D): void;
+```
+
+**Description** : libère les géométries et les matériaux des `Mesh` d'un objet et de ses descendants. Les textures ne sont pas libérées : elles peuvent être partagées (catalogue de matériaux). À utiliser avant de remplacer ou de retirer l'objet d'un document (`createDocumentObject`).
+
+**Paramètres**
+
+- `object` : objet racine.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+scene.remove(object);
+disposeObject(object);
+```
+
+### `createDocumentObject`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `three`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/three`                       |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/three/document-object/document-object.ts`      |
+| Tests          | `src/three/document-object/document-object.test.ts` |
+
+**Signature**
+
+```ts
+function createDocumentObject(
+  mesh: IDocumentMesh,
+  options: {
+    readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
+  } = {},
+): Group;
+```
+
+**Description** : crée l'objet three.js d'un document maillé : un `Mesh` par pièce (nommé d'après `partId`, aussi dans `userData.partId`), placé par la matrice de son placement, avec un matériau par zone. Le groupe racine est tourné pour que le z du document (millimètres) devienne le y de three.js ; les unités restent des millimètres. À utiliser pour afficher un document hors de `ShapeViewer` ; libérer l'objet par `disposeObject` quand il ne sert plus.
+
+**Paramètres**
+
+- `mesh` : maillage du document.
+- `options` : `materialFor` : matériau d'une zone d'une pièce (défaut : matériaux d'aperçu, partagés par toutes les pièces).
+
+**Retour** : le groupe racine.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const object = createDocumentObject(meshDocument(document));
+scene.add(object);
+```
+
+### `placementMatrix`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `three`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/three`                         |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/three/placement-matrix/placement-matrix.ts`      |
+| Tests          | `src/three/placement-matrix/placement-matrix.test.ts` |
+
+**Signature**
+
+```ts
+function placementMatrix(partMesh: IPartMesh, offset = 0): Matrix4;
+```
+
+**Description** : matrice three.js du placement d'une pièce maillée (repère local → document), z inchangé, éventuellement décalée selon z. À utiliser pour poser la géométrie d'une pièce dans la scène (`object.matrix`), avec `matrixAutoUpdate` à `false`.
+
+**Paramètres**
+
+- `partMesh` : pièce maillée.
+- `offset` : décalage selon z (mm, 0 par défaut), par exemple pour éclater un assemblage.
+
+**Retour** : la matrice.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+mesh.matrixAutoUpdate = false;
+mesh.matrix.copy(placementMatrix(partMesh));
+```
+
+### `IPreviewColors`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `three`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/three`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/three/preview-materials/preview-materials.ts`      |
+| Tests          | `src/three/preview-materials/preview-materials.test.ts` |
+
+**Signature**
+
+```ts
+interface IPreviewColors {
+  readonly top: string;
+  readonly bottom: string;
+  readonly side: string;
+  readonly profile: string;
+  readonly cap: string;
+}
+```
+
+**Description** : couleurs des matériaux d'aperçu, une par nature de zone (couleurs CSS).
+
+**Membres**
+
+- `top` : face haute.
+- `bottom` : face basse.
+- `side` : flancs, surface latérale d'un loft.
+- `profile` : zones profilées par un traitement de bord.
+- `cap` : extrémités d'un loft.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const colors: Partial<IPreviewColors> = { profile: "#e0b070" };
+```
+
+### `createPreviewMaterials`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `three`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/three`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/three/preview-materials/preview-materials.ts`      |
+| Tests          | `src/three/preview-materials/preview-materials.test.ts` |
+
+**Signature**
+
+```ts
+function createPreviewMaterials(
+  colors: Partial<IPreviewColors> = {},
+): Record<EMeshGroupKind, MeshStandardMaterial>;
+```
+
+**Description** : crée les matériaux d'aperçu d'un maillage : un `MeshStandardMaterial` mat par nature de zone (face haute, face basse, flancs, profils, extrémités), en attendant les matériaux réels de la pièce. À utiliser pour un aperçu 3D ; libérer les matériaux (`dispose()`) quand ils ne servent plus.
+
+**Paramètres**
+
+- `colors` : couleurs à remplacer.
+
+**Retour** : les matériaux, par nature de zone.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const materials = createPreviewMaterials({ profile: "#e0b070" });
+const object = new Mesh(
+  geometry,
+  mesh.groups.map(({ kind }) => materials[kind]),
+);
+```
+
+### `toBufferGeometry`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `three`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/three`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/three/to-buffer-geometry/to-buffer-geometry.ts`      |
+| Tests          | `src/three/to-buffer-geometry/to-buffer-geometry.test.ts` |
+
+**Signature**
+
+```ts
+function toBufferGeometry(mesh: IMeshData): BufferGeometry;
+```
+
+**Description** : convertit un maillage en `BufferGeometry` de three.js : positions, normales, coordonnées de texture (`uv`), indices, et un groupe par zone (`materialIndex` = rang de la zone dans `mesh.groups`), pour un matériau par zone. Les tableaux typés sont repris sans copie. À utiliser pour afficher une pièce avec three.js ; `createDocumentObject` le fait pour tout un document.
+
+**Paramètres**
+
+- `mesh` : maillage (mm, z vers le haut).
+
+**Retour** : la géométrie (à libérer par `dispose()` quand elle ne sert plus).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const geometry = toBufferGeometry(meshPart(part));
+const object = new Mesh(geometry, Object.values(createPreviewMaterials()));
 ```
 
 ## react
@@ -14128,6 +16393,90 @@ x
 <ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />;
 ```
 
+### `ISectionViewProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-konva`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-konva/section-view/section-view.tsx`      |
+| Tests          | `src/react-konva/section-view/section-view.test.tsx` |
+
+**Signature**
+
+```ts
+interface ISectionViewProps {
+  readonly part: IPart;
+  readonly line: ILineSegment;
+  readonly width: number;
+  readonly height: number;
+  readonly theme?: ICanvasTheme;
+  readonly meshOptions?: IMeshOptions;
+  readonly showThickness?: boolean;
+  readonly formatLength?: (value: number) => string;
+  readonly label?: string;
+}
+```
+
+**Description** : propriétés de `SectionView`.
+
+**Membres**
+
+- `part` : pièce coupée.
+- `line` : droite de coupe, dans le repère de la pièce (mm), de longueur non nulle.
+- `width` : largeur (px).
+- `height` : hauteur (px).
+- `theme` : apparence (défaut : `DEFAULT_CANVAS_THEME`).
+- `meshOptions` : réglages du maillage coupé.
+- `showThickness` : affiche les cotes de l'épaisseur maximale et au bord (défaut `true`).
+- `formatLength` : texte d'une épaisseur (mm) ; défaut : « 4,5 mm ».
+- `label` : nom accessible (défaut « Coupe de la pièce ») ; les épaisseurs y sont ajoutées.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: ISectionViewProps = { part, line, width: 480, height: 160 };
+```
+
+### `SectionView`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-konva`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-konva/section-view/section-view.tsx`      |
+| Tests          | `src/react-konva/section-view/section-view.test.tsx` |
+
+**Signature**
+
+```ts
+function SectionView(props: ISectionViewProps): ReactElement;
+```
+
+**Description** : vue en coupe d'une pièce : section par le plan vertical qui contient `line` (épaisseur, profils de bord, loft), cadrée et à la même échelle sur les deux axes, avec les cotes de l'épaisseur au premier bord rencontré et de l'épaisseur maximale. La coupe vient du maillage de la pièce (`sectionPart`) ; une pièce invalide n'affiche rien. À utiliser à côté de l'éditeur ou du configurateur pour contrôler un profil de bord.
+
+**Paramètres**
+
+- `props` : pièce, droite de coupe, taille, apparence et accessibilité.
+
+**Retour** : la vue en coupe.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+<SectionView part={blade} line={{ from: vec2(40, -20), to: vec2(40, 30) }} width={480} height={160} />
+```
+
 ### `IShapeCanvasProps`
 
 | Champ          | Valeur                                               |
@@ -14218,6 +16567,339 @@ x
     <ShapeCanvas />
   </div>
 </ShapeEditorProvider>;
+```
+
+## react-three
+
+### `IShapeViewerHandle`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-three`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-three/shape-viewer/shape-viewer.tsx`      |
+| Tests          | `src/react-three/shape-viewer/shape-viewer.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeViewerHandle {
+  setView(view: EViewPreset): void;
+  capture(options?: IShapeViewerCaptureOptions): Promise<Blob>;
+}
+```
+
+**Description** : actions de `ShapeViewer`, par sa `ref`.
+
+**Membres**
+
+- `setView` : cadre la scène depuis une vue prédéfinie (et l'annonce par `onViewChange`).
+- `capture` : capture la vue en image (PNG par défaut) ; rejetée si la scène n'est pas encore prête.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const viewer = useRef<IShapeViewerHandle>(null);
+const png = await viewer.current?.capture({ width: 1200, height: 800 });
+```
+
+### `IShapeViewerProps`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-three`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-three/shape-viewer/shape-viewer.tsx`      |
+| Tests          | `src/react-three/shape-viewer/shape-viewer.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeViewerProps {
+  readonly document: IShapeDocument;
+  readonly meshOptions?: IMeshOptions;
+  readonly worker?: IMeshWorkerClient;
+  readonly debounceMs?: number;
+  readonly view?: EViewPreset;
+  readonly defaultView?: EViewPreset;
+  readonly onViewChange?: (view: EViewPreset | undefined) => void;
+  readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
+  readonly environment?: {
+    readonly files?: string;
+    readonly intensity?: number;
+  };
+  readonly background?: string;
+  readonly shadows?: boolean;
+  readonly height?: number | string;
+  readonly label?: string;
+  readonly children?: ReactNode;
+  readonly ref?: Ref<IShapeViewerHandle>;
+}
+```
+
+**Description** : propriétés de `ShapeViewer`.
+
+**Membres**
+
+- `document` : document à afficher, remaillé à chaque changement (après `debounceMs`).
+- `meshOptions` : réglages du maillage.
+- `worker` : client d'un worker de maillage ; sans lui, le maillage se fait sur le fil principal.
+- `debounceMs` : délai avant de remailler un document modifié (ms, défaut 150).
+- `view` : vue imposée (contrôlée) ; une nouvelle valeur recadre la scène.
+- `defaultView` : vue initiale (non contrôlée, défaut `THREE_QUARTER`).
+- `onViewChange` : appelée quand la vue change : vue choisie, ou `undefined` après une rotation libre.
+- `materialFor` : matériau d'une zone d'une pièce (défaut : matériaux d'aperçu neutres).
+- `environment` : environnement : HDRI par URL (sinon studio procédural, sans réseau) et intensité.
+- `background` : fond (couleur CSS) ; transparent par défaut.
+- `shadows` : ombre de contact sous les pièces (défaut `true`).
+- `height` : hauteur de la visionneuse (px ou valeur CSS, défaut 400) ; la largeur suit le conteneur.
+- `label` : nom accessible du canevas (rôle `img`, défaut « Aperçu 3D du document »).
+- `children` : éléments react-three-fiber ajoutés à la scène.
+- `ref` : actions de la visionneuse (`setView`, `capture`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IShapeViewerProps = { document, height: 480, label: "Aperçu de la lame" };
+```
+
+### `ShapeViewer`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-three`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-three/shape-viewer/shape-viewer.tsx`      |
+| Tests          | `src/react-three/shape-viewer/shape-viewer.test.tsx` |
+
+**Signature**
+
+```ts
+function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement;
+```
+
+**Description** : visionneuse 3D d'un document : maillage (fil principal ou Web Worker, différé pendant l'édition), matériaux d'aperçu ou fournis, contrôles orbitaux, cadrage sur les pièces, vues prédéfinies, éclairage de studio sans réseau, ombre de contact et capture en image. La scène est à l'échelle du mètre, z du document vers le haut. Le canevas porte le rôle `img` et son nom accessible (`label`) ; les vues se choisissent par des boutons de l'application (`view` ou `ref.setView`). Charger ce sous-chemin à la demande (`React.lazy`) : three.js est volumineux.
+
+**Paramètres**
+
+- `props` : document, maillage, vue, apparence et accessibilité.
+
+**Retour** : la visionneuse.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const viewer = useRef<IShapeViewerHandle>(null);
+<ShapeViewer ref={viewer} document={document} worker={client} height={480} />;
+<button onClick={() => viewer.current?.setView(EViewPreset.TOP)}>Dessus</button>;
+```
+
+### `IUseDocumentMeshOptions`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react-three`                                                  |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                            |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react-three/use-document-mesh/use-document-mesh.ts`       |
+| Tests          | `src/react-three/use-document-mesh/use-document-mesh.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseDocumentMeshOptions {
+  readonly meshOptions?: IMeshOptions;
+  readonly worker?: IMeshWorkerClient;
+  readonly debounceMs?: number;
+}
+```
+
+**Description** : options de `useDocumentMesh`.
+
+**Membres**
+
+- `meshOptions` : réglages du maillage (comparés par valeur : un objet recréé à chaque rendu convient).
+- `worker` : client d'un worker de maillage ; sans lui, le maillage se fait sur le fil principal.
+- `debounceMs` : délai avant de remailler un document modifié (ms, défaut 150).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const options: IUseDocumentMeshOptions = { meshOptions: { tolerance: 0.2 }, debounceMs: 300 };
+```
+
+### `IUseDocumentMeshResult`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react-three`                                                  |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                            |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react-three/use-document-mesh/use-document-mesh.ts`       |
+| Tests          | `src/react-three/use-document-mesh/use-document-mesh.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseDocumentMeshResult {
+  readonly mesh?: IDocumentMesh;
+  readonly pending: boolean;
+  readonly error?: Error;
+}
+```
+
+**Description** : résultat de `useDocumentMesh`.
+
+**Membres**
+
+- `mesh` : dernier maillage obtenu (gardé pendant le calcul suivant ou après une erreur).
+- `pending` : un maillage est en attente ou en cours.
+- `error` : erreur du dernier calcul (réglage invalide…) ; absente pendant le calcul suivant.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { mesh, pending, error }: IUseDocumentMeshResult = useDocumentMesh(document);
+```
+
+### `useDocumentMesh`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react-three`                                                  |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                            |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react-three/use-document-mesh/use-document-mesh.ts`       |
+| Tests          | `src/react-three/use-document-mesh/use-document-mesh.test.tsx` |
+
+**Signature**
+
+```ts
+function useDocumentMesh(
+  document: IShapeDocument,
+  options: IUseDocumentMeshOptions = {},
+): IUseDocumentMeshResult;
+```
+
+**Description** : maille un document et le remaille quand il change, après un délai (les gestes d'édition rapides ne déclenchent qu'un calcul) : dans un Web Worker si un client est fourni, sinon sur le fil principal. Un résultat devenu obsolète (document modifié entre-temps) est ignoré. À utiliser pour un aperçu 3D personnalisé ; `ShapeViewer` s'en sert.
+
+**Paramètres**
+
+- `document` : document à mailler.
+- `options` : réglages, worker et délai.
+
+**Retour** : le dernier maillage, l'état du calcul et sa dernière erreur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const { mesh, pending } = useDocumentMesh(document, { worker: client });
+const volume = mesh ? analyzeMesh(mergeDocumentMesh(mesh)).volume : undefined;
+```
+
+### `EViewPreset`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `react-three`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                  |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/react-three/view-preset/view-preset.ts`         |
+| Tests          | `src/react-three/shape-viewer/shape-viewer.test.tsx` |
+
+**Signature**
+
+```ts
+const EViewPreset = {
+  FRONT: "front",
+  TOP: "top",
+  SIDE: "side",
+  THREE_QUARTER: "three-quarter",
+} as const;
+```
+
+**Description** : vues prédéfinies de `ShapeViewer`, nommées dans le repère du document (x à droite, y en profondeur, z = épaisseur vers le haut).
+
+**Valeurs**
+
+- `FRONT` (`"front"`) : de face : depuis les y négatifs.
+- `TOP` (`"top"`) : de dessus : depuis les z positifs (vue en plan).
+- `SIDE` (`"side"`) : de côté : depuis les x positifs.
+- `THREE_QUARTER` (`"three-quarter"`) : trois quarts : de face, de droite et de dessus.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+viewerRef.current?.setView(EViewPreset.TOP);
+```
+
+### `IShapeViewerCaptureOptions`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `react-three`                                           |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                     |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/react-three/viewer-capture/viewer-capture.ts`      |
+| Tests          | `src/react-three/viewer-capture/viewer-capture.test.ts` |
+
+**Signature**
+
+```ts
+interface IShapeViewerCaptureOptions {
+  readonly width?: number;
+  readonly height?: number;
+  readonly background?: string;
+  readonly type?: string;
+}
+```
+
+**Description** : options d'une capture de `ShapeViewer`.
+
+**Membres**
+
+- `width` : largeur de l'image (px, défaut : celle du canevas).
+- `height` : hauteur de l'image (px, défaut : celle du canevas).
+- `background` : fond (couleur CSS, défaut : celui de la scène).
+- `type` : type MIME (défaut `image/png`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IShapeViewerCaptureOptions = { width: 1200, height: 800, background: "#fff" };
 ```
 
 ## mui-theme
@@ -14496,6 +17178,51 @@ const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     complete: "Configuration complete.",
     restored: "Your previous configuration was restored.",
   },
+  volume: {
+    title: "Volume",
+    empty: "Select a part to set its volume.",
+    kind: "Part volume",
+    kinds: { none: "None (default volume)", extrusion: "Plate", loft: "Loft" },
+    thickness: "Thickness",
+    offset: "Height offset",
+    treatments: "Edge profiles",
+    treatment: "Profile {index}",
+    addTreatment: "Add an edge profile",
+    removeTreatment: "Remove profile {index}",
+    ranges: "Edge ranges",
+    wholeContour: "Whole contour",
+    faces: "Faces",
+    faceKinds: { top: "Top", bottom: "Bottom", both: "Both" },
+    profile: "Profile",
+    profileKinds: {
+      flat: "Flat",
+      bevel: "Chamfer",
+      concave: "Concave",
+      convex: "Convex",
+      rounded: "Rounded",
+      custom: "Custom curve",
+    },
+    width: "Width",
+    edgeThickness: "Edge thickness",
+    height: "Height",
+    radius: "Radius",
+    bulge: "Bulge (0 to 1)",
+    depth: "Depth",
+    microBevel: "Micro-bevel",
+    microBevelWidth: "Micro-bevel width",
+    microBevelAngle: "Micro-bevel angle (°)",
+    customCurve: "Curve set by the application",
+    preview: "Profile half-section: {profile}, edge thickness {edge}",
+    axisFromX: "Axis start, x",
+    axisFromY: "Axis start, y",
+    axisToX: "Axis end, x",
+    axisToY: "Axis end, y",
+    interpolation: "Interpolation",
+    interpolations: { linear: "Linear", smooth: "Smooth" },
+    sections: "Sections (JSON)",
+    sectionsHelp: '[{ "position": 0, "points": [[x, y], …] }, …] in mm, at least two',
+    sectionsInvalid: "Invalid sections: {message}",
+  },
 };
 ```
 
@@ -14639,6 +17366,51 @@ const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     issues: "À corriger avant de continuer",
     complete: "Configuration terminée.",
     restored: "Votre configuration précédente a été reprise.",
+  },
+  volume: {
+    title: "Volume",
+    empty: "Sélectionnez une pièce pour régler son volume.",
+    kind: "Volume de la pièce",
+    kinds: { none: "Aucun (volume par défaut)", extrusion: "Plaque", loft: "Loft" },
+    thickness: "Épaisseur",
+    offset: "Décalage en hauteur",
+    treatments: "Profils de bord",
+    treatment: "Profil {index}",
+    addTreatment: "Ajouter un profil de bord",
+    removeTreatment: "Supprimer le profil {index}",
+    ranges: "Plages de bord",
+    wholeContour: "Tout le contour",
+    faces: "Faces",
+    faceKinds: { top: "Dessus", bottom: "Dessous", both: "Les deux" },
+    profile: "Profil",
+    profileKinds: {
+      flat: "Plat",
+      bevel: "Chanfrein",
+      concave: "Creux",
+      convex: "Bombé",
+      rounded: "Arrondi",
+      custom: "Courbe libre",
+    },
+    width: "Largeur",
+    edgeThickness: "Épaisseur au bord",
+    height: "Hauteur",
+    radius: "Rayon",
+    bulge: "Bombé (0 à 1)",
+    depth: "Profondeur",
+    microBevel: "Micro-biseau",
+    microBevelWidth: "Largeur du micro-biseau",
+    microBevelAngle: "Angle du micro-biseau (°)",
+    customCurve: "Courbe définie par l'application",
+    preview: "Demi-coupe du profil : {profile}, épaisseur au bord {edge}",
+    axisFromX: "Début de l'axe, x",
+    axisFromY: "Début de l'axe, y",
+    axisToX: "Fin de l'axe, x",
+    axisToY: "Fin de l'axe, y",
+    interpolation: "Interpolation",
+    interpolations: { linear: "Linéaire", smooth: "Lissée" },
+    sections: "Sections (JSON)",
+    sectionsHelp: '[{ "position": 0, "points": [[x, y], …] }, …] en mm, au moins deux',
+    sectionsInvalid: "Sections invalides : {message}",
   },
 };
 ```
@@ -14884,6 +17656,48 @@ interface IShapeUiLocale {
     readonly complete: string;
     readonly restored: string;
   };
+  readonly volume: {
+    readonly title: string;
+    readonly empty: string;
+    readonly kind: string;
+    readonly kinds: {
+      readonly none: string;
+      readonly extrusion: string;
+      readonly loft: string;
+    };
+    readonly thickness: string;
+    readonly offset: string;
+    readonly treatments: string;
+    readonly treatment: string;
+    readonly addTreatment: string;
+    readonly removeTreatment: string;
+    readonly ranges: string;
+    readonly wholeContour: string;
+    readonly faces: string;
+    readonly faceKinds: Readonly<Record<EEdgeFace, string>>;
+    readonly profile: string;
+    readonly profileKinds: Readonly<Record<EEdgeProfileKind, string>>;
+    readonly width: string;
+    readonly edgeThickness: string;
+    readonly height: string;
+    readonly radius: string;
+    readonly bulge: string;
+    readonly depth: string;
+    readonly microBevel: string;
+    readonly microBevelWidth: string;
+    readonly microBevelAngle: string;
+    readonly customCurve: string;
+    readonly preview: string;
+    readonly axisFromX: string;
+    readonly axisFromY: string;
+    readonly axisToX: string;
+    readonly axisToY: string;
+    readonly interpolation: string;
+    readonly interpolations: Readonly<Record<ESectionInterpolation, string>>;
+    readonly sections: string;
+    readonly sectionsHelp: string;
+    readonly sectionsInvalid: string;
+  };
 }
 ```
 
@@ -14903,6 +17717,7 @@ interface IShapeUiLocale {
 - `validation` : `ValidationPanel`.
 - `export` : `ExportMenu`.
 - `configurator` : `ConfiguratorStepper`.
+- `volume` : `VolumePanel` et `EdgeProfileEditor`.
 
 **Erreurs** : aucune.
 
@@ -15019,7 +17834,7 @@ const props: IShapeEditorProps = { document, height: 640 };
 function ShapeEditor(props: IShapeEditorProps): ReactElement;
 ```
 
-**Description** : éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
+**Description** : éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
 
 **Paramètres**
 
@@ -15638,6 +18453,131 @@ x
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <ValidationPanel />
+</ShapeEditorProvider>;
+```
+
+## mui-volume
+
+### `IEdgeProfileEditorProps`
+
+| Champ          | Valeur                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| Catégorie      | `mui-volume`                                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                       |
+| Statut         | stable                                                            |
+| Depuis         | 0.1.0                                                             |
+| Source         | `src/mui-volume/edge-profile-editor/edge-profile-editor.tsx`      |
+| Tests          | `src/mui-volume/edge-profile-editor/edge-profile-editor.test.tsx` |
+
+**Signature**
+
+```ts
+interface IEdgeProfileEditorProps {
+  readonly value: EdgeProfile;
+  readonly onChange: (profile: EdgeProfile) => void;
+  readonly thickness: number;
+  readonly faces: EEdgeFace;
+  readonly unit?: ELengthUnit;
+  readonly disabled?: boolean;
+}
+```
+
+**Description** : props de `EdgeProfileEditor`.
+
+**Membres**
+
+- `value` : profil édité (contrôlé).
+- `onChange` : appelé avec le nouveau profil à chaque modification validée.
+- `thickness` : épaisseur de la pièce (mm) : échelle de l'aperçu et des valeurs proposées.
+- `faces` : faces touchées par le profil (aperçu).
+- `unit` : unité d'affichage des longueurs (millimètre par défaut).
+- `disabled` : champs en lecture seule.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x;
+const props: IEdgeProfileEditorProps = {
+  value: { kind: EEdgeProfileKind.ROUNDED, radius: 1 },
+  onChange: setProfile,
+  thickness: 4,
+  faces: EEdgeFace.BOTH,
+};
+```
+
+### `EdgeProfileEditor`
+
+| Champ          | Valeur                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| Catégorie      | `mui-volume`                                                      |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                       |
+| Statut         | stable                                                            |
+| Depuis         | 0.1.0                                                             |
+| Source         | `src/mui-volume/edge-profile-editor/edge-profile-editor.tsx`      |
+| Tests          | `src/mui-volume/edge-profile-editor/edge-profile-editor.test.tsx` |
+
+**Signature**
+
+```ts
+function EdgeProfileEditor(props: IEdgeProfileEditorProps): ReactElement;
+```
+
+**Description** : éditeur d'un profil de bord, contrôlé : nature du profil (plat, chanfrein, creux, bombé, arrondi ; courbe libre en lecture si l'application en fournit une), ses cotes, le micro-biseau des profils plat et creux, et un aperçu en demi-coupe à l'échelle. Changer de nature propose des valeurs à l'échelle de l'épaisseur. Utilisable seul, hors de l'éditeur (configurateur), par exemple pour régler l'émouture d'une lame dans une démo.
+
+**Paramètres**
+
+- `props` : voir `IEdgeProfileEditorProps`.
+
+**Retour** : l'éditeur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+x
+const [profile, setProfile] = useState<EdgeProfile>({
+  kind: EEdgeProfileKind.FLAT,
+  width: 12,
+  edgeThickness: 0.4,
+});
+<EdgeProfileEditor value={profile} onChange={setProfile} thickness={4} faces={EEdgeFace.BOTH} />;
+```
+
+### `VolumePanel`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `mui-volume`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                         |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/mui-volume/volume-panel/volume-panel.tsx`      |
+| Tests          | `src/mui-volume/volume-panel/volume-panel.test.tsx` |
+
+**Signature**
+
+```ts
+function VolumePanel(): ReactElement;
+```
+
+**Description** : panneau du volume de la pièce sélectionnée : aucun (la pièce reste plane, le maillage lui donne le volume par défaut), plaque (épaisseur, décalage, profils de bord par plages avec aperçu) ou loft (axe, interpolation, sections). Chaque modification est une commande `SET_PART_VOLUME` annulable ; une saisie impossible est refusée et annoncée. Les champs d'une pièce verrouillée sont en lecture seule. À placer sous un `ShapeEditorProvider`.
+
+**Paramètres** : aucun.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```ts
+x
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <VolumePanel />
 </ShapeEditorProvider>;
 ```
 

@@ -88,19 +88,25 @@ n'est pas une contrainte.
 | `src/io-svg/`           | principal       | Import / export SVG                                                              |
 | `src/io-dxf/`           | principal       | Import / export DXF                                                              |
 | `src/io-print/`         | principal       | Gabarit imprimable multipage avec calibration                                    |
+| `src/volume/`           | principal       | Volume d'une pièce : plaque, profils de bord, loft, validation                   |
 | `src/material/`         | principal       | Description des matériaux et motifs de surface, interface de catalogue           |
 | `src/schema/`           | `/schema`       | Schémas Zod, validation, migrations                                              |
-| `src/mesh/`             | `/mesh`         | Triangulation, épaisseur, profils de bord, loft, exports STL / GLB               |
+| `src/mesh/`             | `/mesh`         | Point d'entrée seul : réexporte les quatre catégories `mesh-*` suivantes         |
+| `src/mesh-build/`       | `/mesh`         | Maillage des pièces et du document (plaque, profils, loft), coupe, hauteurs      |
+| `src/mesh-data/`        | `/mesh`         | Maillage indexé, groupes de faces, fusion, transformation, analyse               |
+| `src/mesh-export/`      | `/mesh`         | Exports STL (binaire, ASCII) et GLB                                              |
+| `src/mesh-worker/`      | `/mesh`         | Maillage dans un Web Worker : exposition et client à promesses                   |
 | `src/texture/`          | `/texture`      | Algorithmes sur tampons de pixels (raccord, normales, rugosité)                  |
 | `src/texture-node/`     | `/texture-node` | Lecture / écriture de fichiers image avec `sharp`                                |
 | `src/three/`            | `/three`        | `BufferGeometry`, matériaux PBR                                                  |
 | `src/react/`            | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
-| `src/react-konva/`      | `/react-konva`  | `ShapeCanvas` et rendus 2D substituables                                         |
+| `src/react-konva/`      | `/react-konva`  | `ShapeCanvas`, rendus 2D substituables, vue en coupe `SectionView`               |
 | `src/react-three/`      | `/react-three`  | `ShapeViewer`                                                                    |
-| `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les quatre catégories `mui-*` suivantes          |
+| `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les cinq catégories `mui-*` suivantes            |
 | `src/mui-theme/`        | `/mui`          | Locale de l'interface (FR / EN, fusion), thème du canevas dérivé du thème MUI    |
 | `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`                                                    |
 | `src/mui-panels/`       | `/mui`          | Inspecteurs, cotes, pièces, grille, calques, validation, menu d'export           |
+| `src/mui-volume/`       | `/mui`          | `VolumePanel`, `EdgeProfileEditor`                                               |
 | `src/mui-configurator/` | `/mui`          | `ConfiguratorStepper`                                                            |
 
 Catégories privées (`@internal`, non réexportées, dans la liste `PURE`) : `src/assert/`
@@ -116,7 +122,11 @@ et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour 
 d'erreurs `useGuardedAction` / `useExecuteSafely`, `fillText`) et `src/mui-test-utils/`
 (`renderInEditor`, réservé aux tests, exclu de la couverture). `/mui` est découpé en
 catégories `mui-*` pour éviter les cycles d'import : `mui-theme` ← `mui-shared` ←
-`mui-panels` ← `mui-editor`.
+`mui-panels` / `mui-volume` ← `mui-editor`. De même, `/mesh` est découpé en catégories
+`mesh-*` (liste `PURE`, `STRICT_COVERAGE`) ; deux sont privées (`src/mesh-field/` : champ de
+distance au bord, boucles du contour, polylignes des traitements ; `src/mesh-triangulate/` :
+triangulation, insertion de points et d'isolignes, raffinement) et les sous-algorithmes
+`@internal` de `mesh-build` ont leur propre dossier, non réexporté.
 
 Ce découpage est une proposition : il se valide en début de phase (voir `docs/plan.md`) et ses
 évolutions sont notées dans `docs/decisions.md`. Si une catégorie dépasse une quinzaine
@@ -134,8 +144,8 @@ au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien
 | `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                          | 3 ✓   |
 | `vitest-canvas-mock` ; `@playwright/test` (dans `apps/docs`)             | devDependencies : contexte 2D sous jsdom ; e2e de l'éditeur (D-028)           | 3 ✓   |
 | `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.6, < 1) | peer optionnelles (`/mui`) ; `@axe-core/playwright` dans `apps/docs` (audit)  | 4 ✓   |
-| `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5     |
-| `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`)                                  | 5     |
+| `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                            | 5 ✓   |
+| `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`) ; aussi dans `apps/docs`         | 5 ✓   |
 | `sharp`                                                                  | peer optionnelle (`/texture-node`), binaire natif à régler dans `allowBuilds` | 6     |
 
 Toute peerDependency est aussi en devDependency pour les tests. Un paquet absent de cette liste

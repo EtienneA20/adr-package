@@ -1,0 +1,71 @@
+---
+title: Web Worker
+sidebar_position: 12
+---
+
+# Mailler dans un Web Worker
+
+Mailler un document prend de quelques millisecondes à quelques centaines selon la taille des
+pièces et la finesse demandée : assez pour figer l'interface pendant une saisie. `/mesh` est
+pur (ni DOM ni réseau) et s'exécute tel quel dans un Web Worker ; il fournit les deux bouts du
+dialogue, sur une interface de port abstraite (`IMeshWorkerPort`, commune à `Worker`,
+`MessagePort` et au `self` d'un worker). L'application crée le worker : la syntaxe dépend de
+son outil de build.
+
+## Côté worker
+
+```ts title="src/mesh.worker.ts"
+import { exposeMeshWorker } from "@etiennea20/adr-shape/mesh";
+
+// Répond à chaque demande de maillage ; renvoie la fonction qui arrête l'écoute.
+exposeMeshWorker(self);
+```
+
+## Côté page
+
+```ts
+import { createMeshWorkerClient } from "@etiennea20/adr-shape/mesh";
+
+// Vite, webpack 5, Next.js : `new URL(…, import.meta.url)` fait du fichier un point d'entrée.
+const worker = new Worker(new URL("./mesh.worker.ts", import.meta.url), { type: "module" });
+const client = createMeshWorkerClient(worker);
+
+const mesh = await client.meshDocument(document, { tolerance: 0.05 });
+// … plus tard, à la fermeture de la vue :
+client.dispose(); // les demandes en cours sont rejetées
+worker.terminate();
+```
+
+- `client.meshDocument` a le même résultat et les mêmes erreurs que `meshDocument` (une
+  `ShapeError` levée dans le worker est reconstruite avec son `code` et ses `details`).
+- Chaque demande porte un identifiant : plusieurs peuvent être en cours, chacune reçoit sa
+  réponse. Les tampons du maillage sont **transférés** sans copie.
+- Le document passe par le clonage structuré : il ne doit contenir que des données
+  (c'est déjà le cas d'un `IShapeDocument`, sérialisable par construction).
+
+## Avec la visionneuse
+
+`ShapeViewer` et `useDocumentMesh` (`/react-three`) acceptent le client en prop `worker` :
+chaque modification du document est remaillée dans le worker après un court délai
+(`debounceMs`, 150 ms par défaut), et seule la dernière réponse est affichée.
+
+```tsx
+function Preview({ document }: { document: IShapeDocument }) {
+  const [client] = useState(() =>
+    createMeshWorkerClient(
+      new Worker(new URL("./mesh.worker.ts", import.meta.url), { type: "module" }),
+    ),
+  );
+  useEffect(() => () => client.dispose(), [client]);
+  return <ShapeViewer document={document} worker={client} />;
+}
+```
+
+Sans `worker`, le maillage se fait sur le fil principal : c'est le bon choix pour une petite
+pièce ou un rendu côté serveur (Node, Server Action), où `meshDocument` s'appelle directement.
+
+## Next.js
+
+Le fichier du worker n'importe que `/mesh` (pas de `"use client"` à y mettre). Créer le
+worker dans un composant client, dans un état ou un effet : jamais au chargement d'un module,
+qui s'exécute aussi au rendu serveur où `Worker` n'existe pas.

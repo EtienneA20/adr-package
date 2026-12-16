@@ -36,6 +36,8 @@ export const EShapeCommandType = {
   SET_PLACEMENT: "set-placement",
   /** Verrou d'une pièce dans l'éditeur. */
   SET_PART_LOCKED: "set-part-locked",
+  /** Volume d'une pièce (épaisseur, profils de bord, loft), ou son retrait. */
+  SET_PART_VOLUME: "set-part-volume",
   /** Contour d'une pièce : résultat de n'importe quelle opération d'édition. */
   SET_CONTOUR: "set-contour",
   /** Déplacement d'une ancre. */

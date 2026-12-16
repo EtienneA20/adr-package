@@ -7,3 +7,4 @@ export * from "./bench-fixtures";
 export * from "./document-fixtures";
 export * from "./pointer-fixtures";
 export * from "./configurator-fixtures";
+export * from "./mesh-fixtures";

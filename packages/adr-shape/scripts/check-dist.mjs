@@ -16,7 +16,7 @@
  * aussi ce que tsup embarquerait ou réordonnerait. Lancé par le script `build`.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -65,12 +65,29 @@ const MAIN_CATEGORIES = [
   ...readFileSync(path.join(PACKAGE_DIR, "src/index.ts"), "utf8").matchAll(/from "\.\/([\w-]+)"/g),
 ].map((match) => match[1] ?? "");
 
+/** Sous-chemins (`schema`, `mesh`…). */
+const SUBPATHS = Object.keys(manifest.exports)
+  .filter((key) => key.startsWith("./") && key !== "./package.json")
+  .map((key) => key.slice(2));
+
+/**
+ * Catégories préfixées d'un sous-chemin découpé (`src/mesh-build/` appartient à `/mesh`), par
+ * sous-chemin.
+ */
+const FAMILY_CATEGORIES = Object.fromEntries(
+  SUBPATHS.map((subpath) => [
+    subpath,
+    readdirSync(path.join(PACKAGE_DIR, "src")).filter(
+      (dir) => dir.startsWith(`${subpath}-`) && !SUBPATHS.includes(dir),
+    ),
+  ]),
+);
+
 /** Catégories qui appartiennent à un point d'entrée : le cœur et chaque sous-chemin. */
 const ENTRY_CATEGORIES = [
   ...MAIN_CATEGORIES,
-  ...Object.keys(manifest.exports)
-    .filter((key) => key.startsWith("./") && key !== "./package.json")
-    .map((key) => key.slice(2)),
+  ...SUBPATHS,
+  ...Object.values(FAMILY_CATEGORIES).flat(),
 ];
 
 /**
@@ -82,7 +99,8 @@ const ENTRY_CATEGORIES = [
  * @returns {string[]} Les catégories embarquées.
  */
 function embeddedCategories(subpath, code) {
-  const own = subpath === "." ? MAIN_CATEGORIES : [subpath.slice(2)];
+  const name = subpath.slice(2);
+  const own = subpath === "." ? MAIN_CATEGORIES : [name, ...(FAMILY_CATEGORIES[name] ?? [])];
   return ENTRY_CATEGORIES.filter(
     (category) => !own.includes(category) && code.includes(`// src/${category}/`),
   );

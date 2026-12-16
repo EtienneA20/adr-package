@@ -24,6 +24,7 @@ describe("EShapeErrorCode", () => {
       "step-not-reachable",
       "step-invalid",
       "invalid-draft",
+      "invalid-volume",
     ]);
   });
 
@@ -48,6 +49,7 @@ describe("EShapeErrorCode", () => {
       | "step-not-reachable"
       | "step-invalid"
       | "invalid-draft"
+      | "invalid-volume"
     >();
   });
 });

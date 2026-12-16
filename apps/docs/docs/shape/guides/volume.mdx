@@ -1,0 +1,200 @@
+---
+title: Volume et profils de bord
+sidebar_position: 11
+---
+
+# Volume et profils de bord
+
+Une pièce est un contour plan ; son **volume** (champ `volume` de `IPart`) dit comment
+l'épaissir. Deux natures existent :
+
+- la **plaque** (`createExtrusion`) : une épaisseur constante, centrée sur le plan de la pièce
+  (de `-e/2` à `+e/2`, décalée par `offset`), dont les bords peuvent être **profilés** (arrondi,
+  chanfrein, amincissement…) sur une face ou les deux ;
+- le **loft** (`createLoft`) : des sections transversales posées le long d'un axe, interpolées
+  entre elles, et dont la largeur suit le contour de la pièce.
+
+Le volume est une donnée du document, pure et sérialisable : il se modifie par la commande
+`SET_PART_VOLUME` (annulable) et se valide par le schéma de `/schema`. Le calcul (maillage,
+coupe, hauteurs) est fait par `/mesh`, utilisable dans un Web Worker et sous Node.
+
+```ts
+import { createExtrusion, createLoft, EEdgeFace, EEdgeProfileKind } from "@etiennea20/adr-shape";
+import { exportStl, meshDocument, meshPart } from "@etiennea20/adr-shape/mesh";
+```
+
+Une pièce sans volume reste plane dans l'éditeur ; le maillage lui donne le volume par défaut
+(`defaultVolume`, plaque de 3 mm).
+
+## Plaque et profils de bord
+
+```ts
+const plate = createPart(contour, {
+  edgeRanges: [{ name: "devant", start: { anchorId: "a0", t: 0 }, end: { anchorId: "a2", t: 0 } }],
+  volume: createExtrusion(6, [
+    // Arrondi de 1,5 mm sur tout le contour, des deux côtés.
+    {
+      id: "arrondi",
+      faces: EEdgeFace.BOTH,
+      profile: { kind: EEdgeProfileKind.ROUNDED, radius: 1.5 },
+    },
+    // Amincissement de la plage « devant » sur la face du dessus seulement.
+    {
+      id: "biseau",
+      edgeRanges: ["devant"],
+      faces: EEdgeFace.TOP,
+      profile: { kind: EEdgeProfileKind.FLAT, width: 12, edgeThickness: 1 },
+    },
+  ]),
+});
+```
+
+Un **traitement de bord** (`IEdgeTreatment`) retire de la matière selon la distance au bord :
+sur les plages de bord nommées de la pièce (`edgeRanges`, tout le contour si absent), sur une
+face ou les deux (`faces`). Quand plusieurs traitements se recouvrent, le plus profond
+l'emporte, comme deux passes d'outil. Si les deux faces retirent plus que l'épaisseur, leurs
+profondeurs sont réduites ensemble pour garder l'épaisseur plancher (`minThickness`).
+
+| Profil (`EEdgeProfileKind`) | Paramètres                                         | Forme                                               |
+| --------------------------- | -------------------------------------------------- | --------------------------------------------------- |
+| `FLAT`                      | `width`, `edgeThickness`, `microBevel?`            | pente droite jusqu'à l'épaisseur au bord            |
+| `BEVEL`                     | `width`, `height`                                  | chanfrein : largeur et hauteur retirées par face    |
+| `CONCAVE`                   | `width`, `edgeThickness`, `radius`, `microBevel?`  | creux en arc de cercle (rayon ≥ celui de la corde)  |
+| `CONVEX`                    | `width`, `edgeThickness`, `bulge` (0 à 1)          | pente bombée, de plate (0) à tangente à la face (1) |
+| `ROUNDED`                   | `radius`                                           | quart de cercle tangent à la face et au flanc       |
+| `CUSTOM`                    | `width`, `depth`, `curve` (tracé normalisé ouvert) | courbe fournie par l'application                    |
+
+Le **micro-biseau** (`{ width, angle }`) des profils plat et creux casse l'arête vive du bord :
+une seconde pente, plus raide, sur les derniers millimètres. `edgeProfileCurve(profile,
+thickness, faces)` donne la courbe d'un profil (distance, profondeur) pour un aperçu ;
+`edgeProfileDepth` sa profondeur à une distance donnée.
+
+## Loft
+
+```ts
+const handle = createPart(contour, {
+  volume: createLoft(
+    { from: vec2(0, 0), to: vec2(110, 0) }, // axe, dans le repère de la pièce
+    [
+      { position: 0, path: createCirclePath(vec2(0, 0), 9) },
+      { position: 0.5, path: createRectanglePath(vec2(-10, -12), 20, 24, { cornerRadius: 6 }) },
+      { position: 1, path: createCirclePath(vec2(0, 0), 10) },
+    ],
+    ESectionInterpolation.SMOOTH,
+  ),
+});
+```
+
+Chaque section est un tracé fermé dans le plan perpendiculaire à l'axe (x en travers, y selon
+z), posée à une position de 0 (début de l'axe) à 1 (fin). Seule sa **forme** compte : à chaque
+station, la section est mise à la largeur du contour de la pièce perpendiculairement à l'axe ;
+sa hauteur est gardée. L'interpolation est linéaire, ou lissée (spline d'Hermite à tangentes
+de Catmull-Rom). Il n'y a pas d'opération booléenne entre solides.
+
+## Validation
+
+`validatePartVolume(part)` (et `validateDocument`, qui l'appelle) renvoie les problèmes
+localisés sans lever : `INVALID_VOLUME` (épaisseur nulle, profil incohérent, rayon de creux
+trop petit…), `UNKNOWN_EDGE_RANGE` (plage inconnue), `PROFILE_TOO_DEEP` (avertissement :
+l'épaisseur au bord descend sous le plancher, bornée au maillage) et `LOFT_OUTSIDE_CONTOUR`
+(une station de l'axe sort du contour). Le maillage d'une pièce invalide lève une `ShapeError`
+`INVALID_VOLUME` (ou `INVALID_PATH` pour le contour) ; `meshDocument` ne lève pas : il range
+ces pièces dans `issues` et maille les autres.
+
+## Maillage
+
+`meshPart(part, options)` renvoie un maillage indexé **fermé** (étanche), orienté vers
+l'extérieur, en millimètres dans le repère de la pièce, découpé en zones (`groups` :
+`TOP`, `BOTTOM`, `SIDE`, `PROFILE` par traitement, `CAP` aux bouts d'un loft).
+`meshDocument(document, options)` maille toutes les pièces et donne pour chacune la matrice
+de son placement.
+
+| Option              | Défaut                  | Rôle                                                     |
+| ------------------- | ----------------------- | -------------------------------------------------------- |
+| `tolerance`         | 0,1 mm                  | écart toléré entre la surface vraie et le maillage       |
+| `maxEdgeLength`     | 1/40 de la diagonale    | plus longue arête                                        |
+| `profileEdgeLength` | 1 mm                    | plus courte arête créée pour suivre un profil            |
+| `minThickness`      | `DEFAULT_MIN_THICKNESS` | épaisseur plancher                                       |
+| `creaseAngle`       | π/6                     | au-delà, l'arête reste vive (normales séparées)          |
+| `loftStations`      | 48                      | stations le long de l'axe d'un loft                      |
+| `sectionSamples`    | 64                      | points de chaque section d'un loft                       |
+| `defaultVolume`     | plaque de 3 mm          | volume d'une pièce qui n'en a pas                        |
+| `maxVertices`       | 1 000 000               | au-delà, `INVALID_ARGUMENT` au lieu d'épuiser la mémoire |
+
+Les réglages par défaut visent l'aperçu (une pièce de 200 ancres à deux profils en moins de
+250 ms) ; pour un export de fabrication, réduire `tolerance` (0,02 mm) et `profileEdgeLength`
+(0,3 mm). Une ligne de rupture de pente (fin d'une émouture) et la bissectrice d'un coin
+profilé restent des arêtes nettes du maillage.
+
+`analyzeMesh(mesh)` vérifie un maillage (étanchéité, arêtes non manifold, volume, aire,
+boîte) ; `sectionPart(part, line)` coupe une pièce par le plan vertical d'un segment (voir
+[`SectionView`](../composants/section-view.mdx)) ; `surfaceHeightsAt(part, point)` donne les
+cotes des deux faces en un point.
+
+```jsx live noInline
+function createDemoPart(radius) {
+  return createPart(
+    normalizeOrientation(
+      createContour(createRectanglePath(vec2(0, 0), 80, 50, { cornerRadius: 8 }), [
+        createCirclePath(vec2(40, 25), 10),
+      ]),
+    ),
+    {
+      name: "Plaque",
+      volume: createExtrusion(6, [
+        {
+          id: "arrondi",
+          faces: EEdgeFace.BOTH,
+          profile: { kind: EEdgeProfileKind.ROUNDED, radius },
+        },
+      ]),
+    },
+  );
+}
+
+function Demo() {
+  const [radius, setRadius] = useState(1.5);
+  const report = useMemo(() => {
+    const mesh = meshPart(createDemoPart(radius));
+    return { ...analyzeMesh(mesh), triangles: mesh.indices.length / 3 };
+  }, [radius]);
+  return (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <Typography id="rayon">Rayon de l'arrondi : {radius} mm</Typography>
+      <Slider
+        aria-labelledby="rayon"
+        min={0.5}
+        max={2.9}
+        step={0.1}
+        value={radius}
+        onChange={(_event, value) => setRadius(value)}
+      />
+      <Typography>
+        {report.triangles} triangles, {report.watertight ? "étanche" : "ouvert"}, volume{" "}
+        {(report.volume / 1000).toFixed(2)} cm³
+      </Typography>
+    </Stack>
+  );
+}
+
+render(<Demo />);
+```
+
+## Exports STL et GLB
+
+```ts
+const mesh = meshDocument(document);
+const stl = exportStl(mesh, { name: "plaque" }); // Uint8Array, binaire, en mm
+const ascii = exportStl(mesh, { format: EStlFormat.ASCII }); // texte
+const glb = exportGlb(mesh, { name: "assemblage", colors: { profile: "#c08040" } });
+download(new Blob([stl], { type: "model/stl" }), "plaque.stl");
+```
+
+- **STL** : un seul solide, placements appliqués, en millimètres (l'unité des trancheurs
+  d'impression 3D).
+- **GLB** (glTF 2.0 binaire) : un nœud par pièce (nommé par son identifiant, matrice de
+  placement), une primitive par zone, matériaux PBR de base ; mètres et axe z vers le haut
+  par le nœud racine (échelle 0,001 et rotation), comme l'exige glTF.
+
+Pour afficher le volume, voir [Vue 3D](./vue-3d.mdx) ; pour mailler sans bloquer l'interface,
+[Web Worker](./web-worker.mdx).

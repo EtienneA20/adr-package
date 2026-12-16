@@ -16,3 +16,4 @@ export type * from "./reference-image";
 export * from "./resolve-placements";
 export * from "./shape-document";
 export * from "./validate-document";
+export * from "./volume-issues";

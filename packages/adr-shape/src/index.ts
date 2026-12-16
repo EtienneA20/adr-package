@@ -19,6 +19,7 @@ export * from "./validate";
 export * from "./edit";
 export * from "./fit";
 export * from "./offset";
+export * from "./volume";
 export * from "./document";
 export * from "./serialize";
 export * from "./command";

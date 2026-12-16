@@ -35,6 +35,7 @@ const PURE = [
   "reference",
   "symmetry",
   "configurator",
+  "volume",
   "document",
   "serialize",
   "command",
@@ -47,6 +48,12 @@ const PURE = [
   "material",
   "schema",
   "mesh",
+  "mesh-data",
+  "mesh-triangulate",
+  "mesh-field",
+  "mesh-build",
+  "mesh-export",
+  "mesh-worker",
   "texture",
 ];
 

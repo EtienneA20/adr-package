@@ -1,0 +1,93 @@
+---
+title: SectionView
+sidebar_position: 6
+---
+
+# SectionView
+
+Vue en coupe 2D d'une pièce (Konva) : la pièce est coupée par le plan vertical d'un segment
+de son repère, et la coupe est dessinée à l'échelle, avec les cotes de l'épaisseur au bord et
+de l'épaisseur maximale. C'est la vue de contrôle d'un profil de bord ou d'un loft : plus
+lisible qu'une vue 3D pour lire une épaisseur.
+
+```tsx
+import { SectionView } from "@etiennea20/adr-shape/react-konva";
+```
+
+Elle vient de `/react-konva` (peerDependencies `konva` et `react-konva`) et calcule la coupe
+avec `sectionPart` (`/mesh`). Une coupe impossible (pièce invalide, segment hors de la pièce)
+donne une vue vide, sans erreur levée.
+
+## Démo
+
+Une plaque de 6 mm chanfreinée sur sa face supérieure (profil `BEVEL` de 1,5 mm), perçages
+compris. Déplacer la ligne de coupe : à travers les perçages, la coupe montre les chanfreins
+de chaque bord.
+
+```jsx live noInline
+function createPlate() {
+  return createPart(
+    normalizeOrientation(
+      createContour(createRectanglePath(vec2(0, 0), 120, 60, { cornerRadius: 6 }), [
+        createCirclePath(vec2(30, 30), 8),
+        createCirclePath(vec2(90, 30), 12),
+      ]),
+    ),
+    {
+      name: "Plaque",
+      volume: createExtrusion(6, [
+        {
+          id: "chanfrein",
+          faces: EEdgeFace.TOP,
+          profile: { kind: EEdgeProfileKind.BEVEL, width: 1.5, height: 1.5 },
+        },
+      ]),
+    },
+  );
+}
+
+function Demo() {
+  const [plate] = useState(createPlate);
+  const [y, setY] = useState(30);
+  const line = useMemo(() => ({ from: vec2(-5, y), to: vec2(125, y) }), [y]);
+  return (
+    <Box component="section" aria-label="Démo de la vue en coupe">
+      <Typography id="ligne">Ligne de coupe : y = {y} mm</Typography>
+      <Slider
+        aria-labelledby="ligne"
+        min={2}
+        max={58}
+        value={y}
+        onChange={(_event, value) => setY(value)}
+        sx={{ maxWidth: 420 }}
+      />
+      <SectionView part={plate} line={line} width={640} height={160} theme={useMuiCanvasTheme()} />
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Propriétés
+
+| Propriété       | Type                        | Défaut                 | Rôle                                                      |
+| --------------- | --------------------------- | ---------------------- | --------------------------------------------------------- |
+| `part`          | `IPart`                     | requis                 | Pièce coupée (son volume, ou le volume par défaut).       |
+| `line`          | `ILineSegment`              | requis                 | Segment de coupe, dans le repère de la pièce (mm).        |
+| `width`         | `number`                    | requis                 | Largeur de la vue (px).                                   |
+| `height`        | `number`                    | requis                 | Hauteur de la vue (px).                                   |
+| `theme`         | `ICanvasTheme`              | `DEFAULT_CANVAS_THEME` | Couleurs (avec MUI : `useMuiCanvasTheme()`).              |
+| `meshOptions`   | `IMeshOptions`              | réglages par défaut    | Finesse du maillage coupé.                                |
+| `showThickness` | `boolean`                   | `true`                 | Cotes de l'épaisseur au bord et de l'épaisseur maximale.  |
+| `formatLength`  | `(value: number) => string` | « 4,5 mm »             | Texte d'une épaisseur (cotes et nom accessible).          |
+| `label`         | `string`                    | « Coupe de la pièce »  | Début du nom accessible ; les épaisseurs y sont ajoutées. |
+
+La coupe va de `line.from` (à gauche) à `line.to`, à la même échelle sur les deux axes : une
+plaque mince reste mince. `sectionPart(part, line)` donne les mêmes polygones sans rendu
+(abscisse le long du segment, cote z).
+
+## Accessibilité
+
+La vue porte `role="img"` et un nom qui donne les mesures : « Coupe de la pièce (épaisseur au
+bord 4,5 mm, maximale 6 mm) ». Pour une autre langue, passer `label` et `formatLength`.

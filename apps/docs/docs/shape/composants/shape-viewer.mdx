@@ -1,0 +1,169 @@
+---
+title: ShapeViewer
+sidebar_position: 5
+---
+
+# ShapeViewer
+
+Visionneuse 3D d'un document (react-three-fiber) : chaque pièce avec son volume (plaque à
+profils de bord ou loft), éclairage de studio, ombre de contact, rotation et zoom, vues
+prédéfinies et capture en image. Le document est remaillé à chaque changement, après un
+court délai, sur le fil principal ou dans un [Web Worker](../guides/web-worker.mdx).
+
+```tsx
+import { EViewPreset, ShapeViewer } from "@etiennea20/adr-shape/react-three";
+```
+
+`three`, `@react-three/fiber` et `@react-three/drei` sont des peerDependencies optionnelles.
+WebGL ne s'exécute pas au rendu serveur, et three.js est lourd : charger la visionneuse à la
+demande (voir le guide [Vue 3D](../guides/vue-3d.mdx)).
+
+## Démo
+
+Un couteau de démonstration : une lame de 3,5 mm à **émouture plate** sur le tranchant
+(profil `FLAT` de 12 mm, 0,4 mm au fil, des deux côtés) et un manche en **loft** (sections
+rondes aux bouts, plus pleines au milieu, largeur ajustée au contour). Faire tourner la vue à
+la souris ; les boutons recadrent ; « Capturer » télécharge une image de 1200 × 800 px.
+
+```jsx live noInline
+// Identifiants d'ancres lisibles : les plages de bord s'y réfèrent.
+function ids(prefix) {
+  let next = 0;
+  return () => `${prefix}${next++}`;
+}
+
+function createKnife() {
+  const bladeContour = createContour(
+    createPolylinePath([vec2(0, 0), vec2(100, 0), vec2(130, 8), vec2(150, 28), vec2(0, 30)], {
+      createId: ids("l"),
+    }),
+  );
+  const blade = createPart(bladeContour, {
+    id: "lame",
+    name: "Lame",
+    edgeRanges: [
+      { name: "tranchant", start: { anchorId: "l0", t: 0 }, end: { anchorId: "l3", t: 0 } },
+    ],
+    volume: createExtrusion(3.5, [
+      {
+        id: "emouture",
+        edgeRanges: ["tranchant"],
+        faces: EEdgeFace.BOTH,
+        profile: { kind: EEdgeProfileKind.FLAT, width: 12, edgeThickness: 0.4 },
+      },
+    ]),
+  });
+  const handle = createPart(
+    createContour(createRectanglePath(vec2(0, 0), 110, 28, { cornerRadius: 10 })),
+    {
+      id: "manche",
+      name: "Manche",
+      placement: freePlacement(vec2(-110, 1)),
+      volume: createLoft(
+        { from: vec2(4, 14), to: vec2(106, 14) },
+        [
+          { position: 0, path: createCirclePath(vec2(0, 0), 9) },
+          {
+            position: 0.5,
+            path: createRectanglePath(vec2(-10, -11), 20, 22, { cornerRadius: 8 }),
+          },
+          { position: 1, path: createCirclePath(vec2(0, 0), 10) },
+        ],
+        ESectionInterpolation.SMOOTH,
+      ),
+    },
+  );
+  return createDocument({ parts: [blade, handle] });
+}
+
+const VIEWS = [
+  [EViewPreset.FRONT, "Face"],
+  [EViewPreset.TOP, "Dessus"],
+  [EViewPreset.SIDE, "Côté"],
+  [EViewPreset.THREE_QUARTER, "Trois-quarts"],
+];
+
+function Demo() {
+  const viewer = useRef(null);
+  const [knife] = useState(createKnife);
+  const [view, setView] = useState(EViewPreset.THREE_QUARTER);
+  const capture = async () => {
+    const blob = await viewer.current.capture({ width: 1200, height: 800 });
+    const link = window.document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "couteau.png";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  return (
+    <Box component="section" aria-label="Démo de la visionneuse">
+      <Stack direction="row" spacing={2} sx={{ mb: 1, flexWrap: "wrap", alignItems: "center" }}>
+        <ToggleButtonGroup
+          size="small"
+          exclusive
+          aria-label="Vue"
+          value={view ?? null}
+          onChange={(_event, next) => next && setView(next)}
+          // Gris par défaut de MUI trop pâle sur le fond de la page (contraste AA).
+          sx={{ "& .MuiToggleButton-root:not(.Mui-selected)": { color: "text.secondary" } }}
+        >
+          {VIEWS.map(([preset, label]) => (
+            <ToggleButton key={preset} value={preset}>
+              {label}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+        <Button variant="outlined" size="small" onClick={capture}>
+          Capturer (PNG)
+        </Button>
+      </Stack>
+      <ShapeViewer
+        ref={viewer}
+        document={knife}
+        view={view}
+        onViewChange={setView}
+        height={420}
+        label="Aperçu 3D d'un couteau : lame à émouture plate et manche galbé"
+      />
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Propriétés
+
+| Propriété      | Type                                       | Défaut                    | Rôle                                                       |
+| -------------- | ------------------------------------------ | ------------------------- | ---------------------------------------------------------- |
+| `document`     | `IShapeDocument`                           | requis                    | Document affiché, remaillé à chaque changement.            |
+| `meshOptions`  | `IMeshOptions`                             | réglages par défaut       | Finesse du maillage (voir [Volume](../guides/volume.mdx)). |
+| `worker`       | `IMeshWorkerClient`                        | aucun (fil principal)     | Client d'un worker de maillage.                            |
+| `debounceMs`   | `number`                                   | `150`                     | Délai avant de remailler un document modifié.              |
+| `view`         | `EViewPreset`                              | aucune (non contrôlée)    | Vue imposée ; une nouvelle valeur recadre la scène.        |
+| `defaultView`  | `EViewPreset`                              | `THREE_QUARTER`           | Vue initiale (non contrôlée).                              |
+| `onViewChange` | `(view: EViewPreset \| undefined) => void` | aucune                    | Vue choisie, ou `undefined` après une rotation libre.      |
+| `materialFor`  | `(group, partId) => Material`              | matériaux d'aperçu        | Matériau de chaque zone d'une pièce.                       |
+| `environment`  | `{ files?, intensity? }`                   | studio procédural         | HDRI par URL et intensité de l'éclairage.                  |
+| `background`   | `string` (couleur CSS)                     | transparent               | Fond de la scène.                                          |
+| `shadows`      | `boolean`                                  | `true`                    | Ombre de contact sous les pièces.                          |
+| `height`       | `number \| string`                         | `400`                     | Hauteur ; la largeur suit le conteneur.                    |
+| `label`        | `string`                                   | « Aperçu 3D du document » | Nom accessible du canevas (rôle `img`).                    |
+| `children`     | `ReactNode`                                | aucun                     | Éléments react-three-fiber ajoutés à la scène.             |
+| `ref`          | `Ref<IShapeViewerHandle>`                  | aucune                    | Poignée : `setView(view)` et `capture(options)` (`Blob`).  |
+
+`useDocumentMesh(document, { meshOptions, worker, debounceMs })` donne le maillage d'un
+document (`mesh`, `pending`, `error`) sans afficher de scène : pour un rapport, un export ou
+une scène sur mesure.
+
+## Quand ne pas l'utiliser
+
+- Pour une cote précise (épaisseur au bord, forme d'une émouture) : une coupe 2D
+  ([`SectionView`](./section-view.mdx)) se lit mieux qu'une vue en perspective.
+- Pour une pièce sans volume ni assemblage : le canevas 2D suffit, sans charger three.js.
+
+## Accessibilité
+
+Le canevas porte `role="img"` et le nom `label` : décrire l'objet (« couteau, lame à émouture
+plate »). Les vues se choisissent par des boutons nommés (ici un groupe de bascules), au
+clavier ; la rotation libre n'est qu'un complément à la souris.

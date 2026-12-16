@@ -55,6 +55,8 @@ export const EShapeErrorCode = {
   STEP_INVALID: "step-invalid",
   /** Brouillon de configurateur illisible : JSON invalide ou structure inattendue. */
   INVALID_DRAFT: "invalid-draft",
+  /** Volume de pièce impossible à mailler (voir `validatePartVolume`). */
+  INVALID_VOLUME: "invalid-volume",
 } as const;
 
 /** Valeur possible de {@link EShapeErrorCode}. */

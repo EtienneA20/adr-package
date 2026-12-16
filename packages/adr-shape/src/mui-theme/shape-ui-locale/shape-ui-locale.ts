@@ -3,6 +3,7 @@ import type { EDimensionDrive } from "../../document";
 import type { EAnchorKind } from "../../path";
 import type { IEditorLocale } from "../../react";
 import type { ELengthUnit } from "../../units";
+import type { EEdgeFace, EEdgeProfileKind, ESectionInterpolation } from "../../volume";
 
 /**
  * Textes de l'interface MUI de l'éditeur, par composant. Les gabarits contiennent des
@@ -134,5 +135,44 @@ export interface IShapeUiLocale {
     readonly issues: string;
     readonly complete: string;
     readonly restored: string;
+  };
+  /** `VolumePanel` et `EdgeProfileEditor`. */
+  readonly volume: {
+    readonly title: string;
+    readonly empty: string;
+    readonly kind: string;
+    readonly kinds: { readonly none: string; readonly extrusion: string; readonly loft: string };
+    readonly thickness: string;
+    readonly offset: string;
+    readonly treatments: string;
+    readonly treatment: string;
+    readonly addTreatment: string;
+    readonly removeTreatment: string;
+    readonly ranges: string;
+    readonly wholeContour: string;
+    readonly faces: string;
+    readonly faceKinds: Readonly<Record<EEdgeFace, string>>;
+    readonly profile: string;
+    readonly profileKinds: Readonly<Record<EEdgeProfileKind, string>>;
+    readonly width: string;
+    readonly edgeThickness: string;
+    readonly height: string;
+    readonly radius: string;
+    readonly bulge: string;
+    readonly depth: string;
+    readonly microBevel: string;
+    readonly microBevelWidth: string;
+    readonly microBevelAngle: string;
+    readonly customCurve: string;
+    readonly preview: string;
+    readonly axisFromX: string;
+    readonly axisFromY: string;
+    readonly axisToX: string;
+    readonly axisToY: string;
+    readonly interpolation: string;
+    readonly interpolations: Readonly<Record<ESectionInterpolation, string>>;
+    readonly sections: string;
+    readonly sectionsHelp: string;
+    readonly sectionsInvalid: string;
   };
 }

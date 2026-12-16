@@ -1,16 +1,32 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-/** Démos auditées : page et région qui les contient. */
+/** Démos auditées : page, région qui les contient et rôle qui signale qu'elles sont prêtes. */
 const DEMOS = [
-  { path: "/shape/composants/shape-editor", region: "Démo de l'éditeur" },
-  { path: "/shape/composants/configurator-stepper", region: "Démo du configurateur" },
+  { path: "/shape/composants/shape-editor", region: "Démo de l'éditeur", ready: "application" },
+  {
+    path: "/shape/composants/configurator-stepper",
+    region: "Démo du configurateur",
+    ready: "application",
+  },
+  { path: "/shape/composants/shape-viewer", region: "Démo de la visionneuse", ready: "img" },
+  { path: "/shape/composants/section-view", region: "Démo de la vue en coupe", ready: "img" },
+  {
+    path: "/shape/composants/edge-profile-editor",
+    region: "Démo de l'éditeur de profil",
+    ready: "img",
+  },
+  {
+    path: "/shape/composants/volume-panel",
+    region: "Démo du panneau de volume",
+    ready: "application",
+  },
 ] as const;
 
 /** Modes de couleur du site (clé `theme` de Docusaurus dans `localStorage`). */
 const MODES = ["light", "dark"] as const;
 
-for (const { path, region } of DEMOS) {
+for (const { path, region, ready } of DEMOS) {
   for (const mode of MODES) {
     test(`accessibilité de « ${region} » en mode ${mode}`, async ({ page }) => {
       await page.addInitScript((theme) => {
@@ -20,7 +36,7 @@ for (const { path, region } of DEMOS) {
       await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
       const demo = page.getByRole("region", { name: region });
       await demo.scrollIntoViewIfNeeded();
-      await expect(demo.getByRole("application")).toBeVisible();
+      await expect(demo.getByRole(ready).first()).toBeVisible();
       const results = await new AxeBuilder({ page })
         .include(`section[aria-label="${region}"]`)
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

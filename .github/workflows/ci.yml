@@ -127,9 +127,20 @@ jobs:
       - name: Build des projets touchés
         run: pnpm exec turbo run build --affected
 
-      # Rendu réel des démos (Konva) dans Chromium, sur la documentation construite.
+      # Rendu réel des démos (Konva, WebGL) dans Chromium, sur la documentation construite.
       - name: Navigateur des tests e2e (Playwright)
         run: pnpm --filter @etiennea20/docs exec playwright install --with-deps chromium
 
       - name: Tests e2e des projets touchés
         run: pnpm exec turbo run e2e --affected
+
+      # Captures des vues 3D (et traces des échecs), pour relecture humaine : le rendu WebGL
+      # logiciel varie selon l'OS, il n'est pas comparé pixel à pixel.
+      - name: Captures des tests e2e
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-captures
+          path: apps/docs/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

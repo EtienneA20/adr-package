@@ -87,3 +87,16 @@ export const DEFAULT_FIT_TOLERANCE = 0.1;
  * @since 0.1.0
  */
 export const DEFAULT_SYMMETRY_TOLERANCE = 0.01;
+
+/**
+ * Épaisseur minimale par défaut d'une pièce en volume, en millimètres (0,05 mm : un bord plus
+ * fin n'est pas fabricable, et une épaisseur nulle rendrait le maillage non étanche). Un profil
+ * de bord qui descendrait plus bas est borné à cette valeur et signalé (`PROFILE_TOO_DEEP`).
+ *
+ * @example
+ * ```ts
+ * meshPart(blade, { minThickness: DEFAULT_MIN_THICKNESS });
+ * ```
+ * @since 0.1.0
+ */
+export const DEFAULT_MIN_THICKNESS = 0.05;
