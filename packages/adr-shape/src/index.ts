@@ -32,3 +32,4 @@ export * from "./selection";
 export * from "./symmetry";
 export * from "./configurator";
 export * from "./io-svg";
+export * from "./io-dxf";
