@@ -31,11 +31,12 @@ describe("joinAnchors", () => {
 });
 
 describe("appendAnchors", () => {
-  it("soude la première ancre du morceau à la dernière de la suite", () => {
-    const joined = appendAnchors(
-      [anchor("a", 0), anchor("b", 1)],
-      [anchor("c", 1), anchor("d", 2)],
-    );
-    expect(joined.map(({ id }) => id)).toEqual(["a", "b", "d"]);
+  it("soude en place la première ancre du morceau à la dernière de la suite", () => {
+    const anchors = [anchor("a", 0), anchor("b", 1)];
+    const piece = [anchor("c", 1, { handleOut: vec2(1, 0) }), anchor("d", 2)];
+    appendAnchors(anchors, piece);
+    expect(anchors.map(({ id }) => id)).toEqual(["a", "b", "d"]);
+    expect(anchors[1]?.handleOut).toEqual(vec2(1, 0));
+    expect(piece.map(({ id }) => id)).toEqual(["c", "d"]);
   });
 });

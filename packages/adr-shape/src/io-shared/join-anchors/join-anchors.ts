@@ -23,15 +23,19 @@ export function joinAnchors(end: IAnchor, start: IAnchor): IAnchor {
 }
 
 /**
- * Ajoute un morceau à la fin d'une suite d'ancres : la première ancre du morceau est soudée à
- * la dernière de la suite.
+ * Ajoute un morceau à la fin d'une suite d'ancres, en place : la première ancre du morceau est
+ * soudée à la dernière de la suite.
  *
- * @param anchors - Suite d'ancres, non vide.
+ * En place plutôt qu'en renvoyant une copie : les appelants ajoutent les morceaux un à un
+ * (sommets d'une polyligne, entités chaînées), et recopier la suite à chaque ajout rendait la
+ * construction quadratique (des millions de copies pour quelques milliers de sommets).
+ *
+ * @param anchors - Suite d'ancres non vide, complétée.
  * @param piece - Morceau non vide dont la première ancre coïncide avec la dernière de la suite.
- * @returns La nouvelle suite.
  * @internal
  */
-export function appendAnchors(anchors: readonly IAnchor[], piece: readonly IAnchor[]): IAnchor[] {
-  const last = itemAt(anchors, anchors.length - 1);
-  return [...anchors.slice(0, -1), joinAnchors(last, itemAt(piece, 0)), ...piece.slice(1)];
+export function appendAnchors(anchors: IAnchor[], piece: readonly IAnchor[]): void {
+  const last = anchors.length - 1;
+  anchors[last] = joinAnchors(itemAt(anchors, last), itemAt(piece, 0));
+  for (const anchor of piece.slice(1)) anchors.push(anchor);
 }

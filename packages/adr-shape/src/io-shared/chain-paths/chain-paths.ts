@@ -100,13 +100,13 @@ function extend(
   grid: EndpointGrid,
   used: boolean[],
 ): IAnchor[] {
-  let anchors = [...start];
+  const anchors = [...start];
   for (;;) {
     const next = grid.find(itemAt(anchors, anchors.length - 1).position, (path) => !used[path]);
     if (next === undefined) return anchors;
     used[next.path] = true;
     const path = itemAt(paths, next.path);
-    anchors = appendAnchors(anchors, (next.atStart ? path : reversePath(path)).anchors);
+    appendAnchors(anchors, (next.atStart ? path : reversePath(path)).anchors);
   }
 }
 

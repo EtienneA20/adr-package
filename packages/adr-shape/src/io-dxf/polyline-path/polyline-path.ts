@@ -101,7 +101,8 @@ export function polylinePath(
     const from = itemAt(points, index);
     const to = itemAt(points, (index + 1) % points.length).position;
     const piece = segmentAnchors(from, to, tolerance, createId);
-    anchors = index === 0 ? piece : appendAnchors(anchors, piece);
+    if (index === 0) anchors = [...piece];
+    else appendAnchors(anchors, piece);
   }
   if (!closed) return createPath(anchors, false);
   const last = itemAt(anchors, anchors.length - 1);

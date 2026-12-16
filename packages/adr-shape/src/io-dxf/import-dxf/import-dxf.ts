@@ -138,7 +138,10 @@ function closedLoops(
   const loops = paths.filter(({ path }) => path.closed);
   const layers = new Map<string, IPath[]>();
   for (const { path, layer } of paths) {
-    if (!path.closed) layers.set(layer, [...(layers.get(layer) ?? []), path]);
+    if (path.closed) continue;
+    const layerPaths = layers.get(layer);
+    if (layerPaths) layerPaths.push(path);
+    else layers.set(layer, [path]);
   }
   let open = 0;
   for (const [layer, layerPaths] of layers) {
