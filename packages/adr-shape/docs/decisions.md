@@ -373,3 +373,51 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Retenu : défauts `tolerance` 0,1 mm et `profileEdgeLength` 1 mm (aperçu fidèle, export de
   fabrication plus fin par options), budget < 250 ms ; mesuré 135 ms (Node 24, décembre 2026,
   `mesh-part.bench.ts` sur le code construit).
+
+## D-048 : matériaux embarqués dans le document (2026-12-16, validée)
+
+- `IShapeDocument.materials` contient les copies des matériaux utilisés : le document reste
+  autonome et sérialisable, le catalogue ne sert qu'à choisir. La pièce y fait référence
+  (`IPart.appearance`) : un matériau par défaut, des remplacements par zone, des motifs.
+- Sans migration de schéma (D-020) : `materials` vaut `[]` par défaut.
+
+## D-049 : KTX2 reporté après la v1 (2026-12-16, validée)
+
+- KTX2 exige un encodeur (nouvelle dépendance) et un transcodeur WebAssembly côté three.js ;
+  WebP suffit pour quelques textures 1K / 2K. Ajout possible sans rupture (format de plus pour
+  `/texture-node`, chargeur optionnel dans `/three`).
+
+## D-050 : DXF dans la v1 (2026-12-16, validée)
+
+- Répond à la question ouverte n° 1 de la spécification : import et export DXF dès la v1,
+  export R12 par défaut (ARC / CIRCLE grâce à D-012), R2000 en option (SPLINE).
+
+## D-051 : formats dans le point d'entrée principal (2026-12-16, validée)
+
+- DXF et gabarit imprimable restent dans `src/index.ts`, avec chacun leur budget de taille ;
+  la limite du point d'entrée entier est relevée. Une application ne paie que ce qu'elle
+  importe (`sideEffects: false`, logique de D-022), plutôt que des sous-chemins `/dxf` et
+  `/print`.
+
+## D-052 : textures CC0 pour les démos (2026-12-16, validée)
+
+- Quelques textures CC0 (Poly Haven ou ambientCG), en WebP 1K (≈ 100 kB chacune), dans
+  `apps/docs/static/textures/` avec leur licence (question ouverte n° 2 de la spécification,
+  pour les textures ; l'éclairage reste procédural, D-045).
+
+## D-053 : validation des fichiers DXF (2026-12-16, validée)
+
+- Ouverture dans LibreCAD par l'utilisateur, vérification consignée dans la doc.
+- Contrôle automatique complémentaire par `ezdxf` (Python), hors du dépôt, sur le poste de
+  développement.
+
+## D-054 : gabarit imprimable en SVG et HTML (2026-12-16, validée)
+
+- Un SVG par page (dimensions en mm) et une page HTML (`@page`) ; le PDF s'obtient par
+  l'impression du navigateur à 100 %, sans dépendance PDF.
+- e2e : `page.pdf()` de Playwright vérifie le nombre et le format des pages ; l'impression
+  réelle conforme au carré de calibration est vérifiée à la main.
+
+## D-055 : une seule PR pour la phase 6 (2026-12-16, validée)
+
+- Branche `feat/adr-shape-phase-6`, ouverte après la fusion de la phase 5 (#62).
