@@ -39,6 +39,7 @@ const STRICT_COVERAGE = [
   "src/io-print/**",
   "src/io-shared/**",
   "src/texture/**",
+  "src/texture-node/**",
   "src/mesh/**",
   "src/mesh-*/**",
 ];
