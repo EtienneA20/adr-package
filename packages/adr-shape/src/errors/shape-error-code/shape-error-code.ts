@@ -57,6 +57,12 @@ export const EShapeErrorCode = {
   INVALID_DRAFT: "invalid-draft",
   /** Volume de pièce impossible à mailler (voir `validatePartVolume`). */
   INVALID_VOLUME: "invalid-volume",
+  /** Aucun matériau du document ne porte l'identifiant demandé. */
+  MATERIAL_NOT_FOUND: "material-not-found",
+  /** Matériau encore utilisé par une pièce ou un motif : il ne peut pas être retiré. */
+  MATERIAL_IN_USE: "material-in-use",
+  /** DXF illisible : fichier binaire, structure mal formée ou limites dépassées. */
+  INVALID_DXF: "invalid-dxf",
 } as const;
 
 /** Valeur possible de {@link EShapeErrorCode}. */

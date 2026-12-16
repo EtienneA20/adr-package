@@ -34,6 +34,11 @@ const STRICT_COVERAGE = [
   "src/symmetry/**",
   "src/configurator/**",
   "src/volume/**",
+  "src/material/**",
+  "src/io-dxf/**",
+  "src/io-print/**",
+  "src/io-shared/**",
+  "src/texture/**",
   "src/mesh/**",
   "src/mesh-*/**",
 ];

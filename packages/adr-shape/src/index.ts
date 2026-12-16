@@ -20,6 +20,7 @@ export * from "./edit";
 export * from "./fit";
 export * from "./offset";
 export * from "./volume";
+export * from "./material";
 export * from "./document";
 export * from "./serialize";
 export * from "./command";

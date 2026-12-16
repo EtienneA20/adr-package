@@ -25,6 +25,9 @@ describe("EShapeErrorCode", () => {
       "step-invalid",
       "invalid-draft",
       "invalid-volume",
+      "material-not-found",
+      "material-in-use",
+      "invalid-dxf",
     ]);
   });
 
@@ -50,6 +53,9 @@ describe("EShapeErrorCode", () => {
       | "step-invalid"
       | "invalid-draft"
       | "invalid-volume"
+      | "material-not-found"
+      | "material-in-use"
+      | "invalid-dxf"
     >();
   });
 });

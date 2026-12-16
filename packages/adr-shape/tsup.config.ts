@@ -62,7 +62,10 @@ const MAIN_CATEGORIES = new Set([
   "symmetry",
   "configurator",
   "volume",
+  "material",
   "io-svg",
+  "io-dxf",
+  "io-print",
 ]);
 
 /**

@@ -44,6 +44,7 @@ const PURE = [
   "xml",
   "svg-path-data",
   "io-dxf",
+  "io-shared",
   "io-print",
   "material",
   "schema",
