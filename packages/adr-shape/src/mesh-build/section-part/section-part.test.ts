@@ -100,27 +100,34 @@ describe("sectionPart", () => {
     );
   });
 
-  it("donne, en chaque point de la pièce, les cotes de surfaceHeightsAt (propriété)", () => {
-    fc.assert(
-      fc.property(
-        fc.double({ min: 2, max: 8, noNaN: true }),
-        TREATMENT,
-        fc.double({ min: 1, max: 59, noNaN: true }),
-        fc.double({ min: 1, max: 39, noNaN: true }),
-        (thickness, treatment, x, y) => {
-          const part = createPart(createContour(createRectanglePath(vec2(0, 0), 60, 40)), {
-            volume: createExtrusion(thickness, [treatment]),
-          });
-          const { polygons } = sectionPart(part, { from: vec2(-10, y), to: vec2(70, y) });
-          const section = sectionHeights(polygons, x + 10);
-          const heights = surfaceHeightsAt(part, vec2(x, y));
-          expect(section).toBeDefined();
-          expect(heights).toBeDefined();
-          expect(Math.abs((section?.top ?? 0) - (heights?.top ?? 0))).toBeLessThan(0.2);
-          expect(Math.abs((section?.bottom ?? 0) - (heights?.bottom ?? 0))).toBeLessThan(0.2);
-        },
-      ),
-      { numRuns: 25 },
-    );
-  });
+  // Chaque essai maille la plaque à la finesse par défaut (≈ 0,2 s, plusieurs secondes sous
+  // instrumentation de couverture) : le délai global de 20 s ne suffit pas quand toute la
+  // suite tourne en parallèle.
+  it(
+    "donne, en chaque point de la pièce, les cotes de surfaceHeightsAt (propriété)",
+    { timeout: 60_000 },
+    () => {
+      fc.assert(
+        fc.property(
+          fc.double({ min: 2, max: 8, noNaN: true }),
+          TREATMENT,
+          fc.double({ min: 1, max: 59, noNaN: true }),
+          fc.double({ min: 1, max: 39, noNaN: true }),
+          (thickness, treatment, x, y) => {
+            const part = createPart(createContour(createRectanglePath(vec2(0, 0), 60, 40)), {
+              volume: createExtrusion(thickness, [treatment]),
+            });
+            const { polygons } = sectionPart(part, { from: vec2(-10, y), to: vec2(70, y) });
+            const section = sectionHeights(polygons, x + 10);
+            const heights = surfaceHeightsAt(part, vec2(x, y));
+            expect(section).toBeDefined();
+            expect(heights).toBeDefined();
+            expect(Math.abs((section?.top ?? 0) - (heights?.top ?? 0))).toBeLessThan(0.2);
+            expect(Math.abs((section?.bottom ?? 0) - (heights?.bottom ?? 0))).toBeLessThan(0.2);
+          },
+        ),
+        { numRuns: 25 },
+      );
+    },
+  );
 });
