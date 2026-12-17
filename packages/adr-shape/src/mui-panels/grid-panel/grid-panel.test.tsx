@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { renderInEditor } from "../../mui-test-utils";
 import { ELengthUnit } from "../../units";
-import { GridSettings } from "./grid-settings";
+import { GridPanel } from "./grid-panel";
 
-describe("GridSettings", () => {
+describe("GridPanel", () => {
   it("règle la grille du document et son unité d'affichage", async () => {
-    const { store, user } = renderInEditor(<GridSettings />);
+    const { store, user } = renderInEditor(<GridPanel />);
     const spacing = screen.getByRole("textbox", { name: "Pas de la grille" });
     await user.clear(spacing);
     await user.type(spacing, "5{Enter}");
@@ -22,7 +22,7 @@ describe("GridSettings", () => {
   });
 
   it("règle l'aimantation, ses champs inactifs quand elle est coupée", async () => {
-    const { store, user } = renderInEditor(<GridSettings />);
+    const { store, user } = renderInEditor(<GridPanel />);
     const radius = screen.getByRole("textbox", { name: "Rayon d'aimantation (px)" });
     await user.clear(radius);
     await user.type(radius, "12{Enter}");

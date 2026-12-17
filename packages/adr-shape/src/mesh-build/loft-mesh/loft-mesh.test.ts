@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { createContour, createRectanglePath } from "../../create";
 import { createPart } from "../../document";
 import { EShapeErrorCode } from "../../errors";
-import { EMeshGroupKind, analyzeMesh, type IMeshData } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
+import { analyzeMesh, type IMeshData } from "../../mesh-data";
 import { EValidationIssueCode } from "../../validate";
 import { vec2 } from "../../vector";
 import { ESectionInterpolation, createLoft } from "../../volume";
@@ -69,7 +70,7 @@ describe("loftMesh", () => {
     expect(report.bounds.max.x).toBeCloseTo(95, 9);
     expect(report.bounds.max.y).toBeCloseTo(10, 9);
     expect(report.bounds.max.z).toBeCloseTo(10, 9);
-    expect(mesh.groups.map(({ kind }) => kind)).toEqual([EMeshGroupKind.SIDE, EMeshGroupKind.CAP]);
+    expect(mesh.groups.map(({ kind }) => kind)).toEqual([ESurfaceZone.SIDE, ESurfaceZone.CAP]);
   });
 
   it("oriente les normales vers l'extérieur aux extrémités", () => {

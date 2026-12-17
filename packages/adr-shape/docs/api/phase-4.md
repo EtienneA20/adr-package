@@ -4,6 +4,9 @@ Statut : **validée** (réponses au § 9), **implémentée** ; les écarts const
 au § 10. Les TSDoc ci-dessous sont résumés ; le code a le TSDoc complet exigé par le
 `CLAUDE.md` racine.
 
+> Noms revus en phase 7 : certains éléments cités ici ont été renommés ou retirés
+> ([`phase-7.md`](phase-7.md), § 3). `SKILLS.md` fait foi.
+
 La phase livre l'interface prête à l'emploi (`/mui`) au-dessus de l'éditeur headless de la
 phase 3, et le configurateur par étapes : moteur pur dans le cœur, hook dans `/react`, stepper
 dans `/mui`. Elle reprend aussi deux contraintes reportées de la phase 3 (D-028, point 4) :

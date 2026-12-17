@@ -94,16 +94,16 @@ gabarit, STL et GLB) et le `ConfiguratorStepper`.
 - [transform](#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `ILineSegment`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
 - [path](#path) : ancres, tracés, contours avec trous, positions, points nommés, plages de bord (`anchorIndex`, `EAnchorKind`, `IArcOrigin`, `IAnchor`, `arcOriginDeviation`, `findPathOfAnchor`, `IFlattenedPath`, `flattenPath`, `IPathLocation`, `INamedPoint`, `IEdgeRange`, `IPath`, `IContour`, `segmentCount`, `pathSegments`, `pathSegment`, `IResolvedLocation`, `resolveLocation`, `samplePath`)
-- [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `IArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `IPolylinePathOptions`, `createPolylinePath`, `IRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
+- [create](#create) : création de tracés : ancres, polylignes, arcs, cercles, rectangles (`ICreateAnchorOptions`, `createAnchor`, `ICreateArcPathOptions`, `createArcPath`, `createCirclePath`, `createPath`, `createContour`, `ICreatePolylinePathOptions`, `createPolylinePath`, `ICreateRectanglePathOptions`, `createRectanglePath`, `IIdOptions`)
 - [measure](#measure) : longueurs, boîtes englobantes, aires, centroïde, orientation, distances, angles (`bezierBounds`, `pathBounds`, `bezierLength`, `IBounds`, `IExtent`, `IClosestPoint`, `closestPoint`, `contourCentroid`, `cornerAngle`, `curvatureAt`, `lengthBetween`, `edgeRangeLength`, `measureExtent`, `EOrientation`, `pathLength`, `pathOrientation`, `IPrecisionOptions`, `signedArea`, `contourArea`)
-- [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateOptions`)
+- [validate](#validate) : validation géométrique d'un contour, problèmes localisés (`EIssueSeverity`, `validateContour`, `EValidationIssueCode`, `IValidationIssue`, `IValidateContourOptions`)
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
 - [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `partZoneMaterial`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`, `validatePartVolume`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
 - [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetPartVolumeCommand`, `ISetAnchorLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ISetMaterialCommand`, `IRemoveMaterialCommand`, `ISetPartAppearanceCommand`, `ShapeCommand`)
-- [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
+- [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `IHistoryOptions`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
 - [dimension](#dimension) : cotes : mesure, géométrie à dessiner, cotes pilotantes (`dimensionCommand`, `IDimensionArrow`, `IDimensionGeometry`, `dimensionGeometry`, `IDimensionTextOptions`, `dimensionText`, `findDimension`, `measureDimension`)
@@ -114,21 +114,21 @@ gabarit, STL et GLB) et le `ConfiguratorStepper`.
 - [io-dxf](#io-dxf) : import et export DXF (R12 par défaut, R2000 en option), avertissements d'import (`IDxfExportOptions`, `IDxfImportOptions`, `IDxfImportResult`, `EDxfImportWarningCode`, `IDxfImportWarning`, `EDxfVersion`, `exportDxf`, `importDxf`)
 - [io-print](#io-print) : gabarit imprimable à l'échelle 1:1 : papier, mise en page multipage, calibration, pages SVG et page HTML (`exportPrintTemplate`, `layoutPrintTemplate`, `IPaperDimensions`, `EPaperOrientation`, `EPaperSize`, `IPrintLayout`, `IPrintPage`, `IPrintTemplateOptions`, `IPrintTemplateTexts`, `IPrintTemplate`)
 - [volume](#volume) : volume d'une pièce : plaque d'épaisseur avec profils de bord, loft de sections le long d'un axe (`createExtrusion`, `createLoft`, `EEdgeFace`, `EEdgeProfileKind`, `IMicroBevel`, `IFlatProfile`, `IBevelProfile`, `IConcaveProfile`, `IConvexProfile`, `IRoundedProfile`, `ICustomProfile`, `EdgeProfile`, `IEdgeTreatment`, `IExtrusionVolume`, `ILoftSection`, `ILoftVolume`, `PartVolume`, `ESectionInterpolation`, `EVolumeKind`)
-- [material](#material) : matériaux indépendants du moteur de rendu, finitions, zones de surface, motifs, apparence d'une pièce, catalogue, paramètres résolus (`ICreateMaterialOptions`, `createMaterial`, `ICreateSurfacePatternOptions`, `createSurfacePattern`, `IMaterialSummary`, `IMaterialQuery`, `IMaterialPage`, `IMaterialCatalog`, `EMaterialFinish`, `IMaterialMaps`, `IMaterialTint`, `IMaterial`, `IMemoryCatalogOptions`, `createMemoryCatalog`, `IPartAppearance`, `IResolvedMaterial`, `resolveMaterial`, `ISurfacePattern`, `ESurfaceZone`, `PatternZone`)
+- [material](#material) : matériaux indépendants du moteur de rendu, finitions, zones de surface, motifs, apparence d'une pièce, catalogue, paramètres résolus (`ICreateMaterialOptions`, `createMaterial`, `ICreateSurfacePatternOptions`, `createSurfacePattern`, `IMaterialSummary`, `IMaterialQuery`, `IMaterialPage`, `IMaterialCatalog`, `EMaterialFinish`, `IMaterialMaps`, `IMaterialTint`, `IMaterial`, `ICreateMemoryCatalogOptions`, `createMemoryCatalog`, `IPartAppearance`, `IResolvedMaterial`, `resolveMaterial`, `ISurfacePattern`, `ESurfaceZone`, `PatternZone`)
 - [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `materialSchema`, `partAppearanceSchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`, `edgeProfileSchema`, `partVolumeSchema`)
 - [mesh-build](#mesh-build) : maillage des pièces et du document, profils de bord, coupe et hauteurs de surface (sous-chemin `/mesh`) (`edgeProfileDepth`, `edgeProfileCurve`, `meshDocument`, `IMeshOptions`, `meshPart`, `IPartSection`, `sectionPart`, `surfaceHeightsAt`)
-- [mesh-data](#mesh-data) : données de maillage indexé, groupes de faces, fusion, transformation et analyse (sous-chemin `/mesh`) (`IBox3`, `IMeshReport`, `analyzeMesh`, `mergeDocumentMesh`, `IVec3`, `IMeshGroup`, `IMeshData`, `IPartMesh`, `IDocumentMesh`, `EMeshGroupKind`, `transformMesh`)
-- [mesh-export](#mesh-export) : exports de fabrication et d'aperçu : STL binaire ou ASCII, GLB (sous-chemin `/mesh`) (`exportGlb`, `exportStl`, `EStlFormat`)
+- [mesh-data](#mesh-data) : données de maillage indexé, groupes de faces, fusion, transformation et analyse (sous-chemin `/mesh`) (`IBox3`, `IMeshReport`, `analyzeMesh`, `mergeDocumentMesh`, `IVec3`, `IMeshGroup`, `IMeshData`, `IPartMesh`, `IDocumentMesh`, `transformMesh`)
+- [mesh-export](#mesh-export) : exports de fabrication et d'aperçu : STL binaire ou ASCII, GLB (sous-chemin `/mesh`) (`IExportGlbOptions`, `exportGlb`, `IExportStlOptions`, `exportStl`, `EStlFormat`)
 - [mesh-worker](#mesh-worker) : maillage dans un Web Worker : exposition côté worker et client à promesses (sous-chemin `/mesh`) (`exposeMeshWorker`, `IMeshWorkerClient`, `createMeshWorkerClient`, `IMeshWorkerPort`)
-- [texture](#texture) : algorithmes purs sur tampons de pixels RGBA : recadrage, redimensionnement, raccord, éclairage, couleur, normales, rugosité, variantes (sous-chemin `/texture`) (`IColorAdjustment`, `adjustColor`, `createPixelBuffer`, `createThumbnail`, `IImageVariant`, `createVariants`, `cropPixels`, `equalizeLighting`, `makeSeamless`, `normalMapFromImage`, `IPixelBuffer`, `IPixelRect`, `resizePixels`, `IRoughnessOptions`, `roughnessMapFromImage`)
+- [texture](#texture) : algorithmes purs sur tampons de pixels RGBA : recadrage, redimensionnement, raccord, éclairage, couleur, normales, rugosité, variantes (sous-chemin `/texture`) (`IColorAdjustment`, `adjustColor`, `createPixelBuffer`, `createThumbnail`, `IImageVariant`, `createVariants`, `cropPixels`, `IEqualizeLightingOptions`, `equalizeLighting`, `IMakeSeamlessOptions`, `makeSeamless`, `INormalMapOptions`, `normalMapFromImage`, `IPixelBuffer`, `IPixelRect`, `resizePixels`, `IRoughnessMapOptions`, `roughnessMapFromImage`)
 - [texture-node](#texture-node) : lecture et écriture de fichiers image PNG / WebP avec `sharp`, variantes sur disque (sous-chemin `/texture-node`, Node uniquement) (`EImageFormat`, `IReadImageOptions`, `readImage`, `IWriteImageFileOptions`, `writeImageFile`, `IWriteImageVariantsOptions`, `IWrittenImageVariant`, `writeImageVariants`, `IWriteImageOptions`, `writeImage`)
-- [three](#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu et du document, cache de textures, libération (sous-chemin `/three`) (`disposeObject`, `IDocumentMaterials`, `createDocumentMaterials`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `ITextureCache`, `ITextureLoader`, `createTextureCache`, `toBufferGeometry`, `toThreeMaterial`)
-- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IMaterialCatalogState`, `useMaterialCatalog`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
+- [three](#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu et du document, cache de textures, libération (sous-chemin `/three`) (`disposeObject`, `IDocumentMaterials`, `ICreateDocumentMaterialsOptions`, `createDocumentMaterials`, `ICreateDocumentObjectOptions`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `ITextureCache`, `ITextureLoader`, `createTextureCache`, `toBufferGeometry`, `toThreeMaterial`)
+- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUseMaterialCatalogOptions`, `IUseMaterialCatalogResult`, `useMaterialCatalog`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
 - [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartFill`, `IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `ISectionViewProps`, `SectionView`, `IShapeCanvasProps`, `ShapeCanvas`)
 - [react-three](#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`)
 - [mui-theme](#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
 - [mui-editor](#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor` et `ShapeToolbar` (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`)
-- [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export et ses formats (`AnchorInspector`, `IDefaultExportOptions`, `defaultExportFormats`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `IExportMenuProps`, `ExportMenu`, `GridSettings`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `IPngExportOptions`, `ValidationPanel`)
+- [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export et ses formats (`AnchorInspector`, `IDefaultExportFormatsOptions`, `defaultExportFormats`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `IExportMenuProps`, `ExportMenu`, `GridPanel`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `IPngExportOptions`, `ValidationPanel`)
 - [mui-volume](#mui-volume) : volume dans l'interface MUI (sous-chemin `/mui`) : `VolumePanel` et `EdgeProfileEditor` (`IEdgeProfileEditorProps`, `EdgeProfileEditor`, `VolumePanel`)
 - [mui-material](#mui-material) : matériaux dans l'interface MUI (sous-chemin `/mui`) : `MaterialPicker` et `MaterialPanel` (`IMaterialPanelProps`, `MaterialPanel`, `IMaterialPickerProps`, `MaterialPicker`)
 - [mui-configurator](#mui-configurator) : configurateur MUI (sous-chemin `/mui`) : `ConfiguratorStepper` (`IConfiguratorStepperProps`, `ConfiguratorStepper`)
@@ -2974,7 +2974,7 @@ createAnchor(vec2(0, 0)); // ancre SHARP à poignées nulles, identifiant UUID
 createAnchor(vec2(10, 0), { id: "tip", handleIn: vec2(-4, 2) }); // ancre CORNER
 ```
 
-### `IArcPathOptions`
+### `ICreateArcPathOptions`
 
 | Champ          | Valeur                                               |
 | -------------- | ---------------------------------------------------- |
@@ -2988,7 +2988,7 @@ createAnchor(vec2(10, 0), { id: "tip", handleIn: vec2(-4, 2) }); // ancre CORNER
 **Signature**
 
 ```ts
-interface IArcPathOptions extends IIdOptions {
+interface ICreateArcPathOptions extends IIdOptions {
   readonly tolerance?: number;
 }
 ```
@@ -3004,7 +3004,7 @@ interface IArcPathOptions extends IIdOptions {
 **Exemple**
 
 ```ts
-const options: IArcPathOptions = { tolerance: 0.001 };
+const options: ICreateArcPathOptions = { tolerance: 0.001 };
 ```
 
 ### `createArcPath`
@@ -3021,7 +3021,7 @@ const options: IArcPathOptions = { tolerance: 0.001 };
 **Signature**
 
 ```ts
-function createArcPath(arc: IArcOrigin, options: IArcPathOptions = {}): IPath;
+function createArcPath(arc: IArcOrigin, options: ICreateArcPathOptions = {}): IPath;
 ```
 
 **Description** : crée un arc de cercle ouvert, dont chaque segment porte son origine d'arc (exportable en vrai arc).
@@ -3056,7 +3056,11 @@ createArcPath({ center: vec2(0, 0), radius: 20, startAngle: 0, sweepAngle: Math.
 **Signature**
 
 ```ts
-function createCirclePath(center: IVec2, radius: number, options: IArcPathOptions = {}): IPath;
+function createCirclePath(
+  center: IVec2,
+  radius: number,
+  options: ICreateArcPathOptions = {},
+): IPath;
 ```
 
 **Description** : crée un cercle fermé, parcouru dans le sens trigonométrique depuis l'angle 0, dont chaque segment porte son origine d'arc (exportable en vrai cercle).
@@ -3147,7 +3151,7 @@ const ring = createContour(createCirclePath(vec2(0, 0), 20), [
 ]);
 ```
 
-### `IPolylinePathOptions`
+### `ICreatePolylinePathOptions`
 
 | Champ          | Valeur                                                         |
 | -------------- | -------------------------------------------------------------- |
@@ -3161,7 +3165,7 @@ const ring = createContour(createCirclePath(vec2(0, 0), 20), [
 **Signature**
 
 ```ts
-interface IPolylinePathOptions extends IIdOptions {
+interface ICreatePolylinePathOptions extends IIdOptions {
   readonly closed?: boolean;
 }
 ```
@@ -3177,7 +3181,7 @@ interface IPolylinePathOptions extends IIdOptions {
 **Exemple**
 
 ```ts
-const options: IPolylinePathOptions = { closed: false };
+const options: ICreatePolylinePathOptions = { closed: false };
 ```
 
 ### `createPolylinePath`
@@ -3194,7 +3198,10 @@ const options: IPolylinePathOptions = { closed: false };
 **Signature**
 
 ```ts
-function createPolylinePath(points: readonly IVec2[], options: IPolylinePathOptions = {}): IPath;
+function createPolylinePath(
+  points: readonly IVec2[],
+  options: ICreatePolylinePathOptions = {},
+): IPath;
 ```
 
 **Description** : crée un tracé fait de droites (polygone ou ligne brisée) : une ancre `SHARP` par point.
@@ -3215,7 +3222,7 @@ const triangle = createPolylinePath([vec2(0, 0), vec2(30, 0), vec2(0, 20)]);
 const polyline = createPolylinePath([vec2(0, 0), vec2(5, 5)], { closed: false });
 ```
 
-### `IRectanglePathOptions`
+### `ICreateRectanglePathOptions`
 
 | Champ          | Valeur                                                           |
 | -------------- | ---------------------------------------------------------------- |
@@ -3229,7 +3236,7 @@ const polyline = createPolylinePath([vec2(0, 0), vec2(5, 5)], { closed: false })
 **Signature**
 
 ```ts
-interface IRectanglePathOptions extends IArcPathOptions {
+interface ICreateRectanglePathOptions extends ICreateArcPathOptions {
   readonly cornerRadius?: number;
 }
 ```
@@ -3245,7 +3252,7 @@ interface IRectanglePathOptions extends IArcPathOptions {
 **Exemple**
 
 ```ts
-const options: IRectanglePathOptions = { cornerRadius: 3 };
+const options: ICreateRectanglePathOptions = { cornerRadius: 3 };
 ```
 
 ### `createRectanglePath`
@@ -3266,7 +3273,7 @@ function createRectanglePath(
   origin: IVec2,
   width: number,
   height: number,
-  options: IRectanglePathOptions = {},
+  options: ICreateRectanglePathOptions = {},
 ): IPath;
 ```
 
@@ -4049,7 +4056,7 @@ const blocking = issues.some((issue) => issue.severity === EIssueSeverity.ERROR)
 ```ts
 function validateContour(
   contour: IContour,
-  options: IValidateOptions = {},
+  options: IValidateContourOptions = {},
 ): readonly IValidationIssue[];
 ```
 
@@ -4187,7 +4194,7 @@ interface IValidationIssue {
 for (const issue of validateContour(contour)) console.warn(issue.message, issue.point);
 ```
 
-### `IValidateOptions`
+### `IValidateContourOptions`
 
 | Champ          | Valeur                                                   |
 | -------------- | -------------------------------------------------------- |
@@ -4201,7 +4208,7 @@ for (const issue of validateContour(contour)) console.warn(issue.message, issue.
 **Signature**
 
 ```ts
-interface IValidateOptions extends IFlattenOptions {
+interface IValidateContourOptions extends IFlattenOptions {
   readonly minSegmentLength?: number;
   readonly namedPoints?: readonly INamedPoint[];
   readonly edgeRanges?: readonly IEdgeRange[];
@@ -8120,12 +8127,7 @@ state = { ...state, history: closeGroup(state.history) };
 **Signature**
 
 ```ts
-function createEditorState(
-  document: IShapeDocument,
-  options: {
-    readonly limit?: number;
-  } = {},
-): IEditorState;
+function createEditorState(document: IShapeDocument, options: IHistoryOptions = {}): IEditorState;
 ```
 
 **Description** : crée l'état d'un éditeur : le document, avec un historique vide.
@@ -8176,6 +8178,39 @@ const DEFAULT_HISTORY_LIMIT = 100;
 createHistory().limit === DEFAULT_HISTORY_LIMIT; // true
 ```
 
+### `IHistoryOptions`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `history`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                             |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/history/create-history/create-history.ts`      |
+| Tests          | `src/history/create-history/create-history.test.ts` |
+
+**Signature**
+
+```ts
+interface IHistoryOptions {
+  readonly limit?: number;
+}
+```
+
+**Description** : options de `createHistory` et de `createEditorState`.
+
+**Membres**
+
+- `limit` : nombre maximal d'entrées annulables, entier ≥ 1 (défaut : `DEFAULT_HISTORY_LIMIT`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IHistoryOptions = { limit: 50 };
+```
+
 ### `createHistory`
 
 | Champ          | Valeur                                              |
@@ -8190,18 +8225,14 @@ createHistory().limit === DEFAULT_HISTORY_LIMIT; // true
 **Signature**
 
 ```ts
-function createHistory(
-  options: {
-    readonly limit?: number;
-  } = {},
-): IHistory;
+function createHistory(options: IHistoryOptions = {}): IHistory;
 ```
 
 **Description** : crée un historique vide.
 
 **Paramètres**
 
-- `options` : nombre maximal d'entrées annulables (défaut : `DEFAULT_HISTORY_LIMIT`).
+- `options` : nombre maximal d'entrées annulables.
 
 **Retour** : l'historique.
 
@@ -12895,7 +12926,7 @@ const walnut: IMaterial = createMaterial({
 });
 ```
 
-### `IMemoryCatalogOptions`
+### `ICreateMemoryCatalogOptions`
 
 | Champ          | Valeur                                               |
 | -------------- | ---------------------------------------------------- |
@@ -12909,7 +12940,7 @@ const walnut: IMaterial = createMaterial({
 **Signature**
 
 ```ts
-interface IMemoryCatalogOptions {
+interface ICreateMemoryCatalogOptions {
   readonly thumbnails?: Readonly<Record<string, string>>;
   readonly tags?: Readonly<Record<string, readonly string[]>>;
 }
@@ -12927,7 +12958,7 @@ interface IMemoryCatalogOptions {
 **Exemple**
 
 ```ts
-const options: IMemoryCatalogOptions = {
+const options: ICreateMemoryCatalogOptions = {
   thumbnails: { noyer: "/textures/noyer-128.webp" },
   tags: { noyer: ["bois", "foncé"] },
 };
@@ -12949,7 +12980,7 @@ const options: IMemoryCatalogOptions = {
 ```ts
 function createMemoryCatalog(
   materials: readonly IMaterial[],
-  options: IMemoryCatalogOptions = {},
+  options: ICreateMemoryCatalogOptions = {},
 ): IMaterialCatalog;
 ```
 
@@ -13174,7 +13205,7 @@ const ESurfaceZone = {
 } as const;
 ```
 
-**Description** : zone de la surface d'une pièce en volume, à laquelle on associe un matériau : faces haute et basse, flancs, zones profilées par un traitement de bord, extrémités d'un loft, bandes de motif. Les groupes du maillage de `/mesh` portent les mêmes valeurs (`EMeshGroupKind` en est un alias).
+**Description** : zone de la surface d'une pièce en volume, à laquelle on associe un matériau : faces haute et basse, flancs, zones profilées par un traitement de bord, extrémités d'un loft, bandes de motif. C'est aussi le type des groupes d'un maillage de `/mesh` (`IMeshGroup.kind`) : une pièce associe ses matériaux aux zones sans dépendre de `/mesh`, et le rendu retrouve le matériau de chaque groupe.
 
 **Valeurs**
 
@@ -14616,7 +14647,7 @@ const up: IVec3 = { x: 0, y: 0, z: 1 };
 
 ```ts
 interface IMeshGroup {
-  readonly kind: EMeshGroupKind;
+  readonly kind: ESurfaceZone;
   readonly start: number;
   readonly count: number;
   readonly treatmentId?: string;
@@ -14759,35 +14790,6 @@ interface IDocumentMesh {
 const { parts, issues } = meshDocument(document);
 ```
 
-### `EMeshGroupKind`
-
-| Champ          | Valeur                                                  |
-| -------------- | ------------------------------------------------------- |
-| Catégorie      | `mesh-data`                                             |
-| Point d'entrée | `@etiennea20/adr-shape/mesh`                            |
-| Statut         | stable                                                  |
-| Depuis         | 0.1.0                                                   |
-| Source         | `src/mesh-data/mesh-group-kind/mesh-group-kind.ts`      |
-| Tests          | `src/mesh-data/mesh-group-kind/mesh-group-kind.test.ts` |
-
-**Signature**
-
-```ts
-const EMeshGroupKind = ESurfaceZone;
-```
-
-**Description** : zones d'un maillage, pour leur donner chacune un matériau. Alias de `ESurfaceZone` (mêmes valeurs) : une pièce associe ses matériaux aux zones sans dépendre de `/mesh`. - `TOP`, `BOTTOM` : faces planes haute et basse d'une plaque ; - `SIDE` : flancs d'une plaque, surface latérale d'un loft ; - `PROFILE` : parties des faces amincies par un traitement de bord (`treatmentId`) ; - `CAP` : extrémités d'un loft ; - `PATTERN` : bandes couvertes par un motif de surface (`patternId`, `coveredZone`).
-
-**Valeurs**
-
-**Erreurs** : aucune.
-
-**Exemple**
-
-```ts
-const edges = mesh.groups.filter((group) => group.kind === EMeshGroupKind.PROFILE);
-```
-
 ### `transformMesh`
 
 | Champ          | Valeur                                                |
@@ -14824,6 +14826,41 @@ const world = transformMesh(partMesh.mesh, partMesh.matrix);
 
 ## mesh-export
 
+### `IExportGlbOptions`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `mesh-export`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                    |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/mesh-export/export-glb/export-glb.ts`      |
+| Tests          | `src/mesh-export/export-glb/export-glb.test.ts` |
+
+**Signature**
+
+```ts
+interface IExportGlbOptions {
+  readonly name?: string;
+  readonly colors?: Partial<Readonly<Record<ESurfaceZone, string>>>;
+}
+```
+
+**Description** : options de `exportGlb`.
+
+**Membres**
+
+- `name` : nom de la scène (défaut `adr-shape`).
+- `colors` : couleur de base par zone, `#rgb` ou `#rrggbb` en sRGB (défaut : une couleur neutre par zone).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IExportGlbOptions = { name: "plaque", colors: { profile: "#f0c080" } };
+```
+
 ### `exportGlb`
 
 | Champ          | Valeur                                          |
@@ -14838,13 +14875,7 @@ const world = transformMesh(partMesh.mesh, partMesh.matrix);
 **Signature**
 
 ```ts
-function exportGlb(
-  mesh: IDocumentMesh,
-  options: {
-    readonly name?: string;
-    readonly colors?: Partial<Readonly<Record<EMeshGroupKind, string>>>;
-  } = {},
-): Uint8Array;
+function exportGlb(mesh: IDocumentMesh, options: IExportGlbOptions = {}): Uint8Array;
 ```
 
 **Description** : exporte un maillage de document au format GLB (glTF 2.0 binaire), pour un aperçu fidèle dans un visualiseur ou un logiciel 3D : un nœud par pièce (nommé d'après `partId`, avec la matrice de son placement), une primitive par zone avec son matériau PBR de base (une couleur par nature de zone), normales lissées et coordonnées de texture (mm) conservées. Les données restent en millimètres, z vers le haut ; le nœud racine les ramène aux conventions de glTF (mètres, y vers le haut) par une échelle de 0,001 et une rotation.
@@ -14865,6 +14896,41 @@ const bytes = exportGlb(meshDocument(document), { colors: { profile: "#f0c080" }
 const blob = new Blob([bytes], { type: "model/gltf-binary" });
 ```
 
+### `IExportStlOptions`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `mesh-export`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mesh`                    |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/mesh-export/export-stl/export-stl.ts`      |
+| Tests          | `src/mesh-export/export-stl/export-stl.test.ts` |
+
+**Signature**
+
+```ts
+interface IExportStlOptions {
+  readonly format?: EStlFormat;
+  readonly name?: string;
+}
+```
+
+**Description** : options de `exportStl`.
+
+**Membres**
+
+- `format` : encodage (défaut : binaire).
+- `name` : nom du solide (défaut `mesh`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IExportStlOptions = { format: EStlFormat.ASCII, name: "plaque" };
+```
+
 ### `exportStl`
 
 | Champ          | Valeur                                          |
@@ -14881,10 +14947,7 @@ const blob = new Blob([bytes], { type: "model/gltf-binary" });
 ```ts
 function exportStl(
   mesh: IMeshData | IDocumentMesh,
-  options: {
-    readonly format?: EStlFormat;
-    readonly name?: string;
-  } = {},
+  options: IExportStlOptions = {},
 ): Uint8Array | string;
 ```
 
@@ -15343,6 +15406,39 @@ function cropPixels(image: IPixelBuffer, rect: IPixelRect): IPixelBuffer;
 const sample = cropPixels(photo, { x: 100, y: 50, width: 512, height: 512 });
 ```
 
+### `IEqualizeLightingOptions`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `texture`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                           |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/texture/equalize-lighting/equalize-lighting.ts`      |
+| Tests          | `src/texture/equalize-lighting/equalize-lighting.test.ts` |
+
+**Signature**
+
+```ts
+interface IEqualizeLightingOptions {
+  readonly radius?: number;
+}
+```
+
+**Description** : options de `equalizeLighting`.
+
+**Membres**
+
+- `radius` : écart type du flou, en pixels, strictement positif (défaut : un huitième du plus petit côté).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IEqualizeLightingOptions = { radius: 64 };
+```
+
 ### `equalizeLighting`
 
 | Champ          | Valeur                                                    |
@@ -15359,9 +15455,7 @@ const sample = cropPixels(photo, { x: 100, y: 50, width: 512, height: 512 });
 ```ts
 function equalizeLighting(
   image: IPixelBuffer,
-  options: {
-    readonly radius?: number;
-  } = {},
+  options: IEqualizeLightingOptions = {},
 ): IPixelBuffer;
 ```
 
@@ -15382,6 +15476,39 @@ function equalizeLighting(
 const even = equalizeLighting(photo, { radius: 64 });
 ```
 
+### `IMakeSeamlessOptions`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `texture`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                   |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/texture/make-seamless/make-seamless.ts`      |
+| Tests          | `src/texture/make-seamless/make-seamless.test.ts` |
+
+**Signature**
+
+```ts
+interface IMakeSeamlessOptions {
+  readonly blend?: number;
+}
+```
+
+**Description** : options de `makeSeamless`.
+
+**Membres**
+
+- `blend` : largeur du fondu, fraction de la taille, dans ]0, 0,5] (défaut 0,25).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IMakeSeamlessOptions = { blend: 0.2 };
+```
+
 ### `makeSeamless`
 
 | Champ          | Valeur                                            |
@@ -15396,12 +15523,7 @@ const even = equalizeLighting(photo, { radius: 64 });
 **Signature**
 
 ```ts
-function makeSeamless(
-  image: IPixelBuffer,
-  options: {
-    readonly blend?: number;
-  } = {},
-): IPixelBuffer;
+function makeSeamless(image: IPixelBuffer, options: IMakeSeamlessOptions = {}): IPixelBuffer;
 ```
 
 **Description** : rend une image raccordable (répétable sans couture visible) par décalage et fondu (« offset and cross-fade ») : l'image décalée d'une demi-tuile, continue à travers les bords puisque ses bords viennent du centre de l'originale, remplace l'originale près des bords ; l'originale reste au centre, là où l'image décalée a ses coutures. Le passage de l'une à l'autre se fait sur `blend` de la taille, avec une courbe lisse.
@@ -15421,6 +15543,41 @@ function makeSeamless(
 const tile = makeSeamless(photo, { blend: 0.2 });
 ```
 
+### `INormalMapOptions`
+
+| Champ          | Valeur                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| Catégorie      | `texture`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                                   |
+| Statut         | stable                                                            |
+| Depuis         | 0.1.0                                                             |
+| Source         | `src/texture/normal-map-from-image/normal-map-from-image.ts`      |
+| Tests          | `src/texture/normal-map-from-image/normal-map-from-image.test.ts` |
+
+**Signature**
+
+```ts
+interface INormalMapOptions {
+  readonly strength?: number;
+  readonly invertY?: boolean;
+}
+```
+
+**Description** : options de `normalMapFromImage`.
+
+**Membres**
+
+- `strength` : intensité du relief, strictement positive (défaut 1).
+- `invertY` : convention DirectX : vert vers le bas de l'image (défaut : convention OpenGL).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: INormalMapOptions = { strength: 2, invertY: true };
+```
+
 ### `normalMapFromImage`
 
 | Champ          | Valeur                                                            |
@@ -15435,13 +15592,7 @@ const tile = makeSeamless(photo, { blend: 0.2 });
 **Signature**
 
 ```ts
-function normalMapFromImage(
-  image: IPixelBuffer,
-  options: {
-    readonly strength?: number;
-    readonly invertY?: boolean;
-  } = {},
-): IPixelBuffer;
+function normalMapFromImage(image: IPixelBuffer, options: INormalMapOptions = {}): IPixelBuffer;
 ```
 
 **Description** : calcule une carte de normales en prenant la luminance pour une hauteur (clair : en relief), pentes par le filtre de Sobel. Convention OpenGL (celle de three.js et du glTF) : vert vers le haut de l'image ; `invertY` donne la convention DirectX. Les bords sont repliés : une image raccordable donne une carte raccordable.
@@ -15574,7 +15725,7 @@ function resizePixels(image: IPixelBuffer, width: number, height: number): IPixe
 const small = resizePixels(texture, 512, 512);
 ```
 
-### `IRoughnessOptions`
+### `IRoughnessMapOptions`
 
 | Champ          | Valeur                                                                  |
 | -------------- | ----------------------------------------------------------------------- |
@@ -15588,7 +15739,7 @@ const small = resizePixels(texture, 512, 512);
 **Signature**
 
 ```ts
-interface IRoughnessOptions {
+interface IRoughnessMapOptions {
   readonly min?: number;
   readonly max?: number;
   readonly invert?: boolean;
@@ -15608,7 +15759,7 @@ interface IRoughnessOptions {
 **Exemple**
 
 ```ts
-const options: IRoughnessOptions = { min: 0.4, max: 0.8 };
+const options: IRoughnessMapOptions = { min: 0.4, max: 0.8 };
 ```
 
 ### `roughnessMapFromImage`
@@ -15625,7 +15776,10 @@ const options: IRoughnessOptions = { min: 0.4, max: 0.8 };
 **Signature**
 
 ```ts
-function roughnessMapFromImage(image: IPixelBuffer, options: IRoughnessOptions = {}): IPixelBuffer;
+function roughnessMapFromImage(
+  image: IPixelBuffer,
+  options: IRoughnessMapOptions = {},
+): IPixelBuffer;
 ```
 
 **Description** : calcule une carte de rugosité (convention glTF : 0 lisse, 1 mat) : la luminance inversée (creux sombres plus rugueux), renforcée par le contraste local (grain), puis étirée de `min` à `max`. Les bords sont repliés.
@@ -16100,6 +16254,41 @@ disposeObject(object);
 materials.dispose();
 ```
 
+### `ICreateDocumentMaterialsOptions`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `three`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/three`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/three/document-materials/document-materials.ts`      |
+| Tests          | `src/three/document-materials/document-materials.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateDocumentMaterialsOptions {
+  readonly textures?: ITextureCache;
+  readonly previewColors?: Partial<IPreviewColors>;
+}
+```
+
+**Description** : options de `createDocumentMaterials`.
+
+**Membres**
+
+- `textures` : cache de textures partagé (défaut : un cache propre, libéré avec les matériaux).
+- `previewColors` : couleurs des zones sans matériau (défaut : couleurs d'aperçu).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateDocumentMaterialsOptions = { textures: createTextureCache() };
+```
+
 ### `createDocumentMaterials`
 
 | Champ          | Valeur                                                    |
@@ -16116,10 +16305,7 @@ materials.dispose();
 ```ts
 function createDocumentMaterials(
   document: IShapeDocument,
-  options: {
-    readonly textures?: ITextureCache;
-    readonly previewColors?: Partial<IPreviewColors>;
-  } = {},
+  options: ICreateDocumentMaterialsOptions = {},
 ): IDocumentMaterials;
 ```
 
@@ -16142,6 +16328,39 @@ const materials = createDocumentMaterials(document, { textures });
 scene.add(createDocumentObject(meshDocument(document), materials));
 ```
 
+### `ICreateDocumentObjectOptions`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `three`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/three`                       |
+| Statut         | stable                                              |
+| Depuis         | 0.1.0                                               |
+| Source         | `src/three/document-object/document-object.ts`      |
+| Tests          | `src/three/document-object/document-object.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateDocumentObjectOptions {
+  readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
+}
+```
+
+**Description** : options de `createDocumentObject`. Les matériaux d'un document (`createDocumentMaterials`) en sont une.
+
+**Membres**
+
+- `materialFor` : matériau d'une zone d'une pièce (défaut : matériaux d'aperçu, partagés par toutes les pièces).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateDocumentObjectOptions = { materialFor: () => new MeshStandardMaterial() };
+```
+
 ### `createDocumentObject`
 
 | Champ          | Valeur                                              |
@@ -16158,9 +16377,7 @@ scene.add(createDocumentObject(meshDocument(document), materials));
 ```ts
 function createDocumentObject(
   mesh: IDocumentMesh,
-  options: {
-    readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
-  } = {},
+  options: ICreateDocumentObjectOptions = {},
 ): Group;
 ```
 
@@ -16276,7 +16493,7 @@ const colors: Partial<IPreviewColors> = { profile: "#e0b070" };
 ```ts
 function createPreviewMaterials(
   colors: Partial<IPreviewColors> = {},
-): Record<EMeshGroupKind, MeshStandardMaterial>;
+): Record<ESurfaceZone, MeshStandardMaterial>;
 ```
 
 **Description** : crée les matériaux d'aperçu d'un maillage : un `MeshStandardMaterial` mat par nature de zone (face haute, face basse, flancs, profils, extrémités, motifs), en attendant les matériaux réels de la pièce. À utiliser pour un aperçu 3D ; libérer les matériaux (`dispose()`) quand ils ne servent plus.
@@ -17979,7 +18196,7 @@ const { canUndo, undo, undoLabel } = useHistory();
 </button>;
 ```
 
-### `IMaterialCatalogState`
+### `IUseMaterialCatalogOptions`
 
 | Champ          | Valeur                                                         |
 | -------------- | -------------------------------------------------------------- |
@@ -17993,7 +18210,40 @@ const { canUndo, undo, undoLabel } = useHistory();
 **Signature**
 
 ```ts
-interface IMaterialCatalogState {
+interface IUseMaterialCatalogOptions {
+  readonly debounceMs?: number;
+}
+```
+
+**Description** : options de `useMaterialCatalog`.
+
+**Membres**
+
+- `debounceMs` : délai avant d'envoyer une requête modifiée, en ms (défaut 250).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IUseMaterialCatalogOptions = { debounceMs: 400 };
+```
+
+### `IUseMaterialCatalogResult`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-material-catalog/use-material-catalog.ts`       |
+| Tests          | `src/react/use-material-catalog/use-material-catalog.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseMaterialCatalogResult {
   readonly items: readonly IMaterialSummary[];
   readonly total: number;
   readonly loading: boolean;
@@ -18017,7 +18267,7 @@ interface IMaterialCatalogState {
 **Exemple**
 
 ```ts
-const { items, total, loading, error, reload }: IMaterialCatalogState = useMaterialCatalog(
+const { items, total, loading, error, reload }: IUseMaterialCatalogResult = useMaterialCatalog(
   catalog,
   { text: "noyer" },
 );
@@ -18040,10 +18290,8 @@ const { items, total, loading, error, reload }: IMaterialCatalogState = useMater
 function useMaterialCatalog(
   catalog: IMaterialCatalog,
   query: IMaterialQuery = {},
-  options: {
-    readonly debounceMs?: number;
-  } = {},
-): IMaterialCatalogState;
+  options: IUseMaterialCatalogOptions = {},
+): IUseMaterialCatalogResult;
 ```
 
 **Description** : interroge un catalogue de matériaux (`IMaterialCatalog.list`) et suit la réponse. Le premier chargement part tout de suite ; ensuite, une requête modifiée (saisie d'une recherche) n'est envoyée qu'après `debounceMs` sans autre changement, et la réponse d'une requête dépassée est ignorée. La requête est comparée par sa valeur : un objet recréé à chaque rendu ne relance rien. À utiliser pour afficher un catalogue (grille de vignettes, recherche, pagination) ; charger ensuite le matériau choisi par `catalog.load(id)`.
@@ -21011,7 +21259,7 @@ interface IShapeUiLocale {
 - `selection` : `SelectionInspector`.
 - `dimensions` : `DimensionPanel`.
 - `parts` : `PartList`.
-- `grid` : `GridSettings`.
+- `grid` : `GridPanel`.
 - `references` : `ReferenceImagePanel`.
 - `validation` : `ValidationPanel`.
 - `export` : `ExportMenu`.
@@ -21269,7 +21517,7 @@ function AnchorInspector(): ReactElement;
 </ShapeEditorProvider>
 ```
 
-### `IDefaultExportOptions`
+### `IDefaultExportFormatsOptions`
 
 | Champ          | Valeur                                                                 |
 | -------------- | ---------------------------------------------------------------------- |
@@ -21283,7 +21531,7 @@ function AnchorInspector(): ReactElement;
 **Signature**
 
 ```ts
-interface IDefaultExportOptions {
+interface IDefaultExportFormatsOptions {
   readonly png?: IPngExportOptions;
   readonly print?: IPrintTemplateOptions;
   readonly dxf?: IDxfExportOptions;
@@ -21305,7 +21553,7 @@ interface IDefaultExportOptions {
 **Exemple**
 
 ```ts
-const options: IDefaultExportOptions = {
+const options: IDefaultExportFormatsOptions = {
   png: { width: 1600 },
   print: { paper: EPaperSize.LETTER },
   dxf: { version: EDxfVersion.R2000 },
@@ -21328,7 +21576,7 @@ const options: IDefaultExportOptions = {
 ```ts
 function defaultExportFormats(
   locale: IShapeUiLocale,
-  options: IDefaultExportOptions = {},
+  options: IDefaultExportFormatsOptions = {},
 ): IExportFormat[];
 ```
 
@@ -21545,21 +21793,21 @@ function ExportMenu({
 </ShapeEditorProvider>
 ```
 
-### `GridSettings`
+### `GridPanel`
 
-| Champ          | Valeur                                                |
-| -------------- | ----------------------------------------------------- |
-| Catégorie      | `mui-panels`                                          |
-| Point d'entrée | `@etiennea20/adr-shape/mui`                           |
-| Statut         | stable                                                |
-| Depuis         | 0.1.0                                                 |
-| Source         | `src/mui-panels/grid-settings/grid-settings.tsx`      |
-| Tests          | `src/mui-panels/grid-settings/grid-settings.test.tsx` |
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `mui-panels`                                    |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                     |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/mui-panels/grid-panel/grid-panel.tsx`      |
+| Tests          | `src/mui-panels/grid-panel/grid-panel.test.tsx` |
 
 **Signature**
 
 ```ts
-function GridSettings(): ReactElement;
+function GridPanel(): ReactElement;
 ```
 
 **Description** : panneau de la grille et de l'aimantation : pas de la grille et subdivisions (dans le document, donc annulables), unité d'affichage du document, aimantation active, rayon d'attraction (pixels à l'écran) et pas d'angle (degrés). À placer sous un `ShapeEditorProvider`.
@@ -21575,7 +21823,7 @@ function GridSettings(): ReactElement;
 ```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
-  <GridSettings />
+  <GridPanel />
 </ShapeEditorProvider>
 ```
 

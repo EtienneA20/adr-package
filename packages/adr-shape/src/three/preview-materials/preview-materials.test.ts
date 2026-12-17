@@ -1,13 +1,13 @@
 import { MeshStandardMaterial } from "three";
 import { describe, expect, it } from "vitest";
 
-import { EMeshGroupKind } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
 import { createPreviewMaterials } from "./preview-materials";
 
 describe("createPreviewMaterials", () => {
   it("crée un matériau mat par nature de zone, couleurs remplaçables", () => {
     const materials = createPreviewMaterials({ profile: "#ff0000" });
-    expect(Object.keys(materials).sort()).toEqual(Object.values(EMeshGroupKind).sort());
+    expect(Object.keys(materials).sort()).toEqual(Object.values(ESurfaceZone).sort());
     for (const [kind, material] of Object.entries(materials)) {
       expect(material).toBeInstanceOf(MeshStandardMaterial);
       expect(material.name).toBe(kind);

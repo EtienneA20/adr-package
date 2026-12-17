@@ -21,6 +21,20 @@ function meanOf(values: Float64Array): number {
 }
 
 /**
+ * Options de `equalizeLighting`.
+ *
+ * @example
+ * ```ts
+ * const options: IEqualizeLightingOptions = { radius: 64 };
+ * ```
+ * @since 0.1.0
+ */
+export interface IEqualizeLightingOptions {
+  /** Écart type du flou, en pixels, strictement positif (défaut : un huitième du plus petit côté). */
+  readonly radius?: number;
+}
+
+/**
  * Égalise l'éclairage d'une photo de matériau : supprime les variations lentes (vignetage,
  * lumière rasante, ombre portée) en gardant le grain. Chaque pixel est divisé par la luminance
  * moyenne de son voisinage (flou gaussien large, approché par trois flous de boîte, Wells 1986),
@@ -40,7 +54,7 @@ function meanOf(values: Float64Array): number {
  */
 export function equalizeLighting(
   image: IPixelBuffer,
-  options: { readonly radius?: number } = {},
+  options: IEqualizeLightingOptions = {},
 ): IPixelBuffer {
   assertPixelBuffer(image);
   const { width, height } = image;

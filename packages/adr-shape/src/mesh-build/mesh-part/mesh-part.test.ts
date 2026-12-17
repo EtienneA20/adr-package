@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { createContour, createRectanglePath } from "../../create";
 import { createPart } from "../../document";
-import { EMeshGroupKind, analyzeMesh, type IMeshData } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
+import { analyzeMesh, type IMeshData } from "../../mesh-data";
 import { starPathArbitrary } from "../../test-utils";
 import { vec2 } from "../../vector";
 import {
@@ -90,7 +91,7 @@ describe("meshPart", () => {
       ESectionInterpolation.LINEAR,
     );
     const mesh = meshPart(createPart(CONTOUR, { volume }), { sectionSamples: 36 });
-    expect(mesh.groups.map(({ kind }) => kind)).toEqual([EMeshGroupKind.SIDE, EMeshGroupKind.CAP]);
+    expect(mesh.groups.map(({ kind }) => kind)).toEqual([ESurfaceZone.SIDE, ESurfaceZone.CAP]);
     expect(analyzeMesh(mesh, 1e-6).volume).toBeCloseTo(20 * 8 * 90, 3);
   });
 

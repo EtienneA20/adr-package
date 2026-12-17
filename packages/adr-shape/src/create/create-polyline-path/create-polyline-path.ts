@@ -10,11 +10,11 @@ import type { IIdOptions } from "../id-options";
  *
  * @example
  * ```ts
- * const options: IPolylinePathOptions = { closed: false };
+ * const options: ICreatePolylinePathOptions = { closed: false };
  * ```
  * @since 0.1.0
  */
-export interface IPolylinePathOptions extends IIdOptions {
+export interface ICreatePolylinePathOptions extends IIdOptions {
   /** Fermé (défaut : `true`). */
   readonly closed?: boolean;
 }
@@ -36,7 +36,7 @@ export interface IPolylinePathOptions extends IIdOptions {
  */
 export function createPolylinePath(
   points: readonly IVec2[],
-  options: IPolylinePathOptions = {},
+  options: ICreatePolylinePathOptions = {},
 ): IPath {
   const createId = idGeneratorOf(options);
   return createPath(

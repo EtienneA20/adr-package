@@ -1,10 +1,11 @@
 import { itemAt } from "../../assert";
 import { EShapeErrorCode, ShapeError } from "../../errors";
-import type { EMeshGroupKind, IDocumentMesh, IMeshData, IMeshGroup } from "../../mesh-data";
+import type { ESurfaceZone } from "../../material";
+import type { IDocumentMesh, IMeshData, IMeshGroup } from "../../mesh-data";
 import type { IMatrix2D } from "../../transform";
 
 /** Couleurs par défaut des zones (sRGB), neutres et distinctes pour un aperçu. */
-const DEFAULT_COLORS: Readonly<Record<EMeshGroupKind, string>> = {
+const DEFAULT_COLORS: Readonly<Record<ESurfaceZone, string>> = {
   top: "#d6d2ca",
   bottom: "#bcb7ae",
   side: "#a39d93",
@@ -57,17 +58,17 @@ class GltfWriter {
   readonly meshes: object[] = [];
   private readonly chunks: Uint8Array[] = [];
   private byteLength = 0;
-  private readonly materialIndex = new Map<EMeshGroupKind, number>();
+  private readonly materialIndex = new Map<ESurfaceZone, number>();
 
   /** Couleurs des zones. */
-  private readonly colors: Readonly<Record<EMeshGroupKind, string>>;
+  private readonly colors: Readonly<Record<ESurfaceZone, string>>;
 
   /**
    * Crée un document vide.
    *
    * @param colors - Couleurs des zones.
    */
-  constructor(colors: Readonly<Record<EMeshGroupKind, string>>) {
+  constructor(colors: Readonly<Record<ESurfaceZone, string>>) {
     this.colors = colors;
   }
 
@@ -109,7 +110,7 @@ class GltfWriter {
    * @param kind - Zone.
    * @returns L'indice du matériau.
    */
-  material(kind: EMeshGroupKind): number {
+  material(kind: ESurfaceZone): number {
     let index = this.materialIndex.get(kind);
     if (index === undefined) {
       index = this.materials.length;
@@ -241,6 +242,22 @@ function glbContainer(json: object, binary: Uint8Array): Uint8Array {
 }
 
 /**
+ * Options de `exportGlb`.
+ *
+ * @example
+ * ```ts
+ * const options: IExportGlbOptions = { name: "plaque", colors: { profile: "#f0c080" } };
+ * ```
+ * @since 0.1.0
+ */
+export interface IExportGlbOptions {
+  /** Nom de la scène (défaut `adr-shape`). */
+  readonly name?: string;
+  /** Couleur de base par zone, `#rgb` ou `#rrggbb` en sRGB (défaut : une couleur neutre par zone). */
+  readonly colors?: Partial<Readonly<Record<ESurfaceZone, string>>>;
+}
+
+/**
  * Exporte un maillage de document au format GLB (glTF 2.0 binaire), pour un aperçu fidèle dans
  * un visualiseur ou un logiciel 3D : un nœud par pièce (nommé d'après `partId`, avec la matrice
  * de son placement), une primitive par zone avec son matériau PBR de base (une couleur par
@@ -260,13 +277,7 @@ function glbContainer(json: object, binary: Uint8Array): Uint8Array {
  * ```
  * @since 0.1.0
  */
-export function exportGlb(
-  mesh: IDocumentMesh,
-  options: {
-    readonly name?: string;
-    readonly colors?: Partial<Readonly<Record<EMeshGroupKind, string>>>;
-  } = {},
-): Uint8Array {
+export function exportGlb(mesh: IDocumentMesh, options: IExportGlbOptions = {}): Uint8Array {
   const writer = new GltfWriter({ ...DEFAULT_COLORS, ...options.colors });
   const name = options.name ?? "adr-shape";
   const parts = mesh.parts.map(({ partId, mesh: data, matrix }) => {

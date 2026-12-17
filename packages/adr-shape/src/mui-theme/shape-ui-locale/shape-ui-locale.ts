@@ -88,7 +88,7 @@ export interface IShapeUiLocale {
     readonly confirmTitle: string;
     readonly confirmMessage: string;
   };
-  /** `GridSettings`. */
+  /** `GridPanel`. */
   readonly grid: {
     readonly title: string;
     readonly spacing: string;

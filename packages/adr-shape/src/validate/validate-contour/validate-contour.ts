@@ -5,7 +5,7 @@ import { geometryIssues } from "../geometry-issues";
 import { locationIssues } from "../location-issues";
 import { segmentIssues } from "../segment-issues";
 import { structureIssues } from "../structure-issues";
-import type { IValidateOptions, IValidationIssue } from "../validation-issue";
+import type { IValidateContourOptions, IValidationIssue } from "../validation-issue";
 import { EValidationIssueCode } from "../validation-issue-code";
 
 /** Problèmes de structure qui rendent les calculs géométriques impossibles ou absurdes. */
@@ -40,7 +40,7 @@ const BLOCKING: ReadonlySet<EValidationIssueCode> = new Set([
  */
 export function validateContour(
   contour: IContour,
-  options: IValidateOptions = {},
+  options: IValidateContourOptions = {},
 ): readonly IValidationIssue[] {
   const tolerance = options.tolerance ?? DEFAULT_FLATTEN_TOLERANCE;
   assertPositive(tolerance, "tolerance");

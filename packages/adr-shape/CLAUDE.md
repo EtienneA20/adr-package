@@ -208,6 +208,18 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
   (`pnpm exec changeset --empty`) qui décrit la phase.
 - Phase 8 : retirer `ignore`, ajouter le changeset `minor` de la première version publiée.
 
+### Noms de l'API (D-064)
+
+- Tout objet d'options est une interface exportée et nommée, jamais un type littéral en ligne.
+- Options propres à une fonction : `I<Fonction>Options` (`ICreateArcPathOptions`,
+  `IValidateContourOptions`) ; options d'une famille, partagées ou propres à un format :
+  nommées par la famille (`IFlattenOptions`, `ISvgExportOptions`, `INormalMapOptions`).
+- Hooks : `IUse<Hook>Options` et `IUse<Hook>Result`.
+- Composants : props `I<Composant>Props` ; panneaux MUI suffixés `Panel`, `Inspector`,
+  `List`, `Menu` ou `Editor`.
+- Jusqu'à la publication (fin de la phase 8), un renommage ou un retrait se fait directement,
+  sans `@deprecated` (D-063).
+
 ### Erreurs
 
 - Classes d'erreurs exportées avec un `code` stable (`EShapeErrorCode`) pour que l'application
@@ -249,7 +261,5 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
 
 ## Élément de référence
 
-À créer en phase 1 : `src/path/` (premier élément pur, modèle pour le cœur) et, en phase 3,
-`src/react-konva/shape-canvas/` (modèle pour les composants). En attendant, suivre
-`packages/adr-misc` pour le code pur et `src/ui/visually-hidden/` d'adr-react pour les
-composants.
+`src/path/` pour le code pur du cœur, `src/react-konva/shape-canvas/` pour les composants
+headless et `src/mui-panels/` pour les panneaux MUI.

@@ -71,7 +71,7 @@ et `materialFor(group, partId)` remplace tout :
   document={document}
   materialFor={(group) =>
     new MeshStandardMaterial({
-      color: group.kind === EMeshGroupKind.PROFILE ? "#d0d4d8" : "#8a6d4b",
+      color: group.kind === ESurfaceZone.PROFILE ? "#d0d4d8" : "#8a6d4b",
     })
   }
   environment={{ intensity: 0.8 }}

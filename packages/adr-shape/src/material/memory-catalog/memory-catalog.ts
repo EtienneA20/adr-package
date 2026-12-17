@@ -8,14 +8,14 @@ import type { IMaterialCatalog, IMaterialQuery, IMaterialSummary } from "../mate
  *
  * @example
  * ```ts
- * const options: IMemoryCatalogOptions = {
+ * const options: ICreateMemoryCatalogOptions = {
  *   thumbnails: { noyer: "/textures/noyer-128.webp" },
  *   tags: { noyer: ["bois", "foncé"] },
  * };
  * ```
  * @since 0.1.0
  */
-export interface IMemoryCatalogOptions {
+export interface ICreateMemoryCatalogOptions {
   /** Vignette de chaque matériau (URL ou data URL). */
   readonly thumbnails?: Readonly<Record<string, string>>;
   /** Étiquettes de chaque matériau. */
@@ -87,7 +87,7 @@ function assertPage({ offset = 0, limit = 0 }: IMaterialQuery): void {
  */
 export function createMemoryCatalog(
   materials: readonly IMaterial[],
-  options: IMemoryCatalogOptions = {},
+  options: ICreateMemoryCatalogOptions = {},
 ): IMaterialCatalog {
   const byId = new Map<string, IMaterial>();
   for (const material of materials) {

@@ -16,11 +16,11 @@ const LOCAL_WEIGHT = 2;
  *
  * @example
  * ```ts
- * const options: IRoughnessOptions = { min: 0.4, max: 0.8 };
+ * const options: IRoughnessMapOptions = { min: 0.4, max: 0.8 };
  * ```
  * @since 0.1.0
  */
-export interface IRoughnessOptions {
+export interface IRoughnessMapOptions {
   /** Rugosité la plus faible, de 0 à 1 (défaut 0,2). */
   readonly min?: number;
   /** Rugosité la plus forte, de 0 à 1, au moins `min` (défaut 0,9). */
@@ -47,7 +47,7 @@ export interface IRoughnessOptions {
  */
 export function roughnessMapFromImage(
   image: IPixelBuffer,
-  options: IRoughnessOptions = {},
+  options: IRoughnessMapOptions = {},
 ): IPixelBuffer {
   assertPixelBuffer(image);
   const { min = 0.2, max = 0.9, invert = false } = options;

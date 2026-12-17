@@ -6,16 +6,30 @@ import type { IMaterialCatalog, IMaterialQuery, IMaterialSummary } from "../../m
 const DEFAULT_DEBOUNCE_MS = 250;
 
 /**
+ * Options de {@link useMaterialCatalog}.
+ *
+ * @example
+ * ```ts
+ * const options: IUseMaterialCatalogOptions = { debounceMs: 400 };
+ * ```
+ * @since 0.1.0
+ */
+export interface IUseMaterialCatalogOptions {
+  /** Délai avant d'envoyer une requête modifiée, en ms (défaut 250). */
+  readonly debounceMs?: number;
+}
+
+/**
  * État d'un catalogue de matériaux interrogé par {@link useMaterialCatalog}.
  *
  * @example
  * ```ts
- * const { items, total, loading, error, reload }: IMaterialCatalogState =
+ * const { items, total, loading, error, reload }: IUseMaterialCatalogResult =
  *   useMaterialCatalog(catalog, { text: "noyer" });
  * ```
  * @since 0.1.0
  */
-export interface IMaterialCatalogState {
+export interface IUseMaterialCatalogResult {
   /** Matériaux de la dernière page reçue (gardés pendant le chargement suivant). */
   readonly items: readonly IMaterialSummary[];
   /** Nombre total de matériaux qui répondent à la requête. */
@@ -71,8 +85,8 @@ function toError(error: unknown): Error {
 export function useMaterialCatalog(
   catalog: IMaterialCatalog,
   query: IMaterialQuery = {},
-  options: { readonly debounceMs?: number } = {},
-): IMaterialCatalogState {
+  options: IUseMaterialCatalogOptions = {},
+): IUseMaterialCatalogResult {
   const { debounceMs = DEFAULT_DEBOUNCE_MS } = options;
   const queryKey = JSON.stringify(query);
   const [version, setVersion] = useState(0);

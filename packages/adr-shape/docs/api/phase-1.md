@@ -5,6 +5,9 @@ des exports est `SKILLS.md`. Les TSDoc ci-dessous sont résumés : le code a le 
 exigé par le `CLAUDE.md` racine (`@param`, `@returns`, `@throws`, `@example`,
 `@since 0.1.0`).
 
+> Noms revus en phase 7 : certains éléments cités ici ont été renommés ou retirés
+> ([`phase-7.md`](phase-7.md), § 3). `SKILLS.md` fait foi.
+
 Tout est exporté par le point d'entrée principal `@etiennea20/adr-shape` (pur, sans
 peerDependency). Toutes les longueurs sont en **millimètres**, tous les angles en **radians**
 (sens trigonométrique, repère y vers le haut).
