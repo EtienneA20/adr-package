@@ -1,4 +1,11 @@
-import { List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
+import {
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+} from "@mui/material";
 import { type ReactElement, useMemo } from "react";
 
 import { validateDocument } from "../../document";
@@ -46,25 +53,28 @@ export function ValidationPanel(): ReactElement {
             const error = issue.severity === EIssueSeverity.ERROR;
             const severity = error ? locale.validation.error : locale.validation.warning;
             return (
-              <ListItemButton
-                key={`${issue.partId}-${issue.code}-${String(index)}`}
-                disabled={part?.locked !== false}
-                onClick={() => {
-                  setSelection([{ kind: ESelectionKind.PART, partId: issue.partId }]);
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 32 }}>
-                  {error ? (
-                    <ErrorIcon fontSize="small" color="error" />
-                  ) : (
-                    <WarningIcon fontSize="small" color="warning" />
-                  )}
-                </ListItemIcon>
-                <ListItemText
-                  primary={`${severity} : ${issue.message}`}
-                  secondary={fillText(locale.validation.part, { name: part?.name ?? issue.partId })}
-                />
-              </ListItemButton>
+              <ListItem key={`${issue.partId}-${issue.code}-${String(index)}`} disablePadding>
+                <ListItemButton
+                  disabled={part?.locked !== false}
+                  onClick={() => {
+                    setSelection([{ kind: ESelectionKind.PART, partId: issue.partId }]);
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 32 }}>
+                    {error ? (
+                      <ErrorIcon fontSize="small" color="error" />
+                    ) : (
+                      <WarningIcon fontSize="small" color="warning" />
+                    )}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={`${severity} : ${issue.message}`}
+                    secondary={fillText(locale.validation.part, {
+                      name: part?.name ?? issue.partId,
+                    })}
+                  />
+                </ListItemButton>
+              </ListItem>
             );
           })}
         </List>
