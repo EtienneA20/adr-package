@@ -1,0 +1,84 @@
+---
+title: NumberField
+sidebar_position: 1
+---
+
+# NumberField
+
+Champ numérique **contrôlé, hors formulaire** : il affiche la valeur courante, garde la saisie en
+cours, et ne la valide qu'à la sortie du champ ou sur Entrée. Échap rétablit la valeur. Une
+saisie illisible reste affichée, marquée invalide, sans être validée. Saisie à la française
+(virgule ou point), bornes et arrondi appliqués à la validation.
+
+```tsx
+import { NumberField } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+Chaque validation ajoute une ligne à l'historique : une saisie de « 125,5 » donne une seule
+entrée, pas une par frappe.
+
+```jsx live
+function Demo() {
+  const [width, setWidth] = useState(120);
+  const [discount, setDiscount] = useState(null);
+  const [log, setLog] = useState([]);
+  const record = (label, value) =>
+    setLog((lines) => [`${label} : ${value ?? "vide"}`, ...lines].slice(0, 4));
+  return (
+    <Stack spacing={2} sx={{ maxWidth: 360 }}>
+      <NumberField
+        label="Largeur de l'étagère"
+        value={width}
+        onCommit={(value) => {
+          setWidth(value);
+          record("Largeur", value);
+        }}
+        unit="cm"
+        min={30}
+        max={240}
+        decimals={1}
+        helperText="De 30 à 240 cm."
+      />
+      <NumberField
+        label="Remise"
+        value={discount}
+        onCommit={(value) => {
+          setDiscount(value);
+          record("Remise", value);
+        }}
+        unit="%"
+        decimals={0}
+        allowEmpty
+      />
+      <Typography variant="body2" color="text.secondary" component="div">
+        Validations : {log.length === 0 ? "aucune." : log.join(" · ")}
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop                                               | Type                              | Défaut                   | Description                                              |
+| -------------------------------------------------- | --------------------------------- | ------------------------ | -------------------------------------------------------- |
+| `label`                                            | `ReactNode`                       |                          | Libellé (nom accessible).                                |
+| `value`                                            | `number \| null`                  |                          | Valeur courante ; `null` : champ vide.                   |
+| `onCommit`                                         | `(value: number \| null) => void` |                          | Appelé à la validation, seulement si la valeur a changé. |
+| `min`, `max`                                       | `number`                          |                          | Bornes, appliquées à la validation.                      |
+| `decimals`                                         | `number`                          |                          | Décimales au plus (affichage et validation).             |
+| `unit`                                             | `ReactNode`                       |                          | Unité affichée à la fin du champ.                        |
+| `allowEmpty`                                       | `boolean`                         | `false`                  | Accepte un champ vide, validé comme `null`.              |
+| `decimalSeparator`                                 | `"," \| "."`                      | `","`                    | Séparateur affiché (la saisie accepte les deux).         |
+| `invalidMessage`                                   | `string`                          | « Saisissez un nombre. » | Message d'une saisie illisible.                          |
+| `helperText`                                       | `ReactNode`                       |                          | Aide sous le champ.                                      |
+| `fullWidth`                                        | `boolean`                         | `true`                   | Toute la largeur disponible.                             |
+| `disabled`, `required`, `size`, `name`, `id`, `sx` |                                   |                          | Transmis au champ MUI.                                   |
+
+## Quand ne pas l'utiliser
+
+- Dans un formulaire react-hook-form : [`RHFNumberField`](../form-text/number-field.mdx), dont la
+  valeur suit chaque frappe et que le schéma valide.
+- Pour un réglage approximatif dans une plage : [`SliderField`](./slider-field.mdx).

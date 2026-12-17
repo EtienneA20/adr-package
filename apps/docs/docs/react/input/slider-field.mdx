@@ -1,0 +1,76 @@
+---
+title: SliderField
+sidebar_position: 3
+---
+
+# SliderField
+
+Curseur **contrôlé, hors formulaire**, avec son libellé et sa valeur affichée : la valeur suit
+le glisser, mais n'est validée qu'au relâchement (ou à chaque touche du clavier). `onChange`
+sert à l'aperçu pendant le glisser, `onCommit` à l'action.
+
+```tsx
+import { SliderField } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+L'aperçu suit le curseur ; le compteur ne compte que les validations.
+
+```jsx live
+function Demo() {
+  const [height, setHeight] = useState(180);
+  const [preview, setPreview] = useState(180);
+  const [commits, setCommits] = useState(0);
+  return (
+    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+      <SliderField
+        label="Hauteur du rayonnage"
+        value={height}
+        onChange={setPreview}
+        onCommit={(value) => {
+          setHeight(value);
+          setPreview(value);
+          setCommits((count) => count + 1);
+        }}
+        min={80}
+        max={240}
+        step={10}
+        unit="cm"
+        marks={[
+          { value: 80, label: "80" },
+          { value: 240, label: "240" },
+        ]}
+      />
+      <Box
+        aria-hidden
+        sx={{ height: preview / 4, width: 48, bgcolor: "primary.main", borderRadius: 1 }}
+      />
+      <Typography variant="body2" color="text.secondary">
+        {commits} validation{commits > 1 ? "s" : ""}.
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop          | Type                             | Défaut         | Description                                                    |
+| ------------- | -------------------------------- | -------------- | -------------------------------------------------------------- |
+| `label`       | `ReactNode`                      |                | Libellé, suivi de la valeur (nom accessible).                  |
+| `value`       | `number`                         |                | Valeur courante.                                               |
+| `onCommit`    | `(value: number) => void`        |                | Au relâchement ou à chaque touche, seulement si elle a changé. |
+| `onChange`    | `(value: number) => void`        |                | Pendant le glisser, pour un aperçu.                            |
+| `min`, `max`  | `number`                         |                | Bornes.                                                        |
+| `step`        | `number`                         | `1`            | Pas.                                                           |
+| `unit`        | `string`                         |                | Unité après la valeur, lue par les lecteurs d'écran.           |
+| `formatValue` | `(value: number) => string`      | nombre + unité | Texte d'une valeur (libellé, bulle, lecteurs d'écran).         |
+| `marks`       | `boolean \| { value, label? }[]` |                | Graduations.                                                   |
+| `disabled`    | `boolean`                        |                | Curseur désactivé.                                             |
+| `sx`          | `SxProps`                        |                | Styles du conteneur.                                           |
+
+## Quand ne pas l'utiliser
+
+- Pour une valeur exacte (cote, prix) : [`NumberField`](./number-field.mdx).
+- Dans un formulaire react-hook-form : [`RHFSliderField`](../form-choice/slider-field.mdx).
