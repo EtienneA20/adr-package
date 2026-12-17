@@ -1,0 +1,314 @@
+---
+title: Plaque découpée
+sidebar_position: 3
+---
+
+# Plaque découpée au laser
+
+Une pièce **paramétrique** : l'utilisateur ne dessine rien, il remplit un formulaire et la
+plaque est recalculée à chaque saisie. C'est le cas d'une découpe laser ou jet d'eau sur
+mesure : platine de fixation, plaque de montage, gabarit de perçage. Le fichier de
+fabrication est un DXF à l'échelle, en millimètres.
+
+Ce que la démo montre :
+
+- générer un document avec les fonctions du cœur (`createRectanglePath`, `createCirclePath`,
+  `createContour`, `createPart`, `createDocument`) : voir
+  [Tracés et contours](../guides/traces-et-contours.mdx) ;
+- un formulaire `adr-react` validé par zod, dont chaque saisie valide régénère la pièce ;
+- `validateDocument` pour la géométrie, plus une règle propre à l'application (distance des
+  perçages au bord), qui reste dans l'application : voir [Validation](../guides/validation.mdx) ;
+- `ShapeCanvas` en lecture seule (pièce verrouillée) avec ses cotes, `ShapeViewer` en métal ;
+- `ExportMenu` : DXF R12 ou R2000 ([guide DXF](../guides/import-export-dxf.mdx)), SVG,
+  [gabarit imprimable](../guides/gabarit-imprimable.mdx), STL.
+
+## Démo
+
+Changer le nombre de perçages, leur diamètre ou la distance au bord : un perçage à moins d'une
+épaisseur du bord est signalé ; deux perçages qui se chevauchent sont une erreur de
+géométrie. Le menu **Exporter** télécharge la plaque.
+
+```jsx live noInline
+const MATERIALS = {
+  acier: createMaterial({
+    id: "acier",
+    name: "Acier inoxydable brossé",
+    color: "#d4d7da",
+    maps: { color: "/textures/acier.webp", normal: "/textures/acier-n.webp" },
+    textureSize: 150,
+    metalness: 0.75,
+    roughness: 0.4,
+    finish: EMaterialFinish.SATIN,
+  }),
+  aluminium: createMaterial({
+    id: "aluminium",
+    name: "Aluminium",
+    color: "#e4e7eb",
+    metalness: 0.7,
+    roughness: 0.35,
+    finish: EMaterialFinish.SATIN,
+  }),
+};
+
+const DEFAULTS = {
+  width: 160,
+  height: 90,
+  thickness: 3,
+  cornerRadius: 6,
+  columns: 3,
+  rows: 2,
+  holeDiameter: 8,
+  margin: 10,
+  material: "acier",
+  dxfVersion: EDxfVersion.R12,
+};
+
+const mm = (label, min, max) =>
+  z
+    .number({ error: `${label} : valeur requise.` })
+    .min(min, `${label} : ${min} mm au moins.`)
+    .max(max, `${label} : ${max} mm au plus.`);
+
+const plateSchema = z
+  .object({
+    width: mm("Largeur", 20, 600),
+    height: mm("Hauteur", 20, 600),
+    thickness: mm("Épaisseur", 0.5, 20),
+    cornerRadius: mm("Rayon des angles", 0, 100),
+    columns: z.number({ error: "Valeur requise." }).int().min(1).max(10),
+    rows: z.number({ error: "Valeur requise." }).int().min(1).max(10),
+    holeDiameter: mm("Diamètre", 1, 60),
+    margin: mm("Distance au bord", 0, 200),
+    material: z.enum(["acier", "aluminium"]),
+    dxfVersion: z.enum([EDxfVersion.R12, EDxfVersion.R2000]),
+  })
+  .refine((plate) => 2 * plate.cornerRadius <= Math.min(plate.width, plate.height), {
+    path: ["cornerRadius"],
+    message: "Le rayon des angles dépasse la moitié du plus petit côté.",
+  });
+
+// Centres des perçages : une grille régulière entre les marges.
+function holeCenters({ width, height, columns, rows, holeDiameter, margin }) {
+  const inset = margin + holeDiameter / 2;
+  const spread = (count, size, index) =>
+    count === 1 ? size / 2 : inset + ((size - 2 * inset) * index) / (count - 1);
+  const centers = [];
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      centers.push(vec2(spread(columns, width, column), spread(rows, height, row)));
+    }
+  }
+  return centers;
+}
+
+function createPlateDocument(plate) {
+  const outline = createRectanglePath(vec2(0, 0), plate.width, plate.height, {
+    cornerRadius: plate.cornerRadius,
+  });
+  const holes = holeCenters(plate).map((center) =>
+    createCirclePath(center, plate.holeDiameter / 2),
+  );
+  const part = createPart(normalizeOrientation(createContour(outline, holes)), {
+    id: "plaque",
+    name: "Plaque",
+    locked: true,
+    volume: createExtrusion(plate.thickness),
+    appearance: { materialId: plate.material, zoneMaterials: {}, patterns: [] },
+  });
+  const extent = (id, label, axis) => ({
+    id,
+    label,
+    kind: EDimensionKind.EXTENT,
+    partId: "plaque",
+    axis,
+    offset: -10,
+    drive: EDimensionDrive.NONE,
+  });
+  return createDocument({
+    parts: [part],
+    materials: [MATERIALS[plate.material]],
+    dimensions: [extent("largeur", "Largeur", EAxis.X), extent("hauteur", "Hauteur", EAxis.Y)],
+  });
+}
+
+// Règle de l'application (pas de la bibliothèque) : un perçage trop près du bord déchire la
+// tôle à la découpe ; on demande au moins une épaisseur de matière.
+function fabricationWarnings(plate) {
+  const warnings = [];
+  if (plate.margin < plate.thickness) {
+    warnings.push(
+      `Perçages à ${plate.margin} mm du bord : prévoir au moins ${plate.thickness} mm.`,
+    );
+  }
+  const gapX =
+    plate.columns > 1
+      ? (plate.width - 2 * plate.margin - plate.holeDiameter) / (plate.columns - 1) -
+        plate.holeDiameter
+      : Infinity;
+  const gapY =
+    plate.rows > 1
+      ? (plate.height - 2 * plate.margin - plate.holeDiameter) / (plate.rows - 1) -
+        plate.holeDiameter
+      : Infinity;
+  const gap = Math.min(gapX, gapY);
+  if (gap >= 0 && gap < plate.thickness) {
+    warnings.push(
+      `Perçages espacés de ${gap.toFixed(1)} mm : prévoir au moins ${plate.thickness} mm.`,
+    );
+  }
+  return warnings;
+}
+
+function PlateForm() {
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={1.5}>
+        <RHFNumberField name="width" label="Largeur" unit="mm" decimals={1} />
+        <RHFNumberField name="height" label="Hauteur" unit="mm" decimals={1} />
+      </Stack>
+      <Stack direction="row" spacing={1.5}>
+        <RHFNumberField name="thickness" label="Épaisseur" unit="mm" decimals={1} />
+        <RHFNumberField name="cornerRadius" label="Rayon des angles" unit="mm" decimals={1} />
+      </Stack>
+      <Stack direction="row" spacing={1.5}>
+        <RHFNumberField name="columns" label="Colonnes" decimals={0} />
+        <RHFNumberField name="rows" label="Rangées" decimals={0} />
+      </Stack>
+      <Stack direction="row" spacing={1.5}>
+        <RHFNumberField name="holeDiameter" label="Diamètre des perçages" unit="mm" decimals={1} />
+        <RHFNumberField name="margin" label="Distance au bord" unit="mm" decimals={1} />
+      </Stack>
+      <RHFRadioGroupField
+        name="material"
+        label="Matière"
+        row
+        options={[
+          { value: "acier", label: "Acier inoxydable" },
+          { value: "aluminium", label: "Aluminium" },
+        ]}
+      />
+      <RHFRadioGroupField
+        name="dxfVersion"
+        label="Version du DXF"
+        row
+        options={[
+          { value: EDxfVersion.R12, label: "R12 (le plus lu)" },
+          { value: EDxfVersion.R2000, label: "R2000 (courbes exactes)" },
+        ]}
+      />
+    </Stack>
+  );
+}
+
+function Problems({ document, plate }) {
+  const errors = validateDocument(document).filter(
+    (issue) => issue.severity === EIssueSeverity.ERROR,
+  );
+  const warnings = fabricationWarnings(plate);
+  if (errors.length === 0 && warnings.length === 0) {
+    return <Alert severity="success">Plaque prête pour la découpe.</Alert>;
+  }
+  return (
+    <Stack spacing={1}>
+      {errors.map((issue, index) => (
+        <Alert key={`e${index}`} severity="error">
+          {issue.message}
+        </Alert>
+      ))}
+      {warnings.map((warning) => (
+        <Alert key={warning} severity="warning">
+          {warning}
+        </Alert>
+      ))}
+    </Stack>
+  );
+}
+
+function PlateExport({ plate }) {
+  const locale = useShapeUiLocale();
+  const formats = useMemo(
+    () =>
+      defaultExportFormats(locale, { dxf: { version: plate.dxfVersion } }).filter((format) =>
+        ["dxf", "svg", "print", "stl"].includes(format.id),
+      ),
+    [locale, plate.dxfVersion],
+  );
+  return <ExportMenu formats={formats} fileName="plaque" />;
+}
+
+function Demo() {
+  const form = useForm({
+    resolver: standardSchemaResolver(plateSchema),
+    defaultValues: DEFAULTS,
+    mode: "onChange",
+  });
+  const values = useWatch({ control: form.control });
+  // La dernière saisie valide fait la plaque ; une saisie invalide garde la précédente.
+  const [plate, setPlate] = useState(DEFAULTS);
+  useEffect(() => {
+    const result = plateSchema.safeParse(values);
+    if (result.success) setPlate(result.data);
+  }, [values]);
+  const document = useMemo(() => createPlateDocument(plate), [plate]);
+  const [store] = useState(() => createShapeEditorStore(document, { tool: EEditorTool.PAN }));
+  useEffect(() => store.replaceDocument(document), [store, document]);
+  const theme = useMuiCanvasTheme();
+
+  return (
+    <Box component="section" aria-label="Démo de la plaque découpée">
+      <ShapeEditorProvider store={store}>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={3}>
+          <Box sx={{ width: { md: 360 }, flexShrink: 0 }}>
+            <RHFFormProvider form={form}>
+              <PlateForm />
+            </RHFFormProvider>
+          </Box>
+          <Stack spacing={2} sx={{ flex: 1, minWidth: 0 }}>
+            <Box sx={{ height: 300, border: 1, borderColor: "divider", borderRadius: 1 }}>
+              <ShapeCanvas
+                key={`${plate.width}×${plate.height}`}
+                theme={theme}
+                show={{ rulers: false, grid: false }}
+                aria-label="Plan de la plaque, en millimètres"
+              />
+            </Box>
+            <ShapeViewer
+              document={document}
+              meshOptions={{ tolerance: 0.1 }}
+              height={260}
+              defaultView={EViewPreset.THREE_QUARTER}
+              label={`Aperçu 3D de la plaque : ${plate.width} × ${plate.height} mm, ${plate.columns * plate.rows} perçages`}
+            />
+            <Problems document={document} plate={plate} />
+            <Box>
+              <PlateExport plate={plate} />
+            </Box>
+          </Stack>
+        </Stack>
+      </ShapeEditorProvider>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Points d'attention
+
+- **La pièce est une donnée dérivée** : le formulaire est la source de vérité, le document est
+  recalculé (`useMemo`) puis poussé dans le store de l'éditeur (`store.replaceDocument`). Une
+  saisie invalide (champ vide, rayon trop grand) garde la dernière plaque valide.
+- **Lecture seule** : la pièce est verrouillée (`locked: true`) ; le canevas la montre, avec
+  ses cotes de lecture (`EDimensionDrive.NONE`), sans la modifier.
+- **Deux niveaux de contrôle** : `validateDocument` dit si la géométrie est fabricable en
+  général (perçages qui se croisent, hors de la plaque) ; la distance minimale au bord est une
+  règle du métier, propre à l'application et à sa matière.
+- **Côté serveur** : `exportDxf` est pur. Une application de commande enregistre les réglages
+  du formulaire, recalcule la plaque sur le serveur et produit le DXF sans faire confiance à
+  un fichier venu du navigateur (voir [Intégration Next.js](../guides/nextjs.mdx)).
+
+## Ce qui reste dans l'application
+
+Le formulaire et ses bornes, la grille de perçages, la règle de distance au bord, le choix des
+matières et la tarification éventuelle. La bibliothèque fournit la géométrie, la validation,
+l'affichage et les fichiers.
