@@ -95,3 +95,18 @@ fichier binaire, tronqué, trop gros ou sans section `ENTITIES` lève une `Shape
 Un export relu redonne les mêmes pièces, à la tolérance d'aplatissement près en R12, exactes en
 R2000 (propriété vérifiée par des tests aléatoires). Le placement d'une pièce est appliqué à
 l'export : à la relecture, ses coordonnées sont absolues et son placement est à l'origine.
+
+## Vérification
+
+Les fichiers écrits sont contrôlés par [ezdxf](https://ezdxf.mozman.at/) (1.4.5, décembre 2026),
+lecteur DXF de référence en Python, sur un document de test : corps en courbes de Bézier
+percé d'un cercle et d'un rectangle arrondi, plaque arrondie tournée de 30° et percée.
+
+| Version | Entités écrites                                | Audit ezdxf            | Aires relues                                |
+| ------- | ---------------------------------------------- | ---------------------- | ------------------------------------------- |
+| R12     | 3 `POLYLINE` fermées, 2 `CIRCLE`               | 0 erreur, 0 correction | à 2 mm² près sur 98 714 mm² (aplatissement) |
+| R2000   | 1 `SPLINE`, 2 `LWPOLYLINE` fermées, 2 `CIRCLE` | 0 erreur, 0 correction | identiques au document                      |
+
+Dans les deux versions, l'unité déclarée est le millimètre (`$INSUNITS` = 4), chaque pièce
+est sur son calque (`Corps_evide`, `Plaque` : accents retirés) et `importDxf` relit les deux
+pièces sans avertissement.
