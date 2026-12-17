@@ -1,6 +1,6 @@
 # Proposition : phase 7 (démos de référence et documentation)
 
-Statut : **proposée** le 2026-12-17, à valider (questions au § 8).
+Statut : **validée** le 2026-12-17 (réponses au § 8).
 
 La phase termine la bibliothèque avant sa publication :
 
@@ -14,15 +14,15 @@ Le cœur ne gagne aucune fonctionnalité. Si une démo révèle un manque, deux 
 S'il est générique, il est corrigé dans le package et consigné au § 9. Sinon, il reste dans le
 code de la démo, comme le ferait une application consommatrice.
 
-## 0. Décisions proposées
+## 0. Décisions
 
 | Réf.  | Décision                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-061 | **Démos en modules TypeScript typés**, et non en blocs live : chaque démo vit dans `apps/docs/src/components/shape-demos/<démo>/` (TSX, linté, vérifié par `tsc`). Sa page `docs/shape/demos/<démo>.mdx` l'affiche dans `BrowserOnly` et montre son code par `sync:snippets` (fichiers entiers, `--check` en CI). Les blocs live restent la règle des pages de composants.                                                                                                      |
-| D-062 | **API publique uniquement** : les démos n'importent que les spécificateurs publics (`@etiennea20/adr-shape`, `/mui`…). Les `exports` du package bloquent déjà tout chemin profond, et `tsc` le vérifie. Une règle ESLint `no-restricted-imports` sur `@etiennea20/adr-shape/src/**` et `**/dist/**` le rend explicite.                                                                                                                                                          |
-| D-063 | **Ruptures directes, sans dépréciation** : le package n'est pas publié (D-008), il n'a donc aucun consommateur. Un renommage ou un retrait se fait directement, sans `@deprecated` ni alias de transition. Le changeset reste vide. La règle de dépréciation (spécification, § 11) s'applique à partir de la première publication.                                                                                                                                              |
+| D-061 | **Démos en blocs live** (` ```jsx live noInline `), comme les pages de composants : l'utilisateur de la doc modifie la démo et voit le résultat. Pages `docs/shape/demos/<démo>.mdx`, le bloc est le code complet de la démo.                                                                                                                                                                                                                                                   |
+| D-062 | **API publique uniquement** : la portée des blocs live (`ReactLiveScope`) ne contient que les exports publics des sous-chemins ; une démo n'a donc accès à rien d'autre. Ce qui manque à une démo et qui n'est pas générique s'écrit dans le bloc, comme dans une application.                                                                                                                                                                                                  |
+| D-063 | **Ruptures directes, sans dépréciation** : le package n'est publié qu'à la fin de la phase 8 (D-008), il n'a d'ici là aucun consommateur. Un renommage ou un retrait se fait directement, sans `@deprecated` ni alias de transition. Le changeset reste vide. La règle de dépréciation (spécification, § 11) s'applique à partir de la première publication.                                                                                                                    |
 | D-064 | **Conventions de noms écrites** dans le `CLAUDE.md` du package, et appliquées au § 3 :<br>- tout objet d'options est une interface exportée et nommée, jamais un type littéral en ligne ;<br>- options propres à une fonction : `I<Fonction>Options` ;<br>- options d'une famille (format, algorithme partagé) : nommées par la famille ;<br>- hooks : `IUse<Hook>Options` et `IUse<Hook>Result` ;<br>- panneaux MUI suffixés `Panel`, `Inspector`, `List`, `Menu` ou `Editor`. |
-| D-065 | **Textures du couteau** : deux ou trois textures CC0 de plus, l'une en acier brossé pour la lame, une ou deux en bois de manche, toutes de Poly Haven ou ambientCG. Même chaîne que la phase 6 (WebP 1K, carte de normales, vignette de 128 px, `LICENSE.md`), environ 70 kB chacune.                                                                                                                                                                                           |
+| D-065 | **Textures du couteau** : trois textures CC0 de plus, de Poly Haven ou ambientCG : un acier brossé pour la lame et deux bois de manche. Même chaîne que la phase 6 (WebP 1K, carte de normales, vignette de 128 px, `LICENSE.md`), environ 70 kB chacune.                                                                                                                                                                                                                       |
 | D-066 | **Prise en main vérifiée** : son code est un bloc live, et un test e2e vérifie qu'il affiche un éditeur fonctionnel (dessiner une pièce, annuler). Le guide Next.js n'est pas exécuté : il n'y a pas d'application Next.js dans le dépôt. Son code s'appuie sur l'API vérifiée par les tests du package.                                                                                                                                                                        |
 
 ## 1. Démos de référence
@@ -31,13 +31,12 @@ Section `docs/shape/demos/` (« Démos de référence », juste après la prése
 page contient :
 
 - l'objet et ce que la démo montre, avec des liens vers les guides ;
-- la démo ;
-- le code complet, synchronisé ;
+- la démo, en bloc live modifiable (son code est le code complet) ;
 - les limites, c'est-à-dire ce qui reste dans l'application.
 
-Une démo sert d'exemple d'intégration. Elle n'impose donc aucune architecture : un fichier par
-responsabilité (document de départ, catalogue, composant), identifiants en anglais, textes
-affichés en français.
+Une démo sert d'exemple d'intégration : le bloc est découpé en fonctions nommées (document de
+départ, catalogue, étapes, composant), avec des identifiants en anglais et des textes affichés
+en français.
 
 ### 1.1 Couteau : configurateur par étapes
 
@@ -174,8 +173,9 @@ bougent pas, puisque les types disparaissent au build.
 
 ## 4. Skills Claude Code
 
-Le skill reste unique (`adr-shape`, commande `adr-shape-skills`). L'introduction de
-`SKILLS.md`, reprise dans `SKILL.md` et limitée à 150 lignes, gagne une section **Recettes** :
+Un seul skill `adr-shape` (commande `adr-shape-skills`), comme les autres packages : `SKILL.md`
+(introduction de `SKILLS.md`, 150 lignes au plus) et `reference.md` (inventaire complet).
+L'introduction gagne une section **Recettes**, les guides condensés :
 
 - éditeur minimal ;
 - configurateur ;
@@ -222,3 +222,14 @@ main et Next.js, une démo par commit, skill et pages, e2e.
    formulaire paramétrique pour la plaque ?
 7. Section « Recettes » dans l'introduction du skill existant, plutôt qu'un skill
    additionnel (§ 4) ?
+
+Réponses (2026-12-17) :
+
+1. Non : blocs live, pour tester les démos dans la doc (D-061 et D-062 réécrites).
+2. Oui : le package n'est publié qu'à la fin de la phase 8.
+3. Oui.
+4. Oui.
+5. Deux bois, plus l'acier brossé.
+6. Oui.
+7. Un seul skill pour adr-shape, comme les autres packages, avec toutes les fonctionnalités et
+   les guides : c'est le skill existant, enrichi des recettes.

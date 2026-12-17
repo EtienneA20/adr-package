@@ -454,3 +454,41 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Noms retenus : `IPart.appearance`, `createMaterial` (cœur), `toThreeMaterial` (`/three`) ;
   teinte et finition portées par le matériau, « Dupliquer pour cette pièce » dans
   `MaterialPanel` ; budgets : cœur 32 kB, point d'entrée entier 55 kB, `/mui` 20 kB.
+
+## D-061 : démos de référence en blocs live (2026-12-17, validée)
+
+- Les trois démos (couteau, corps de guitare, plaque découpée) sont des blocs
+  ` ```jsx live noInline ` de `docs/shape/demos/` : l'utilisateur de la doc les modifie et voit
+  le résultat. Alternative écartée : modules TSX typés dont le code est recopié par
+  `sync:snippets` (vérifiés par `tsc`, mais figés).
+
+## D-062 : démos limitées à l'API publique (2026-12-17, validée)
+
+- La portée des blocs live ne contient que les exports publics : une démo n'a accès à rien
+  d'autre. Un manque générique se corrige dans le package (consigné dans la proposition de la
+  phase 7) ; un besoin métier reste dans le bloc, comme dans une application.
+
+## D-063 : ruptures directes jusqu'à la publication (2026-12-17, validée)
+
+- Le package n'est publié qu'à la fin de la phase 8 : d'ici là, renommages et retraits se font
+  directement, sans `@deprecated` ni alias de transition (changeset vide). La règle de
+  dépréciation de la spécification (§ 11) vaut à partir de la première publication.
+
+## D-064 : conventions de noms de l'API (2026-12-17, validée)
+
+- Tout objet d'options est une interface exportée et nommée ; options propres à une fonction :
+  `I<Fonction>Options` ; options d'une famille (format, algorithme) : nommées par la famille ;
+  hooks : `IUse<Hook>Options` et `IUse<Hook>Result` ; panneaux MUI suffixés `Panel`,
+  `Inspector`, `List`, `Menu` ou `Editor`. Écrites dans le `CLAUDE.md` du package.
+- Appliquées par la revue de la phase 7 (renommages et retrait de l'alias `EMeshGroupKind`,
+  `docs/api/phase-7.md`, § 3).
+
+## D-065 : textures des démos de référence (2026-12-17, validée)
+
+- Trois textures CC0 de plus (Poly Haven ou ambientCG) : un acier brossé pour la lame et deux
+  bois de manche, préparées comme en phase 6 (WebP 1K, carte de normales, vignette).
+
+## D-066 : prise en main vérifiée (2026-12-17, validée)
+
+- La prise en main est un bloc live vérifié par un test e2e ; le guide Next.js n'est pas
+  exécuté (pas d'application Next.js dans le dépôt) et s'appuie sur l'API testée du package.
