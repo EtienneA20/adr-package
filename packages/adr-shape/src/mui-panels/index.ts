@@ -1,9 +1,12 @@
 export * from "./anchor-inspector";
+export * from "./default-export-formats";
 export * from "./dimension-panel";
+export type * from "./export-format";
 export * from "./export-menu";
 export * from "./grid-settings";
 export * from "./part-list";
 export type { IImageFile } from "./read-image-file";
 export * from "./reference-image-panel";
 export * from "./selection-inspector";
+export type { IPngExportOptions } from "./svg-to-png";
 export * from "./validation-panel";

@@ -1,5 +1,6 @@
 import type { EStepStatus } from "../../configurator";
 import type { EDimensionDrive } from "../../document";
+import type { IPrintTemplateTexts } from "../../io-print";
 import type { EAnchorKind } from "../../path";
 import type { IEditorLocale } from "../../react";
 import type { ELengthUnit } from "../../units";
@@ -123,6 +124,19 @@ export interface IShapeUiLocale {
     readonly button: string;
     readonly svg: string;
     readonly json: string;
+    readonly dxf: string;
+    readonly png: string;
+    readonly print: string;
+    readonly stl: string;
+    readonly glb: string;
+    /** Annonce d'un export en cours (`{format}`). */
+    readonly busy: string;
+    /** Annonce d'un export terminé (`{name}`). */
+    readonly done: string;
+    /** Annonce d'un échec (`{message}`). */
+    readonly error: string;
+    /** Textes imprimés sur le gabarit. */
+    readonly printTexts: IPrintTemplateTexts;
   };
   /** `ConfiguratorStepper`. */
   readonly configurator: {

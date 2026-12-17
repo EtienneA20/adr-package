@@ -2,90 +2,12 @@ import { Button, Menu, MenuItem } from "@mui/material";
 import { type ReactElement, useId, useState } from "react";
 
 import type { IShapeDocument } from "../../document";
-import { exportSvg } from "../../io-svg";
 import { DownloadIcon } from "../../mui-icons";
-import { type IShapeUiLocale, useShapeUiLocale } from "../../mui-theme";
-import { useShapeDocument } from "../../react";
-import { serializeDocument } from "../../serialize";
-
-/**
- * Format proposé par {@link ExportMenu}.
- *
- * @example
- * ```ts
- * const dxf: IExportFormat = {
- *   id: "dxf",
- *   label: "DXF (découpe)",
- *   extension: "dxf",
- *   mimeType: "application/dxf",
- *   write: (document) => exportDxf(document),
- * };
- * ```
- * @since 0.1.0
- */
-export interface IExportFormat {
-  /** Identifiant stable du format. */
-  readonly id: string;
-  /** Libellé de l'entrée du menu. */
-  readonly label: string;
-  /** Extension du fichier, sans point. */
-  readonly extension: string;
-  /** Type MIME du fichier. */
-  readonly mimeType: string;
-  /** Produit le contenu du fichier à partir du document. */
-  readonly write: (document: IShapeDocument) => string | Blob;
-}
-
-/**
- * Fichier produit par un export, avant son téléchargement.
- *
- * @example
- * ```ts
- * const file: IExportedFile = { name: "forme.svg", blob: new Blob(["<svg/>"]), format };
- * ```
- * @since 0.1.0
- */
-export interface IExportedFile {
-  /** Nom du fichier, extension comprise. */
-  readonly name: string;
-  /** Contenu. */
-  readonly blob: Blob;
-  /** Format choisi. */
-  readonly format: IExportFormat;
-}
-
-/**
- * Formats d'export par défaut : SVG à l'échelle 1:1 (`exportSvg`) et document JSON
- * (`serializeDocument`, relisible par `parseShapeDocument` de `/schema`), libellés dans la
- * locale donnée. À compléter avec des formats de l'application (DXF, gabarit imprimable…).
- *
- * @param locale - Locale des libellés.
- * @returns Les formats.
- * @example
- * ```tsx
- * const locale = useShapeUiLocale();
- * <ExportMenu formats={[...defaultExportFormats(locale), dxfFormat]} />;
- * ```
- * @since 0.1.0
- */
-export function defaultExportFormats(locale: IShapeUiLocale): IExportFormat[] {
-  return [
-    {
-      id: "svg",
-      label: locale.export.svg,
-      extension: "svg",
-      mimeType: "image/svg+xml",
-      write: (document) => exportSvg(document),
-    },
-    {
-      id: "json",
-      label: locale.export.json,
-      extension: "json",
-      mimeType: "application/json",
-      write: (document) => serializeDocument(document),
-    },
-  ];
-}
+import { fillText } from "../../mui-shared";
+import { useShapeUiLocale } from "../../mui-theme";
+import { useShapeDocument, useShapeEditorStore } from "../../react";
+import { defaultExportFormats } from "../default-export-formats";
+import type { IExportedFile, IExportFormat } from "../export-format";
 
 /**
  * Télécharge un fichier par un lien temporaire.
@@ -99,6 +21,28 @@ function download({ name, blob }: IExportedFile): void {
   link.download = name;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Écrit le document dans un format, en `Blob`.
+ *
+ * @param format - Format.
+ * @param document - Document.
+ * @returns Le contenu.
+ */
+async function writeFile(format: IExportFormat, document: IShapeDocument): Promise<Blob> {
+  const content = await format.write(document);
+  return content instanceof Blob ? content : new Blob([content], { type: format.mimeType });
+}
+
+/**
+ * Message d'une raison d'échec.
+ *
+ * @param error - Raison.
+ * @returns Le message.
+ */
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 /**
@@ -121,8 +65,10 @@ export interface IExportMenuProps {
 
 /**
  * Bouton « Exporter » et son menu de formats : le document courant est écrit dans le format
- * choisi puis téléchargé (ou passé à `onExport`). À placer sous un `ShapeEditorProvider`
- * (`ShapeToolbar` l'affiche par défaut).
+ * choisi puis téléchargé (ou passé à `onExport`). Un export asynchrone (PNG, modèles 3D)
+ * désactive le bouton jusqu'à sa fin ; le début, la fin et un échec sont annoncés dans la
+ * région `aria-live` de l'éditeur. À placer sous un `ShapeEditorProvider` (`ShapeToolbar`
+ * l'affiche par défaut).
  *
  * @param props - Voir {@link IExportMenuProps}.
  * @returns Le bouton et son menu.
@@ -141,12 +87,28 @@ export function ExportMenu({
   onExport = download,
 }: IExportMenuProps): ReactElement {
   const locale = useShapeUiLocale();
+  const store = useShapeEditorStore();
   const { document } = useShapeDocument();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [busy, setBusy] = useState(false);
   const menuId = useId();
   const choices = formats ?? defaultExportFormats(locale);
   const close = (): void => {
     setAnchor(null);
+  };
+  const run = async (format: IExportFormat): Promise<void> => {
+    close();
+    setBusy(true);
+    store.announce(fillText(locale.export.busy, { format: format.label }));
+    try {
+      const name = `${fileName}.${format.extension}`;
+      onExport({ name, blob: await writeFile(format, document), format });
+      store.announce(fillText(locale.export.done, { name }));
+    } catch (error) {
+      store.announce(fillText(locale.export.error, { message: messageOf(error) }));
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <>
@@ -156,6 +118,8 @@ export function ExportMenu({
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         aria-controls={anchor ? menuId : undefined}
+        aria-busy={busy}
+        disabled={busy}
         onClick={(event) => {
           setAnchor(event.currentTarget);
         }}
@@ -164,16 +128,7 @@ export function ExportMenu({
       </Button>
       <Menu id={menuId} anchorEl={anchor} open={anchor !== null} onClose={close}>
         {choices.map((format) => (
-          <MenuItem
-            key={format.id}
-            onClick={() => {
-              close();
-              const content = format.write(document);
-              const blob =
-                content instanceof Blob ? content : new Blob([content], { type: format.mimeType });
-              onExport({ name: `${fileName}.${format.extension}`, blob, format });
-            }}
-          >
+          <MenuItem key={format.id} onClick={() => void run(format)}>
             {format.label}
           </MenuItem>
         ))}

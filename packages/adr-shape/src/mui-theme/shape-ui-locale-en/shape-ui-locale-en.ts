@@ -105,7 +105,25 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     warning: "Warning",
     part: "Part “{name}”",
   },
-  export: { button: "Export", svg: "SVG at 1:1 scale", json: "Document (JSON)" },
+  export: {
+    button: "Export",
+    svg: "SVG at 1:1 scale",
+    json: "Document (JSON)",
+    dxf: "DXF (cutting)",
+    png: "PNG image",
+    print: "Printable template (HTML)",
+    stl: "STL 3D model",
+    glb: "GLB 3D model",
+    busy: "Exporting {format}…",
+    done: "File {name} is ready.",
+    error: "Export failed: {message}",
+    printTexts: {
+      calibration:
+        "This square must measure {size} mm. Print at 100%, without fitting to the page.",
+      page: "Page {label} ({index} / {count})",
+      assembly: "Assemble the pages by overlapping the marks.",
+    },
+  },
   configurator: {
     label: "Configuration steps",
     previous: "Back",
