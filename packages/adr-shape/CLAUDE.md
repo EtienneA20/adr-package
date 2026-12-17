@@ -30,18 +30,18 @@ n'est pas une contrainte.
   un Web Worker ou Node (ex. export SVG côté serveur). Deux configurations dans `tsup.config.ts`.
 - Points d'entrée prévus (`exports` de package.json, `entry` de tsup.config.ts) :
 
-| Spécificateur                        | Source                      | peerDependencies optionnelles                      |
-| ------------------------------------ | --------------------------- | -------------------------------------------------- |
-| `@etiennea20/adr-shape`              | `src/index.ts`              | aucune                                             |
-| `@etiennea20/adr-shape/schema`       | `src/schema/index.ts`       | `zod`                                              |
-| `@etiennea20/adr-shape/mesh`         | `src/mesh/index.ts`         | aucune                                             |
-| `@etiennea20/adr-shape/texture`      | `src/texture/index.ts`      | aucune                                             |
-| `@etiennea20/adr-shape/texture-node` | `src/texture-node/index.ts` | `sharp`                                            |
-| `@etiennea20/adr-shape/three`        | `src/three/index.ts`        | `three`                                            |
-| `@etiennea20/adr-shape/react`        | `src/react/index.ts`        | (`react` obligatoire pour ce sous-chemin)          |
-| `@etiennea20/adr-shape/react-konva`  | `src/react-konva/index.ts`  | `konva`, `react-konva`                             |
-| `@etiennea20/adr-shape/react-three`  | `src/react-three/index.ts`  | `three`, `@react-three/fiber`, `@react-three/drei` |
-| `@etiennea20/adr-shape/mui`          | `src/mui/index.ts`          | `@mui/material`, emotion, `@etiennea20/adr-react`  |
+| Spécificateur                        | Source                      | peerDependencies optionnelles                                             |
+| ------------------------------------ | --------------------------- | ------------------------------------------------------------------------- |
+| `@etiennea20/adr-shape`              | `src/index.ts`              | aucune                                                                    |
+| `@etiennea20/adr-shape/schema`       | `src/schema/index.ts`       | `zod`                                                                     |
+| `@etiennea20/adr-shape/mesh`         | `src/mesh/index.ts`         | aucune                                                                    |
+| `@etiennea20/adr-shape/texture`      | `src/texture/index.ts`      | aucune                                                                    |
+| `@etiennea20/adr-shape/texture-node` | `src/texture-node/index.ts` | `sharp`                                                                   |
+| `@etiennea20/adr-shape/three`        | `src/three/index.ts`        | `three`                                                                   |
+| `@etiennea20/adr-shape/react`        | `src/react/index.ts`        | (`react` obligatoire pour ce sous-chemin), `@etiennea20/adr-misc`         |
+| `@etiennea20/adr-shape/react-konva`  | `src/react-konva/index.ts`  | `konva`, `react-konva`                                                    |
+| `@etiennea20/adr-shape/react-three`  | `src/react-three/index.ts`  | `three`, `@react-three/fiber`, `@react-three/drei`                        |
+| `@etiennea20/adr-shape/mui`          | `src/mui/index.ts`          | `@mui/material`, emotion, `@etiennea20/adr-react`, `@etiennea20/adr-misc` |
 
 - Les dix sous-chemins existent dès la phase 0, vides (`export {}`) jusqu'à la phase qui les
   remplit (D-007). Chaque point d'entrée porte `@packageDocumentation` + `@module <nom>`.
@@ -120,8 +120,8 @@ formats de fichier : chaînage et imbrication des contours, ancres, dimensions S
 
 Catégories privées de `/mui` (hors liste `PURE`, couvertes par le glob `src/mui*/**` d'ESLint
 et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour le package),
-`src/mui-shared/` (`NumberField`, `TextCommitField`, `PanelSection`, `IconAction`, garde
-d'erreurs `useGuardedAction` / `useExecuteSafely`, `fillText`) et `src/mui-test-utils/`
+`src/mui-shared/` (`NumberField`, enveloppe de celui d'adr-react qui convertit les
+longueurs et suit la locale ; garde d'erreurs `useGuardedAction` / `useExecuteSafely`) et `src/mui-test-utils/`
 (`renderInEditor`, réservé aux tests, exclu de la couverture). `/mui` est découpé en
 catégories `mui-*` pour éviter les cycles d'import : `mui-theme` ← `mui-shared` ←
 `mui-panels` / `mui-volume` / `mui-material` ← `mui-editor`. De même, `/mesh` est découpé
@@ -146,7 +146,8 @@ au fil des phases** : chaque phase déclare et installe ce qu'elle utilise, rien
 | `zod` (^4, catalog)                                                      | peerDependency optionnelle (`/schema`)                                            | 2 ✓   |
 | `react`, `react-dom`, `konva`, `react-konva`, `jsdom`, Testing Library   | peer optionnelles + tests (`/react`, `/react-konva`)                              | 3 ✓   |
 | `vitest-canvas-mock` ; `@playwright/test` (dans `apps/docs`)             | devDependencies : contexte 2D sous jsdom ; e2e de l'éditeur (D-028)               | 3 ✓   |
-| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.6, < 1) | peer optionnelles (`/mui`) ; `@axe-core/playwright` dans `apps/docs` (audit)      | 4 ✓   |
+| `@mui/material` (^9), `@emotion/*`, `@etiennea20/adr-react` (≥ 0.7, < 1) | peer optionnelles (`/mui`) ; `@axe-core/playwright` dans `apps/docs` (audit)      | 4 ✓   |
+| `@etiennea20/adr-misc` (≥ 0.8, < 1)                                      | peer optionnelle (`/react`, `/mui` : raccourcis, `interpolate`, D-068)            | 7.5 ✓ |
 | `earcut` (seule `dependency` directe)                                    | triangulation avec trous (`/mesh`)                                                | 5 ✓   |
 | `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`       | peer optionnelles (`/three`, `/react-three`) ; aussi dans `apps/docs`             | 5 ✓   |
 | `sharp` (≥ 0.34, testé en 0.35)                                          | peer optionnelle (`/texture-node`) ; binaires `@img/*` sans script d'installation | 6 ✓   |
@@ -157,8 +158,10 @@ se demande, comme ailleurs dans le monorepo.
 - Comme `adr-react` : pas de `@mui/icons-material` (icônes SVG embarquées dans la catégorie
   privée `src/mui-icons/`).
 - Pour l'interface MUI, réutiliser d'abord `@etiennea20/adr-react/mui` et `/form` (thème,
-  champs numériques, confirmation, états vides…). Un manque générique y est signalé plutôt que
-  recodé ici.
+  champs validés à la sortie `NumberField` / `TextCommitField` / `SliderField`,
+  `TooltipIconButton`, `TitledSection`, confirmation, états vides…), et `@etiennea20/adr-misc`
+  pour les utilitaires (`interpolate`, `findShortcut`). Un manque générique y est ajouté
+  (phase 7.5, D-067) plutôt que recodé ici.
 
 ## Règles propres au package
 

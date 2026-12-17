@@ -34,18 +34,18 @@ exports de fabrication (SVG 1:1, DXF, gabarit imprimable, STL / GLB).
 
 ## Points d'entrée
 
-| Spécificateur                        | Contenu                                         | peerDependencies optionnelles                      |
-| ------------------------------------ | ----------------------------------------------- | -------------------------------------------------- |
-| `@etiennea20/adr-shape`              | Cœur géométrique pur, document, import / export | aucune                                             |
-| `@etiennea20/adr-shape/schema`       | Schémas, validation, migrations                 | `zod`                                              |
-| `@etiennea20/adr-shape/mesh`         | Épaisseur, profils de bord, loft, STL / GLB     | aucune                                             |
-| `@etiennea20/adr-shape/texture`      | Algorithmes sur tampons de pixels               | aucune                                             |
-| `@etiennea20/adr-shape/texture-node` | Lecture / écriture d'images (Node)              | `sharp`                                            |
-| `@etiennea20/adr-shape/three`        | `BufferGeometry`, matériaux PBR                 | `three`                                            |
-| `@etiennea20/adr-shape/react`        | Hooks headless                                  | `react`                                            |
-| `@etiennea20/adr-shape/react-konva`  | Canevas 2D `ShapeCanvas`                        | `konva`, `react-konva`                             |
-| `@etiennea20/adr-shape/react-three`  | Visionneuse 3D `ShapeViewer`                    | `three`, `@react-three/fiber`, `@react-three/drei` |
-| `@etiennea20/adr-shape/mui`          | Éditeur et configurateur prêts à l'emploi       | `@mui/material`, emotion, `@etiennea20/adr-react`  |
+| Spécificateur                        | Contenu                                         | peerDependencies optionnelles                                             |
+| ------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------- |
+| `@etiennea20/adr-shape`              | Cœur géométrique pur, document, import / export | aucune                                                                    |
+| `@etiennea20/adr-shape/schema`       | Schémas, validation, migrations                 | `zod`                                                                     |
+| `@etiennea20/adr-shape/mesh`         | Épaisseur, profils de bord, loft, STL / GLB     | aucune                                                                    |
+| `@etiennea20/adr-shape/texture`      | Algorithmes sur tampons de pixels               | aucune                                                                    |
+| `@etiennea20/adr-shape/texture-node` | Lecture / écriture d'images (Node)              | `sharp`                                                                   |
+| `@etiennea20/adr-shape/three`        | `BufferGeometry`, matériaux PBR                 | `three`                                                                   |
+| `@etiennea20/adr-shape/react`        | Hooks headless                                  | `react`, `@etiennea20/adr-misc`                                           |
+| `@etiennea20/adr-shape/react-konva`  | Canevas 2D `ShapeCanvas`                        | `konva`, `react-konva`                                                    |
+| `@etiennea20/adr-shape/react-three`  | Visionneuse 3D `ShapeViewer`                    | `three`, `@react-three/fiber`, `@react-three/drei`                        |
+| `@etiennea20/adr-shape/mui`          | Éditeur et configurateur prêts à l'emploi       | `@mui/material`, emotion, `@etiennea20/adr-react`, `@etiennea20/adr-misc` |
 
 Les quatre derniers sous-chemins portent `"use client"` (Next.js App Router) ; les autres
 restent appelables côté serveur.
