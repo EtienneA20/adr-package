@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { EShapeCommandType } from "../../command";
+import { createMemoryCatalog } from "../../material";
 import { mergeShapeUiLocale, SHAPE_UI_LOCALE_EN } from "../../mui-theme";
 import { createShapeEditorStore, EEditorTool } from "../../react";
 import { DARK_CANVAS_THEME } from "../../react-konva";
@@ -27,6 +28,14 @@ describe("ShapeEditor", () => {
     }
     expect(screen.getByRole("button", { name: "Exporter" })).toBeInTheDocument();
     expect(screen.getByRole("complementary")).toBeInTheDocument();
+  });
+
+  it("ajoute le panneau du matériau quand un catalogue est fourni", () => {
+    const { unmount } = render(<ShapeEditor document={twoPartDocument()} />);
+    expect(screen.queryByRole("region", { name: "Matériau" })).not.toBeInTheDocument();
+    unmount();
+    render(<ShapeEditor document={twoPartDocument()} catalog={createMemoryCatalog([])} />);
+    expect(screen.getByRole("region", { name: "Matériau" })).toBeInTheDocument();
   });
 
   it("suit la locale donnée, jusqu'aux annonces du store", async () => {
