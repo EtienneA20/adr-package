@@ -16,6 +16,7 @@ export * from "./file";
 export * from "./format";
 export * from "./function";
 export * from "./guards";
+export * from "./keyboard";
 export * from "./math";
 export * from "./object";
 export * from "./parsing";
