@@ -1,0 +1,148 @@
+---
+title: Prise en main
+sidebar_position: 2
+---
+
+# Prise en main
+
+En cinq minutes : installer le package, afficher un éditeur, enregistrer le document et
+l'exporter. Ensuite, les [démos de référence](./demos/couteau.mdx) montrent des applications
+complètes et les guides détaillent chaque concept.
+
+## Installer
+
+```bash
+pnpm add @etiennea20/adr-shape
+```
+
+Le point d'entrée principal (géométrie, document, exports SVG, DXF et gabarit) n'a besoin de
+rien d'autre. Chaque sous-chemin demande ses propres peerDependencies, à installer selon ce
+que l'application utilise :
+
+| Pour…                              | Sous-chemin     | Installer en plus                                                                                                           |
+| ---------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| valider un document reçu           | `/schema`       | `zod`                                                                                                                       |
+| un éditeur prêt à l'emploi         | `/mui`          | `react`, `react-dom`, `konva`, `react-konva`, `@mui/material`, `@emotion/react`, `@emotion/styled`, `@etiennea20/adr-react` |
+| un canevas 2D sans MUI             | `/react-konva`  | `react`, `react-dom`, `konva`, `react-konva`                                                                                |
+| l'aperçu 3D                        | `/react-three`  | `three`, `@react-three/fiber`, `@react-three/drei`                                                                          |
+| le volume et les exports STL / GLB | `/mesh`         | rien                                                                                                                        |
+| préparer des textures côté serveur | `/texture-node` | `sharp`                                                                                                                     |
+
+Pour l'éditeur MUI :
+
+```bash
+pnpm add react react-dom konva react-konva @mui/material @emotion/react @emotion/styled @etiennea20/adr-react
+```
+
+L'éditeur prend ses couleurs dans le thème MUI : le placer sous `AdrThemeProvider`
+d'`adr-react` (ou le `ThemeProvider` de l'application).
+
+## Un éditeur en quelques lignes
+
+Un document contient des pièces ; une pièce est un contour fermé, en millimètres. L'éditeur
+fait le reste : outils, cotes, historique, panneaux, exports.
+
+```jsx live noInline
+function createStartDocument() {
+  const plate = createPart(
+    createContour(createRectanglePath(vec2(0, 0), 120, 80, { cornerRadius: 8 })),
+    { id: "plaque", name: "Plaque" },
+  );
+  return createDocument({ parts: [plate] });
+}
+
+function Demo() {
+  const [document] = useState(createStartDocument);
+  return (
+    <Box component="section" aria-label="Éditeur minimal">
+      <ShapeEditor document={document} height={420} />
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+À essayer : choisir l'outil **Ajouter une ancre** (touche `A`) et cliquer sur un bord, revenir
+à **Sélection** (`V`) et glisser l'ancre, puis annuler (`Ctrl` + `Z`). Le menu **Exporter**
+télécharge la pièce en SVG à l'échelle 1:1, en DXF ou en gabarit imprimable.
+
+## Enregistrer et relire
+
+Le document est un objet JSON immuable. `onDocumentChange` le reçoit après chaque
+modification ; `serializeDocument` l'écrit (JSON déterministe) et `parseShapeDocument`
+(`/schema`) le relit en le validant, migration comprise. Ici, le document est gardé dans le
+stockage du navigateur : modifier la pièce, recharger la page, elle revient.
+
+```jsx live noInline
+const STORAGE_KEY = "adr-shape-prise-en-main";
+
+function loadDocument() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved !== null) return parseShapeDocument(JSON.parse(saved));
+  } catch {
+    // Document absent ou illisible : on repart du document de départ.
+  }
+  const plate = createPart(createContour(createRectanglePath(vec2(0, 0), 120, 80)), {
+    id: "plaque",
+    name: "Plaque",
+  });
+  return createDocument({ parts: [plate] });
+}
+
+function Demo() {
+  const [store] = useState(() =>
+    createShapeEditorStore(loadDocument(), {
+      onDocumentChange: (document) =>
+        localStorage.setItem(STORAGE_KEY, serializeDocument(document)),
+    }),
+  );
+  const reset = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    store.replaceDocument(loadDocument());
+  };
+  return (
+    <Stack component="section" aria-label="Éditeur enregistré" spacing={1}>
+      <ShapeEditor store={store} height={420} />
+      <Box>
+        <Button variant="outlined" onClick={reset}>
+          Repartir du document de départ
+        </Button>
+      </Box>
+    </Stack>
+  );
+}
+
+render(<Demo />);
+```
+
+Le `store` (`createShapeEditorStore`) se crée une fois et se passe à l'éditeur : le reste de
+l'application lit le document par `store.getState().document`, ou le remplace par
+`store.replaceDocument`.
+
+## Côté serveur
+
+Le cœur et `/schema` sont purs : ils tournent sous Node, dans une route d'API ou une Server
+Action. Pour produire le fichier de fabrication d'un document reçu :
+
+```ts
+import { exportDxf, exportSvg } from "@etiennea20/adr-shape";
+import { parseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+export function fabricationFiles(body: unknown): { svg: string; dxf: string } {
+  const document = parseShapeDocument(body); // lève une ShapeError si le document est invalide
+  return { svg: exportSvg(document), dxf: exportDxf(document) };
+}
+```
+
+## Et ensuite
+
+- [Démos de référence](./demos/couteau.mdx) : couteau (configurateur), corps de guitare
+  (éditeur complet avec 3D), plaque découpée (pièce paramétrique et DXF).
+- [Tracés et contours](./guides/traces-et-contours.mdx) puis
+  [Document et assemblage](./guides/document-et-assemblage.mdx) : le modèle de données.
+- [Éditeur](./guides/editeur.mdx) : composer sa propre interface avec les hooks headless.
+- [Volume et profils de bord](./guides/volume.mdx), [Vue 3D](./guides/vue-3d.mdx),
+  [Matériaux](./guides/materiaux.mdx) : de la pièce plate à l'objet.
+- [Intégration Next.js](./guides/nextjs.mdx) : composants serveur et client.

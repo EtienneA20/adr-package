@@ -1,0 +1,143 @@
+---
+title: Intégration Next.js
+sidebar_position: 16
+---
+
+# Intégration Next.js (App Router)
+
+`adr-shape` sépare ce qui tourne partout de ce qui exige un navigateur. Le cœur, `/schema`,
+`/mesh`, `/texture`, `/texture-node` et `/three` n'ont pas de bannière `"use client"` : ils
+s'appellent depuis un composant serveur, une Server Action, un route handler ou un Web Worker.
+`/react`, `/react-konva`, `/react-three` et `/mui` portent `"use client"` : ce sont des
+composants client.
+
+| Où                | Ce qu'on y fait                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| Composant serveur | Charger le document (base de données), le valider (`parseShapeDocument`), l'exporter en SVG. |
+| Server Action     | Enregistrer un document reçu après validation, produire un fichier de fabrication.           |
+| Route handler     | Servir un SVG, un DXF, un gabarit, un STL ou un GLB.                                         |
+| Composant client  | L'éditeur, le configurateur, l'aperçu 3D.                                                    |
+| Web Worker        | Le maillage d'un gros document ([guide](./web-worker.mdx)).                                  |
+
+## L'éditeur dans une page
+
+Konva dessine dans un `<canvas>` et three.js dans WebGL : ni l'un ni l'autre n'existe au rendu
+serveur. Les sous-chemins ne touchent ni à `window` ni à `document` au chargement, donc les
+importer ne casse pas le rendu serveur ; mais le composant lui-même ne doit s'afficher qu'au
+navigateur. Le plus simple : un composant client chargé par `next/dynamic` sans SSR.
+
+```tsx title="app/pieces/[id]/editor.tsx"
+"use client";
+
+import { serializeDocument, type IShapeDocument } from "@etiennea20/adr-shape";
+import { ShapeEditor } from "@etiennea20/adr-shape/mui";
+
+import { saveDocument } from "./actions";
+
+export function Editor({ document }: { document: IShapeDocument }) {
+  return (
+    <ShapeEditor
+      document={document}
+      options={{ onDocumentChange: (next) => void saveDocument(serializeDocument(next)) }}
+    />
+  );
+}
+```
+
+```tsx title="app/pieces/[id]/editor-loader.tsx"
+"use client";
+
+import dynamic from "next/dynamic";
+
+// Rendu au navigateur seulement : le canevas n'existe pas côté serveur.
+export const EditorLoader = dynamic(() => import("./editor").then((module) => module.Editor), {
+  ssr: false,
+  loading: () => <p>Chargement de l'éditeur…</p>,
+});
+```
+
+```tsx title="app/pieces/[id]/page.tsx"
+import { parseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+import { EditorLoader } from "./editor-loader";
+import { findStoredDocument } from "@/lib/documents";
+
+export default async function PiecePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // Le document stocké est relu et validé côté serveur (migration comprise).
+  const document = parseShapeDocument(JSON.parse(await findStoredDocument(id)));
+  return <EditorLoader document={document} />;
+}
+```
+
+Un `IShapeDocument` ne contient que des données : il passe tel quel d'un composant serveur à
+un composant client.
+
+Le thème : `ShapeEditor` lit le thème MUI. Placer `AdrThemeProvider` (d'`adr-react`) dans le
+layout, comme pour les autres composants MUI ; le mode clair ou sombre suit l'attribut
+`data-theme` posé par le serveur (voir les conventions d'UI d'`adr-react`).
+
+## Enregistrer : Server Action
+
+Ce qui vient du navigateur n'est pas fiable : valider le document avant de l'enregistrer.
+
+```ts title="app/pieces/[id]/actions.ts"
+"use server";
+
+import { EIssueSeverity, serializeDocument, validateDocument } from "@etiennea20/adr-shape";
+import { parseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+import { storeDocument } from "@/lib/documents";
+
+export async function saveDocument(json: string): Promise<void> {
+  const document = parseShapeDocument(JSON.parse(json)); // structure : ShapeError sinon
+  const errors = validateDocument(document).filter(
+    (issue) => issue.severity === EIssueSeverity.ERROR,
+  );
+  if (errors.length > 0) throw new Error("Le document contient des erreurs géométriques.");
+  await storeDocument(serializeDocument(document));
+}
+```
+
+`parseShapeDocument` contrôle la structure (schéma zod) ; `validateDocument` contrôle la
+géométrie (contours qui se croisent, trous hors du contour, cotes cassées).
+
+## Fichiers de fabrication : route handler
+
+Les exports du cœur sont purs : le serveur produit le fichier à partir du document enregistré,
+sans faire confiance à un fichier envoyé par le navigateur.
+
+```ts title="app/pieces/[id]/fichier.dxf/route.ts"
+import { exportDxf } from "@etiennea20/adr-shape";
+import { parseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+import { findStoredDocument } from "@/lib/documents";
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const document = parseShapeDocument(JSON.parse(await findStoredDocument(id)));
+  return new Response(exportDxf(document), {
+    headers: {
+      "Content-Type": "image/vnd.dxf",
+      "Content-Disposition": `attachment; filename="piece-${id}.dxf"`,
+    },
+  });
+}
+```
+
+Même principe pour `exportSvg`, `exportPrintTemplate` (gabarit), et pour `exportStl` ou
+`exportGlb` après `meshDocument` (`/mesh`). Un fichier importé (`importSvg`, `importDxf`) se
+traite aussi côté serveur : ces fonctions limitent la taille et le nombre d'éléments, et
+n'exécutent rien de ce qu'elles lisent.
+
+## Aperçu 3D et Web Worker
+
+`ShapeViewer` (`/react-three`) se charge comme l'éditeur, par `next/dynamic` sans SSR. Pour
+mailler hors du fil principal, Next.js reconnaît `new Worker(new URL("./mesh.worker.ts",
+import.meta.url))` : voir [Web Worker](./web-worker.mdx).
+
+## Textures
+
+`/texture-node` (avec `sharp`) prépare des textures côté serveur, dans un script de build ou
+un route handler ; il ne doit jamais être importé par un composant client. Voir
+[Textures](./textures.mdx).
