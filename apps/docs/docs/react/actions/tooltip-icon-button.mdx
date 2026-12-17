@@ -1,0 +1,76 @@
+---
+title: TooltipIconButton
+sidebar_position: 4
+---
+
+# TooltipIconButton
+
+Bouton icône avec **infobulle et nom accessible**, qui garde son infobulle quand il est
+désactivé, et peut servir de **bouton bascule** (`aria-pressed`, couleur principale quand il est
+enfoncé). `RowActions` s'en sert pour ses boutons.
+
+```tsx
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+Survolez le bouton désactivé : son infobulle reste visible.
+
+```jsx live
+function Demo() {
+  const [grid, setGrid] = useState(false);
+  const [count, setCount] = useState(0);
+  const icon = (d) => (
+    <SvgIcon aria-hidden>
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </SvgIcon>
+  );
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+      <TooltipIconButton
+        label="Afficher la grille"
+        icon={icon("M4 4h16v16H4zM4 12h16M12 4v16")}
+        pressed={grid}
+        onClick={() => setGrid((on) => !on)}
+      />
+      <TooltipIconButton
+        label="Ajouter un exemplaire"
+        icon={icon("M12 5v14M5 12h14")}
+        color="primary"
+        onClick={() => setCount((value) => value + 1)}
+      />
+      <TooltipIconButton
+        label="Annuler"
+        icon={icon("M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11")}
+        disabled
+      />
+      <Typography variant="body2" color="text.secondary">
+        Grille {grid ? "affichée" : "masquée"}, {count} exemplaire{count > 1 ? "s" : ""}.
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop        | Type                              | Défaut    | Description                                                      |
+| ----------- | --------------------------------- | --------- | ---------------------------------------------------------------- |
+| `label`     | `string`                          |           | Nom accessible, et infobulle sauf `tooltip`.                     |
+| `icon`      | `ReactNode`                       |           | Icône décorative (`aria-hidden`).                                |
+| `onClick`   | `(event) => void`                 |           | Action.                                                          |
+| `tooltip`   | `ReactNode`                       | `label`   | Infobulle différente du nom (nom plus précis que l'infobulle).   |
+| `disabled`  | `boolean`                         |           | Désactivé, infobulle conservée.                                  |
+| `pressed`   | `boolean`                         |           | Bouton bascule (`aria-pressed`) ; absent pour une simple action. |
+| `color`     | `IconButtonProps["color"]`        | `default` | Couleur MUI (`error` pour une suppression).                      |
+| `size`      | `"small" \| "medium" \| "large"`  | `small`   | Taille.                                                          |
+| `placement` | `TooltipProps["placement"]`       | en bas    | Position de l'infobulle.                                         |
+| `type`      | `"button" \| "submit" \| "reset"` | `button`  | Type du bouton natif.                                            |
+| `sx`        | `SxProps`                         |           | Styles du bouton.                                                |
+
+## Quand ne pas l'utiliser
+
+- Pour l'action principale d'un écran : un bouton avec un texte visible est plus clair.
+- Pour les actions d'une ligne de tableau : [`RowActions`](./row-actions.mdx), qui nomme
+  l'élément visé.
