@@ -6,28 +6,11 @@ sidebar_position: 1
 
 # @etiennea20/adr-shape
 
-:::info En développement
+:::info Pas encore publié
 
-Le package n'est pas encore publié. Sont disponibles : le point d'entrée principal (cœur
-géométrique : tracés et contours, mesures, validation, édition, décalage et ajustement ;
-document et assemblage, volume des pièces, sélection, aimantation, cotes, édition symétrique,
-moteur du configurateur, commandes et historique, [matériaux](./guides/materiaux.mdx),
-import / export [SVG](./guides/import-export-svg.mdx) et [DXF](./guides/import-export-dxf.mdx),
-[gabarit imprimable](./guides/gabarit-imprimable.mdx)), `/schema` (lecture et validation des
-documents), `/mesh` (maillage, coupe, exports STL / GLB, Web Worker : voir
-[Volume et profils de bord](./guides/volume.mdx)), `/texture` et `/texture-node`
-([textures](./guides/textures.mdx)), `/three`, `/react` (éditeur headless, voir le guide
-[Éditeur](./guides/editeur.mdx)), `/react-konva` (canevas
-[`ShapeCanvas`](./composants/shape-canvas.mdx), vue en coupe
-[`SectionView`](./composants/section-view.mdx)), `/react-three` (visionneuse
-[`ShapeViewer`](./composants/shape-viewer.mdx)) et `/mui` (éditeur prêt à l'emploi
-[`ShapeEditor`](./composants/shape-editor.mdx), [panneaux](./composants/panneaux.mdx),
-[`VolumePanel`](./composants/volume-panel.mdx),
-[`EdgeProfileEditor`](./composants/edge-profile-editor.mdx),
-[`MaterialPicker`](./composants/material-picker.mdx),
-[`MaterialPanel`](./composants/material-panel.mdx) et
-[`ConfiguratorStepper`](./composants/configurator-stepper.mdx)) ; cette section se remplit
-phase par phase (voir [le plan de réalisation](https://github.com/EtienneA20/adr-package/blob/main/packages/adr-shape/docs/plan.md)).
+Le package sera publié sur npm à la fin de sa phase de développement. Toute l'API est
+disponible et documentée ici : commencer par la [prise en main](./prise-en-main.mdx), puis les
+[démos de référence](./demos/couteau.mdx).
 
 :::
 
@@ -67,8 +50,21 @@ exports de fabrication (SVG 1:1, DXF, gabarit imprimable, STL / GLB).
 Les quatre derniers sous-chemins portent `"use client"` (Next.js App Router) ; les autres
 restent appelables côté serveur.
 
-## Cas d'usage de référence
+## Par où commencer
 
-Trois démos complètes viendront illustrer la bibliothèque : un **couteau** (profils de lame et
-de manche, épaisseur variable, section interpolée), un **corps de guitare** (contour avec
-cavités, bords arrondis) et une **pièce découpée au laser** (plaque percée, export DXF).
+- [Prise en main](./prise-en-main.mdx) : installer, afficher un éditeur, enregistrer et
+  exporter, en cinq minutes.
+- Démos de référence, chacune avec son code complet et modifiable :
+  - [Couteau](./demos/couteau.mdx) : configurateur par étapes, lame et manche assemblés,
+    épaisseur variable, section interpolée, acier et bois, motif sur le dos ;
+  - [Corps de guitare](./demos/corps-de-guitare.mdx) : éditeur complet avec aperçu 3D, contour
+    symétrique à cavités, bords arrondis, bois et vernis ;
+  - [Plaque découpée](./demos/plaque-decoupee.mdx) : pièce paramétrique issue d'un formulaire,
+    contrôles de fabrication, export DXF à l'échelle.
+- Guides : [Tracés et contours](./guides/traces-et-contours.mdx),
+  [Document et assemblage](./guides/document-et-assemblage.mdx), [Éditeur](./guides/editeur.mdx),
+  [Volume](./guides/volume.mdx), [Matériaux](./guides/materiaux.mdx),
+  [Configurateur](./guides/configurateur.mdx), [DXF](./guides/import-export-dxf.mdx),
+  [Intégration Next.js](./guides/nextjs.mdx)…
+- [Skill Claude Code](./skill-claude-code.mdx) : pour que Claude Code connaisse la bibliothèque
+  dans un autre projet.

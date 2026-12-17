@@ -4,75 +4,58 @@
 
 ## Introduction
 
-Bibliothèque générique pour concevoir des objets à partir de profils 2D : édition de tracés
-en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
-par étapes et exports de fabrication. Aucune notion métier dans l'API.
+Bibliothèque générique pour concevoir des objets à partir de profils 2D : tracés en
+millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur par
+étapes et exports de fabrication. **Pas encore publiée sur npm** (fin de la phase 8). Doc :
+section « adr-shape » du monorepo (prise en main, démos couteau, guitare, plaque découpée).
 
-**En développement**, pas encore publié sur npm. Phases 1 à 6 : le point d'entrée principal
-exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
-mesures, validation, édition, décalage, ajustement), le document (pièces et leur volume,
-placements libres ou ancrés, cotes, calques de référence, sérialisation déterministe), les
-commandes avec leur inverse, l'historique annuler / refaire, la sélection, l'aimantation, les
-cotes pilotantes, l'édition symétrique, le moteur du configurateur par étapes, l'import /
-export SVG et DXF, le gabarit imprimable et les matériaux (matériau, motif de surface,
-apparence d'une pièce, catalogue `IMaterialCatalog`) ; `/schema` exporte les schémas zod et les migrations ; `/mesh` le maillage
-(plaque à profils de bord, loft, zones de motif), la coupe, les exports STL / GLB et le Web
-Worker ; `/texture` les traitements de tampons de pixels (raccord, normales, rugosité,
-variantes) ; `/texture-node` la lecture / écriture d'images avec `sharp` ; `/three` la
-conversion vers three.js (géométrie, matériaux PBR du document, cache de textures) ; `/react` l'éditeur headless (store, hooks, raccourcis,
-contrôleur pointeur des outils, configurateur, brouillon, locales) ; `/react-konva` le
-canevas `ShapeCanvas` et la vue en coupe `SectionView` ; `/react-three` la visionneuse
-`ShapeViewer` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux (dont `VolumePanel`,
-`EdgeProfileEditor`, `MaterialPanel`, `MaterialPicker` et le menu d'export SVG, JSON, DXF, PNG,
-gabarit, STL et GLB) et le `ConfiguratorStepper`.
+- Unité : le millimètre ; repère mathématique (y vers le haut). Tracé (`IPath`) : ancres à
+  poignées **relatives**, segments cubiques ; position sur un tracé `{ anchorId, t }`.
+- Document (`IShapeDocument`) immuable, modifié par commandes sérialisables (`applyCommand`,
+  ou `execute` / `undo` / `redo`) ; donnée externe relue par `parseShapeDocument`
+  (`/schema`), jamais par un simple `JSON.parse`. Erreurs : `ShapeError` au `code` stable.
+- Purs et sans `"use client"` : cœur, `/schema`, `/mesh`, `/texture`, `/texture-node`,
+  `/three` (Node, Web Worker, serveur). Avec `"use client"` : `/react` (store et hooks
+  headless), `/react-konva` (`ShapeCanvas`, `SectionView`), `/react-three` (`ShapeViewer`),
+  `/mui` (`ShapeEditor`, panneaux, `MaterialPicker`, `ConfiguratorStepper`, textes par
+  `IShapeUiLocale`). peerDependencies : `zod` (`/schema`), `sharp` (`/texture-node`), `three`
+  (`/three`), `konva` + `react-konva`, `@react-three/fiber` + `drei`, `@mui/material` +
+  emotion + `@etiennea20/adr-react` (`/mui`).
+- Généricité : aucun vocabulaire métier dans l'API. « Émouture » → profil de bord `FLAT` sur
+  une plage de bord ; « manche » → pièce en loft ancrée à une autre ; « gravure le long du
+  dos » → motif de surface ; option choisie → métadonnée suivie par `select` d'une étape. Le
+  reste (prix, règles d'un métier) appartient à l'application.
 
-- Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
-  sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
-  garde son origine (`IArcOrigin`), effacée dès qu'une ancre de l'arc change.
-- Les erreurs sont des `ShapeError` au `code` stable (`EShapeErrorCode`), message en français.
-- Document (`IShapeDocument`) immuable : toute modification passe par une commande
-  sérialisable (`applyCommand` renvoie le document et l'inverse exact) ou par `execute` /
-  `undo` / `redo` sur un `IEditorState`. Une donnée externe se lit avec
-  `parseShapeDocument` (`/schema`), jamais avec un simple `JSON.parse`.
-- Éditeur (`/react`) : `createShapeEditorStore` (store externe, lu par sélecteurs) sous
-  `ShapeEditorProvider` ; les hooks (`useShapeDocument`, `useSelection`, `useViewport`…)
-  lisent et modifient ; `usePointerController` traduit les Pointer Events (en coordonnées du
-  document) en gestes de l'outil actif ; `useShortcuts` branche le clavier. Un geste ou un
-  raccourci refusé est annoncé (`announcement`, région `aria-live`), jamais levé.
-- Canevas (`/react-konva`) : `ShapeCanvas`, placé sous `ShapeEditorProvider`, dessine le
-  document (grille, règles, pièces, cotes, problèmes, poignées) et branche pointeur, molette et
-  clavier ; apparence par `ICanvasTheme` (`DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`), dessin
-  de chaque élément substituable par `renderers`.
-- Interface MUI (`/mui`) : `ShapeEditor` assemble barre d'outils, canevas (thème dérivé du
-  thème MUI, clair ou sombre, `useMuiCanvasTheme`) et panneaux ; chaque panneau
-  (`AnchorInspector`, `DimensionPanel`, `PartList`…) s'utilise seul sous `ShapeEditorProvider`.
-  Textes par `IShapeUiLocale` (`SHAPE_UI_LOCALE_FR` par défaut, `SHAPE_UI_LOCALE_EN`,
-  `mergeShapeUiLocale`). Un champ valide à la sortie ou sur Entrée, en une commande annulable.
-- Volume (`PartVolume`, champ `volume` d'une pièce) : plaque (`createExtrusion` : épaisseur,
-  décalage, profils de bord `EdgeProfile` appliqués à des plages de bord nommées) ou loft
-  (`createLoft` : sections le long d'un axe, largeur ajustée au contour). `meshPart` et
-  `meshDocument` (`/mesh`) le maillent (fermé, orienté, groupes de faces) ; `exportStl`,
-  `exportGlb` l'exportent ; `createMeshWorkerClient` / `exposeMeshWorker` déportent le
-  maillage dans un Web Worker ; `ShapeViewer` (`/react-three`) l'affiche (scène en mètres).
-- Matériaux : `IShapeDocument.materials` et `IPart.appearance` (matériau par zone, motifs de
-  surface) ; `resolveMaterial` donne les paramètres PBR, `createDocumentMaterials` (`/three`)
-  les matériaux three.js, `ShapeViewer` les affiche (`materials="document"`), `ShapeCanvas`
-  remplit les pièces (`show.materials`). Un catalogue (`createMemoryCatalog` ou une
-  implémentation serveur de `IMaterialCatalog`) alimente `useMaterialCatalog` et
-  `MaterialPicker`.
-- Configurateur : étapes déclaratives (`IConfiguratorStep` : `validate`, `isVisible`,
-  `select`) ; moteur pur dans le cœur, `useConfigurator` (`/react`) pour l'état React et le
-  brouillon (`IDraftStorage`), `ConfiguratorStepper` (`/mui`) pour l'affichage.
+### Recettes
 
-- Unité interne unique : le millimètre ; repère mathématique (y vers le haut).
-- Le cœur, `/schema`, `/mesh`, `/texture`, `/texture-node` et `/three` sont purs et sans
-  `"use client"` (Node, Web Worker, composant serveur) ; `/react`, `/react-konva`,
-  `/react-three` et `/mui` portent `"use client"`.
-- Points d'entrée : `@etiennea20/adr-shape` (cœur, sans peerDependency),
-  `@etiennea20/adr-shape/schema` (`zod`), `/mesh`, `/texture`, `/texture-node` (`sharp`),
-  `/three` (`three`), `/react` (`react`), `/react-konva` (`konva`, `react-konva`),
-  `/react-three` (`three`, `@react-three/fiber`, `@react-three/drei`) et `/mui`
-  (`@mui/material`, emotion, `@etiennea20/adr-react`).
+1. **Éditeur** : `<ShapeEditor document={createDocument({ parts })} />` sous le thème MUI ;
+   enregistrer par `createShapeEditorStore(document, { onDocumentChange })` passé en `store`
+   et `serializeDocument`. Interface composée : `ShapeEditorProvider` + `ShapeCanvas`
+   (`theme={useMuiCanvasTheme()}`) + panneaux (`GridPanel`, `VolumePanel`, `ExportMenu`…) ;
+   hooks `useShapeDocument` (`execute`), `useDimensions` (`setValue`), `useShapeEditorStore`.
+2. **Pièce paramétrique** : document recalculé (`createRectanglePath` avec `cornerRadius`,
+   `createCirclePath`, `normalizeOrientation`) puis `store.replaceDocument` ; pièce
+   `locked: true` pour un canevas en lecture seule ; `validateDocument` pour la géométrie.
+3. **Assemblage** : `namedPoints` et placement `{ kind: EPlacementKind.ANCHORED, targetPartId,
+targetPoint, point, rotation, mirrored }` ; garder des identifiants d'ancres stables pour
+   que plages et points survivent à un `SET_CONTOUR`. Symétrie : `mirrorComplete`.
+4. **Volume et 3D** : `createExtrusion(épaisseur, traitements)` (profil sur des `edgeRanges`,
+   `faces`) ou `createLoft(axe, sections)` ; `<ShapeViewer document meshOptions />`, document
+   lu par `useSyncExternalStore(store.subscribe, () => store.getState().editor.document)` ;
+   gros document : `createMeshWorkerClient` + `exposeMeshWorker` (prop `worker`).
+5. **Matériaux** : `createMaterial` (cartes, `textureSize` en mm, finition, teinte),
+   `createMemoryCatalog` ; `ShapeEditor catalog` ajoute `MaterialPanel` ; sinon
+   `MaterialPicker` puis `BATCH` de `SET_MATERIAL` et `SET_PART_APPEARANCE` ;
+   `createSurfacePattern` pour un motif le long d'une plage.
+6. **Configurateur** : `IConfiguratorStep[]` (`partIds`, `select`, `validate`) ;
+   `useConfigurator(steps, { draft: { storage: createLocalStorageDraft(clé), parseDocument:
+parseShapeDocument }, onComplete })` et `ConfiguratorStepper` ; une commande par réglage.
+7. **Fabrication** : `exportSvg` (1:1), `exportDxf` (R12 par défaut, R2000),
+   `exportPrintTemplate` (gabarit à imprimer à 100 %), `meshDocument` puis `exportStl` /
+   `exportGlb` ; `ExportMenu` et `defaultExportFormats` dans l'interface. Côté serveur :
+   `parseShapeDocument`, `validateDocument`, puis l'export.
+8. **Next.js** : éditeur et visionneuse par `next/dynamic` sans SSR ; cœur et `/schema` dans
+   les Server Actions et route handlers ; `/texture-node` jamais côté client.
 
 ## Table des matières
 
