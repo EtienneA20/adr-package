@@ -87,6 +87,45 @@ describe("DEFAULT_RENDERERS", () => {
     expect(context.fillStrokeShape).toHaveBeenCalledOnce();
   });
 
+  it("multiplie la carte de couleur par la couleur du matériau, sous le trait", () => {
+    const base = { part, matrix: IDENTITY_MATRIX, selected: false, hovered: false, theme };
+    const image = Object.assign(document.createElement("img"), { width: 100, height: 100 });
+    const calls: string[] = [];
+    const context = {
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      bezierCurveTo: vi.fn(),
+      closePath: vi.fn(),
+      fillStrokeShape: () => calls.push("fillStroke"),
+      fillShape: () => calls.push("fillShape"),
+      save: () => calls.push("save"),
+      setAttr: (name: string, value: string) => calls.push(`${name}=${value}`),
+      fill: (rule: string) => calls.push(`fill ${rule}`),
+      restore: () => calls.push("restore"),
+      strokeShape: () => calls.push("stroke"),
+    };
+    const drawWith = (color: string): void => {
+      calls.length = 0;
+      const fill = { color, image, textureSize: 100, textureRotation: 0 };
+      const node = element(DEFAULT_RENDERERS.part({ ...base, fill }));
+      const draw = node.props.sceneFunc as (context: Konva.Context, shape: Konva.Shape) => void;
+      draw(context as unknown as Konva.Context, new Konva.Shape());
+    };
+    drawWith("#b4875e");
+    expect(calls).toEqual([
+      "fillShape",
+      "save",
+      "globalCompositeOperation=multiply",
+      "fillStyle=#b4875e",
+      "fill evenodd",
+      "restore",
+      "stroke",
+    ]);
+    // Le blanc est neutre : la carte seule, en un passage.
+    drawWith("#FFFFFF");
+    expect(calls).toEqual(["fillStroke"]);
+  });
+
   it("dessine une ancre centrée, pleine si elle est sélectionnée", () => {
     const anchor = part.contour.outer.anchors[0];
     if (!anchor) throw new Error("ancre attendue");

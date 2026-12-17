@@ -60,19 +60,57 @@ function partFillConfig({ fill, matrix, theme }: IPartRenderProps): Konva.ShapeC
   };
 }
 
+/** Couleur neutre de la multiplication : elle laisse la carte de couleur inchangée. */
+const NEUTRAL_TINT = "#ffffff";
+
+/**
+ * Couleur à multiplier à la carte de couleur d'une pièce texturée, comme le fait la 3D
+ * (`toThreeMaterial`) : la couleur de base teintée du matériau. Rien sans carte, ni pour le
+ * blanc, neutre.
+ *
+ * @param props - Données du rendu.
+ * @returns La couleur, ou `undefined`.
+ */
+function textureTint({ fill }: IPartRenderProps): string | undefined {
+  if (fill?.image === undefined || fill.color.toLowerCase() === NEUTRAL_TINT) return undefined;
+  return fill.color;
+}
+
+/**
+ * Remplit le tracé courant de la carte de couleur, multipliée par la couleur du matériau
+ * (opération `multiply` : sur la carte opaque, le résultat est le produit des deux), puis
+ * trace le contour par-dessus, pour que le trait garde sa couleur.
+ *
+ * @param context - Contexte Konva, tracé en cours.
+ * @param shape - Forme dessinée.
+ * @param tint - Couleur multipliée.
+ */
+function fillTinted(context: Konva.Context, shape: Konva.Shape, tint: string): void {
+  context.fillShape(shape);
+  context.save();
+  context.setAttr("globalCompositeOperation", "multiply");
+  context.setAttr("fillStyle", tint);
+  context.fill("evenodd");
+  context.restore();
+  context.strokeShape(shape);
+}
+
 /**
  * Pièce : contour et trous en Bézier natives, remplissage `evenodd` (matériau de la pièce ou
- * thème), en coordonnées du document (épaisseur de trait constante à l'écran).
+ * thème ; carte de couleur multipliée par la couleur du matériau), en coordonnées du document
+ * (épaisseur de trait constante à l'écran).
  *
  * @param props - Données du rendu.
  * @returns Le nœud.
  */
 function renderPart(props: IPartRenderProps): ReactNode {
   const { part, matrix, selected, theme } = props;
+  const tint = textureTint(props);
   const draw = (context: Konva.Context, shape: Konva.Shape): void => {
     context.beginPath();
     traceContour(context, part.contour, matrix);
-    context.fillStrokeShape(shape);
+    if (tint === undefined) context.fillStrokeShape(shape);
+    else fillTinted(context, shape, tint);
   };
   return (
     <Shape

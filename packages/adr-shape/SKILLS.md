@@ -16556,8 +16556,7 @@ function createLocalStorageDraft(key: string): IDraftStorage;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const storage = useMemo(() => createLocalStorageDraft("configurateur-plaque"), []);
 const configurator = useConfigurator(steps, { storage, parseDocument: parseShapeDocument });
 ```
@@ -17184,8 +17183,7 @@ interface IShapeEditorProviderProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeEditorProviderProps = { document, options: { historyLimit: 200 } };
 ```
 
@@ -17223,8 +17221,7 @@ function ShapeEditorProvider({
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document} options={{ onDocumentChange: save }}>
   <ShapeCanvas />
 </ShapeEditorProvider>
@@ -17782,8 +17779,7 @@ interface IUseConfiguratorResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { statuses, active, next, previous }: IUseConfiguratorResult = useConfigurator(steps);
 ```
 
@@ -17820,8 +17816,7 @@ function useConfigurator(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const draft = useMemo(
   () => ({ storage: createLocalStorageDraft("plaque"), parseDocument: parseShapeDocument }),
   [],
@@ -17868,8 +17863,7 @@ interface IUseDimensionsResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { dimensions, setValue }: IUseDimensionsResult = useDimensions();
 ```
 
@@ -17900,10 +17894,12 @@ function useDimensions(): IUseDimensionsResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { textOf, setValue } = useDimensions();
-<input defaultValue={textOf("longueur")} onBlur={(e) => setValue("longueur", Number(e.target.value))} />;
+<input
+  defaultValue={textOf("longueur")}
+  onBlur={(e) => setValue("longueur", Number(e.target.value))}
+/>;
 ```
 
 ### `IUseHistoryResult`
@@ -17945,8 +17941,7 @@ interface IUseHistoryResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { canUndo, undo }: IUseHistoryResult = useHistory();
 ```
 
@@ -17977,10 +17972,11 @@ function useHistory(): IUseHistoryResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { canUndo, undo, undoLabel } = useHistory();
-<button type="button" disabled={!canUndo} onClick={undo} title={undoLabel}>Annuler</button>;
+<button type="button" disabled={!canUndo} onClick={undo} title={undoLabel}>
+  Annuler
+</button>;
 ```
 
 ### `IMaterialCatalogState`
@@ -18064,8 +18060,7 @@ function useMaterialCatalog(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const [text, setText] = useState("");
 const { items, loading } = useMaterialCatalog(catalog, { text, limit: 24 });
 ```
@@ -18132,8 +18127,7 @@ interface IUsePointerControllerResult extends IPointerController {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { down, move, up, cancel, hover }: IUsePointerControllerResult = usePointerController();
 ```
 
@@ -18168,8 +18162,7 @@ function usePointerController(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { down, move, up, cancel, hover } = usePointerController();
 <svg onPointerDown={(event) => down(toInput(event))} onPointerCancel={cancel} />;
 ```
@@ -18215,8 +18208,7 @@ interface IUseReferenceImagesResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { references, add }: IUseReferenceImagesResult = useReferenceImages();
 ```
 
@@ -18247,8 +18239,7 @@ function useReferenceImages(): IUseReferenceImagesResult;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { calibration, calibrate } = useReferenceImages();
 if (calibration) calibrate(calibration.referenceId, calibration.a, calibration.b, 300);
 ```
@@ -18295,8 +18286,7 @@ interface IUseSelectionResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { selection, select }: IUseSelectionResult = useSelection();
 ```
 
@@ -18327,10 +18317,11 @@ function useSelection(): IUseSelectionResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { select } = useSelection();
-<li onClick={(event) => select({ kind: ESelectionKind.PART, partId }, { additive: event.shiftKey })} />;
+<li
+  onClick={(event) => select({ kind: ESelectionKind.PART, partId }, { additive: event.shiftKey })}
+/>;
 ```
 
 ### `IUseShapeDocumentResult`
@@ -18366,8 +18357,7 @@ interface IUseShapeDocumentResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { document, execute }: IUseShapeDocumentResult = useShapeDocument();
 ```
 
@@ -18398,8 +18388,7 @@ function useShapeDocument(): IUseShapeDocumentResult;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { document, execute } = useShapeDocument();
 execute({ type: EShapeCommandType.RENAME_PART, partId, name: "Lame" });
 ```
@@ -18431,8 +18420,7 @@ function useShapeEditorStore(): IShapeEditorStore;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const store = useShapeEditorStore();
 const onSave = () => save(store.getState().editor.document);
 ```
@@ -18471,8 +18459,7 @@ function useShapeEditor<T>(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const zoom = useShapeEditor((state) => state.viewport.zoom);
 const count = useShapeEditor((state) => state.selection.length);
 ```
@@ -18510,11 +18497,14 @@ function useShortcuts(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const ref = useRef<HTMLDivElement>(null);
 useShortcuts(ref, { [EShortcutAction.TOOL_CALIBRATE]: ["k"] });
-return <div ref={ref} tabIndex={0}>…</div>;
+return (
+  <div ref={ref} tabIndex={0}>
+    …
+  </div>
+);
 ```
 
 ### `IUseSnappingResult`
@@ -18550,8 +18540,7 @@ interface IUseSnappingResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { settings, setSettings }: IUseSnappingResult = useSnapping();
 ```
 
@@ -18582,10 +18571,13 @@ function useSnapping(): IUseSnappingResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { settings, setSettings } = useSnapping();
-<input type="checkbox" checked={settings.enabled} onChange={(e) => setSettings({ enabled: e.target.checked })} />;
+<input
+  type="checkbox"
+  checked={settings.enabled}
+  onChange={(e) => setSettings({ enabled: e.target.checked })}
+/>;
 ```
 
 ### `IUseSymmetryResult`
@@ -18619,8 +18611,7 @@ interface IUseSymmetryResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { symmetry, setSymmetry }: IUseSymmetryResult = useSymmetry();
 ```
 
@@ -18651,11 +18642,14 @@ function useSymmetry(): IUseSymmetryResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { symmetry, setSymmetry } = useSymmetry();
 const axis = { point: vec2(0, 0), direction: vec2(0, 1) };
-<button type="button" aria-pressed={symmetry !== undefined} onClick={() => setSymmetry(symmetry ? undefined : { partId, axis })}>
+<button
+  type="button"
+  aria-pressed={symmetry !== undefined}
+  onClick={() => setSymmetry(symmetry ? undefined : { partId, axis })}
+>
   Symétrie
 </button>;
 ```
@@ -18691,8 +18685,7 @@ interface IUseToolResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { tool, setTool }: IUseToolResult = useTool();
 ```
 
@@ -18723,10 +18716,15 @@ function useTool(): IUseToolResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { tool, setTool } = useTool();
-<button type="button" aria-pressed={tool === EEditorTool.PAN} onClick={() => setTool(EEditorTool.PAN)}>Main</button>;
+<button
+  type="button"
+  aria-pressed={tool === EEditorTool.PAN}
+  onClick={() => setTool(EEditorTool.PAN)}
+>
+  Main
+</button>;
 ```
 
 ### `IUseViewportResult`
@@ -18776,8 +18774,7 @@ interface IUseViewportResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { zoomAt, fitToDocument }: IUseViewportResult = useViewport();
 ```
 
@@ -18808,10 +18805,11 @@ function useViewport(): IUseViewportResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { zoomAt } = useViewport();
-<button type="button" onClick={() => zoomAt(vec2(400, 300), 1.25)}>Zoom +</button>;
+<button type="button" onClick={() => zoomAt(vec2(400, 300), 1.25)}>
+  Zoom +
+</button>;
 ```
 
 ### `worldToScreen`
@@ -19017,7 +19015,7 @@ interface IPartFill {
 }
 ```
 
-**Description** : remplissage d'une pièce par le matériau de sa face haute (`resolveMaterial`) : couleur effective et, une fois chargée, carte de couleur à l'échelle réelle.
+**Description** : remplissage d'une pièce par le matériau de sa face haute (`resolveMaterial`) : couleur effective et, une fois chargée, carte de couleur à l'échelle réelle. Le rendu par défaut multiplie la carte par la couleur, comme la 3D.
 
 **Membres**
 
@@ -19030,8 +19028,7 @@ interface IPartFill {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const fillOf = ({ fill, theme }: IPartRenderProps) => fill?.color ?? theme.colors.partFill;
 ```
 
@@ -19074,9 +19071,10 @@ interface IPartRenderProps {
 
 **Exemple**
 
-```ts
-x
-const part = ({ part, matrix, theme }: IPartRenderProps) => <MyPart key={part.id} part={part} matrix={matrix} />;
+```tsx
+const part = ({ part, matrix, theme }: IPartRenderProps) => (
+  <MyPart key={part.id} part={part} matrix={matrix} />
+);
 ```
 
 ### `IAnchorRenderProps`
@@ -19118,9 +19116,10 @@ interface IAnchorRenderProps {
 
 **Exemple**
 
-```ts
-x
-const anchor = ({ position, selected }: IAnchorRenderProps) => <Circle x={position.x} y={position.y} radius={selected ? 5 : 3} />;
+```tsx
+const anchor = ({ position, selected }: IAnchorRenderProps) => (
+  <Circle x={position.x} y={position.y} radius={selected ? 5 : 3} />
+);
 ```
 
 ### `IHandleRenderProps`
@@ -19166,9 +19165,10 @@ interface IHandleRenderProps {
 
 **Exemple**
 
-```ts
-x
-const handle = ({ from, to }: IHandleRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} stroke="gray" />;
+```tsx
+const handle = ({ from, to }: IHandleRenderProps) => (
+  <Line points={[from.x, from.y, to.x, to.y]} stroke="gray" />
+);
 ```
 
 ### `IDimensionRenderProps`
@@ -19206,9 +19206,10 @@ interface IDimensionRenderProps {
 
 **Exemple**
 
-```ts
-x
-const dimension = ({ geometry, text }: IDimensionRenderProps) => <Text x={geometry.textPosition.x} y={geometry.textPosition.y} text={text} />;
+```tsx
+const dimension = ({ geometry, text }: IDimensionRenderProps) => (
+  <Text x={geometry.textPosition.x} y={geometry.textPosition.y} text={text} />
+);
 ```
 
 ### `IGuideRenderProps`
@@ -19246,9 +19247,10 @@ interface IGuideRenderProps {
 
 **Exemple**
 
-```ts
-x
-const guide = ({ from, to }: IGuideRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} dash={[4, 4]} stroke="orange" />;
+```tsx
+const guide = ({ from, to }: IGuideRenderProps) => (
+  <Line points={[from.x, from.y, to.x, to.y]} dash={[4, 4]} stroke="orange" />
+);
 ```
 
 ### `IIssueRenderProps`
@@ -19284,9 +19286,15 @@ interface IIssueRenderProps {
 
 **Exemple**
 
-```ts
-x
-const issue = ({ position, issue }: IIssueRenderProps) => <Circle x={position.x} y={position.y} radius={6} stroke={issue.severity === "error" ? "red" : "orange"} />;
+```tsx
+const issue = ({ position, issue }: IIssueRenderProps) => (
+  <Circle
+    x={position.x}
+    y={position.y}
+    radius={6}
+    stroke={issue.severity === "error" ? "red" : "orange"}
+  />
+);
 ```
 
 ### `ICanvasRenderers`
@@ -19328,9 +19336,22 @@ interface ICanvasRenderers {
 
 **Exemple**
 
-```ts
-x
-<ShapeCanvas renderers={{ anchor: ({ position, partId, anchor }) => <Star key={`${partId}/${anchor.id}`} x={position.x} y={position.y} numPoints={5} innerRadius={2} outerRadius={5} fill="gold" /> }} />;
+```tsx
+<ShapeCanvas
+  renderers={{
+    anchor: ({ position, partId, anchor }) => (
+      <Star
+        key={`${partId}/${anchor.id}`}
+        x={position.x}
+        y={position.y}
+        numPoints={5}
+        innerRadius={2}
+        outerRadius={5}
+        fill="gold"
+      />
+    ),
+  }}
+/>
 ```
 
 ### `ICanvasTheme`
@@ -19394,8 +19415,7 @@ interface ICanvasTheme {
 
 **Exemple**
 
-```ts
-x
+```tsx
 const theme: ICanvasTheme = {
   ...DEFAULT_CANVAS_THEME,
   colors: { ...DEFAULT_CANVAS_THEME.colors, selection: "#0b7285" },
@@ -19454,9 +19474,8 @@ const DEFAULT_CANVAS_THEME: ICanvasTheme = Object.freeze({
 
 **Exemple**
 
-```ts
-x
-<ShapeCanvas theme={DEFAULT_CANVAS_THEME} />;
+```tsx
+<ShapeCanvas theme={DEFAULT_CANVAS_THEME} />
 ```
 
 ### `DARK_CANVAS_THEME`
@@ -19510,9 +19529,8 @@ const DARK_CANVAS_THEME: ICanvasTheme = Object.freeze({
 
 **Exemple**
 
-```ts
-x
-<ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />;
+```tsx
+<ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />
 ```
 
 ### `ISectionViewProps`
@@ -19562,8 +19580,7 @@ interface ISectionViewProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: ISectionViewProps = { part, line, width: 480, height: 160 };
 ```
 
@@ -19596,9 +19613,13 @@ function SectionView(props: ISectionViewProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
-<SectionView part={blade} line={{ from: vec2(40, -20), to: vec2(40, 30) }} width={480} height={160} />
+```tsx
+<SectionView
+  part={blade}
+  line={{ from: vec2(40, -20), to: vec2(40, 30) }}
+  width={480}
+  height={160}
+/>
 ```
 
 ### `IShapeCanvasProps`
@@ -19651,8 +19672,7 @@ interface IShapeCanvasProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeCanvasProps = { height: 480, show: { rulers: false } };
 ```
 
@@ -19685,13 +19705,12 @@ function ShapeCanvas(props: IShapeCanvasProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <div style={{ height: 480 }}>
     <ShapeCanvas />
   </div>
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## react-three
@@ -19727,8 +19746,7 @@ interface IShapeViewerHandle {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const viewer = useRef<IShapeViewerHandle>(null);
 const png = await viewer.current?.capture({ width: 1200, height: 800 });
 ```
@@ -19797,8 +19815,7 @@ interface IShapeViewerProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeViewerProps = { document, height: 480, label: "Aperçu de la lame" };
 ```
 
@@ -19831,8 +19848,7 @@ function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const viewer = useRef<IShapeViewerHandle>(null);
 <ShapeViewer ref={viewer} document={document} worker={client} height={480} />;
 <button onClick={() => viewer.current?.setView(EViewPreset.TOP)}>Dessus</button>;
@@ -19871,8 +19887,7 @@ interface IUseDocumentMeshOptions {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const options: IUseDocumentMeshOptions = { meshOptions: { tolerance: 0.2 }, debounceMs: 300 };
 ```
 
@@ -19909,8 +19924,7 @@ interface IUseDocumentMeshResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { mesh, pending, error }: IUseDocumentMeshResult = useDocumentMesh(document);
 ```
 
@@ -19947,8 +19961,7 @@ function useDocumentMesh(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { mesh, pending } = useDocumentMesh(document, { worker: client });
 const volume = mesh ? analyzeMesh(mergeDocumentMesh(mesh)).volume : undefined;
 ```
@@ -20105,8 +20118,7 @@ function canvasThemeFromPalette(palette: ICanvasPalette, fontFamily?: string): I
 
 **Exemple**
 
-```ts
-x
+```tsx
 const theme = useTheme();
 <ShapeCanvas theme={canvasThemeFromPalette(theme.palette, theme.typography.fontFamily)} />;
 ```
@@ -20175,8 +20187,7 @@ function mergeShapeUiLocale(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const locale = mergeShapeUiLocale(SHAPE_UI_LOCALE_FR, { export: { button: "Télécharger" } });
 <ShapeEditor document={document} locale={locale} />;
 ```
@@ -20425,9 +20436,8 @@ const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
 
 **Exemple**
 
-```ts
-x
-<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />;
+```tsx
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />
 ```
 
 ### `SHAPE_UI_LOCALE_FR`
@@ -20673,9 +20683,8 @@ const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
 
 **Exemple**
 
-```ts
-x
-<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_FR} />;
+```tsx
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_FR} />
 ```
 
 ### `IShapeUiLocaleProviderProps`
@@ -20709,8 +20718,7 @@ interface IShapeUiLocaleProviderProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeUiLocaleProviderProps = { locale: SHAPE_UI_LOCALE_EN, children: null };
 ```
 
@@ -20743,11 +20751,10 @@ function ShapeUiLocaleProvider({ locale, children }: IShapeUiLocaleProviderProps
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeUiLocaleProvider locale={SHAPE_UI_LOCALE_EN}>
   <DimensionPanel />
-</ShapeUiLocaleProvider>;
+</ShapeUiLocaleProvider>
 ```
 
 ### `useShapeUiLocale`
@@ -20777,8 +20784,7 @@ function useShapeUiLocale(): IShapeUiLocale;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const locale = useShapeUiLocale();
 return <h2>{locale.parts.title}</h2>;
 ```
@@ -21017,9 +21023,8 @@ interface IShapeUiLocale {
 
 **Exemple**
 
-```ts
-x
-<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />;
+```tsx
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />
 ```
 
 ### `useMuiCanvasTheme`
@@ -21049,8 +21054,7 @@ function useMuiCanvasTheme(): ICanvasTheme;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const theme = useMuiCanvasTheme();
 return <ShapeCanvas theme={theme} />;
 ```
@@ -21108,8 +21112,7 @@ interface IShapeEditorProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeEditorProps = { document, height: 640 };
 ```
 
@@ -21142,13 +21145,12 @@ function ShapeEditor(props: IShapeEditorProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditor
   document={document}
   options={{ onDocumentChange: save }}
   toolbarActions={<ExportMenu fileName="plaque" />}
-/>;
+/>
 ```
 
 ### `IShapeToolbarProps`
@@ -21189,8 +21191,7 @@ interface IShapeToolbarProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeToolbarProps = { tools: [EEditorTool.SELECT, EEditorTool.PAN] };
 ```
 
@@ -21223,14 +21224,13 @@ function ShapeToolbar(props: IShapeToolbarProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeToolbar getViewSize={() => ({ width: 800, height: 500 })}>
     <ExportMenu />
   </ShapeToolbar>
   <ShapeCanvas width={800} height={500} />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## mui-panels
@@ -21262,12 +21262,11 @@ function AnchorInspector(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <AnchorInspector />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `IDefaultExportOptions`
@@ -21346,8 +21345,7 @@ function defaultExportFormats(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const locale = useShapeUiLocale();
 const formats = defaultExportFormats(locale, { png: { width: 1600 } });
 <ExportMenu formats={formats.filter(({ id }) => id !== "glb")} />;
@@ -21380,12 +21378,11 @@ function DimensionPanel(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <DimensionPanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `IExportFormat`
@@ -21505,8 +21502,7 @@ interface IExportMenuProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IExportMenuProps = { fileName: "plaque", onExport: upload };
 ```
 
@@ -21543,11 +21539,10 @@ function ExportMenu({
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ExportMenu fileName="plaque" />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `GridSettings`
@@ -21577,12 +21572,11 @@ function GridSettings(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <GridSettings />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `PartList`
@@ -21612,12 +21606,11 @@ function PartList(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <PartList />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `IImageFile`
@@ -21686,8 +21679,7 @@ interface IReferenceImagePanelProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IReferenceImagePanelProps = { readImage: uploadAndMeasure };
 ```
 
@@ -21722,12 +21714,11 @@ function ReferenceImagePanel({
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <ReferenceImagePanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `SelectionInspector`
@@ -21757,12 +21748,11 @@ function SelectionInspector(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <SelectionInspector />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `IPngExportOptions`
@@ -21829,12 +21819,11 @@ function ValidationPanel(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <ValidationPanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## mui-volume
@@ -21878,8 +21867,7 @@ interface IEdgeProfileEditorProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IEdgeProfileEditorProps = {
   value: { kind: EEdgeProfileKind.ROUNDED, radius: 1 },
   onChange: setProfile,
@@ -21917,8 +21905,7 @@ function EdgeProfileEditor(props: IEdgeProfileEditorProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const [profile, setProfile] = useState<EdgeProfile>({
   kind: EEdgeProfileKind.FLAT,
   width: 12,
@@ -21954,12 +21941,11 @@ function VolumePanel(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <VolumePanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## mui-material
@@ -21993,8 +21979,7 @@ interface IMaterialPanelProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IMaterialPanelProps = { catalog };
 ```
 
@@ -22027,8 +22012,7 @@ function MaterialPanel({ catalog }: IMaterialPanelProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const catalog = useMemo(() => createMemoryCatalog(materials), [materials]);
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
@@ -22075,8 +22059,7 @@ interface IMaterialPickerProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IMaterialPickerProps = { catalog, value: "noyer", onChange: setMaterial };
 ```
 
@@ -22109,8 +22092,7 @@ function MaterialPicker(props: IMaterialPickerProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const catalog = useMemo(() => createMemoryCatalog(materials), [materials]);
 <MaterialPicker catalog={catalog} value={material?.id} onChange={setMaterial} />;
 ```
@@ -22150,8 +22132,7 @@ interface IConfiguratorStepperProps {
 
 **Exemple**
 
-```ts
-x
+```tsx
 const props: IConfiguratorStepperProps = { configurator, children: <PlateForm /> };
 ```
 
@@ -22184,8 +22165,7 @@ function ConfiguratorStepper(props: IConfiguratorStepperProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const configurator = useConfigurator(STEPS, { onComplete: order });
 return (
   <ConfiguratorStepper configurator={configurator}>

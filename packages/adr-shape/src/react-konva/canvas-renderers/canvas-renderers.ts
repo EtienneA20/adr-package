@@ -11,7 +11,8 @@ import type { ICanvasTheme } from "../canvas-theme";
 
 /**
  * Remplissage d'une pièce par le matériau de sa face haute (`resolveMaterial`) : couleur
- * effective et, une fois chargée, carte de couleur à l'échelle réelle.
+ * effective et, une fois chargée, carte de couleur à l'échelle réelle. Le rendu par défaut
+ * multiplie la carte par la couleur, comme la 3D.
  *
  * @example
  * ```tsx
