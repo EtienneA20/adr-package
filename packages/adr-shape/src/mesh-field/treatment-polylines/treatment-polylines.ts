@@ -67,19 +67,19 @@ function rangePolyline(path: IPath, range: IEdgeRange, tolerance: number): IPoly
 }
 
 /**
- * Bords visés par un traitement : les polylignes de ses plages nommées, ou tout le pourtour
- * (extérieur et trous) s'il n'en nomme aucune. Une plage absente de la pièce est ignorée
- * (`validatePartVolume` la signale).
+ * Bords visés par un traitement de bord ou un motif de surface : les polylignes de ses plages
+ * nommées, ou tout le pourtour (extérieur et trous) s'il n'en nomme aucune. Une plage absente
+ * de la pièce est ignorée (`validatePartVolume` et `validateDocument` la signalent).
  *
  * @param part - Pièce.
- * @param treatment - Traitement.
+ * @param treatment - Traitement ou motif : ses plages nommées.
  * @param tolerance - Tolérance d'aplatissement (mm).
  * @returns Les polylignes.
  * @internal
  */
 export function treatmentPolylines(
   part: IEdgeSource,
-  treatment: IEdgeTreatment,
+  treatment: Pick<IEdgeTreatment, "edgeRanges">,
   tolerance: number,
 ): IPolyline[] {
   if (treatment.edgeRanges === undefined) {

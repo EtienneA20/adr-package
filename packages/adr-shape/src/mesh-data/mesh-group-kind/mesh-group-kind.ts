@@ -1,10 +1,14 @@
+import { ESurfaceZone } from "../../material";
+
 /**
- * Zones d'un maillage, pour leur donner chacune un matériau :
+ * Zones d'un maillage, pour leur donner chacune un matériau. Alias de `ESurfaceZone` (mêmes
+ * valeurs) : une pièce associe ses matériaux aux zones sans dépendre de `/mesh`.
  *
  * - `TOP`, `BOTTOM` : faces planes haute et basse d'une plaque ;
  * - `SIDE` : flancs d'une plaque, surface latérale d'un loft ;
  * - `PROFILE` : parties des faces amincies par un traitement de bord (`treatmentId`) ;
- * - `CAP` : extrémités d'un loft.
+ * - `CAP` : extrémités d'un loft ;
+ * - `PATTERN` : bandes couvertes par un motif de surface (`patternId`, `coveredZone`).
  *
  * @example
  * ```ts
@@ -12,18 +16,7 @@
  * ```
  * @since 0.1.0
  */
-export const EMeshGroupKind = {
-  /** Face haute (z positif). */
-  TOP: "top",
-  /** Face basse. */
-  BOTTOM: "bottom",
-  /** Flancs, surface latérale. */
-  SIDE: "side",
-  /** Zone profilée par un traitement de bord. */
-  PROFILE: "profile",
-  /** Extrémité d'un loft. */
-  CAP: "cap",
-} as const;
+export const EMeshGroupKind = ESurfaceZone;
 
 /** Valeur possible de {@link EMeshGroupKind}. */
-export type EMeshGroupKind = (typeof EMeshGroupKind)[keyof typeof EMeshGroupKind];
+export type EMeshGroupKind = ESurfaceZone;

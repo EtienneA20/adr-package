@@ -22,6 +22,8 @@ export interface IPreviewColors {
   readonly profile: string;
   /** Extrémités d'un loft. */
   readonly cap: string;
+  /** Bandes couvertes par un motif de surface. */
+  readonly pattern: string;
 }
 
 /** Couleurs par défaut : neutres chauds, profils plus clairs pour être repérés. */
@@ -31,11 +33,12 @@ const DEFAULT_PREVIEW_COLORS: IPreviewColors = {
   side: "#a39d93",
   profile: "#ece6da",
   cap: "#a39d93",
+  pattern: "#c8c1b4",
 };
 
 /**
  * Crée les matériaux d'aperçu d'un maillage : un `MeshStandardMaterial` mat par nature de zone
- * (face haute, face basse, flancs, profils, extrémités), en attendant les matériaux réels de la
+ * (face haute, face basse, flancs, profils, extrémités, motifs), en attendant les matériaux réels de la
  * pièce.
  *
  * À utiliser pour un aperçu 3D ; libérer les matériaux (`dispose()`) quand ils ne servent plus.
@@ -61,5 +64,6 @@ export function createPreviewMaterials(
     [EMeshGroupKind.SIDE]: material(EMeshGroupKind.SIDE),
     [EMeshGroupKind.PROFILE]: material(EMeshGroupKind.PROFILE),
     [EMeshGroupKind.CAP]: material(EMeshGroupKind.CAP),
+    [EMeshGroupKind.PATTERN]: material(EMeshGroupKind.PATTERN),
   };
 }
