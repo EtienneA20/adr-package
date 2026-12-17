@@ -2,6 +2,7 @@ import { useMemo, type ReactElement } from "react";
 import { Arrow, Layer, Line, Stage, Text } from "react-konva";
 
 import type { IPart } from "../../document";
+import { type IMaterial, resolveMaterial } from "../../material";
 import { sectionPart, type IMeshOptions } from "../../mesh";
 import type { ILineSegment } from "../../transform";
 import type { IVec2 } from "../../vector";
@@ -46,6 +47,11 @@ export interface ISectionViewProps {
   readonly formatLength?: (value: number) => string;
   /** Nom accessible (défaut « Coupe de la pièce ») ; les épaisseurs y sont ajoutées. */
   readonly label?: string;
+  /**
+   * Matériau de la pièce : sa couleur effective remplit la coupe (par exemple
+   * `partZoneMaterial(document, part, ESurfaceZone.TOP)`) ; défaut `theme.colors.partFill`.
+   */
+  readonly material?: IMaterial;
 }
 
 /**
@@ -189,6 +195,7 @@ export function SectionView(props: ISectionViewProps): ReactElement {
   const format = props.formatLength ?? defaultFormat;
   const polygons = useMemo(() => safeSection(part, line, meshOptions), [part, line, meshOptions]);
   const { layout, edge, max, label } = sectionModel(polygons, props, format);
+  const fill = props.material ? resolveMaterial(props.material).color : theme.colors.partFill;
   return (
     <div role="img" aria-label={label}>
       <Stage width={props.width} height={props.height}>
@@ -203,7 +210,7 @@ export function SectionView(props: ISectionViewProps): ReactElement {
                     return [x, y];
                   })}
                   closed
-                  fill={theme.colors.partFill}
+                  fill={fill}
                   stroke={theme.colors.part}
                   strokeWidth={theme.sizes.strokeWidth}
                 />

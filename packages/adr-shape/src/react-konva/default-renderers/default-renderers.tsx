@@ -34,8 +34,35 @@ function partStroke({ part, selected, hovered, theme }: IPartRenderProps): strin
 }
 
 /**
- * Pièce : contour et trous en Bézier natives, remplissage `evenodd`, en coordonnées du
- * document (épaisseur de trait constante à l'écran).
+ * Remplissage d'une pièce : carte de couleur du matériau, répétée tous les `textureSize` mm
+ * dans le repère de la pièce (comme en 3D) ; sinon couleur du matériau, ou du thème.
+ *
+ * Le motif est posé en coordonnées du document : origine et rotation suivent le placement de
+ * la pièce, et l'échelle verticale est retournée car le repère du document a y vers le haut
+ * (l'image apparaît à l'endroit).
+ *
+ * @param props - Données du rendu.
+ * @returns Les propriétés de remplissage de la forme.
+ */
+function partFillConfig({ fill, matrix, theme }: IPartRenderProps): Konva.ShapeConfig {
+  if (fill?.image === undefined) return { fill: fill?.color ?? theme.colors.partFill };
+  const { image, textureSize, textureRotation } = fill;
+  const angle = Math.atan2(matrix.b, matrix.a) + textureRotation;
+  return {
+    fillPriority: "pattern",
+    fillPatternImage: image,
+    fillPatternRepeat: "repeat",
+    fillPatternX: matrix.e,
+    fillPatternY: matrix.f,
+    fillPatternRotation: (angle * 180) / Math.PI,
+    fillPatternScaleX: textureSize / image.width,
+    fillPatternScaleY: -textureSize / image.height,
+  };
+}
+
+/**
+ * Pièce : contour et trous en Bézier natives, remplissage `evenodd` (matériau de la pièce ou
+ * thème), en coordonnées du document (épaisseur de trait constante à l'écran).
  *
  * @param props - Données du rendu.
  * @returns Le nœud.
@@ -53,7 +80,7 @@ function renderPart(props: IPartRenderProps): ReactNode {
       name="part"
       id={part.id}
       sceneFunc={draw}
-      fill={theme.colors.partFill}
+      {...partFillConfig(props)}
       fillRule="evenodd"
       stroke={partStroke(props)}
       strokeWidth={selected ? theme.sizes.selectionWidth : theme.sizes.strokeWidth}

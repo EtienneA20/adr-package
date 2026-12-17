@@ -6,7 +6,12 @@ import { EDimensionDrive, EDimensionKind, findPart } from "../../document";
 import { EHandleSide } from "../../edit";
 import { ESnapKind } from "../../snap";
 import { twoPartDocument } from "../../test-utils";
-import { IDENTITY_MATRIX } from "../../transform";
+import {
+  IDENTITY_MATRIX,
+  rotationMatrix,
+  translationMatrix,
+  multiplyMatrices,
+} from "../../transform";
 import { EIssueSeverity, EValidationIssueCode } from "../../validate";
 import { vec2 } from "../../vector";
 import { DEFAULT_CANVAS_THEME as theme } from "../canvas-theme";
@@ -30,6 +35,28 @@ const part = findPart(twoPartDocument(), "a");
 const colors = theme.colors;
 
 describe("DEFAULT_RENDERERS", () => {
+  it("remplit une pièce de la couleur de son matériau, ou de sa carte à l'échelle du mm", () => {
+    const base = { part, matrix: IDENTITY_MATRIX, selected: false, hovered: false, theme };
+    expect(element(DEFAULT_RENDERERS.part(base)).props.fill).toBe(colors.partFill);
+    const fill = { color: "#6b4a32", textureSize: 100, textureRotation: Math.PI / 2 };
+    expect(element(DEFAULT_RENDERERS.part({ ...base, fill })).props).toMatchObject({
+      fill: "#6b4a32",
+    });
+    const image = Object.assign(document.createElement("img"), { width: 200, height: 400 });
+    const matrix = multiplyMatrices(translationMatrix(10, 20), rotationMatrix(Math.PI / 2));
+    const textured = element(DEFAULT_RENDERERS.part({ ...base, matrix, fill: { ...fill, image } }));
+    expect(textured.props).toMatchObject({
+      fillPriority: "pattern",
+      fillPatternImage: image,
+      fillPatternRepeat: "repeat",
+      fillPatternX: 10,
+      fillPatternY: 20,
+      fillPatternScaleX: 0.5,
+      fillPatternScaleY: -0.25,
+    });
+    expect(textured.props.fillPatternRotation).toBeCloseTo(180, 9);
+  });
+
   it("dessine une pièce selon son état, en Bézier fermées et remplissage evenodd", () => {
     const base = { part, matrix: IDENTITY_MATRIX, selected: false, hovered: false, theme };
     const plain = element(DEFAULT_RENDERERS.part(base));

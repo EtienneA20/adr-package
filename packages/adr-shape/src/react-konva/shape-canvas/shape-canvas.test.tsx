@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import Konva from "konva";
 import { describe, expect, it, vi } from "vitest";
 
+import { createMaterial } from "../../material";
 import {
   createShapeEditorStore,
   EEditorTool,
@@ -173,5 +174,97 @@ describe("ShapeCanvas", () => {
     unmount();
     fireEvent.wheel(canvas, { deltaY: -100 });
     expect(store.getState().viewport).toEqual(VIEW);
+  });
+
+  it("remplit les pièces de leur matériau, carte de couleur comprise une fois chargée", () => {
+    const images: HTMLImageElement[] = [];
+    vi.stubGlobal(
+      "Image",
+      vi.fn(function fakeImage() {
+        const image = document.createElement("img");
+        image.width = 50;
+        image.height = 50;
+        images.push(image);
+        return image;
+      }),
+    );
+    try {
+      const base = twoPartDocument();
+      const appearance = (materialId: string) => ({ materialId, zoneMaterials: {}, patterns: [] });
+      const dressed = {
+        ...base,
+        materials: [
+          createMaterial({ id: "uni", color: "#336699" }),
+          createMaterial({ id: "bois", color: "#6b4a32", maps: { color: "bois.webp" } }),
+        ],
+        parts: base.parts.map((part, index) => ({
+          ...part,
+          appearance: appearance(index === 0 ? "uni" : "bois"),
+        })),
+      };
+      const store = createShapeEditorStore(dressed, { viewport: VIEW });
+      const { rerender } = render(
+        <ShapeEditorProvider store={store}>
+          <ShapeCanvas width={400} height={300} fitOnMount={false} />
+        </ShapeEditorProvider>,
+      );
+      const stage = Konva.stages.at(-1);
+      const fills = () => stage?.find(".part").map((node) => node.getAttr("fill") as unknown);
+      expect(fills()).toEqual(["#336699", "#6b4a32"]);
+      expect(images.map(({ src }) => src)).toEqual([expect.stringContaining("bois.webp")]);
+      act(() => {
+        images[0]?.dispatchEvent(new Event("load"));
+        images[0]?.onload?.(new Event("load"));
+      });
+      expect(stage?.find(".part")[1]?.getAttr("fillPatternImage")).toBe(images[0]);
+      rerender(
+        <ShapeEditorProvider store={store}>
+          <ShapeCanvas width={400} height={300} fitOnMount={false} show={{ materials: false }} />
+        </ShapeEditorProvider>,
+      );
+      const plain = Konva.stages.at(-1)?.find(".part")[0]?.getAttr("fill") as unknown;
+      expect(plain).not.toBe("#336699");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("ne redemande pas une image, et ignore celle qui arrive après le démontage", () => {
+    const images: HTMLImageElement[] = [];
+    vi.stubGlobal(
+      "Image",
+      vi.fn(function fakeImage() {
+        const image = document.createElement("img");
+        images.push(image);
+        return image;
+      }),
+    );
+    try {
+      const base = twoPartDocument();
+      const dressed = {
+        ...base,
+        materials: [createMaterial({ id: "bois", maps: { color: "bois.webp" } })],
+        parts: base.parts.map((part) => ({
+          ...part,
+          appearance: { materialId: "bois", zoneMaterials: {}, patterns: [] },
+        })),
+      };
+      const store = createShapeEditorStore(dressed, { viewport: VIEW });
+      const view = (materials: boolean) => (
+        <ShapeEditorProvider store={store}>
+          <ShapeCanvas width={400} height={300} fitOnMount={false} show={{ materials }} />
+        </ShapeEditorProvider>
+      );
+      const { rerender, unmount } = render(view(true));
+      rerender(view(false));
+      rerender(view(true));
+      expect(images).toHaveLength(1);
+      unmount();
+      expect(() => {
+        images[0]?.onload?.(new Event("load"));
+      }).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

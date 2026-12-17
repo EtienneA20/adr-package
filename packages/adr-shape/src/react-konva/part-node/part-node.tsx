@@ -28,6 +28,7 @@ function samePart(a: IPartNodeProps, b: IPartNodeProps): boolean {
     a.selected === b.selected &&
     a.hovered === b.hovered &&
     a.theme === b.theme &&
+    a.fill === b.fill &&
     a.render === b.render &&
     keys.every((key) => a.matrix[key] === b.matrix[key])
   );
