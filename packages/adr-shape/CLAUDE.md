@@ -102,19 +102,21 @@ n'est pas une contrainte.
 | `src/react/`            | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
 | `src/react-konva/`      | `/react-konva`  | `ShapeCanvas`, rendus 2D substituables, vue en coupe `SectionView`               |
 | `src/react-three/`      | `/react-three`  | `ShapeViewer`                                                                    |
-| `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les cinq catégories `mui-*` suivantes            |
+| `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les six catégories `mui-*` suivantes             |
 | `src/mui-theme/`        | `/mui`          | Locale de l'interface (FR / EN, fusion), thème du canevas dérivé du thème MUI    |
 | `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`                                                    |
 | `src/mui-panels/`       | `/mui`          | Inspecteurs, cotes, pièces, grille, calques, validation, menu d'export           |
 | `src/mui-volume/`       | `/mui`          | `VolumePanel`, `EdgeProfileEditor`                                               |
+| `src/mui-material/`     | `/mui`          | `MaterialPanel`, `MaterialPicker`                                                |
 | `src/mui-configurator/` | `/mui`          | `ConfiguratorStepper`                                                            |
 
 Catégories privées (`@internal`, non réexportées, dans la liste `PURE`) : `src/assert/`
 (contrôles de paramètres, `itemAt` / `valueOf` à la place des assertions non nulles),
 `src/least-squares/` (ajustement de Schneider), `src/polygon/` (intersections, enroulement,
 aire de polygones), `src/id/` (ids séquentiels), `src/xml/` (lecteur XML sûr de l'import
-SVG), `src/svg-path-data/` (attribut `d` de SVG) et `src/test-utils/` (générateurs fast-check
-et documents de test, exclus de la couverture).
+SVG), `src/svg-path-data/` (attribut `d` de SVG), `src/io-shared/` (briques communes aux
+formats de fichier : chaînage et imbrication des contours, ancres, dimensions SVG) et
+`src/test-utils/` (générateurs fast-check et documents de test, exclus de la couverture).
 
 Catégories privées de `/mui` (hors liste `PURE`, couvertes par le glob `src/mui*/**` d'ESLint
 et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour le package),
@@ -122,11 +124,12 @@ et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour 
 d'erreurs `useGuardedAction` / `useExecuteSafely`, `fillText`) et `src/mui-test-utils/`
 (`renderInEditor`, réservé aux tests, exclu de la couverture). `/mui` est découpé en
 catégories `mui-*` pour éviter les cycles d'import : `mui-theme` ← `mui-shared` ←
-`mui-panels` / `mui-volume` ← `mui-editor`. De même, `/mesh` est découpé en catégories
-`mesh-*` (liste `PURE`, `STRICT_COVERAGE`) ; deux sont privées (`src/mesh-field/` : champ de
-distance au bord, boucles du contour, polylignes des traitements ; `src/mesh-triangulate/` :
-triangulation, insertion de points et d'isolignes, raffinement) et les sous-algorithmes
-`@internal` de `mesh-build` ont leur propre dossier, non réexporté.
+`mui-panels` / `mui-volume` / `mui-material` ← `mui-editor`. De même, `/mesh` est découpé
+en catégories `mesh-*` (liste `PURE`, `STRICT_COVERAGE`) ; deux sont privées
+(`src/mesh-field/` : champ de distance au bord, boucles du contour, polylignes des
+traitements ; `src/mesh-triangulate/` : triangulation, insertion de points et d'isolignes,
+raffinement) et les sous-algorithmes `@internal` de `mesh-build` ont leur propre dossier, non
+réexporté.
 
 Ce découpage est une proposition : il se valide en début de phase (voir `docs/plan.md`) et ses
 évolutions sont notées dans `docs/decisions.md`. Si une catégorie dépasse une quinzaine
@@ -216,7 +219,8 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
 
 - Règles racine (Vitest, noms en français, un fichier à côté de chaque élément, seuil 90 %).
 - Seuil relevé à **100 %** (lignes, fonctions, branches) pour toutes les catégories
-  géométriques du cœur (privées comprises), `src/schema` et `src/mesh` (liste
+  géométriques du cœur (privées comprises), les formats de fichier, `src/material`,
+  `src/schema`, `src/mesh-*`, `src/texture` et `src/texture-node` (liste
   `STRICT_COVERAGE` de `vitest.config.ts`, à compléter avec toute nouvelle catégorie).
 - **Tests par propriétés** (`fast-check`) obligatoires pour la géométrie : invariants listés
   dans `docs/specification.md` (§ 13).

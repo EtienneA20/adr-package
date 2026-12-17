@@ -13,6 +13,8 @@ const MAIN = fileURLToPath(new URL("dist/index.js", import.meta.url));
 /** Exports d'exécution de chaque format de fichier du point d'entrée principal. */
 const FORMATS = {
   SVG: ["exportSvg", "importSvg", "ESvgImportWarningCode"],
+  DXF: ["exportDxf", "importDxf", "EDxfImportWarningCode", "EDxfVersion"],
+  PRINT: ["exportPrintTemplate", "layoutPrintTemplate", "EPaperOrientation", "EPaperSize"],
 };
 
 const formatNames = new Set(Object.values(FORMATS).flat());
@@ -29,10 +31,12 @@ export default [
   {
     name: "cœur sans les formats de fichier (spécification § 11)",
     import: only(coreNames),
-    limit: "30 kB",
+    limit: "32 kB",
   },
-  { name: "format SVG (import et export)", import: only(FORMATS.SVG), limit: "23 kB" },
-  { name: "point d'entrée principal entier", path: "dist/index.js", limit: "40 kB" },
+  { name: "format SVG (import et export)", import: only(FORMATS.SVG), limit: "24 kB" },
+  { name: "format DXF (import et export)", import: only(FORMATS.DXF), limit: "22 kB" },
+  { name: "gabarit imprimable", import: only(FORMATS.PRINT), limit: "24 kB" },
+  { name: "point d'entrée principal entier", path: "dist/index.js", limit: "55 kB" },
   { name: "/schema", path: "dist/schema/index.js", limit: "10 kB", ignore: ["zod"] },
   { name: "/mesh", path: "dist/mesh/index.js", limit: "30 kB" },
   { name: "/texture", path: "dist/texture/index.js", limit: "10 kB" },
@@ -53,7 +57,7 @@ export default [
   {
     name: "/mui",
     path: "dist/mui/index.js",
-    limit: "15 kB",
+    limit: "20 kB",
     ignore: [
       "react",
       "react-dom",
