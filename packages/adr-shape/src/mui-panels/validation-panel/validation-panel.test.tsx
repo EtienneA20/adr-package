@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EShapeCommandType } from "../../command";
@@ -46,6 +46,14 @@ describe("ValidationPanel", () => {
     expect(store.getState().selection).toEqual([
       { kind: ESelectionKind.PART, partId: issues[0]?.partId },
     ]);
+  });
+
+  it("range chaque problème dans un élément de liste", () => {
+    const document = brokenDocument();
+    renderInEditor(<ValidationPanel />, { document });
+    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(items).toHaveLength(validateDocument(document).length);
+    for (const item of items) expect(within(item).getByRole("button")).toBeInTheDocument();
   });
 
   it("ne sélectionne pas une pièce verrouillée", () => {

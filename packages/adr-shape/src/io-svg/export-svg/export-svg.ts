@@ -1,16 +1,18 @@
 import { assertArgument, assertPositive, itemAt } from "../../assert";
 import { findPart, partWorldContour, type IShapeDocument } from "../../document";
-import { bezierBounds, type IBounds } from "../../measure";
-import { pathSegments, type IAnchor, type IArcOrigin, type IContour, type IPath } from "../../path";
-import { vec2, vec2Equals, type IVec2 } from "../../vector";
 import {
+  contoursBounds,
+  escapeXmlAttribute,
+  formatSvgNumber,
   pointsBounds,
+  svgContourPathData,
   svgDimensionGroup,
   svgDimensionPoints,
   svgDimensions,
-} from "../svg-dimensions";
+  unionBounds,
+} from "../../io-shared";
+import { vec2, type IVec2 } from "../../vector";
 import type { ISvgExportOptions } from "../svg-export-options";
-import { escapeXmlAttribute, formatSvgNumber } from "../svg-format";
 
 /** Réglages de l'export, options validées et complétées. */
 interface IExportSettings {
@@ -75,125 +77,6 @@ function exportSettings(options: ISvgExportOptions): IExportSettings {
 }
 
 /**
- * Commande SVG d'un segment : `L` s'il est droit, `A` s'il porte une origine d'arc, `C`
- * sinon.
- *
- * @param anchor - Ancre de départ du segment.
- * @param segment - Points de contrôle du segment (repère du document).
- * @param toSvg - Passage au repère du SVG.
- * @param format - Écriture d'un nombre.
- * @returns La commande.
- */
-function segmentCommand(
-  anchor: IAnchor,
-  segment: readonly [IVec2, IVec2, IVec2, IVec2],
-  toSvg: ToSvg,
-  format: (value: number) => string,
-): string {
-  const point = (p: IVec2) => {
-    const { x, y } = toSvg(p);
-    return `${format(x)} ${format(y)}`;
-  };
-  const [p0, p1, p2, p3] = segment;
-  if (anchor.arc) {
-    const { radius, sweepAngle } = anchor.arc;
-    // Le retournement de l'axe y inverse le sens : un balayage trigonométrique (positif)
-    // devient un balayage de drapeau 0 dans le repère du SVG.
-    const large = Math.abs(sweepAngle) > Math.PI ? 1 : 0;
-    const sweep = sweepAngle > 0 ? 0 : 1;
-    return `A ${format(radius)} ${format(radius)} 0 ${String(large)} ${String(sweep)} ${point(p3)}`;
-  }
-  if (vec2Equals(p0, p1, 0) && vec2Equals(p2, p3, 0)) return `L ${point(p3)}`;
-  return `C ${point(p1)} ${point(p2)} ${point(p3)}`;
-}
-
-/**
- * Données d'un tracé fermé (`M … Z`).
- *
- * @param path - Tracé, repère du document.
- * @param toSvg - Passage au repère du SVG.
- * @param decimals - Décimales.
- * @returns Les données du tracé.
- */
-function pathData(path: IPath, toSvg: ToSvg, decimals: number): string {
-  const format = (value: number) => formatSvgNumber(value, decimals);
-  const commands = pathSegments(path).map((segment, index) =>
-    segmentCommand(
-      itemAt(path.anchors, index),
-      [segment.p0, segment.p1, segment.p2, segment.p3],
-      toSvg,
-      format,
-    ),
-  );
-  const start = toSvg(itemAt(path.anchors, 0).position);
-  const move = `M ${format(start.x)} ${format(start.y)}`;
-  // Les tracés d'un contour sont toujours fermés.
-  return [move, ...commands, "Z"].join(" ");
-}
-
-/**
- * Réunit deux boîtes englobantes.
- *
- * @param a - Première boîte, ou `undefined`.
- * @param b - Seconde boîte.
- * @returns La plus petite boîte qui contient les deux.
- */
-function union(a: IBounds | undefined, b: IBounds): IBounds {
-  return a
-    ? {
-        minX: Math.min(a.minX, b.minX),
-        minY: Math.min(a.minY, b.minY),
-        maxX: Math.max(a.maxX, b.maxX),
-        maxY: Math.max(a.maxY, b.maxY),
-      }
-    : b;
-}
-
-/**
- * Boîte englobante exacte d'un arc de cercle : ses extrémités et les points cardinaux
- * (multiples de 90°) que balaie l'arc. La boîte de la cubique qui l'approche déborderait
- * d'environ 0,03 % du rayon, visible sur la taille d'un fichier 1:1.
- *
- * @param arc - Origine d'arc.
- * @returns La boîte.
- */
-function arcBounds(arc: IArcOrigin): IBounds {
-  const { center, radius, startAngle, sweepAngle } = arc;
-  const low = Math.min(startAngle, startAngle + sweepAngle);
-  const high = Math.max(startAngle, startAngle + sweepAngle);
-  const angles = [low, high];
-  for (let k = Math.ceil(low / (Math.PI / 2)); (k * Math.PI) / 2 < high; k += 1) {
-    angles.push((k * Math.PI) / 2);
-  }
-  const xs = angles.map((angle) => center.x + radius * Math.cos(angle));
-  const ys = angles.map((angle) => center.y + radius * Math.sin(angle));
-  return {
-    minX: Math.min(...xs),
-    minY: Math.min(...ys),
-    maxX: Math.max(...xs),
-    maxY: Math.max(...ys),
-  };
-}
-
-/**
- * Boîte englobante des contours exportés (extérieurs seulement : les trous sont dedans), arcs
- * comptés exactement.
- *
- * @param contours - Contours, repère du document.
- * @returns La boîte, ou `undefined` sans contour.
- */
-function exportBounds(contours: readonly IContour[]): IBounds | undefined {
-  let bounds: IBounds | undefined;
-  for (const { outer } of contours) {
-    pathSegments(outer).forEach((segment, index) => {
-      const { arc } = itemAt(outer.anchors, index);
-      bounds = union(bounds, arc ? arcBounds(arc) : bezierBounds(segment));
-    });
-  }
-  return bounds;
-}
-
-/**
  * Exporte des pièces en SVG à l'échelle 1:1, pour une découpeuse laser, une machine à
  * commande numérique ou un traceur.
  *
@@ -227,8 +110,8 @@ export function exportSvg(document: IShapeDocument, options: ISvgExportOptions =
   const ids = new Set(parts.map(({ id }) => id));
   const dimensions = options.dimensions ? svgDimensions(document, ids, document.displayUnit) : [];
   const points = svgDimensionPoints(dimensions, settings.fontSize);
-  const partBounds = exportBounds(contours);
-  const bounds = points.length > 0 ? union(partBounds, pointsBounds(points)) : partBounds;
+  const partBounds = contoursBounds(contours);
+  const bounds = points.length > 0 ? unionBounds(partBounds, pointsBounds(points)) : partBounds;
   const { minX, minY, maxX, maxY } = bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   const { margin, decimals } = settings;
   const toSvg: ToSvg = ({ x, y }) => vec2(x - minX + margin, maxY + margin - y);
@@ -242,7 +125,9 @@ export function exportSvg(document: IShapeDocument, options: ISvgExportOptions =
   ].join(" ");
   const elements = parts.map((part, index) => {
     const contour = itemAt(contours, index);
-    const d = [contour.outer, ...contour.holes].map((path) => pathData(path, toSvg, decimals));
+    const d = [contour.outer, ...contour.holes].map((path) =>
+      svgContourPathData(path, toSvg, decimals),
+    );
     return `  <path id="${escapeXmlAttribute(part.id)}" data-name="${escapeXmlAttribute(part.name)}" d="${d.join(" ")}" ${style}/>`;
   });
   return [

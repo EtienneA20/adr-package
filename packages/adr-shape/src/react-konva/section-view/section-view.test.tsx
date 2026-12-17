@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { createContour, createPolylinePath, createRectanglePath } from "../../create";
 import { createPart } from "../../document";
+import { createMaterial } from "../../material";
 import { vec2 } from "../../vector";
 import { EEdgeFace, EEdgeProfileKind, createExtrusion } from "../../volume";
 import { DARK_CANVAS_THEME, DEFAULT_CANVAS_THEME } from "../canvas-theme";
@@ -49,6 +50,11 @@ describe("SectionView", () => {
     expect(screen.getByRole("img").getAttribute("aria-label")).toMatch(
       /^Coupe \(épaisseur au bord 0,\d+ mm, maximale 4 mm\)$/,
     );
+  });
+
+  it("remplit la coupe de la couleur effective du matériau", () => {
+    const stage = setup({ material: createMaterial({ color: "#6b4a32" }) });
+    expect(stage.find(".section")[0]?.getAttr("fill")).toBe("#6b4a32");
   });
 
   it("formate les épaisseurs à la demande ou les masque", () => {

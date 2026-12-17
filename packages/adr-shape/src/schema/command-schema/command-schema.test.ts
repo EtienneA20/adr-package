@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EShapeCommandType, type ShapeCommand } from "../../command";
 import { EDimensionDrive, EDimensionKind, findPart, freePlacement } from "../../document";
 import { EAxis, EHandleSide } from "../../edit";
+import { createMaterial } from "../../material";
 import { EAnchorKind } from "../../path";
 import { twoPartDocument } from "../../test-utils";
 import { ELengthUnit } from "../../units";
@@ -94,6 +95,14 @@ const COMMANDS: readonly ShapeCommand[] = [
     },
   },
   { type: EShapeCommandType.REMOVE_REFERENCE, referenceId: "r" },
+  { type: EShapeCommandType.SET_MATERIAL, material: createMaterial({ id: "noyer" }), index: 0 },
+  { type: EShapeCommandType.REMOVE_MATERIAL, materialId: "noyer" },
+  {
+    type: EShapeCommandType.SET_PART_APPEARANCE,
+    partId: "a",
+    appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [] },
+  },
+  { type: EShapeCommandType.SET_PART_APPEARANCE, partId: "a" },
 ];
 
 describe("shapeCommandSchema", () => {

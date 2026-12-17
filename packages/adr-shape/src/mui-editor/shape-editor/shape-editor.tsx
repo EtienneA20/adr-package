@@ -2,6 +2,8 @@ import { Box, Stack } from "@mui/material";
 import { type ReactElement, type ReactNode, useRef } from "react";
 
 import type { IShapeDocument } from "../../document";
+import type { IMaterialCatalog } from "../../material";
+import { MaterialPanel } from "../../mui-material";
 import {
   AnchorInspector,
   DimensionPanel,
@@ -55,6 +57,11 @@ export interface IShapeEditorProps {
   readonly tools?: readonly EEditorTool[];
   /** Axe de l'édition symétrique proposée par la barre d'outils. */
   readonly symmetryAxis?: ISymmetryAxis;
+  /**
+   * Catalogue de matériaux : avec lui, le panneau `MaterialPanel` s'ajoute aux panneaux par
+   * défaut (mémoïser le catalogue).
+   */
+  readonly catalog?: IMaterialCatalog;
   /** Panneaux latéraux (tous les panneaux de `/mui` par défaut ; `null` pour aucun). */
   readonly panels?: ReactNode;
   /** Actions de la barre d'outils (menu d'export par défaut). */
@@ -63,13 +70,19 @@ export interface IShapeEditorProps {
   readonly canvasProps?: Omit<IShapeCanvasProps, "theme" | "width" | "height">;
 }
 
-/** Panneaux affichés par défaut, du plus contextuel au plus général. */
-const DEFAULT_PANELS = (
+/**
+ * Panneaux affichés par défaut, du plus contextuel au plus général.
+ *
+ * @param catalog - Catalogue de matériaux, qui ajoute le panneau du matériau.
+ * @returns Les panneaux.
+ */
+const defaultPanels = (catalog: IMaterialCatalog | undefined): ReactNode => (
   <>
     <SelectionInspector />
     <AnchorInspector />
     <DimensionPanel />
     <VolumePanel />
+    {catalog && <MaterialPanel catalog={catalog} />}
     <PartList />
     <ValidationPanel />
     <GridSettings />
@@ -79,8 +92,8 @@ const DEFAULT_PANELS = (
 
 /**
  * Éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du
- * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume,
- * pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent
+ * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume, matériau
+ * si un catalogue est fourni, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent
  * sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls
  * sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application
  * (`AdrThemeProvider` d'`adr-react`).
@@ -99,7 +112,8 @@ const DEFAULT_PANELS = (
  */
 export function ShapeEditor(props: IShapeEditorProps): ReactElement {
   const { document, store, options, locale = SHAPE_UI_LOCALE_FR, canvasTheme } = props;
-  const { height = 560, tools, symmetryAxis, panels = DEFAULT_PANELS } = props;
+  const { height = 560, tools, symmetryAxis } = props;
+  const panels = props.panels === undefined ? defaultPanels(props.catalog) : props.panels;
   const { toolbarActions = <ExportMenu />, canvasProps } = props;
   const derived = useMuiCanvasTheme();
   const canvas = useRef<HTMLDivElement>(null);

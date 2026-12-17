@@ -1,36 +1,22 @@
-import { numberAt, valueOf } from "../../assert";
+import { itemAt, numberAt } from "../../assert";
 import type { IPart } from "../../document";
+import type { ISurfacePattern } from "../../material";
 import { EMeshGroupKind, type IMeshData } from "../../mesh-data";
 import { contourLoops } from "../../mesh-field";
-import {
-  edgeLength,
-  insertIsoline,
-  refineMesh,
-  triangulateLoops,
-  type TriangleMesh,
-} from "../../mesh-triangulate";
+import { edgeLength, insertIsoline, refineMesh, triangulateLoops } from "../../mesh-triangulate";
 import type { IExtrusionVolume } from "../../volume";
-import { createHeightField, type IHeightField, type IHeightSample } from "../height-field";
+import { addFaces, addWalls, type IExtrusionState } from "../extrusion-surface";
+import { createHeightField, type IHeightSample } from "../height-field";
 import { seedInteriorLattice } from "../interior-lattice";
 import type { ISurfaceGroup } from "../mesh-emitter";
+import { insertBandLines, patternBands } from "../pattern-bands";
+import { PatternZones } from "../pattern-zones";
 import { insertProfileRows } from "../profile-rows";
 import type { IResolvedMeshOptions } from "../resolved-options";
 import { SurfaceBuilder } from "../surface-builder";
 
 /** Pas du réseau intérieur, en part de la plus longue arête. */
 const LATTICE_SHARE = 0.8;
-
-/** Triangulation du contour et hauteurs de ses sommets. */
-interface IExtrusionState {
-  /** Triangulation du contour. */
-  readonly mesh: TriangleMesh;
-  /** Premier sommet de chaque boucle. */
-  readonly loopStarts: readonly number[];
-  /** Hauteurs d'un sommet (calculées une fois). */
-  readonly sampleOf: (vertex: number) => IHeightSample;
-  /** Champ de hauteurs. */
-  readonly field: IHeightField;
-}
 
 /**
  * Règle de raffinement : une arête est coupée si elle dépasse la plus longue arête, ou si elle
@@ -67,7 +53,8 @@ function splitRule(
 }
 
 /**
- * Zones d'une extrusion : faces, flancs, puis une zone de profil par traitement.
+ * Zones d'une extrusion : faces, flancs, puis une zone de profil par traitement (les zones des
+ * motifs viennent après).
  *
  * @param volume - Extrusion.
  * @returns Les zones.
@@ -82,121 +69,34 @@ function extrusionGroups(volume: IExtrusionVolume): ISurfaceGroup[] {
 }
 
 /**
- * Traitement d'un triangle sur une face : celui du sommet le plus creusé, ou `undefined` si
- * aucun sommet n'est creusé. Les ruptures de pente étant des arêtes du maillage, aucun
- * triangle ne chevauche la limite d'un profil qui en a une.
+ * Vrai si deux listes d'appartenance aux bandes sont égales.
  *
- * @param samples - Hauteurs des trois sommets.
- * @param face - Face.
- * @returns L'identifiant du traitement.
+ * @param first - Première liste.
+ * @param second - Seconde liste.
+ * @returns `true` si les deux triangles sont dans les mêmes bandes.
  */
-function deepestTreatment(
-  samples: readonly IHeightSample[],
-  face: "top" | "bottom",
-): string | undefined {
-  const depthKey = face === "top" ? "topDepth" : "bottomDepth";
-  let deepest: IHeightSample | undefined;
-  for (const sample of samples) {
-    if (sample[depthKey] > (deepest?.[depthKey] ?? 0)) deepest = sample;
-  }
-  return deepest?.[face === "top" ? "topTreatment" : "bottomTreatment"];
-}
-
-/**
- * Ajoute les deux faces : chaque triangle du contour, en haut tel quel et en bas retourné,
- * rangé dans la zone du profil qui le creuse, ou dans la zone de la face.
- *
- * @param state - Triangulation et hauteurs.
- * @param builder - Surface en construction (sommets 0..n−1 en haut, n..2n−1 en bas).
- * @param profileGroup - Zone de chaque traitement.
- */
-function addFaces(
-  state: IExtrusionState,
-  builder: SurfaceBuilder,
-  profileGroup: ReadonlyMap<string, number>,
-): void {
-  const { mesh, sampleOf } = state;
-  const count = mesh.xs.length;
-  const groupOf = (treatment: string | undefined, face: number): number =>
-    treatment === undefined ? face : valueOf(profileGroup, treatment);
-  for (let triangle = 0; triangle < mesh.triangleCount; triangle++) {
-    const [a, b, c] = mesh.vertices(triangle);
-    const samples = [sampleOf(a), sampleOf(b), sampleOf(c)];
-    const [ax, ay, bx, by, cx, cy] = [
-      numberAt(mesh.xs, a),
-      numberAt(mesh.ys, a),
-      numberAt(mesh.xs, b),
-      numberAt(mesh.ys, b),
-      numberAt(mesh.xs, c),
-      numberAt(mesh.ys, c),
-    ];
-    builder.addTriangle(
-      groupOf(deepestTreatment(samples, "top"), 0),
-      [a, b, c],
-      [ax, ay, bx, by, cx, cy],
-    );
-    builder.addTriangle(
-      groupOf(deepestTreatment(samples, "bottom"), 1),
-      [c + count, b + count, a + count],
-      [cx, cy, bx, by, ax, ay],
-    );
-  }
-}
-
-/**
- * Ajoute les flancs : un quadrilatère par arête du pourtour, entre les deux faces, parcouru
- * matière à gauche pour que les triangles regardent vers l'extérieur. Coordonnées de texture :
- * abscisse curviligne le long de la boucle et altitude (la couture, en fin de boucle, duplique
- * les sommets de départ).
- *
- * @param state - Triangulation et hauteurs.
- * @param builder - Surface en construction.
- * @returns Les arêtes du pourtour (clés orientées `a · n + b`).
- */
-function addWalls(state: IExtrusionState, builder: SurfaceBuilder): Set<number> {
-  const { mesh, loopStarts, sampleOf } = state;
-  const count = mesh.xs.length;
-  const boundary = new Set<number>();
-  for (const start of loopStarts) {
-    let vertex = start;
-    let u = 0;
-    do {
-      const next = mesh.nextOnBoundary(vertex);
-      const length = edgeLength(mesh, vertex, next);
-      boundary.add(vertex * count + next);
-      const [from, to] = [sampleOf(vertex), sampleOf(next)];
-      builder.addTriangle(
-        2,
-        [vertex, vertex + count, next + count],
-        [u, from.top, u, from.bottom, u + length, to.bottom],
-      );
-      builder.addTriangle(
-        2,
-        [vertex, next + count, next],
-        [u, from.top, u + length, to.bottom, u + length, to.top],
-      );
-      u += length;
-      vertex = next;
-    } while (vertex !== start);
-  }
-  return boundary;
+function sameBands(first: readonly boolean[], second: readonly boolean[]): boolean {
+  return first.every((member, index) => member === second[index]);
 }
 
 /**
  * Triangule le plan d'une extrusion : triangulation de Delaunay contrainte du contour (earcut,
  * puis basculements de Lawson), réseau régulier à l'intérieur, arêtes trop longues coupées,
  * rangées des profils le long des bords traités, ruptures de pente en lignes d'arêtes, et
- * raffinement à la tolérance là où il manque encore.
+ * bords des bandes de motifs en lignes d'arêtes, et raffinement à la tolérance là où il manque
+ * encore.
  *
  * @param part - Pièce (contour valide et plages de bord).
  * @param volume - Extrusion.
  * @param options - Réglages du maillage.
+ * @param patterns - Motifs de surface.
  * @returns La triangulation et ses hauteurs.
  */
 function triangulateExtrusion(
   part: Pick<IPart, "contour" | "edgeRanges">,
   volume: IExtrusionVolume,
   options: IResolvedMeshOptions,
+  patterns: readonly ISurfacePattern[],
 ): IExtrusionState {
   const loops = contourLoops(part.contour, options.tolerance);
   const { mesh, loopStarts } = triangulateLoops(loops, options.maxVertices);
@@ -204,7 +104,8 @@ function triangulateExtrusion(
   const samples: IHeightSample[] = [];
   const sampleOf = (vertex: number): IHeightSample =>
     (samples[vertex] ??= field.sample(numberAt(mesh.xs, vertex), numberAt(mesh.ys, vertex)));
-  const state: IExtrusionState = { mesh, loopStarts, sampleOf, field };
+  const bands = patternBands(part, patterns, options);
+  const state: IExtrusionState = { mesh, loopStarts, sampleOf, field, bands };
   // Pas du réseau un peu plus court que la plus longue arête : les triangles entre le réseau
   // et le pourtour restent en deçà, et la passe suivante ne coupe que le pourtour.
   seedInteriorLattice(mesh, loops, LATTICE_SHARE * options.maxEdgeLength);
@@ -213,6 +114,7 @@ function triangulateExtrusion(
   for (const { field: distance, level } of field.creases) {
     insertIsoline(mesh, distance, level, options.tolerance);
   }
+  insertBandLines(mesh, bands, options.tolerance);
   refineMesh(mesh, splitRule(state, options, true));
   return state;
 }
@@ -220,11 +122,14 @@ function triangulateExtrusion(
 /**
  * Maille une extrusion : faces aux hauteurs du champ sur la triangulation du plan, flancs
  * verticaux. Les arêtes des ruptures de pente restent vives ; ailleurs les normales sont
- * lissées en deçà de l'angle d'arête vive.
+ * lissées en deçà de l'angle d'arête vive (les bords des bandes de motifs ne sont pas des
+ * ruptures : une surface courbe reste lisse à travers eux). Les bandes des motifs forment
+ * des zones `PATTERN`, aux coordonnées de texture prises le long du bord.
  *
  * @param part - Pièce (contour valide et plages de bord).
  * @param volume - Extrusion.
  * @param options - Réglages du maillage.
+ * @param patterns - Motifs de surface (aucun par défaut).
  * @returns Le maillage, dans le repère local de la pièce.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` si le maillage dépasse le nombre maximal de
  * sommets.
@@ -234,8 +139,9 @@ export function extrusionMesh(
   part: Pick<IPart, "contour" | "edgeRanges">,
   volume: IExtrusionVolume,
   options: IResolvedMeshOptions,
+  patterns: readonly ISurfacePattern[] = [],
 ): IMeshData {
-  const state = triangulateExtrusion(part, volume, options);
+  const state = triangulateExtrusion(part, volume, options, patterns);
   const { mesh, sampleOf } = state;
   const builder = new SurfaceBuilder();
   const count = mesh.xs.length;
@@ -248,16 +154,27 @@ export function extrusionMesh(
       );
     }
   }
-  addFaces(state, builder, new Map(volume.edges.map(({ id }, index) => [id, 3 + index])));
-  const boundary = addWalls(state, builder);
+  const groups = extrusionGroups(volume);
+  const zones = new PatternZones(state.bands, groups.length, options.tolerance);
+  const memberships = zones.memberships(mesh);
+  addFaces(state, builder, {
+    profiles: new Map(volume.edges.map(({ id }, index) => [id, 3 + index])),
+    patterns: zones,
+    memberships,
+  });
+  const boundary = addWalls(state, builder, zones);
   return builder.build({
-    groups: extrusionGroups(volume),
+    groups: [...groups, ...zones.groups],
     creaseAngle: options.creaseAngle,
-    // Les ruptures de pente (arêtes contraintes hors pourtour) restent vives.
+    // Les ruptures de pente (arêtes contraintes hors pourtour) restent vives, pas les bords
+    // des bandes de motifs (arêtes entre deux triangles de bandes différentes).
     hard: (a, b) => {
       const [p, q] = [a % count, b % count];
-      return (
-        mesh.isConstrained(p, q) && !boundary.has(p * count + q) && !boundary.has(q * count + p)
+      if (!mesh.isConstrained(p, q) || boundary.has(p * count + q) || boundary.has(q * count + p))
+        return false;
+      return sameBands(
+        itemAt(memberships, mesh.requireOwner(p, q)),
+        itemAt(memberships, mesh.requireOwner(q, p)),
       );
     },
   });

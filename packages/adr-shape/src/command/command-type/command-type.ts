@@ -68,6 +68,12 @@ export const EShapeCommandType = {
   SET_REFERENCE: "set-reference",
   /** Suppression d'un calque de référence. */
   REMOVE_REFERENCE: "remove-reference",
+  /** Ajout ou remplacement (par identifiant) d'un matériau du document. */
+  SET_MATERIAL: "set-material",
+  /** Suppression d'un matériau inutilisé. */
+  REMOVE_MATERIAL: "remove-material",
+  /** Apparence d'une pièce (matériaux, motifs) : ajout, remplacement ou retrait. */
+  SET_PART_APPEARANCE: "set-part-appearance",
   /** Suite de commandes appliquées et annulées ensemble. */
   BATCH: "batch",
   /** Remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles). */

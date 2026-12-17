@@ -6,6 +6,7 @@ import { EShapeCommandType } from "../command-type";
 import { documentHandlers } from "../document-commands";
 import { geometryHandlers } from "../geometry-commands";
 import { markHandlers } from "../mark-commands";
+import { materialHandlers } from "../material-commands";
 import { partHandlers } from "../part-commands";
 import type { ShapeCommand } from "../shape-command";
 
@@ -16,6 +17,7 @@ const HANDLERS: CommandHandlers = {
   ...geometryHandlers,
   ...markHandlers,
   ...annotationHandlers,
+  ...materialHandlers,
   [EShapeCommandType.BATCH]: (document, { commands }) => {
     let current = document;
     const inverses: ShapeCommand[] = [];

@@ -71,17 +71,18 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété       | Type                        | Défaut                 | Rôle                                                      |
-| --------------- | --------------------------- | ---------------------- | --------------------------------------------------------- |
-| `part`          | `IPart`                     | requis                 | Pièce coupée (son volume, ou le volume par défaut).       |
-| `line`          | `ILineSegment`              | requis                 | Segment de coupe, dans le repère de la pièce (mm).        |
-| `width`         | `number`                    | requis                 | Largeur de la vue (px).                                   |
-| `height`        | `number`                    | requis                 | Hauteur de la vue (px).                                   |
-| `theme`         | `ICanvasTheme`              | `DEFAULT_CANVAS_THEME` | Couleurs (avec MUI : `useMuiCanvasTheme()`).              |
-| `meshOptions`   | `IMeshOptions`              | réglages par défaut    | Finesse du maillage coupé.                                |
-| `showThickness` | `boolean`                   | `true`                 | Cotes de l'épaisseur au bord et de l'épaisseur maximale.  |
-| `formatLength`  | `(value: number) => string` | « 4,5 mm »             | Texte d'une épaisseur (cotes et nom accessible).          |
-| `label`         | `string`                    | « Coupe de la pièce »  | Début du nom accessible ; les épaisseurs y sont ajoutées. |
+| Propriété       | Type                        | Défaut                 | Rôle                                                         |
+| --------------- | --------------------------- | ---------------------- | ------------------------------------------------------------ |
+| `part`          | `IPart`                     | requis                 | Pièce coupée (son volume, ou le volume par défaut).          |
+| `line`          | `ILineSegment`              | requis                 | Segment de coupe, dans le repère de la pièce (mm).           |
+| `width`         | `number`                    | requis                 | Largeur de la vue (px).                                      |
+| `height`        | `number`                    | requis                 | Hauteur de la vue (px).                                      |
+| `theme`         | `ICanvasTheme`              | `DEFAULT_CANVAS_THEME` | Couleurs (avec MUI : `useMuiCanvasTheme()`).                 |
+| `meshOptions`   | `IMeshOptions`              | réglages par défaut    | Finesse du maillage coupé.                                   |
+| `material`      | `IMaterial`                 | couleur du thème       | Matériau dont la couleur (teinte comprise) remplit la coupe. |
+| `showThickness` | `boolean`                   | `true`                 | Cotes de l'épaisseur au bord et de l'épaisseur maximale.     |
+| `formatLength`  | `(value: number) => string` | « 4,5 mm »             | Texte d'une épaisseur (cotes et nom accessible).             |
+| `label`         | `string`                    | « Coupe de la pièce »  | Début du nom accessible ; les épaisseurs y sont ajoutées.    |
 
 La coupe va de `line.from` (à gauche) à `line.to`, à la même échelle sur les deux axes : une
 plaque mince reste mince. `sectionPart(part, line)` donne les mêmes polygones sans rendu

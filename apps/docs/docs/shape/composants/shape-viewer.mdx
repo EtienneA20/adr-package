@@ -134,23 +134,25 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété      | Type                                       | Défaut                    | Rôle                                                       |
-| -------------- | ------------------------------------------ | ------------------------- | ---------------------------------------------------------- |
-| `document`     | `IShapeDocument`                           | requis                    | Document affiché, remaillé à chaque changement.            |
-| `meshOptions`  | `IMeshOptions`                             | réglages par défaut       | Finesse du maillage (voir [Volume](../guides/volume.mdx)). |
-| `worker`       | `IMeshWorkerClient`                        | aucun (fil principal)     | Client d'un worker de maillage.                            |
-| `debounceMs`   | `number`                                   | `150`                     | Délai avant de remailler un document modifié.              |
-| `view`         | `EViewPreset`                              | aucune (non contrôlée)    | Vue imposée ; une nouvelle valeur recadre la scène.        |
-| `defaultView`  | `EViewPreset`                              | `THREE_QUARTER`           | Vue initiale (non contrôlée).                              |
-| `onViewChange` | `(view: EViewPreset \| undefined) => void` | aucune                    | Vue choisie, ou `undefined` après une rotation libre.      |
-| `materialFor`  | `(group, partId) => Material`              | matériaux d'aperçu        | Matériau de chaque zone d'une pièce.                       |
-| `environment`  | `{ files?, intensity? }`                   | studio procédural         | HDRI par URL et intensité de l'éclairage.                  |
-| `background`   | `string` (couleur CSS)                     | transparent               | Fond de la scène.                                          |
-| `shadows`      | `boolean`                                  | `true`                    | Ombre de contact sous les pièces.                          |
-| `height`       | `number \| string`                         | `400`                     | Hauteur ; la largeur suit le conteneur.                    |
-| `label`        | `string`                                   | « Aperçu 3D du document » | Nom accessible du canevas (rôle `img`).                    |
-| `children`     | `ReactNode`                                | aucun                     | Éléments react-three-fiber ajoutés à la scène.             |
-| `ref`          | `Ref<IShapeViewerHandle>`                  | aucune                    | Poignée : `setView(view)` et `capture(options)` (`Blob`).  |
+| Propriété      | Type                                       | Défaut                    | Rôle                                                               |
+| -------------- | ------------------------------------------ | ------------------------- | ------------------------------------------------------------------ |
+| `document`     | `IShapeDocument`                           | requis                    | Document affiché, remaillé à chaque changement.                    |
+| `meshOptions`  | `IMeshOptions`                             | réglages par défaut       | Finesse du maillage (voir [Volume](../guides/volume.mdx)).         |
+| `worker`       | `IMeshWorkerClient`                        | aucun (fil principal)     | Client d'un worker de maillage.                                    |
+| `debounceMs`   | `number`                                   | `150`                     | Délai avant de remailler un document modifié.                      |
+| `view`         | `EViewPreset`                              | aucune (non contrôlée)    | Vue imposée ; une nouvelle valeur recadre la scène.                |
+| `defaultView`  | `EViewPreset`                              | `THREE_QUARTER`           | Vue initiale (non contrôlée).                                      |
+| `onViewChange` | `(view: EViewPreset \| undefined) => void` | aucune                    | Vue choisie, ou `undefined` après une rotation libre.              |
+| `materials`    | `"document" \| "preview"`                  | `"document"`              | Matériaux du document (apparence des pièces), ou d'aperçu neutres. |
+| `textures`     | `ITextureCache`                            | cache propre              | Cache d'images partagé (`createTextureCache`).                     |
+| `materialFor`  | `(group, partId) => Material`              | aucune                    | Matériau de chaque zone d'une pièce, à la place de `materials`.    |
+| `environment`  | `{ files?, intensity? }`                   | studio procédural         | HDRI par URL et intensité de l'éclairage.                          |
+| `background`   | `string` (couleur CSS)                     | transparent               | Fond de la scène.                                                  |
+| `shadows`      | `boolean`                                  | `true`                    | Ombre de contact sous les pièces.                                  |
+| `height`       | `number \| string`                         | `400`                     | Hauteur ; la largeur suit le conteneur.                            |
+| `label`        | `string`                                   | « Aperçu 3D du document » | Nom accessible du canevas (rôle `img`).                            |
+| `children`     | `ReactNode`                                | aucun                     | Éléments react-three-fiber ajoutés à la scène.                     |
+| `ref`          | `Ref<IShapeViewerHandle>`                  | aucune                    | Poignée : `setView(view)` et `capture(options)` (`Blob`).          |
 
 `useDocumentMesh(document, { meshOptions, worker, debounceMs })` donne le maillage d'un
 document (`mesh`, `pending`, `error`) sans afficher de scène : pour un rapport, un export ou

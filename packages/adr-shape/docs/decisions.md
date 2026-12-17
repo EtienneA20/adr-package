@@ -373,3 +373,84 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - Retenu : défauts `tolerance` 0,1 mm et `profileEdgeLength` 1 mm (aperçu fidèle, export de
   fabrication plus fin par options), budget < 250 ms ; mesuré 135 ms (Node 24, décembre 2026,
   `mesh-part.bench.ts` sur le code construit).
+
+## D-048 : matériaux embarqués dans le document (2026-12-16, validée)
+
+- `IShapeDocument.materials` contient les copies des matériaux utilisés : le document reste
+  autonome et sérialisable, le catalogue ne sert qu'à choisir. La pièce y fait référence
+  (`IPart.appearance`) : un matériau par défaut, des remplacements par zone, des motifs.
+- Sans migration de schéma (D-020) : `materials` vaut `[]` par défaut.
+
+## D-049 : KTX2 reporté après la v1 (2026-12-16, validée)
+
+- KTX2 exige un encodeur (nouvelle dépendance) et un transcodeur WebAssembly côté three.js ;
+  WebP suffit pour quelques textures 1K / 2K. Ajout possible sans rupture (format de plus pour
+  `/texture-node`, chargeur optionnel dans `/three`).
+
+## D-050 : DXF dans la v1 (2026-12-16, validée)
+
+- Répond à la question ouverte n° 1 de la spécification : import et export DXF dès la v1,
+  export R12 par défaut (ARC / CIRCLE grâce à D-012), R2000 en option (SPLINE).
+
+## D-051 : formats dans le point d'entrée principal (2026-12-16, validée)
+
+- DXF et gabarit imprimable restent dans `src/index.ts`, avec chacun leur budget de taille ;
+  la limite du point d'entrée entier est relevée. Une application ne paie que ce qu'elle
+  importe (`sideEffects: false`, logique de D-022), plutôt que des sous-chemins `/dxf` et
+  `/print`.
+
+## D-052 : textures CC0 pour les démos (2026-12-16, validée)
+
+- Quelques textures CC0 (Poly Haven ou ambientCG), en WebP 1K (≈ 100 kB chacune), dans
+  `apps/docs/static/textures/` avec leur licence (question ouverte n° 2 de la spécification,
+  pour les textures ; l'éclairage reste procédural, D-045).
+
+## D-053 : validation des fichiers DXF (2026-12-16, validée)
+
+- Ouverture dans LibreCAD par l'utilisateur, vérification consignée dans la doc.
+- Contrôle automatique complémentaire par `ezdxf` (Python), hors du dépôt, sur le poste de
+  développement.
+
+## D-054 : gabarit imprimable en SVG et HTML (2026-12-16, validée)
+
+- Un SVG par page (dimensions en mm) et une page HTML (`@page`) ; le PDF s'obtient par
+  l'impression du navigateur à 100 %, sans dépendance PDF.
+- e2e : `page.pdf()` de Playwright vérifie le nombre et le format des pages ; l'impression
+  réelle conforme au carré de calibration est vérifiée à la main.
+
+## D-055 : une seule PR pour la phase 6 (2026-12-16, validée)
+
+- Branche `feat/adr-shape-phase-6`, ouverte après la fusion de la phase 5 (#62).
+
+## D-056 : zones de surface au cœur (2026-12-16, validée)
+
+- `ESurfaceZone` (dessus, dessous, flanc, profil, extrémité, motif) est une énumération du
+  cœur : une pièce y associe ses matériaux sans dépendre de `/mesh`. `EMeshGroupKind` de
+  `/mesh` en devient un alias (même objet, mêmes valeurs).
+
+## D-057 : motifs de surface, zones du maillage à relief visuel (2026-12-16, validée)
+
+- La bande d'un motif (largeur depuis le bord, sur des plages) est bordée par une isoligne de
+  distance, insérée comme les rangées de profil ; ses triangles forment le groupe `PATTERN`,
+  aux UV (abscisse le long du bord, distance au bord) en mm.
+- Relief rendu par carte de normales, sans déplacement de la géométrie ; extrusions seulement
+  en v1 (un motif sur un loft est signalé par `validateDocument`).
+
+## D-058 : apparence résolue partagée par la 2D et la 3D (2026-12-16, validée)
+
+- `resolveMaterial` (pur) applique la teinte (multiplication en espace linéaire) et traduit la
+  finition en rugosité et vernis ; `/three` et `ShapeCanvas` s'en servent tous les deux.
+
+## D-059 : export PNG 2D et formats d'export asynchrones (2026-12-16, validée)
+
+- PNG par rastérisation de `exportSvg` dans le navigateur (`/mui`), indépendant de la vue du
+  canevas ; `IExportFormat.write` peut renvoyer une promesse ; STL et GLB chargent `/mesh` à la
+  demande (`import()`).
+
+## D-060 : tampon de pixels RGBA 8 bits (2026-12-16, validée)
+
+- `IPixelBuffer` (`Uint8ClampedArray`, largeur, hauteur), format d'`ImageData` et de la sortie
+  `raw` de `sharp` ; les algorithmes de `/texture` ne modifient jamais leur entrée.
+- Noms retenus : `IPart.appearance`, `createMaterial` (cœur), `toThreeMaterial` (`/three`) ;
+  teinte et finition portées par le matériau, « Dupliquer pour cette pièce » dans
+  `MaterialPanel` ; budgets : cœur 32 kB, point d'entrée entier 55 kB, `/mui` 20 kB.

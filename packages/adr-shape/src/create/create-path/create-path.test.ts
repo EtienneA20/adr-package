@@ -19,6 +19,22 @@ describe("createPath", () => {
       expect.objectContaining({ code: EShapeErrorCode.DUPLICATE_ID }),
     );
   });
+
+  it("repère un doublon dans un petit comme dans un grand tracé", () => {
+    for (const count of [8, 9, 40]) {
+      const anchors = Array.from({ length: count }, (_, index) =>
+        createAnchor(vec2(index, 0), { id: `p${String(index)}` }),
+      );
+      expect(() => createPath(anchors, false)).not.toThrow();
+      const repeated = [...anchors.slice(0, -1), createAnchor(vec2(-1, 0), { id: "p1" })];
+      expect(() => createPath(repeated, false)).toThrow(
+        expect.objectContaining({
+          code: EShapeErrorCode.DUPLICATE_ID,
+          details: { anchorId: "p1" },
+        }),
+      );
+    }
+  });
 });
 
 describe("createContour", () => {

@@ -1,4 +1,5 @@
 import type { IDocumentIssue } from "../../document";
+import type { PatternZone } from "../../material";
 import type { IMatrix2D } from "../../transform";
 import type { EMeshGroupKind } from "../mesh-group-kind";
 
@@ -39,6 +40,13 @@ export interface IMeshGroup {
   readonly count: number;
   /** Traitement de bord de la zone (`PROFILE`). */
   readonly treatmentId?: string;
+  /** Motif de surface de la zone (`PATTERN`), identifiant dans l'apparence de la pièce. */
+  readonly patternId?: string;
+  /**
+   * Zone recouverte par le motif (`PATTERN`) : son matériau sert sous la carte de normales du
+   * motif, sauf si le motif a le sien.
+   */
+  readonly coveredZone?: PatternZone;
   /** Pièce de la zone, dans un maillage fusionné (`mergeDocumentMesh`). */
   readonly partId?: string;
 }

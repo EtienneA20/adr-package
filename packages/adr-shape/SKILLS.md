@@ -20,20 +20,23 @@ Bibliothèque générique pour concevoir des objets à partir de profils 2D : é
 en millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur
 par étapes et exports de fabrication. Aucune notion métier dans l'API.
 
-**En développement**, pas encore publié sur npm. Phases 1 à 5 : le point d'entrée principal
+**En développement**, pas encore publié sur npm. Phases 1 à 6 : le point d'entrée principal
 exporte le cœur géométrique (erreurs, unités, vecteurs, matrices, Bézier, tracés, création,
 mesures, validation, édition, décalage, ajustement), le document (pièces et leur volume,
 placements libres ou ancrés, cotes, calques de référence, sérialisation déterministe), les
 commandes avec leur inverse, l'historique annuler / refaire, la sélection, l'aimantation, les
-cotes pilotantes, l'édition symétrique, le moteur du configurateur par étapes et l'import /
-export SVG ; `/schema` exporte les schémas zod et les migrations ; `/mesh` le maillage
-(plaque à profils de bord, loft), la coupe, les exports STL / GLB et le Web Worker ; `/three`
-la conversion vers three.js ; `/react` l'éditeur headless (store, hooks, raccourcis,
+cotes pilotantes, l'édition symétrique, le moteur du configurateur par étapes, l'import /
+export SVG et DXF, le gabarit imprimable et les matériaux (matériau, motif de surface,
+apparence d'une pièce, catalogue `IMaterialCatalog`) ; `/schema` exporte les schémas zod et les migrations ; `/mesh` le maillage
+(plaque à profils de bord, loft, zones de motif), la coupe, les exports STL / GLB et le Web
+Worker ; `/texture` les traitements de tampons de pixels (raccord, normales, rugosité,
+variantes) ; `/texture-node` la lecture / écriture d'images avec `sharp` ; `/three` la
+conversion vers three.js (géométrie, matériaux PBR du document, cache de textures) ; `/react` l'éditeur headless (store, hooks, raccourcis,
 contrôleur pointeur des outils, configurateur, brouillon, locales) ; `/react-konva` le
 canevas `ShapeCanvas` et la vue en coupe `SectionView` ; `/react-three` la visionneuse
-`ShapeViewer` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux (dont `VolumePanel` et
-`EdgeProfileEditor`) et le `ConfiguratorStepper`. `/texture` et `/texture-node` sont encore
-vides.
+`ShapeViewer` ; `/mui` l'éditeur prêt à l'emploi, ses panneaux (dont `VolumePanel`,
+`EdgeProfileEditor`, `MaterialPanel`, `MaterialPicker` et le menu d'export SVG, JSON, DXF, PNG,
+gabarit, STL et GLB) et le `ConfiguratorStepper`.
 
 - Tracé (`IPath`) : ancres à poignées relatives, segments cubiques uniquement ; une position
   sur un tracé est `{ anchorId, t }` (identifiants stables). Un arc créé par `createArcPath`
@@ -63,6 +66,12 @@ vides.
   `meshDocument` (`/mesh`) le maillent (fermé, orienté, groupes de faces) ; `exportStl`,
   `exportGlb` l'exportent ; `createMeshWorkerClient` / `exposeMeshWorker` déportent le
   maillage dans un Web Worker ; `ShapeViewer` (`/react-three`) l'affiche (scène en mètres).
+- Matériaux : `IShapeDocument.materials` et `IPart.appearance` (matériau par zone, motifs de
+  surface) ; `resolveMaterial` donne les paramètres PBR, `createDocumentMaterials` (`/three`)
+  les matériaux three.js, `ShapeViewer` les affiche (`materials="document"`), `ShapeCanvas`
+  remplit les pièces (`show.materials`). Un catalogue (`createMemoryCatalog` ou une
+  implémentation serveur de `IMaterialCatalog`) alimente `useMaterialCatalog` et
+  `MaterialPicker`.
 - Configurateur : étapes déclaratives (`IConfiguratorStep` : `validate`, `isVisible`,
   `select`) ; moteur pur dans le cœur, `useConfigurator` (`/react`) pour l'état React et le
   brouillon (`IDraftStorage`), `ConfiguratorStepper` (`/mui`) pour l'affichage.
@@ -91,9 +100,9 @@ vides.
 - [edit](#edit) : opérations d'édition pures sur les tracés et les contours (`EAxis`, `IEditResult`, `EHandleSide`, `insertAnchor`, `mirrorComplete`, `moveAnchor`, `removeAnchor`, `reversePath`, `normalizeOrientation`, `IScaleToSizeOptions`, `scaleToSize`, `setAnchorKind`, `setHandle`, `smoothAnchors`, `transformPath`, `transformContour`)
 - [offset](#offset) : décalage d'un contour vers l'extérieur ou l'intérieur (`offsetContour`, `EOffsetJoin`, `IOffsetOptions`)
 - [fit](#fit) : simplification et ajustement d'une polyligne en courbes de Bézier (`IFitOptions`, `fitPolyline`, `simplifyPolyline`)
-- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`, `validatePartVolume`)
+- [document](#document) : pièces, placements libres ou ancrés, document, assemblage résolu, validation (`IAnchorRef`, `anchorRefKey`, `ICreateDocumentOptions`, `createDocument`, `ICreatePartOptions`, `createPart`, `EDimensionKind`, `EDimensionDrive`, `PointRef`, `IDimensionBase`, `IDistanceDimension`, `IEdgeLengthDimension`, `IExtentDimension`, `IRadiusDimension`, `Dimension`, `dimensionPartIds`, `documentBounds`, `IDocumentIssue`, `IValidateDocumentOptions`, `findPart`, `freePlacement`, `IGridSettings`, `DEFAULT_GRID`, `namedPointPosition`, `partWorldContour`, `partZoneMaterial`, `IPart`, `EPlacementKind`, `IFreePlacement`, `IAnchoredPlacement`, `Placement`, `IReferenceImage`, `resolvePlacements`, `SCHEMA_VERSION`, `IShapeDocument`, `validateDocument`, `validatePartVolume`)
 - [serialize](#serialize) : sérialisation JSON déterministe des documents (`serializeDocument`, `ISerializeOptions`, `stableStringify`)
-- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetPartVolumeCommand`, `ISetAnchorLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ShapeCommand`)
+- [command](#command) : commandes sérialisables d'édition du document, application et inverses (`applyCommand`, `applyCommands`, `ICommandResult`, `EShapeCommandType`, `ISetDisplayUnitCommand`, `ISetGridCommand`, `ISetDocumentMetadataCommand`, `IAddPartCommand`, `IRemovePartCommand`, `IMovePartInOrderCommand`, `IRenamePartCommand`, `ISetPartMetadataCommand`, `ISetPlacementCommand`, `ISetContourCommand`, `IMoveAnchorCommand`, `ISetHandleCommand`, `ISetAnchorKindCommand`, `IInsertAnchorCommand`, `IRemoveAnchorCommand`, `ISetNamedPointCommand`, `IRemoveNamedPointCommand`, `ISetEdgeRangeCommand`, `IRemoveEdgeRangeCommand`, `IBatchCommand`, `ISetPartLockedCommand`, `ISetPartVolumeCommand`, `ISetAnchorLockedCommand`, `ISetDimensionCommand`, `IRemoveDimensionCommand`, `ISetReferenceCommand`, `IRemoveReferenceCommand`, `IRestorePartCommand`, `ISetMaterialCommand`, `IRemoveMaterialCommand`, `ISetPartAppearanceCommand`, `ShapeCommand`)
 - [history](#history) : historique annuler / refaire avec regroupement des gestes (`closeGroup`, `createEditorState`, `DEFAULT_HISTORY_LIMIT`, `createHistory`, `IEditorState`, `IExecuteOptions`, `execute`, `IHistoryEntry`, `IHistory`, `canUndo`, `canRedo`, `redo`, `undo`)
 - [selection](#selection) : sélection : éléments, atteinte au pointeur, rectangle, déplacer, supprimer, dupliquer (`deleteSelectionCommand`, `IDuplicateSelectionOptions`, `duplicateSelectionCommand`, `EMPTY_SELECTION`, `IHit`, `IHitTestOptions`, `hitTest`, `isSelected`, `moveSelectionCommand`, `pruneSelection`, `selectInRect`, `selectionKey`, `ESelectionKind`, `SelectionItem`, `Selection`, `toggleSelection`)
 - [snap](#snap) : aimantation sans rendu : ancres, points nommés, milieux, alignements, angles, grille (`ISnapIndex`, `ICreateSnapIndexOptions`, `createSnapIndex`, `ESnapKind`, `DEFAULT_SNAP_KINDS`, `ISnapOptions`, `snapPoint`, `ISnapGuide`, `ISnapResult`, `ISnapTarget`)
@@ -102,20 +111,26 @@ vides.
 - [symmetry](#symmetry) : édition symétrique : ancre partenaire, commandes reportées sur la partenaire (`mirrorPartner`, `symmetricCommand`, `ISymmetryAxis`)
 - [configurator](#configurator) : configurateur par étapes : statut des étapes, navigation, brouillon (`IConfiguratorDraft`, `serializeDraft`, `parseDraft`, `goToStep`, `nextStep`, `previousStep`, `isConfiguratorComplete`, `IConfiguratorState`, `createConfiguratorState`, `configuratorStatus`, `IConfiguratorIssue`, `IConfiguratorStep`, `EStepStatus`, `IStepStatus`)
 - [io-svg](#io-svg) : import et export SVG à l'échelle 1:1 (`exportSvg`, `importSvg`, `ISvgExportOptions`, `ISvgImportOptions`, `ISvgImportResult`, `ESvgImportWarningCode`, `ISvgImportWarning`)
+- [io-dxf](#io-dxf) : import et export DXF (R12 par défaut, R2000 en option), avertissements d'import (`IDxfExportOptions`, `IDxfImportOptions`, `IDxfImportResult`, `EDxfImportWarningCode`, `IDxfImportWarning`, `EDxfVersion`, `exportDxf`, `importDxf`)
+- [io-print](#io-print) : gabarit imprimable à l'échelle 1:1 : papier, mise en page multipage, calibration, pages SVG et page HTML (`exportPrintTemplate`, `layoutPrintTemplate`, `IPaperDimensions`, `EPaperOrientation`, `EPaperSize`, `IPrintLayout`, `IPrintPage`, `IPrintTemplateOptions`, `IPrintTemplateTexts`, `IPrintTemplate`)
 - [volume](#volume) : volume d'une pièce : plaque d'épaisseur avec profils de bord, loft de sections le long d'un axe (`createExtrusion`, `createLoft`, `EEdgeFace`, `EEdgeProfileKind`, `IMicroBevel`, `IFlatProfile`, `IBevelProfile`, `IConcaveProfile`, `IConvexProfile`, `IRoundedProfile`, `ICustomProfile`, `EdgeProfile`, `IEdgeTreatment`, `IExtrusionVolume`, `ILoftSection`, `ILoftVolume`, `PartVolume`, `ESectionInterpolation`, `EVolumeKind`)
-- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`, `edgeProfileSchema`, `partVolumeSchema`)
+- [material](#material) : matériaux indépendants du moteur de rendu, finitions, zones de surface, motifs, apparence d'une pièce, catalogue, paramètres résolus (`ICreateMaterialOptions`, `createMaterial`, `ICreateSurfacePatternOptions`, `createSurfacePattern`, `IMaterialSummary`, `IMaterialQuery`, `IMaterialPage`, `IMaterialCatalog`, `EMaterialFinish`, `IMaterialMaps`, `IMaterialTint`, `IMaterial`, `IMemoryCatalogOptions`, `createMemoryCatalog`, `IPartAppearance`, `IResolvedMaterial`, `resolveMaterial`, `ISurfacePattern`, `ESurfaceZone`, `PatternZone`)
+- [schema](#schema) : schémas zod du document et des commandes, validation et migrations (sous-chemin `/schema`) (`shapeCommandSchema`, `dimensionSchema`, `shapeDocumentSchema`, `vec2Schema`, `anchorSchema`, `pathSchema`, `contourSchema`, `historySchema`, `materialSchema`, `partAppearanceSchema`, `IMigration`, `migrateDocument`, `ParseShapeDocumentResult`, `parseShapeDocument`, `safeParseShapeDocument`, `partSchema`, `referenceImageSchema`, `edgeProfileSchema`, `partVolumeSchema`)
 - [mesh-build](#mesh-build) : maillage des pièces et du document, profils de bord, coupe et hauteurs de surface (sous-chemin `/mesh`) (`edgeProfileDepth`, `edgeProfileCurve`, `meshDocument`, `IMeshOptions`, `meshPart`, `IPartSection`, `sectionPart`, `surfaceHeightsAt`)
 - [mesh-data](#mesh-data) : données de maillage indexé, groupes de faces, fusion, transformation et analyse (sous-chemin `/mesh`) (`IBox3`, `IMeshReport`, `analyzeMesh`, `mergeDocumentMesh`, `IVec3`, `IMeshGroup`, `IMeshData`, `IPartMesh`, `IDocumentMesh`, `EMeshGroupKind`, `transformMesh`)
 - [mesh-export](#mesh-export) : exports de fabrication et d'aperçu : STL binaire ou ASCII, GLB (sous-chemin `/mesh`) (`exportGlb`, `exportStl`, `EStlFormat`)
 - [mesh-worker](#mesh-worker) : maillage dans un Web Worker : exposition côté worker et client à promesses (sous-chemin `/mesh`) (`exposeMeshWorker`, `IMeshWorkerClient`, `createMeshWorkerClient`, `IMeshWorkerPort`)
-- [three](#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu, libération (sous-chemin `/three`) (`disposeObject`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `toBufferGeometry`)
-- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
-- [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `ISectionViewProps`, `SectionView`, `IShapeCanvasProps`, `ShapeCanvas`)
+- [texture](#texture) : algorithmes purs sur tampons de pixels RGBA : recadrage, redimensionnement, raccord, éclairage, couleur, normales, rugosité, variantes (sous-chemin `/texture`) (`IColorAdjustment`, `adjustColor`, `createPixelBuffer`, `createThumbnail`, `IImageVariant`, `createVariants`, `cropPixels`, `equalizeLighting`, `makeSeamless`, `normalMapFromImage`, `IPixelBuffer`, `IPixelRect`, `resizePixels`, `IRoughnessOptions`, `roughnessMapFromImage`)
+- [texture-node](#texture-node) : lecture et écriture de fichiers image PNG / WebP avec `sharp`, variantes sur disque (sous-chemin `/texture-node`, Node uniquement) (`EImageFormat`, `IReadImageOptions`, `readImage`, `IWriteImageFileOptions`, `writeImageFile`, `IWriteImageVariantsOptions`, `IWrittenImageVariant`, `writeImageVariants`, `IWriteImageOptions`, `writeImage`)
+- [three](#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu et du document, cache de textures, libération (sous-chemin `/three`) (`disposeObject`, `IDocumentMaterials`, `createDocumentMaterials`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `ITextureCache`, `ITextureLoader`, `createTextureCache`, `toBufferGeometry`, `toThreeMaterial`)
+- [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IMaterialCatalogState`, `useMaterialCatalog`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`)
+- [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartFill`, `IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `ISectionViewProps`, `SectionView`, `IShapeCanvasProps`, `ShapeCanvas`)
 - [react-three](#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`)
 - [mui-theme](#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
 - [mui-editor](#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor` et `ShapeToolbar` (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`)
-- [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export (`AnchorInspector`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `defaultExportFormats`, `IExportMenuProps`, `ExportMenu`, `GridSettings`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `ValidationPanel`)
+- [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export et ses formats (`AnchorInspector`, `IDefaultExportOptions`, `defaultExportFormats`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `IExportMenuProps`, `ExportMenu`, `GridSettings`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `IPngExportOptions`, `ValidationPanel`)
 - [mui-volume](#mui-volume) : volume dans l'interface MUI (sous-chemin `/mui`) : `VolumePanel` et `EdgeProfileEditor` (`IEdgeProfileEditorProps`, `EdgeProfileEditor`, `VolumePanel`)
+- [mui-material](#mui-material) : matériaux dans l'interface MUI (sous-chemin `/mui`) : `MaterialPicker` et `MaterialPanel` (`IMaterialPanelProps`, `MaterialPanel`, `IMaterialPickerProps`, `MaterialPicker`)
 - [mui-configurator](#mui-configurator) : configurateur MUI (sous-chemin `/mui`) : `ConfiguratorStepper` (`IConfiguratorStepperProps`, `ConfiguratorStepper`)
 
 ## errors
@@ -155,6 +170,9 @@ const EShapeErrorCode = {
   STEP_INVALID: "step-invalid",
   INVALID_DRAFT: "invalid-draft",
   INVALID_VOLUME: "invalid-volume",
+  MATERIAL_NOT_FOUND: "material-not-found",
+  MATERIAL_IN_USE: "material-in-use",
+  INVALID_DXF: "invalid-dxf",
 } as const;
 ```
 
@@ -182,6 +200,9 @@ const EShapeErrorCode = {
 - `STEP_INVALID` (`"step-invalid"`) : étape du configurateur qui ne se valide pas : elle a encore des problèmes.
 - `INVALID_DRAFT` (`"invalid-draft"`) : brouillon de configurateur illisible : JSON invalide ou structure inattendue.
 - `INVALID_VOLUME` (`"invalid-volume"`) : volume de pièce impossible à mailler (voir `validatePartVolume`).
+- `MATERIAL_NOT_FOUND` (`"material-not-found"`) : aucun matériau du document ne porte l'identifiant demandé.
+- `MATERIAL_IN_USE` (`"material-in-use"`) : matériau encore utilisé par une pièce ou un motif : il ne peut pas être retiré.
+- `INVALID_DXF` (`"invalid-dxf"`) : dXF illisible : fichier binaire, structure mal formée ou limites dépassées.
 
 **Erreurs** : aucune.
 
@@ -4085,6 +4106,8 @@ const EValidationIssueCode = {
   INVALID_VOLUME: "invalid-volume",
   PROFILE_TOO_DEEP: "profile-too-deep",
   LOFT_OUTSIDE_CONTOUR: "loft-outside-contour",
+  UNKNOWN_MATERIAL: "unknown-material",
+  INVALID_PATTERN: "invalid-pattern",
 } as const;
 ```
 
@@ -4112,6 +4135,8 @@ const EValidationIssueCode = {
 - `INVALID_VOLUME` (`"invalid-volume"`) : volume impossible : largeur ou rayon invalide, courbe non monotone, section ouverte…
 - `PROFILE_TOO_DEEP` (`"profile-too-deep"`) : profil qui retirerait plus que l'épaisseur disponible : le maillage le borne.
 - `LOFT_OUTSIDE_CONTOUR` (`"loft-outside-contour"`) : loft dont l'axe sort du contour, ou dont une perpendiculaire coupe le contour plus de deux fois.
+- `UNKNOWN_MATERIAL` (`"unknown-material"`) : apparence qui désigne un matériau absent de `IShapeDocument.materials`.
+- `INVALID_PATTERN` (`"invalid-pattern"`) : motif de surface impossible : sur une pièce sans plaque (plane ou loft).
 
 **Erreurs** : aucune.
 
@@ -5084,6 +5109,7 @@ interface ICreateDocumentOptions {
   readonly grid?: IGridSettings;
   readonly dimensions?: readonly Dimension[];
   readonly references?: readonly IReferenceImage[];
+  readonly materials?: readonly IMaterial[];
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
 ```
@@ -5097,6 +5123,7 @@ interface ICreateDocumentOptions {
 - `grid` : grille (défaut `DEFAULT_GRID`).
 - `dimensions` : cotes (défaut : aucune).
 - `references` : calques de référence (défaut : aucun).
+- `materials` : matériaux (défaut : aucun).
 - `metadata` : métadonnées (défaut : aucune).
 
 **Erreurs** : aucune.
@@ -5128,11 +5155,11 @@ function createDocument(options: ICreateDocumentOptions = {}): IShapeDocument;
 
 **Paramètres**
 
-- `options` : pièces, unité d'affichage, grille, cotes, calques et métadonnées.
+- `options` : pièces, unité d'affichage, grille, cotes, calques, matériaux et métadonnées.
 
 **Retour** : le document.
 
-**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces, deux cotes ou deux calques ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent ; `PART_NOT_FOUND` si une cote vise une pièce absente.
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux pièces, deux cotes, deux calques ou deux matériaux ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent ; `PART_NOT_FOUND` si une cote vise une pièce absente.
 
 **Exemple**
 
@@ -5163,6 +5190,7 @@ interface ICreatePartOptions extends IIdOptions {
   readonly locked?: boolean;
   readonly metadata?: Readonly<Record<string, unknown>>;
   readonly volume?: PartVolume;
+  readonly appearance?: IPartAppearance;
 }
 ```
 
@@ -5178,6 +5206,7 @@ interface ICreatePartOptions extends IIdOptions {
 - `locked` : pièce verrouillée dans l'éditeur (défaut `false`).
 - `metadata` : métadonnées (défaut : aucune).
 - `volume` : volume (défaut : aucun, pièce plane).
+- `appearance` : apparence (défaut : aucune, matériaux d'aperçu).
 
 **Erreurs** : aucune.
 
@@ -5926,6 +5955,45 @@ function partWorldContour(document: IShapeDocument, partId: string): IContour;
 const placed = partWorldContour(document, handle.id);
 ```
 
+### `partZoneMaterial`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `document`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                      |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/document/part-zone-material/part-zone-material.ts`      |
+| Tests          | `src/document/part-zone-material/part-zone-material.test.ts` |
+
+**Signature**
+
+```ts
+function partZoneMaterial(
+  document: IShapeDocument,
+  part: IPart,
+  zone: ESurfaceZone,
+): IMaterial | undefined;
+```
+
+**Description** : matériau d'une zone de la surface d'une pièce : celui de la zone (`zoneMaterials`) s'il existe, sinon celui de la pièce (`materialId`). Pour la zone `PATTERN`, passer plutôt par le motif (`pattern.materialId`, puis la zone recouverte). À utiliser par un moteur de rendu pour choisir le matériau de chaque groupe du maillage.
+
+**Paramètres**
+
+- `document` : document, qui contient les matériaux.
+- `part` : pièce.
+- `zone` : zone.
+
+**Retour** : le matériau, ou `undefined` si la pièce n'en désigne aucun pour cette zone ou si le matériau désigné est absent du document (`validateDocument` le signale).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const sideMaterial = partZoneMaterial(document, part, ESurfaceZone.SIDE);
+```
+
 ### `IPart`
 
 | Champ          | Valeur                           |
@@ -5950,6 +6018,7 @@ interface IPart {
   readonly locked: boolean;
   readonly metadata: Readonly<Record<string, unknown>>;
   readonly volume?: PartVolume;
+  readonly appearance?: IPartAppearance;
 }
 ```
 
@@ -5966,6 +6035,7 @@ interface IPart {
 - `locked` : pièce verrouillée : l'éditeur ne la sélectionne ni ne la modifie au pointeur ou au clavier (les commandes restent applicables, pour annuler ou rejouer un journal).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
 - `volume` : volume (épaisseur, profils de bord, loft) ; absent : la pièce reste plane.
+- `appearance` : apparence (matériaux, motifs de surface) ; absente : matériaux d'aperçu.
 
 **Erreurs** : aucune.
 
@@ -6278,6 +6348,7 @@ interface IShapeDocument {
   readonly grid: IGridSettings;
   readonly dimensions: readonly Dimension[];
   readonly references: readonly IReferenceImage[];
+  readonly materials: readonly IMaterial[];
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 ```
@@ -6292,6 +6363,7 @@ interface IShapeDocument {
 - `grid` : grille.
 - `dimensions` : cotes, dans l'ordre d'affichage.
 - `references` : calques de référence, du dessous vers le dessus (tous sous les pièces).
+- `materials` : matériaux utilisés par les pièces, d'identifiants uniques (copies : le document reste autonome).
 - `metadata` : métadonnées de l'application (valeurs JSON uniquement).
 
 **Erreurs** : aucune.
@@ -6322,7 +6394,7 @@ function validateDocument(
 ): readonly IDocumentIssue[];
 ```
 
-**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce) et de son volume (`validatePartVolume`), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa pièce.
+**Description** : valide un document sans lever d'erreur : problèmes de chaque contour (`validateContour`, avec les points nommés et plages de bord de la pièce) et de son volume (`validatePartVolume`), avertissements de son apparence (`UNKNOWN_MATERIAL`, `UNKNOWN_EDGE_RANGE` d'un motif, `INVALID_PATTERN`), puis problèmes de placement (`INVALID_PLACEMENT`, `UNKNOWN_NAMED_POINT`), enfin problèmes des cotes (`UNKNOWN_DIMENSION_TARGET`, avec `dimensionId`). Chaque problème porte l'identifiant de sa pièce.
 
 **Paramètres**
 
@@ -6629,6 +6701,9 @@ const EShapeCommandType = {
   REMOVE_DIMENSION: "remove-dimension",
   SET_REFERENCE: "set-reference",
   REMOVE_REFERENCE: "remove-reference",
+  SET_MATERIAL: "set-material",
+  REMOVE_MATERIAL: "remove-material",
+  SET_PART_APPEARANCE: "set-part-appearance",
   BATCH: "batch",
   RESTORE_PART: "restore-part",
 } as const;
@@ -6664,6 +6739,9 @@ const EShapeCommandType = {
 - `REMOVE_DIMENSION` (`"remove-dimension"`) : suppression d'une cote.
 - `SET_REFERENCE` (`"set-reference"`) : ajout ou remplacement (par identifiant) d'un calque de référence.
 - `REMOVE_REFERENCE` (`"remove-reference"`) : suppression d'un calque de référence.
+- `SET_MATERIAL` (`"set-material"`) : ajout ou remplacement (par identifiant) d'un matériau du document.
+- `REMOVE_MATERIAL` (`"remove-material"`) : suppression d'un matériau inutilisé.
+- `SET_PART_APPEARANCE` (`"set-part-appearance"`) : apparence d'une pièce (matériaux, motifs) : ajout, remplacement ou retrait.
 - `BATCH` (`"batch"`) : suite de commandes appliquées et annulées ensemble.
 - `RESTORE_PART` (`"restore-part"`) : remplacement d'une pièce par un instantané (inverse exact des opérations non réversibles).
 
@@ -7807,6 +7885,122 @@ interface IRestorePartCommand {
 const command: IRestorePartCommand = { type: EShapeCommandType.RESTORE_PART, part: savedPart };
 ```
 
+### `ISetMaterialCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetMaterialCommand {
+  readonly type: typeof EShapeCommandType.SET_MATERIAL;
+  readonly material: IMaterial;
+  readonly index?: number;
+}
+```
+
+**Description** : ajoute un matériau au document, ou remplace celui de même identifiant (à sa place). Les pièces le désignent ensuite par son identifiant (`SET_PART_APPEARANCE`).
+
+**Membres**
+
+- `type` : type de la commande.
+- `material` : matériau, revérifié par `createMaterial`.
+- `index` : position d'un nouveau matériau dans la liste (défaut : à la fin) ; ignorée pour un remplacement.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetMaterialCommand = { type: EShapeCommandType.SET_MATERIAL, material: walnut };
+```
+
+### `IRemoveMaterialCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface IRemoveMaterialCommand {
+  readonly type: typeof EShapeCommandType.REMOVE_MATERIAL;
+  readonly materialId: string;
+}
+```
+
+**Description** : retire un matériau du document ; refusé tant qu'une pièce ou un motif l'utilise.
+
+**Membres**
+
+- `type` : type de la commande.
+- `materialId` : identifiant du matériau.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: IRemoveMaterialCommand = {
+  type: EShapeCommandType.REMOVE_MATERIAL,
+  materialId: "noyer",
+};
+```
+
+### `ISetPartAppearanceCommand`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `command`                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                           |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/command/shape-command/shape-command.ts`      |
+| Tests          | `src/command/shape-command/shape-command.test.ts` |
+
+**Signature**
+
+```ts
+interface ISetPartAppearanceCommand {
+  readonly type: typeof EShapeCommandType.SET_PART_APPEARANCE;
+  readonly partId: string;
+  readonly appearance?: IPartAppearance;
+}
+```
+
+**Description** : donne une apparence à une pièce (matériaux, motifs de surface), la remplace, ou la retire (`appearance` absente : matériaux d'aperçu).
+
+**Membres**
+
+- `type` : type de la commande.
+- `partId` : identifiant de la pièce.
+- `appearance` : nouvelle apparence ; absente : retire l'apparence.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const command: ISetPartAppearanceCommand = {
+  type: EShapeCommandType.SET_PART_APPEARANCE,
+  partId: plate.id,
+  appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [] },
+};
+```
+
 ### `ShapeCommand`
 
 | Champ          | Valeur                                            |
@@ -7848,6 +8042,9 @@ type ShapeCommand =
   | IRemoveDimensionCommand
   | ISetReferenceCommand
   | IRemoveReferenceCommand
+  | ISetMaterialCommand
+  | IRemoveMaterialCommand
+  | ISetPartAppearanceCommand
   | IBatchCommand
   | IRestorePartCommand;
 ```
@@ -10750,6 +10947,704 @@ const warning: ISvgImportWarning = {
 };
 ```
 
+## io-dxf
+
+### `IDxfExportOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-dxf`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-dxf/dxf-export-options/dxf-export-options.ts`      |
+| Tests          | `src/io-dxf/dxf-export-options/dxf-export-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IDxfExportOptions {
+  readonly partIds?: readonly string[];
+  readonly version?: EDxfVersion;
+  readonly decimals?: number;
+  readonly tolerance?: number;
+  readonly layerName?: (part: IPart) => string;
+}
+```
+
+**Description** : options de `exportDxf`.
+
+**Membres**
+
+- `partIds` : pièces exportées (défaut : toutes).
+- `version` : version du format (défaut R12).
+- `decimals` : décimales des coordonnées (entier de 0 à 15, défaut 6).
+- `tolerance` : écart maximal de l'aplatissement des courbes de Bézier en R12 (mm, défaut 0,01).
+- `layerName` : nom du calque d'une pièce (défaut : son nom, nettoyé des caractères interdits).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDxfExportOptions = { version: EDxfVersion.R2000, partIds: [plate.id] };
+```
+
+### `IDxfImportOptions`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-dxf`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-dxf/dxf-import-options/dxf-import-options.ts`      |
+| Tests          | `src/io-dxf/dxf-import-options/dxf-import-options.test.ts` |
+
+**Signature**
+
+```ts
+interface IDxfImportOptions extends IIdOptions {
+  readonly tolerance?: number;
+  readonly joinTolerance?: number;
+  readonly unit?: ELengthUnit;
+  readonly maxBytes?: number;
+  readonly maxEntities?: number;
+}
+```
+
+**Description** : options de `importDxf`.
+
+**Membres**
+
+- `tolerance` : écart maximal de l'approximation des arcs, ellipses et splines (mm, défaut `DEFAULT_ARC_TOLERANCE`).
+- `joinTolerance` : distance sous laquelle deux extrémités sont soudées en chaînant les entités (mm, défaut 0,01).
+- `unit` : unité des coordonnées si le fichier n'en déclare pas (`$INSUNITS` absent ou nul ; défaut mm).
+- `maxBytes` : taille maximale du texte (octets, défaut 5 Mo).
+- `maxEntities` : nombre maximal d'entités (défaut 10 000).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDxfImportOptions = { unit: ELengthUnit.INCH, joinTolerance: 0.05 };
+```
+
+### `IDxfImportResult`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `io-dxf`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/io-dxf/dxf-import-result/dxf-import-result.ts`      |
+| Tests          | `src/io-dxf/dxf-import-result/dxf-import-result.test.ts` |
+
+**Signature**
+
+```ts
+interface IDxfImportResult {
+  readonly document: IShapeDocument;
+  readonly warnings: readonly IDxfImportWarning[];
+}
+```
+
+**Description** : résultat de `importDxf` : le document lu et les avertissements (éléments ignorés, approximations).
+
+**Membres**
+
+- `document` : document : une pièce par contour extérieur, avec ses trous.
+- `warnings` : avertissements, chacun une seule fois par code et par entité.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { document, warnings }: IDxfImportResult = importDxf(text);
+```
+
+### `EDxfImportWarningCode`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `io-dxf`                                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                              |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/io-dxf/dxf-import-warning-code/dxf-import-warning-code.ts`      |
+| Tests          | `src/io-dxf/dxf-import-warning-code/dxf-import-warning-code.test.ts` |
+
+**Signature**
+
+```ts
+const EDxfImportWarningCode = {
+  UNSUPPORTED_ENTITY: "unsupported-entity",
+  BLOCK_IGNORED: "block-ignored",
+  OPEN_CHAIN_IGNORED: "open-chain-ignored",
+  ELLIPSE_APPROXIMATED: "ellipse-approximated",
+  SPLINE_APPROXIMATED: "spline-approximated",
+  UNKNOWN_UNIT: "unknown-unit",
+} as const;
+```
+
+**Description** : code stable d'un avertissement de l'import DXF : ce qui a été ignoré ou approché.
+
+**Valeurs**
+
+- `UNSUPPORTED_ENTITY` (`"unsupported-entity"`) : entité non géométrique ou non gérée (texte, cote, hachure, solide 3D…), ignorée.
+- `BLOCK_IGNORED` (`"block-ignored"`) : insertion de bloc (INSERT), ignorée : exploser les blocs avant l'export.
+- `OPEN_CHAIN_IGNORED` (`"open-chain-ignored"`) : suite d'entités qui ne se referme pas, ignorée : seules les formes fermées font des pièces.
+- `ELLIPSE_APPROXIMATED` (`"ellipse-approximated"`) : ellipse approchée par des courbes de Bézier.
+- `SPLINE_APPROXIMATED` (`"spline-approximated"`) : spline rationnelle ou définie par ses points de passage, approchée.
+- `UNKNOWN_UNIT` (`"unknown-unit"`) : unité absente ou inconnue : coordonnées lues dans l'unité de l'option `unit`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const skipped = warnings.filter(({ code }) => code === EDxfImportWarningCode.OPEN_CHAIN_IGNORED);
+```
+
+### `IDxfImportWarning`
+
+| Champ          | Valeur                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Catégorie      | `io-dxf`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                                    |
+| Statut         | stable                                                     |
+| Depuis         | 0.1.0                                                      |
+| Source         | `src/io-dxf/dxf-import-warning/dxf-import-warning.ts`      |
+| Tests          | `src/io-dxf/dxf-import-warning/dxf-import-warning.test.ts` |
+
+**Signature**
+
+```ts
+interface IDxfImportWarning {
+  readonly code: EDxfImportWarningCode;
+  readonly message: string;
+  readonly entity?: string;
+}
+```
+
+**Description** : avertissement de l'import DXF : un code stable (à traduire), un message en français et l'entité concernée.
+
+**Membres**
+
+- `code` : code stable.
+- `message` : message en français.
+- `entity` : type de l'entité concernée (et son handle s'il existe : `SPLINE #2A`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const { message, entity } of warnings) console.warn(message, entity);
+```
+
+### `EDxfVersion`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `io-dxf`                                     |
+| Point d'entrée | `@etiennea20/adr-shape`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.1.0                                        |
+| Source         | `src/io-dxf/dxf-version/dxf-version.ts`      |
+| Tests          | `src/io-dxf/dxf-version/dxf-version.test.ts` |
+
+**Signature**
+
+```ts
+const EDxfVersion = {
+  R12: "R12",
+  R2000: "R2000",
+} as const;
+```
+
+**Description** : version du format DXF écrit par `exportDxf`. R12 (AC1009) est lu par tous les logiciels de découpe : courbes de Bézier aplaties en polylignes. R2000 (AC1015) garde les courbes en SPLINE exactes, pour les logiciels de CAO récents.
+
+**Valeurs**
+
+- `R12` (`"R12"`) : autoCAD R12 (AC1009) : polylignes à renflements, cercles.
+- `R2000` (`"R2000"`) : autoCAD 2000 (AC1015) : polylignes légères, cercles, splines.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const dxf = exportDxf(document, { version: EDxfVersion.R2000 });
+```
+
+### `exportDxf`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `io-dxf`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/io-dxf/export-dxf/export-dxf.ts`      |
+| Tests          | `src/io-dxf/export-dxf/export-dxf.test.ts` |
+
+**Signature**
+
+```ts
+function exportDxf(document: IShapeDocument, options: IDxfExportOptions = {}): string;
+```
+
+**Description** : exporte des pièces en DXF, en millimètres, pour un logiciel de découpe ou de CAO. Chaque pièce est placée dans le repère du document (placement appliqué) et écrite sur son propre calque, nommé d'après la pièce (ou `layerName`) et nettoyé : lettres et chiffres ASCII, `$`, `-` et `_`. Chaque tracé (extérieur et trous) donne un cercle s'il en est un, sinon une polyligne fermée dont les segments à origine d'arc sont des renflements (arcs exacts). Les autres cubiques sont aplaties à `tolerance` près en R12 (AC1009, lu partout) et écrites en splines exactes en R2000 (AC1015) : le tracé est alors découpé en polylignes et splines mises bout à bout. L'en-tête déclare le millimètre (`$INSUNITS` = 4) ; `importDxf` relit le fichier.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : pièces, version, décimales, tolérance et noms des calques.
+
+**Retour** : le texte DXF.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si une pièce demandée n'existe pas ; `INVALID_ARGUMENT` pour une version, des décimales ou une tolérance invalides.
+
+**Exemple**
+
+```ts
+const dxf = exportDxf(document, { version: EDxfVersion.R2000 });
+const blob = new Blob([dxf], { type: "application/dxf" });
+```
+
+### `importDxf`
+
+| Champ          | Valeur                                     |
+| -------------- | ------------------------------------------ |
+| Catégorie      | `io-dxf`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                    |
+| Statut         | stable                                     |
+| Depuis         | 0.1.0                                      |
+| Source         | `src/io-dxf/import-dxf/import-dxf.ts`      |
+| Tests          | `src/io-dxf/import-dxf/import-dxf.test.ts` |
+
+**Signature**
+
+```ts
+function importDxf(text: string, options: IDxfImportOptions = {}): IDxfImportResult;
+```
+
+**Description** : lit un fichier DXF (ASCII, R12 à R2018) en pièces : une par contour fermé. Le texte est traité comme une donnée non fiable : taille et nombre d'entités bornés, aucune ressource chargée. Sont lus : LINE, ARC, CIRCLE, LWPOLYLINE et POLYLINE (renflements), SPLINE (exacte jusqu'au degré 3, approchée si rationnelle) et ELLIPSE (approchée), dans le plan XY, y compris les entités retournées (normale −z). Les coordonnées sont converties en millimètres d'après `$INSUNITS` (à défaut : l'option `unit`). Les entités ouvertes d'un même calque sont chaînées par leurs extrémités (à `joinTolerance` près) ; les boucles fermées sont regroupées en contours par imbrication (pair : extérieur, impair : trou) et orientées (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après son calque (sauf le calque « 0 »). Les blocs, textes, cotes, hachures et suites restées ouvertes sont ignorés et signalés dans `warnings`.
+
+**Paramètres**
+
+- `text` : texte DXF.
+- `options` : tolérances, unité de repli, limites et identifiants.
+
+**Retour** : le document et les avertissements.
+
+**Erreurs** : `ShapeError` `INVALID_DXF` si le texte dépasse `maxBytes` ou `maxEntities`, est un DXF binaire, est tronqué, contient un code de groupe invalide ou n'a pas de section ENTITIES ; `INVALID_ARGUMENT` pour une option invalide.
+
+**Exemple**
+
+```ts
+const { document, warnings } = importDxf(await file.text());
+for (const warning of warnings) console.warn(warning.message, warning.entity);
+```
+
+## io-print
+
+### `exportPrintTemplate`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `io-print`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/io-print/export-print-template/export-print-template.ts`      |
+| Tests          | `src/io-print/export-print-template/export-print-template.test.ts` |
+
+**Signature**
+
+```ts
+function exportPrintTemplate(
+  document: IShapeDocument,
+  options: IPrintTemplateOptions = {},
+): IPrintTemplate;
+```
+
+**Description** : crée un gabarit imprimable à l'échelle 1:1, découpé en pages à assembler. Les pièces sont tracées dans le repère du document (placements appliqués), avec leurs cotes. Au-dessus d'elles, donc sur la première page, un carré de calibration (et le titre) permet de vérifier l'échelle après impression. Chaque page imprime une tuile du dessin ; deux pages voisines se recouvrent de `overlap`, où une ligne pointillée et une croix d'assemblage (au même point du dessin sur les deux pages, avec le libellé de la voisine) guident le collage. La bande du bas porte le libellé de la page (« B2 (5 / 6) »). Le document HTML s'imprime tel quel depuis un navigateur (« Imprimer », échelle 100 %) ou se convertit en PDF ; chaque page existe aussi en SVG.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : papier, orientation, marges, recouvrement, calibration, pièces, cotes, titre et textes.
+
+**Retour** : la mise en page, les pages et le document HTML.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si une pièce demandée n'existe pas ; `INVALID_ARGUMENT` pour une option invalide, un papier trop petit pour la marge, le recouvrement ou le carré de calibration, ou plus de 400 pages.
+
+**Exemple**
+
+```ts
+const template = exportPrintTemplate(document, { paper: EPaperSize.A4, title: "Plaque" });
+const url = URL.createObjectURL(new Blob([template.html], { type: "text/html" }));
+window.open(url)?.print();
+```
+
+### `layoutPrintTemplate`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `io-print`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/io-print/layout-print-template/layout-print-template.ts`      |
+| Tests          | `src/io-print/layout-print-template/layout-print-template.test.ts` |
+
+**Signature**
+
+```ts
+function layoutPrintTemplate(
+  document: IShapeDocument,
+  options: IPrintTemplateOptions = {},
+): IPrintLayout;
+```
+
+**Description** : mise en page d'un gabarit imprimable, sans écrire ses pages : à utiliser pour afficher le nombre de pages avant l'impression.
+
+**Paramètres**
+
+- `document` : document.
+- `options` : papier, orientation, marges, pièces et cotes (voir `exportPrintTemplate`).
+
+**Retour** : la feuille orientée et la grille des pages.
+
+**Erreurs** : `ShapeError` `PART_NOT_FOUND` si une pièce demandée n'existe pas ; `INVALID_ARGUMENT` pour une option invalide ou un papier trop petit pour la marge, le recouvrement ou le carré de calibration.
+
+**Exemple**
+
+```ts
+const { columns, rows, orientation } = layoutPrintTemplate(document, { paper: EPaperSize.A4 });
+label.textContent = `${columns * rows} page(s) en ${orientation}`;
+```
+
+### `IPaperDimensions`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `io-print`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/io-print/paper-dimensions/paper-dimensions.ts`  |
+| Tests          | `src/io-print/print-settings/print-settings.test.ts` |
+
+**Signature**
+
+```ts
+interface IPaperDimensions {
+  readonly width: number;
+  readonly height: number;
+}
+```
+
+**Description** : dimensions d'une feuille (mm) : un format libre, ou le format retenu par la mise en page (orientée).
+
+**Membres**
+
+- `width` : largeur (mm).
+- `height` : hauteur (mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const tabloid: IPaperDimensions = { width: 279.4, height: 431.8 };
+```
+
+### `EPaperOrientation`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `io-print`                                            |
+| Point d'entrée | `@etiennea20/adr-shape`                               |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/io-print/paper-orientation/paper-orientation.ts` |
+| Tests          | `src/io-print/print-settings/print-settings.test.ts`  |
+
+**Signature**
+
+```ts
+const EPaperOrientation = {
+  PORTRAIT: "portrait",
+  LANDSCAPE: "landscape",
+  AUTO: "auto",
+} as const;
+```
+
+**Description** : orientation des pages d'un gabarit imprimable.
+
+**Valeurs**
+
+- `PORTRAIT` (`"portrait"`) : portrait : côté court en largeur.
+- `LANDSCAPE` (`"landscape"`) : paysage : côté long en largeur.
+- `AUTO` (`"auto"`) : celle qui demande le moins de pages (portrait à égalité).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+exportPrintTemplate(document, { orientation: EPaperOrientation.LANDSCAPE });
+```
+
+### `EPaperSize`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `io-print`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/io-print/paper-size/paper-size.ts`              |
+| Tests          | `src/io-print/print-settings/print-settings.test.ts` |
+
+**Signature**
+
+```ts
+const EPaperSize = {
+  A4: "a4",
+  A3: "a3",
+  LETTER: "letter",
+  LEGAL: "legal",
+} as const;
+```
+
+**Description** : format de papier normalisé d'un gabarit imprimable (`exportPrintTemplate`). Un format libre se donne par ses dimensions (`IPaperDimensions`).
+
+**Valeurs**
+
+- `A4` (`"a4"`) : a4 : 210 × 297 mm.
+- `A3` (`"a3"`) : a3 : 297 × 420 mm.
+- `LETTER` (`"letter"`) : lettre US : 8,5 × 11 pouces (215,9 × 279,4 mm).
+- `LEGAL` (`"legal"`) : légal US : 8,5 × 14 pouces (215,9 × 355,6 mm).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+exportPrintTemplate(document, { paper: EPaperSize.A3 });
+```
+
+### `IPrintLayout`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `io-print`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/io-print/print-layout/print-layout.ts`                        |
+| Tests          | `src/io-print/layout-print-template/layout-print-template.test.ts` |
+
+**Signature**
+
+```ts
+interface IPrintLayout {
+  readonly paper: IPaperDimensions;
+  readonly orientation: typeof EPaperOrientation.PORTRAIT | typeof EPaperOrientation.LANDSCAPE;
+  readonly columns: number;
+  readonly rows: number;
+}
+```
+
+**Description** : mise en page d'un gabarit imprimable : feuille orientée et grille des pages.
+
+**Membres**
+
+- `paper` : dimensions de la feuille, orientée (mm).
+- `orientation` : orientation retenue.
+- `columns` : nombre de colonnes de pages.
+- `rows` : nombre de rangées de pages.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { columns, rows } = layoutPrintTemplate(document);
+console.log(`${columns * rows} pages`);
+```
+
+### `IPrintPage`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `io-print`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/io-print/print-page/print-page.ts`                            |
+| Tests          | `src/io-print/layout-print-template/layout-print-template.test.ts` |
+
+**Signature**
+
+```ts
+interface IPrintPage {
+  readonly row: number;
+  readonly column: number;
+  readonly label: string;
+  readonly svg: string;
+}
+```
+
+**Description** : page d'un gabarit imprimable.
+
+**Membres**
+
+- `row` : rangée (0 en haut).
+- `column` : colonne (0 à gauche).
+- `label` : libellé : lettre de la rangée et numéro de la colonne (« A1 », « B2 »…).
+- `svg` : sVG de la page entière, `width` et `height` en mm.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+for (const page of exportPrintTemplate(document).pages) download(`${page.label}.svg`, page.svg);
+```
+
+### `IPrintTemplateOptions`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `io-print`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/io-print/print-template-options/print-template-options.ts`    |
+| Tests          | `src/io-print/export-print-template/export-print-template.test.ts` |
+
+**Signature**
+
+```ts
+interface IPrintTemplateOptions {
+  readonly paper?: EPaperSize | IPaperDimensions;
+  readonly orientation?: EPaperOrientation;
+  readonly margin?: number;
+  readonly overlap?: number;
+  readonly calibrationSize?: number;
+  readonly partIds?: readonly string[];
+  readonly dimensions?: boolean;
+  readonly title?: string;
+  readonly texts?: Partial<IPrintTemplateTexts>;
+}
+```
+
+**Description** : options de `layoutPrintTemplate` et `exportPrintTemplate`.
+
+**Membres**
+
+- `paper` : format du papier (défaut A4).
+- `orientation` : orientation (défaut `AUTO` : le moins de pages).
+- `margin` : marge non imprimable de chaque bord (mm, défaut 10).
+- `overlap` : recouvrement entre pages voisines, où sont les repères d'assemblage (mm, défaut 10).
+- `calibrationSize` : côté du carré de calibration (mm, défaut 50).
+- `partIds` : pièces imprimées (défaut : toutes).
+- `dimensions` : imprimer les cotes des pièces imprimées (défaut `true`).
+- `title` : titre, imprimé à côté du carré de calibration.
+- `texts` : textes imprimés (français par défaut).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IPrintTemplateOptions = { paper: EPaperSize.A4, overlap: 15, title: "Plaque" };
+```
+
+### `IPrintTemplateTexts`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `io-print`                                                  |
+| Point d'entrée | `@etiennea20/adr-shape`                                     |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/io-print/print-template-texts/print-template-texts.ts` |
+| Tests          | `src/io-print/print-content/print-content.test.ts`          |
+
+**Signature**
+
+```ts
+interface IPrintTemplateTexts {
+  readonly calibration: string;
+  readonly page: string;
+  readonly assembly: string;
+}
+```
+
+**Description** : textes imprimés sur un gabarit (français par défaut). Les jetons entre accolades sont remplacés : `{size}` (côté du carré, mm), `{label}` (« B2 »), `{index}` et `{count}` (rang de la page et nombre de pages).
+
+**Membres**
+
+- `calibration` : consigne du carré de calibration (`{size}`).
+- `page` : libellé de chaque page (`{label}`, `{index}`, `{count}`).
+- `assembly` : consigne d'assemblage, imprimée quand le gabarit a plusieurs pages.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const texts: Partial<IPrintTemplateTexts> = {
+  calibration: "This square must measure {size} mm. Print at 100%.",
+};
+```
+
+### `IPrintTemplate`
+
+| Champ          | Valeur                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Catégorie      | `io-print`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape`                                            |
+| Statut         | stable                                                             |
+| Depuis         | 0.1.0                                                              |
+| Source         | `src/io-print/print-template/print-template.ts`                    |
+| Tests          | `src/io-print/export-print-template/export-print-template.test.ts` |
+
+**Signature**
+
+```ts
+interface IPrintTemplate extends IPrintLayout {
+  readonly pages: readonly IPrintPage[];
+  readonly html: string;
+}
+```
+
+**Description** : gabarit imprimable : mise en page, pages SVG et document HTML prêt à imprimer.
+
+**Membres**
+
+- `pages` : pages, rangée par rangée de haut en bas, de gauche à droite.
+- `html` : document HTML : une feuille par page (`@page` aux dimensions du papier, sans marge).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { html } = exportPrintTemplate(document);
+const view = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })));
+view?.print();
+```
+
 ## volume
 
 ### `createExtrusion`
@@ -11494,6 +12389,845 @@ const EVolumeKind = {
 if (part.volume?.kind === EVolumeKind.LOFT) showSections(part.volume.sections);
 ```
 
+## material
+
+### `ICreateMaterialOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `material`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/material/create-material/create-material.ts`      |
+| Tests          | `src/material/create-material/create-material.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateMaterialOptions extends IIdOptions {
+  readonly id?: string;
+  readonly name?: string;
+  readonly color?: string;
+  readonly maps?: IMaterialMaps;
+  readonly roughness?: number;
+  readonly metalness?: number;
+  readonly tint?: IMaterialTint;
+  readonly finish?: EMaterialFinish;
+  readonly textureSize?: number;
+  readonly textureRotation?: number;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : options de `createMaterial` : toutes facultatives. Un `IMaterial` existant en est une, ce qui permet de contrôler un matériau reçu (commande, catalogue).
+
+**Membres**
+
+- `id` : identifiant (défaut : produit par `createId`).
+- `name` : nom affiché (défaut « Matériau »).
+- `color` : couleur de base, `#rgb` ou `#rrggbb` (défaut `#9a958c`).
+- `maps` : cartes de texture (défaut : aucune).
+- `roughness` : rugosité, dans [0, 1] (défaut 0,6).
+- `metalness` : métallicité, dans [0, 1] (défaut 0).
+- `tint` : teinte (défaut : aucune).
+- `finish` : finition (défaut : mat).
+- `textureSize` : côté d'une répétition de texture, en mm (défaut 100).
+- `textureRotation` : rotation de la texture, en radians (défaut 0).
+- `metadata` : métadonnées (défaut : aucune).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateMaterialOptions = { name: "Laiton", color: "#c9a24a", metalness: 1 };
+```
+
+### `createMaterial`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `material`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/material/create-material/create-material.ts`      |
+| Tests          | `src/material/create-material/create-material.test.ts` |
+
+**Signature**
+
+```ts
+function createMaterial(options: ICreateMaterialOptions = {}): IMaterial;
+```
+
+**Description** : crée un matériau, en contrôlant ses valeurs. À utiliser pour décrire un matériau d'un catalogue ou de l'application ; passer un matériau existant le revérifie.
+
+**Paramètres**
+
+- `options` : valeurs du matériau.
+
+**Retour** : le matériau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si une couleur n'est pas `#rgb` ou `#rrggbb`, si la rugosité, la métallicité ou l'intensité de la teinte sort de [0, 1], si `textureSize` n'est pas strictement positif ou si `textureRotation` n'est pas fini.
+
+**Exemple**
+
+```ts
+const brass = createMaterial({
+  id: "laiton",
+  name: "Laiton",
+  color: "#c9a24a",
+  metalness: 1,
+  roughness: 0.3,
+  finish: EMaterialFinish.SATIN,
+});
+```
+
+### `ICreateSurfacePatternOptions`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `material`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                              |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/material/create-surface-pattern/create-surface-pattern.ts`      |
+| Tests          | `src/material/create-surface-pattern/create-surface-pattern.test.ts` |
+
+**Signature**
+
+```ts
+interface ICreateSurfacePatternOptions extends IIdOptions {
+  readonly id?: string;
+  readonly edgeRanges?: readonly string[];
+  readonly zones?: readonly PatternZone[];
+  readonly width?: number;
+  readonly step: number;
+  readonly offset?: number;
+  readonly normalMap: string;
+  readonly strength?: number;
+  readonly materialId?: string;
+}
+```
+
+**Description** : options de `createSurfacePattern`. Un `ISurfacePattern` existant en est une.
+
+**Membres**
+
+- `id` : identifiant (défaut : produit par `createId`).
+- `edgeRanges` : plages de bord (défaut : tout le pourtour).
+- `zones` : zones couvertes (défaut : face haute).
+- `width` : largeur de la bande sur les faces, en mm (défaut 5).
+- `step` : période le long du bord, en mm.
+- `offset` : décalage le long du bord, en mm (défaut 0).
+- `normalMap` : carte de normales d'une période (URL ou data URL).
+- `strength` : intensité du relief (défaut 1).
+- `materialId` : matériau de la bande (défaut : celui de la zone recouverte).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: ICreateSurfacePatternOptions = { step: 2, normalMap: "/textures/strie-n.webp" };
+```
+
+### `createSurfacePattern`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `material`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                                              |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/material/create-surface-pattern/create-surface-pattern.ts`      |
+| Tests          | `src/material/create-surface-pattern/create-surface-pattern.test.ts` |
+
+**Signature**
+
+```ts
+function createSurfacePattern(options: ICreateSurfacePatternOptions): ISurfacePattern;
+```
+
+**Description** : crée un motif de surface, en contrôlant ses valeurs. À utiliser pour décrire une gravure, des stries ou un guillochage le long d'un bord ; passer un motif existant le revérifie.
+
+**Paramètres**
+
+- `options` : valeurs du motif.
+
+**Retour** : le motif.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la période ou la largeur n'est pas strictement positive, si l'intensité est négative, si le décalage n'est pas fini, si la carte de normales est vide ou si les zones sont vides, inconnues ou répétées.
+
+**Exemple**
+
+```ts
+const grooves = createSurfacePattern({
+  id: "stries",
+  edgeRanges: ["dos"],
+  zones: [ESurfaceZone.SIDE],
+  step: 2,
+  normalMap: "/textures/strie-n.webp",
+});
+```
+
+### `IMaterialSummary`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `material`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/material/material-catalog/material-catalog.ts`      |
+| Tests          | `src/material/material-catalog/material-catalog.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterialSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly thumbnail?: string;
+  readonly color?: string;
+  readonly tags: readonly string[];
+}
+```
+
+**Description** : résumé d'un matériau dans un catalogue : ce qu'affiche une liste de choix, sans charger le matériau complet.
+
+**Membres**
+
+- `id` : identifiant, passé à `IMaterialCatalog.load`.
+- `name` : nom affiché.
+- `thumbnail` : vignette (URL ou data URL) ; absente : l'interface affiche la couleur.
+- `color` : couleur de repli de la vignette, `#rgb` ou `#rrggbb`.
+- `tags` : étiquettes (familles, usages), pour filtrer.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const summary: IMaterialSummary = { id: "noyer", name: "Noyer", tags: ["bois"] };
+```
+
+### `IMaterialQuery`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `material`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/material/material-catalog/material-catalog.ts`      |
+| Tests          | `src/material/material-catalog/material-catalog.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterialQuery {
+  readonly text?: string;
+  readonly tags?: readonly string[];
+  readonly offset?: number;
+  readonly limit?: number;
+}
+```
+
+**Description** : requête d'un catalogue : texte, étiquettes et page.
+
+**Membres**
+
+- `text` : texte cherché dans le nom et les étiquettes, sans tenir compte de la casse ni des accents.
+- `tags` : étiquettes exigées, toutes.
+- `offset` : rang du premier résultat (0 par défaut).
+- `limit` : nombre maximal de résultats (tous par défaut).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const query: IMaterialQuery = { text: "chêne", tags: ["bois"], limit: 24 };
+```
+
+### `IMaterialPage`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `material`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/material/material-catalog/material-catalog.ts`      |
+| Tests          | `src/material/material-catalog/material-catalog.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterialPage {
+  readonly items: readonly IMaterialSummary[];
+  readonly total: number;
+}
+```
+
+**Description** : page de résultats d'un catalogue.
+
+**Membres**
+
+- `items` : résumés de la page.
+- `total` : nombre total de résultats de la requête, toutes pages confondues.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { items, total } = await catalog.list({ limit: 24 });
+```
+
+### `IMaterialCatalog`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `material`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/material/material-catalog/material-catalog.ts`      |
+| Tests          | `src/material/material-catalog/material-catalog.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterialCatalog {
+  list(query?: IMaterialQuery): Promise<IMaterialPage>;
+  load(id: string): Promise<IMaterial>;
+}
+```
+
+**Description** : catalogue de matériaux : la bibliothèque n'impose aucune source de données. L'application l'implémente sur son API, sa base ou un fichier ; `createMemoryCatalog` en fournit un en mémoire. `MaterialPicker` et `useMaterialCatalog` s'en servent.
+
+**Membres**
+
+- `list` : liste les matériaux qui répondent à une requête.
+- `load` : charge un matériau complet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const catalog: IMaterialCatalog = {
+  list: (query) => fetchJson(`/api/materials?${toSearch(query)}`),
+  load: (id) => fetchJson(`/api/materials/${id}`),
+};
+```
+
+### `EMaterialFinish`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `material`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/material/material-finish/material-finish.ts`      |
+| Tests          | `src/material/material-finish/material-finish.test.ts` |
+
+**Signature**
+
+```ts
+const EMaterialFinish = {
+  MATTE: "matte",
+  SATIN: "satin",
+  GLOSS: "gloss",
+} as const;
+```
+
+**Description** : finition d'un matériau : elle règle la rugosité et le vernis du rendu (voir `resolveMaterial`). Mat : surface diffuse, sans vernis ; satiné : vernis léger ; brillant : vernis net, reflets francs (bois vernis, laque, métal poli).
+
+**Valeurs**
+
+- `MATTE` (`"matte"`) : mat : rugosité d'au moins 0,7, sans vernis.
+- `SATIN` (`"satin"`) : satiné : vernis d'intensité 0,6, de rugosité 0,35.
+- `GLOSS` (`"gloss"`) : brillant : vernis plein, de rugosité 0,05.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const lacquer = createMaterial({ id: "laque", color: "#202020", finish: EMaterialFinish.GLOSS });
+```
+
+### `IMaterialMaps`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `material`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/material/material/material.ts`      |
+| Tests          | `src/material/material/material.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterialMaps {
+  readonly color?: string;
+  readonly normal?: string;
+  readonly roughness?: string;
+  readonly metalness?: string;
+}
+```
+
+**Description** : cartes de texture d'un matériau : URL ou data URL, chargées par l'application (le cœur n'accède jamais au réseau). Toutes facultatives.
+
+**Membres**
+
+- `color` : couleur (albédo), en sRGB.
+- `normal` : normales, convention OpenGL (y vers le haut).
+- `roughness` : rugosité (canal vert, comme glTF).
+- `metalness` : métallicité (canal bleu, comme glTF).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const maps: IMaterialMaps = { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" };
+```
+
+### `IMaterialTint`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `material`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/material/material/material.ts`      |
+| Tests          | `src/material/material/material.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterialTint {
+  readonly color: string;
+  readonly intensity: number;
+}
+```
+
+**Description** : teinte : couleur multipliée à la couleur de base (et à la carte de couleur), comme une lasure sur du bois. L'intensité va de 0 (aucune teinte) à 1 (teinte pleine).
+
+**Membres**
+
+- `color` : couleur de la teinte, `#rgb` ou `#rrggbb`.
+- `intensity` : intensité, dans [0, 1].
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const stain: IMaterialTint = { color: "#7a4a2a", intensity: 0.6 };
+```
+
+### `IMaterial`
+
+| Champ          | Valeur                                   |
+| -------------- | ---------------------------------------- |
+| Catégorie      | `material`                               |
+| Point d'entrée | `@etiennea20/adr-shape`                  |
+| Statut         | stable                                   |
+| Depuis         | 0.1.0                                    |
+| Source         | `src/material/material/material.ts`      |
+| Tests          | `src/material/material/material.test.ts` |
+
+**Signature**
+
+```ts
+interface IMaterial {
+  readonly id: string;
+  readonly name: string;
+  readonly color: string;
+  readonly maps: IMaterialMaps;
+  readonly roughness: number;
+  readonly metalness: number;
+  readonly tint?: IMaterialTint;
+  readonly finish: EMaterialFinish;
+  readonly textureSize: number;
+  readonly textureRotation: number;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+```
+
+**Description** : matériau, indépendant du moteur de rendu : couleur et cartes, paramètres physiques (rugosité, métallicité), teinte, finition et échelle réelle de la texture. Il est embarqué dans le document (`IShapeDocument.materials`) et désigné par son identifiant. Le créer avec `createMaterial`, qui contrôle ses valeurs.
+
+**Membres**
+
+- `id` : identifiant, unique dans le document.
+- `name` : nom affiché.
+- `color` : couleur de base, `#rgb` ou `#rrggbb` (multipliée à la carte de couleur si elle existe).
+- `maps` : cartes de texture.
+- `roughness` : rugosité, dans [0, 1] (0 : miroir).
+- `metalness` : métallicité, dans [0, 1].
+- `tint` : teinte ; absente : aucune.
+- `finish` : finition.
+- `textureSize` : côté d'une répétition de la texture, en mm (strictement positif).
+- `textureRotation` : rotation de la texture, en radians.
+- `metadata` : métadonnées de l'application (valeurs JSON uniquement).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const walnut: IMaterial = createMaterial({
+  id: "noyer",
+  name: "Noyer",
+  color: "#6b4a32",
+  maps: { color: "/textures/noyer.webp" },
+  textureSize: 300,
+});
+```
+
+### `IMemoryCatalogOptions`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `material`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/material/memory-catalog/memory-catalog.ts`      |
+| Tests          | `src/material/memory-catalog/memory-catalog.test.ts` |
+
+**Signature**
+
+```ts
+interface IMemoryCatalogOptions {
+  readonly thumbnails?: Readonly<Record<string, string>>;
+  readonly tags?: Readonly<Record<string, readonly string[]>>;
+}
+```
+
+**Description** : options de `createMemoryCatalog` : vignettes et étiquettes, par identifiant de matériau.
+
+**Membres**
+
+- `thumbnails` : vignette de chaque matériau (URL ou data URL).
+- `tags` : étiquettes de chaque matériau.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IMemoryCatalogOptions = {
+  thumbnails: { noyer: "/textures/noyer-128.webp" },
+  tags: { noyer: ["bois", "foncé"] },
+};
+```
+
+### `createMemoryCatalog`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `material`                                           |
+| Point d'entrée | `@etiennea20/adr-shape`                              |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/material/memory-catalog/memory-catalog.ts`      |
+| Tests          | `src/material/memory-catalog/memory-catalog.test.ts` |
+
+**Signature**
+
+```ts
+function createMemoryCatalog(
+  materials: readonly IMaterial[],
+  options: IMemoryCatalogOptions = {},
+): IMaterialCatalog;
+```
+
+**Description** : crée un catalogue en mémoire sur une liste de matériaux : recherche sans casse ni accents dans les noms et les étiquettes, filtre par étiquettes, pagination. À utiliser pour une démo ou une petite liste fixe ; au-delà, implémenter `IMaterialCatalog` sur l'API de l'application. Les résultats gardent l'ordre de la liste.
+
+**Paramètres**
+
+- `materials` : matériaux, d'identifiants uniques.
+- `options` : vignettes et étiquettes.
+
+**Retour** : le catalogue. `list` rejette avec `INVALID_ARGUMENT` si `offset` ou `limit` n'est pas un entier positif ou nul ; `load` rejette avec `MATERIAL_NOT_FOUND` pour un identifiant inconnu.
+
+**Erreurs** : `ShapeError` `DUPLICATE_ID` si deux matériaux ont le même identifiant.
+
+**Exemple**
+
+```ts
+const catalog = createMemoryCatalog([walnut, oak, brass], { tags: { laiton: ["métal"] } });
+const { items } = await catalog.list({ text: "chene" }); // trouve « Chêne »
+```
+
+### `IPartAppearance`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `material`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/material/part-appearance/part-appearance.ts`      |
+| Tests          | `src/material/part-appearance/part-appearance.test.ts` |
+
+**Signature**
+
+```ts
+interface IPartAppearance {
+  readonly materialId?: string;
+  readonly zoneMaterials: Readonly<Partial<Record<ESurfaceZone, string>>>;
+  readonly patterns: readonly ISurfacePattern[];
+}
+```
+
+**Description** : apparence d'une pièce : matériau de toute la pièce, remplacements par zone (flancs d'une autre essence, profils polis…) et motifs de surface. Les matériaux sont désignés par leur identifiant dans `IShapeDocument.materials` ; `partZoneMaterial` résout celui d'une zone.
+
+**Membres**
+
+- `materialId` : matériau de toute la pièce ; absent : matériaux d'aperçu.
+- `zoneMaterials` : matériau de certaines zones, à la place de `materialId`.
+- `patterns` : motifs de surface, d'identifiants uniques.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const appearance: IPartAppearance = {
+  materialId: "noyer",
+  zoneMaterials: { [ESurfaceZone.PROFILE]: "noyer-poli" },
+  patterns: [],
+};
+```
+
+### `IResolvedMaterial`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `material`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/material/resolve-material/resolve-material.ts`      |
+| Tests          | `src/material/resolve-material/resolve-material.test.ts` |
+
+**Signature**
+
+```ts
+interface IResolvedMaterial {
+  readonly color: string;
+  readonly roughness: number;
+  readonly metalness: number;
+  readonly clearcoat: number;
+  readonly clearcoatRoughness: number;
+  readonly maps: IMaterialMaps;
+  readonly textureSize: number;
+  readonly textureRotation: number;
+}
+```
+
+**Description** : paramètres effectifs d'un matériau, prêts pour un moteur de rendu (three.js, canevas 2D) : couleur teintée, rugosité et vernis issus de la finition.
+
+**Membres**
+
+- `color` : couleur de base teintée, `#rrggbb`.
+- `roughness` : rugosité, dans [0, 1].
+- `metalness` : métallicité, dans [0, 1].
+- `clearcoat` : intensité du vernis, dans [0, 1].
+- `clearcoatRoughness` : rugosité du vernis, dans [0, 1].
+- `maps` : cartes de texture.
+- `textureSize` : côté d'une répétition de texture (mm).
+- `textureRotation` : rotation de la texture (radians).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { color, clearcoat } = resolveMaterial(walnut);
+```
+
+### `resolveMaterial`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `material`                                               |
+| Point d'entrée | `@etiennea20/adr-shape`                                  |
+| Statut         | stable                                                   |
+| Depuis         | 0.1.0                                                    |
+| Source         | `src/material/resolve-material/resolve-material.ts`      |
+| Tests          | `src/material/resolve-material/resolve-material.test.ts` |
+
+**Signature**
+
+```ts
+function resolveMaterial(material: IMaterial): IResolvedMaterial;
+```
+
+**Description** : calcule les paramètres effectifs d'un matériau : la teinte est appliquée à la couleur de base (en lumière linéaire), la finition règle le vernis (mat : aucun, rugosité d'au moins 0,7 ; satiné : 0,6 de rugosité 0,35 ; brillant : 1 de rugosité 0,05). La 2D et la 3D s'en servent pour un rendu cohérent.
+
+**Paramètres**
+
+- `material` : matériau.
+
+**Retour** : les paramètres effectifs.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const resolved = resolveMaterial(
+  createMaterial({ color: "#c08040", tint: { color: "#404040", intensity: 0.5 } }),
+);
+resolved.color; // couleur assombrie
+```
+
+### `ISurfacePattern`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `material`                                             |
+| Point d'entrée | `@etiennea20/adr-shape`                                |
+| Statut         | stable                                                 |
+| Depuis         | 0.1.0                                                  |
+| Source         | `src/material/surface-pattern/surface-pattern.ts`      |
+| Tests          | `src/material/surface-pattern/surface-pattern.test.ts` |
+
+**Signature**
+
+```ts
+interface ISurfacePattern {
+  readonly id: string;
+  readonly edgeRanges?: readonly string[];
+  readonly zones: readonly PatternZone[];
+  readonly width: number;
+  readonly step: number;
+  readonly offset: number;
+  readonly normalMap: string;
+  readonly strength: number;
+  readonly materialId?: string;
+}
+```
+
+**Description** : motif de surface répété le long d'une ou plusieurs plages de bord : gravure, stries, guillochage, cannelures. Sur les faces, il couvre une bande de largeur `width` depuis le bord ; sur le flanc, toute sa hauteur. Il se répète tous les `step` mm le long du bord. Son relief est rendu par une carte de normales (la géométrie n'est pas déformée) ; il ne s'applique qu'aux extrusions. Le créer avec `createSurfacePattern`, qui contrôle ses valeurs.
+
+**Membres**
+
+- `id` : identifiant, unique dans l'apparence de la pièce.
+- `edgeRanges` : noms des plages de bord de la pièce ; absent : tout le pourtour, trous compris.
+- `zones` : zones couvertes, au moins une, sans doublon.
+- `width` : largeur de la bande sur les faces, mesurée depuis le bord (mm, strictement positive).
+- `step` : période du motif le long du bord (mm, strictement positive).
+- `offset` : décalage du motif le long du bord (mm).
+- `normalMap` : carte de normales d'une période du motif (URL ou data URL).
+- `strength` : intensité du relief (positive ou nulle ; 1 : carte telle quelle).
+- `materialId` : matériau de la bande ; absent : celui de la zone recouverte.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const grooves: ISurfacePattern = createSurfacePattern({
+  id: "stries",
+  edgeRanges: ["dos"],
+  zones: [ESurfaceZone.SIDE],
+  step: 2,
+  normalMap: "/textures/strie-n.webp",
+});
+```
+
+### `ESurfaceZone`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `material`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/material/surface-zone/surface-zone.ts`      |
+| Tests          | `src/material/surface-zone/surface-zone.test.ts` |
+
+**Signature**
+
+```ts
+const ESurfaceZone = {
+  TOP: "top",
+  BOTTOM: "bottom",
+  SIDE: "side",
+  PROFILE: "profile",
+  CAP: "cap",
+  PATTERN: "pattern",
+} as const;
+```
+
+**Description** : zone de la surface d'une pièce en volume, à laquelle on associe un matériau : faces haute et basse, flancs, zones profilées par un traitement de bord, extrémités d'un loft, bandes de motif. Les groupes du maillage de `/mesh` portent les mêmes valeurs (`EMeshGroupKind` en est un alias).
+
+**Valeurs**
+
+- `TOP` (`"top"`) : face haute (z positif).
+- `BOTTOM` (`"bottom"`) : face basse.
+- `SIDE` (`"side"`) : flancs d'une extrusion, surface latérale d'un loft.
+- `PROFILE` (`"profile"`) : zones profilées par un traitement de bord.
+- `CAP` (`"cap"`) : extrémités d'un loft.
+- `PATTERN` (`"pattern"`) : bandes couvertes par un motif de surface.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const appearance: IPartAppearance = {
+  materialId: "noyer",
+  zoneMaterials: { [ESurfaceZone.SIDE]: "laiton" },
+  patterns: [],
+};
+```
+
+### `PatternZone`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `material`                                       |
+| Point d'entrée | `@etiennea20/adr-shape`                          |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/material/surface-zone/surface-zone.ts`      |
+| Tests          | `src/material/surface-zone/surface-zone.test.ts` |
+
+**Signature**
+
+```ts
+type PatternZone = typeof ESurfaceZone.TOP | typeof ESurfaceZone.BOTTOM | typeof ESurfaceZone.SIDE;
+```
+
+**Description** : zone qu'un motif de surface peut couvrir : la bande des faces haute ou basse le long du bord, ou le flanc.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const zones: readonly PatternZone[] = [ESurfaceZone.TOP, ESurfaceZone.SIDE];
+```
+
 ## schema
 
 ### `shapeCommandSchema`
@@ -11557,6 +13291,15 @@ const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
       index: z.int().min(0).optional(),
     }),
     command(EShapeCommandType.REMOVE_REFERENCE, { referenceId: id }),
+    command(EShapeCommandType.SET_MATERIAL, {
+      material: materialSchema,
+      index: z.int().min(0).optional(),
+    }),
+    command(EShapeCommandType.REMOVE_MATERIAL, { materialId: id }),
+    command(EShapeCommandType.SET_PART_APPEARANCE, {
+      partId: id,
+      appearance: partAppearanceSchema.optional(),
+    }),
     command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
     command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
   ]),
@@ -11653,6 +13396,7 @@ const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
     grid: gridSchema,
     dimensions: z.array(dimensionSchema).default([]),
     references: z.array(referenceImageSchema).default([]),
+    materials: z.array(materialSchema).default([]),
     metadata: metadataSchema,
   })
   .superRefine((document, context) => {
@@ -11660,6 +13404,7 @@ const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
       { field: "parts", options: { parts: document.parts } },
       { field: "dimensions", options: { parts: document.parts, dimensions: document.dimensions } },
       { field: "references", options: { references: document.references } },
+      { field: "materials", options: { materials: document.materials } },
     ];
     for (const { field, options } of checks) {
       try {
@@ -11672,7 +13417,7 @@ const shapeDocumentSchema: z.ZodType<IShapeDocument> = z
   });
 ```
 
-**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants uniques (pièces, cotes, calques), ancrages résolubles et sans cycle, cotes sur des pièces existantes (mêmes règles que `createDocument`). `dimensions` et `references` valent `[]` s'ils sont absents (documents antérieurs aux cotes). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
+**Description** : schéma d'un document à la version courante (`SCHEMA_VERSION`) : pièces valides, identifiants uniques (pièces, cotes, calques, matériaux), ancrages résolubles et sans cycle, cotes sur des pièces existantes (mêmes règles que `createDocument`). `dimensions`, `references` et `materials` valent `[]` s'ils sont absents (documents antérieurs). La validité géométrique reste l'affaire de `validateDocument`. Un document d'une version antérieure passe d'abord par `migrateDocument` (voir `parseShapeDocument`).
 
 **Paramètres** : aucun.
 
@@ -11868,6 +13613,98 @@ const historySchema: z.ZodType<IHistory> = z.object({
 
 ```ts
 const history = historySchema.parse(JSON.parse(draft.history));
+```
+
+### `materialSchema`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `schema`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                       |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/schema/material-schema/material-schema.ts`      |
+| Tests          | `src/schema/material-schema/material-schema.test.ts` |
+
+**Signature**
+
+```ts
+const materialSchema: z.ZodType<IMaterial> = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  color: hexColor,
+  maps: z.object({
+    color: z.string().optional(),
+    normal: z.string().optional(),
+    roughness: z.string().optional(),
+    metalness: z.string().optional(),
+  }),
+  roughness: unit,
+  metalness: unit,
+  tint: z.object({ color: hexColor, intensity: unit }).optional(),
+  finish: z.enum(EMaterialFinish),
+  textureSize: z.number().positive(),
+  textureRotation: z.number(),
+  metadata: z.record(z.string(), z.unknown()),
+});
+```
+
+**Description** : schéma d'un matériau : mêmes règles que `createMaterial` (couleurs hexadécimales, rugosité, métallicité et intensité de teinte dans [0, 1], taille de texture strictement positive).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const material = materialSchema.parse(await response.json());
+```
+
+### `partAppearanceSchema`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `schema`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/schema`                       |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/schema/material-schema/material-schema.ts`      |
+| Tests          | `src/schema/material-schema/material-schema.test.ts` |
+
+**Signature**
+
+```ts
+const partAppearanceSchema: z.ZodType<IPartAppearance> = z.object({
+  materialId: z.string().min(1).optional(),
+  zoneMaterials: z.partialRecord(z.enum(ESurfaceZone), z.string().min(1)),
+  patterns: z
+    .array(surfacePatternSchema)
+    .refine(
+      (patterns) => new Set(patterns.map(({ id }) => id)).size === patterns.length,
+      "Identifiants de motif répétés.",
+    ),
+});
+```
+
+**Description** : schéma de l'apparence d'une pièce : matériau par défaut, matériaux par zone et motifs aux identifiants uniques. L'existence des matériaux et des plages désignés relève de `validateDocument`.
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const appearance = partAppearanceSchema.parse({
+  materialId: "noyer",
+  zoneMaterials: {},
+  patterns: [],
+});
 ```
 
 ### `IMigration`
@@ -12078,6 +13915,7 @@ const partSchema: z.ZodType<IPart> = z
     locked: z.boolean().default(false),
     metadata: metadataSchema,
     volume: partVolumeSchema.optional(),
+    appearance: partAppearanceSchema.optional(),
   })
   .superRefine((part, context) => {
     checkUniqueNames(part.namedPoints, "namedPoints", context);
@@ -12086,7 +13924,7 @@ const partSchema: z.ZodType<IPart> = z
   });
 ```
 
-**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement, verrou (défaut `false`), métadonnées et volume facultatif.
+**Description** : schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes, placement, verrou (défaut `false`), métadonnées, volume et apparence facultatifs.
 
 **Paramètres** : aucun.
 
@@ -12436,7 +14274,7 @@ const fabrication: IMeshOptions = { tolerance: 0.01, profileEdgeLength: 0.2 };
 function meshPart(part: IPart, options: IMeshOptions = {}): IMeshData;
 ```
 
-**Description** : maille le volume d'une pièce dans son repère local : plaque d'épaisseur constante aux bords éventuellement profilés, ou loft ajusté au contour. Une pièce sans volume reçoit `options.defaultVolume`. Le maillage est fermé, orienté vers l'extérieur, et ses zones (faces, flanc, profils, extrémités) permettent un matériau par zone. À utiliser pour l'aperçu 3D, un export STL / GLB ou un calcul de volume ; pour un document entier, préférer `meshDocument`, qui ne lève pas.
+**Description** : maille le volume d'une pièce dans son repère local : plaque d'épaisseur constante aux bords éventuellement profilés, ou loft ajusté au contour. Une pièce sans volume reçoit `options.defaultVolume`. Le maillage est fermé, orienté vers l'extérieur, et ses zones (faces, flanc, profils, extrémités, bandes des motifs de surface d'une plaque) permettent un matériau par zone. À utiliser pour l'aperçu 3D, un export STL / GLB ou un calcul de volume ; pour un document entier, préférer `meshDocument`, qui ne lève pas.
 
 **Paramètres**
 
@@ -12782,6 +14620,8 @@ interface IMeshGroup {
   readonly start: number;
   readonly count: number;
   readonly treatmentId?: string;
+  readonly patternId?: string;
+  readonly coveredZone?: PatternZone;
   readonly partId?: string;
 }
 ```
@@ -12794,6 +14634,8 @@ interface IMeshGroup {
 - `start` : premier indice de la zone dans `indices`.
 - `count` : nombre d'indices (multiple de 3).
 - `treatmentId` : traitement de bord de la zone (`PROFILE`).
+- `patternId` : motif de surface de la zone (`PATTERN`), identifiant dans l'apparence de la pièce.
+- `coveredZone` : zone recouverte par le motif (`PATTERN`) : son matériau sert sous la carte de normales du motif, sauf si le motif a le sien.
 - `partId` : pièce de la zone, dans un maillage fusionné (`mergeDocumentMesh`).
 
 **Erreurs** : aucune.
@@ -12931,24 +14773,12 @@ const { parts, issues } = meshDocument(document);
 **Signature**
 
 ```ts
-const EMeshGroupKind = {
-  TOP: "top",
-  BOTTOM: "bottom",
-  SIDE: "side",
-  PROFILE: "profile",
-  CAP: "cap",
-} as const;
+const EMeshGroupKind = ESurfaceZone;
 ```
 
-**Description** : zones d'un maillage, pour leur donner chacune un matériau : - `TOP`, `BOTTOM` : faces planes haute et basse d'une plaque ; - `SIDE` : flancs d'une plaque, surface latérale d'un loft ; - `PROFILE` : parties des faces amincies par un traitement de bord (`treatmentId`) ; - `CAP` : extrémités d'un loft.
+**Description** : zones d'un maillage, pour leur donner chacune un matériau. Alias de `ESurfaceZone` (mêmes valeurs) : une pièce associe ses matériaux aux zones sans dépendre de `/mesh`. - `TOP`, `BOTTOM` : faces planes haute et basse d'une plaque ; - `SIDE` : flancs d'une plaque, surface latérale d'un loft ; - `PROFILE` : parties des faces amincies par un traitement de bord (`treatmentId`) ; - `CAP` : extrémités d'un loft ; - `PATTERN` : bandes couvertes par un motif de surface (`patternId`, `coveredZone`).
 
 **Valeurs**
-
-- `TOP` (`"top"`) : face haute (z positif).
-- `BOTTOM` (`"bottom"`) : face basse.
-- `SIDE` (`"side"`) : flancs, surface latérale.
-- `PROFILE` (`"profile"`) : zone profilée par un traitement de bord.
-- `CAP` (`"cap"`) : extrémité d'un loft.
 
 **Erreurs** : aucune.
 
@@ -13262,6 +15092,939 @@ const port: IMeshWorkerPort = new Worker(new URL("./mesh.worker.ts", import.meta
 });
 ```
 
+## texture
+
+### `IColorAdjustment`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `texture`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                 |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/texture/adjust-color/adjust-color.ts`      |
+| Tests          | `src/texture/adjust-color/adjust-color.test.ts` |
+
+**Signature**
+
+```ts
+interface IColorAdjustment {
+  readonly brightness?: number;
+  readonly contrast?: number;
+  readonly saturation?: number;
+  readonly gamma?: number;
+}
+```
+
+**Description** : réglages de couleur d'une image (`adjustColor`). Chaque réglage absent est neutre.
+
+**Membres**
+
+- `brightness` : luminosité ajoutée, de −1 (noir) à 1 (blanc) ; 0 neutre.
+- `contrast` : contraste, de −1 (gris uni) à 1 (presque binaire) ; 0 neutre.
+- `saturation` : saturation, de −1 (niveaux de gris) à 1 (doublée) ; 0 neutre.
+- `gamma` : gamma, strictement positif : au-dessus de 1, éclaircit les tons moyens ; 1 neutre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const adjustment: IColorAdjustment = { brightness: 0.1, saturation: -0.3 };
+```
+
+### `adjustColor`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `texture`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                 |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/texture/adjust-color/adjust-color.ts`      |
+| Tests          | `src/texture/adjust-color/adjust-color.test.ts` |
+
+**Signature**
+
+```ts
+function adjustColor(image: IPixelBuffer, adjustment: IColorAdjustment): IPixelBuffer;
+```
+
+**Description** : applique des réglages de couleur, dans l'ordre : luminosité, contraste (autour du gris moyen), saturation (écart à la luminance), puis gamma. L'alpha n'est pas modifié.
+
+**Paramètres**
+
+- `image` : image.
+- `adjustment` : réglages.
+
+**Retour** : l'image réglée (nouveau tampon).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image invalide, un réglage hors de [−1, 1] ou un gamma qui n'est pas strictement positif.
+
+**Exemple**
+
+```ts
+const warmer = adjustColor(texture, { brightness: 0.05, contrast: 0.2, gamma: 1.1 });
+```
+
+### `createPixelBuffer`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `texture`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                               |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/texture/create-pixel-buffer/create-pixel-buffer.ts`      |
+| Tests          | `src/texture/create-pixel-buffer/create-pixel-buffer.test.ts` |
+
+**Signature**
+
+```ts
+function createPixelBuffer(
+  width: number,
+  height: number,
+  fill: readonly [number, number, number, number] = [0, 0, 0, 0],
+): IPixelBuffer;
+```
+
+**Description** : crée une image d'une couleur unie (noir transparent par défaut).
+
+**Paramètres**
+
+- `width` : largeur (pixels, entier de 1 à 16 384).
+- `height` : hauteur (pixels, entier de 1 à 16 384).
+- `fill` : couleur RGBA, chaque composante de 0 à 255.
+
+**Retour** : l'image.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une dimension ou une composante invalide.
+
+**Exemple**
+
+```ts
+const white = createPixelBuffer(256, 256, [255, 255, 255, 255]);
+```
+
+### `createThumbnail`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `texture`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                         |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/texture/create-thumbnail/create-thumbnail.ts`      |
+| Tests          | `src/texture/create-thumbnail/create-thumbnail.test.ts` |
+
+**Signature**
+
+```ts
+function createThumbnail(image: IPixelBuffer, size: number): IPixelBuffer;
+```
+
+**Description** : crée une miniature carrée : le plus grand carré centré de l'image, redimensionné.
+
+**Paramètres**
+
+- `image` : image.
+- `size` : côté de la miniature (pixels).
+
+**Retour** : la miniature.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image ou une taille invalide.
+
+**Exemple**
+
+```ts
+const thumbnail = createThumbnail(texture, 128);
+```
+
+### `IImageVariant`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `texture`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                       |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/texture/create-variants/create-variants.ts`      |
+| Tests          | `src/texture/create-variants/create-variants.test.ts` |
+
+**Signature**
+
+```ts
+interface IImageVariant {
+  readonly size: number;
+  readonly image: IPixelBuffer;
+}
+```
+
+**Description** : variante de résolution d'une image.
+
+**Membres**
+
+- `size` : taille demandée : plus grand côté maximal (pixels).
+- `image` : image réduite (ou l'originale si elle est déjà assez petite).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const [{ size, image }] = createVariants(texture, [512]);
+```
+
+### `createVariants`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `texture`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                       |
+| Statut         | stable                                                |
+| Depuis         | 0.1.0                                                 |
+| Source         | `src/texture/create-variants/create-variants.ts`      |
+| Tests          | `src/texture/create-variants/create-variants.test.ts` |
+
+**Signature**
+
+```ts
+function createVariants(image: IPixelBuffer, sizes: readonly number[]): IImageVariant[];
+```
+
+**Description** : crée des variantes de résolution d'une image (chargement progressif, appareils modestes) : pour chaque taille, l'image réduite par moyenne de zone pour que son plus grand côté ne la dépasse pas, proportions gardées. Une image n'est jamais agrandie.
+
+**Paramètres**
+
+- `image` : image.
+- `sizes` : plus grands côtés voulus (pixels).
+
+**Retour** : les variantes, dans l'ordre des tailles.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image ou une taille invalide.
+
+**Exemple**
+
+```ts
+const variants = createVariants(texture, [2048, 1024, 512]);
+```
+
+### `cropPixels`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `texture`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/texture`               |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/texture/crop-pixels/crop-pixels.ts`      |
+| Tests          | `src/texture/crop-pixels/crop-pixels.test.ts` |
+
+**Signature**
+
+```ts
+function cropPixels(image: IPixelBuffer, rect: IPixelRect): IPixelBuffer;
+```
+
+**Description** : recadre une image.
+
+**Paramètres**
+
+- `image` : image.
+- `rect` : rectangle gardé, entièrement dans l'image.
+
+**Retour** : la partie recadrée (nouveau tampon).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image invalide ou un rectangle vide, non entier ou qui sort de l'image.
+
+**Exemple**
+
+```ts
+const sample = cropPixels(photo, { x: 100, y: 50, width: 512, height: 512 });
+```
+
+### `equalizeLighting`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `texture`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                           |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/texture/equalize-lighting/equalize-lighting.ts`      |
+| Tests          | `src/texture/equalize-lighting/equalize-lighting.test.ts` |
+
+**Signature**
+
+```ts
+function equalizeLighting(
+  image: IPixelBuffer,
+  options: {
+    readonly radius?: number;
+  } = {},
+): IPixelBuffer;
+```
+
+**Description** : égalise l'éclairage d'une photo de matériau : supprime les variations lentes (vignetage, lumière rasante, ombre portée) en gardant le grain. Chaque pixel est divisé par la luminance moyenne de son voisinage (flou gaussien large, approché par trois flous de boîte, Wells 1986), puis ramené à la luminance moyenne de l'image. Les bords sont repliés : une image raccordable le reste. L'alpha n'est pas modifié.
+
+**Paramètres**
+
+- `image` : image.
+- `options` : `radius` : écart type du flou (pixels, défaut un huitième du plus petit côté).
+
+**Retour** : l'image égalisée (nouveau tampon).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image invalide ou un rayon qui n'est pas strictement positif.
+
+**Exemple**
+
+```ts
+const even = equalizeLighting(photo, { radius: 64 });
+```
+
+### `makeSeamless`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `texture`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                   |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/texture/make-seamless/make-seamless.ts`      |
+| Tests          | `src/texture/make-seamless/make-seamless.test.ts` |
+
+**Signature**
+
+```ts
+function makeSeamless(
+  image: IPixelBuffer,
+  options: {
+    readonly blend?: number;
+  } = {},
+): IPixelBuffer;
+```
+
+**Description** : rend une image raccordable (répétable sans couture visible) par décalage et fondu (« offset and cross-fade ») : l'image décalée d'une demi-tuile, continue à travers les bords puisque ses bords viennent du centre de l'originale, remplace l'originale près des bords ; l'originale reste au centre, là où l'image décalée a ses coutures. Le passage de l'une à l'autre se fait sur `blend` de la taille, avec une courbe lisse.
+
+**Paramètres**
+
+- `image` : image.
+- `options` : `blend` : largeur du fondu, fraction de la taille (dans ]0, 0,5], défaut 0,25).
+
+**Retour** : l'image raccordable (nouveau tampon, mêmes dimensions).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image invalide ou un `blend` hors bornes.
+
+**Exemple**
+
+```ts
+const tile = makeSeamless(photo, { blend: 0.2 });
+```
+
+### `normalMapFromImage`
+
+| Champ          | Valeur                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| Catégorie      | `texture`                                                         |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                                   |
+| Statut         | stable                                                            |
+| Depuis         | 0.1.0                                                             |
+| Source         | `src/texture/normal-map-from-image/normal-map-from-image.ts`      |
+| Tests          | `src/texture/normal-map-from-image/normal-map-from-image.test.ts` |
+
+**Signature**
+
+```ts
+function normalMapFromImage(
+  image: IPixelBuffer,
+  options: {
+    readonly strength?: number;
+    readonly invertY?: boolean;
+  } = {},
+): IPixelBuffer;
+```
+
+**Description** : calcule une carte de normales en prenant la luminance pour une hauteur (clair : en relief), pentes par le filtre de Sobel. Convention OpenGL (celle de three.js et du glTF) : vert vers le haut de l'image ; `invertY` donne la convention DirectX. Les bords sont repliés : une image raccordable donne une carte raccordable.
+
+**Paramètres**
+
+- `image` : image.
+- `options` : `strength` : intensité du relief (défaut 1) ; `invertY` : convention DirectX.
+
+**Retour** : la carte de normales (RGB = normale × 0,5 + 0,5, alpha opaque).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image invalide ou une intensité qui n'est pas strictement positive.
+
+**Exemple**
+
+```ts
+const normals = normalMapFromImage(texture, { strength: 2 });
+```
+
+### `IPixelBuffer`
+
+| Champ          | Valeur                                                        |
+| -------------- | ------------------------------------------------------------- |
+| Catégorie      | `texture`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                               |
+| Statut         | stable                                                        |
+| Depuis         | 0.1.0                                                         |
+| Source         | `src/texture/pixel-buffer/pixel-buffer.ts`                    |
+| Tests          | `src/texture/create-pixel-buffer/create-pixel-buffer.test.ts` |
+
+**Signature**
+
+```ts
+interface IPixelBuffer {
+  readonly data: Uint8ClampedArray;
+  readonly width: number;
+  readonly height: number;
+}
+```
+
+**Description** : image en mémoire : pixels RGBA de 8 bits (4 octets par pixel), lignes de haut en bas. C'est le format d'`ImageData` dans le navigateur et de la sortie brute de `sharp` sous Node : une image passe de l'un à l'autre sans conversion. Les fonctions de `/texture` ne modifient jamais un tampon reçu.
+
+**Membres**
+
+- `data` : pixels RGBA, `width × height × 4` octets.
+- `width` : largeur (pixels).
+- `height` : hauteur (pixels).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const context = canvas.getContext("2d");
+const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+const image: IPixelBuffer = { data, width, height };
+```
+
+### `IPixelRect`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `texture`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/texture`               |
+| Statut         | stable                                        |
+| Depuis         | 0.1.0                                         |
+| Source         | `src/texture/pixel-rect/pixel-rect.ts`        |
+| Tests          | `src/texture/crop-pixels/crop-pixels.test.ts` |
+
+**Signature**
+
+```ts
+interface IPixelRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+```
+
+**Description** : rectangle de pixels : coin supérieur gauche et taille, en pixels entiers.
+
+**Membres**
+
+- `x` : colonne du coin supérieur gauche.
+- `y` : rangée du coin supérieur gauche.
+- `width` : largeur (pixels).
+- `height` : hauteur (pixels).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const sample: IPixelRect = { x: 100, y: 50, width: 512, height: 512 };
+```
+
+### `resizePixels`
+
+| Champ          | Valeur                                            |
+| -------------- | ------------------------------------------------- |
+| Catégorie      | `texture`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                   |
+| Statut         | stable                                            |
+| Depuis         | 0.1.0                                             |
+| Source         | `src/texture/resize-pixels/resize-pixels.ts`      |
+| Tests          | `src/texture/resize-pixels/resize-pixels.test.ts` |
+
+**Signature**
+
+```ts
+function resizePixels(image: IPixelBuffer, width: number, height: number): IPixelBuffer;
+```
+
+**Description** : redimensionne une image : réduction par moyenne de zone (sans crénelage), agrandissement bilinéaire, chaque axe traité séparément. Les composantes ne sont pas prémultipliées par l'alpha : prévu pour des textures opaques.
+
+**Paramètres**
+
+- `image` : image.
+- `width` : nouvelle largeur (pixels).
+- `height` : nouvelle hauteur (pixels).
+
+**Retour** : l'image redimensionnée (nouveau tampon).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image ou une dimension invalide.
+
+**Exemple**
+
+```ts
+const small = resizePixels(texture, 512, 512);
+```
+
+### `IRoughnessOptions`
+
+| Champ          | Valeur                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Catégorie      | `texture`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                                         |
+| Statut         | stable                                                                  |
+| Depuis         | 0.1.0                                                                   |
+| Source         | `src/texture/roughness-map-from-image/roughness-map-from-image.ts`      |
+| Tests          | `src/texture/roughness-map-from-image/roughness-map-from-image.test.ts` |
+
+**Signature**
+
+```ts
+interface IRoughnessOptions {
+  readonly min?: number;
+  readonly max?: number;
+  readonly invert?: boolean;
+}
+```
+
+**Description** : options de `roughnessMapFromImage`.
+
+**Membres**
+
+- `min` : rugosité la plus faible, de 0 à 1 (défaut 0,2).
+- `max` : rugosité la plus forte, de 0 à 1, au moins `min` (défaut 0,9).
+- `invert` : prendre les zones claires pour les plus rugueuses (défaut : les sombres).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IRoughnessOptions = { min: 0.4, max: 0.8 };
+```
+
+### `roughnessMapFromImage`
+
+| Champ          | Valeur                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Catégorie      | `texture`                                                               |
+| Point d'entrée | `@etiennea20/adr-shape/texture`                                         |
+| Statut         | stable                                                                  |
+| Depuis         | 0.1.0                                                                   |
+| Source         | `src/texture/roughness-map-from-image/roughness-map-from-image.ts`      |
+| Tests          | `src/texture/roughness-map-from-image/roughness-map-from-image.test.ts` |
+
+**Signature**
+
+```ts
+function roughnessMapFromImage(image: IPixelBuffer, options: IRoughnessOptions = {}): IPixelBuffer;
+```
+
+**Description** : calcule une carte de rugosité (convention glTF : 0 lisse, 1 mat) : la luminance inversée (creux sombres plus rugueux), renforcée par le contraste local (grain), puis étirée de `min` à `max`. Les bords sont repliés.
+
+**Paramètres**
+
+- `image` : image.
+- `options` : bornes de la rugosité et sens.
+
+**Retour** : la carte en niveaux de gris (alpha opaque).
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` pour une image invalide ou des bornes hors de [0, 1] ou inversées.
+
+**Exemple**
+
+```ts
+const roughness = roughnessMapFromImage(texture, { min: 0.4, max: 0.85 });
+```
+
+## texture-node
+
+### `EImageFormat`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `texture-node`                                       |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`                 |
+| Statut         | stable                                               |
+| Depuis         | 0.1.0                                                |
+| Source         | `src/texture-node/image-format/image-format.ts`      |
+| Tests          | `src/texture-node/image-format/image-format.test.ts` |
+
+**Signature**
+
+```ts
+const EImageFormat = {
+  PNG: "png",
+  WEBP: "webp",
+} as const;
+```
+
+**Description** : formats d'image écrits par `/texture-node`. La valeur sert aussi d'extension de fichier. PNG est sans perte ; WebP, plus compact, convient aux textures servies sur le web (avec ou sans perte selon l'option `lossless`).
+
+**Valeurs**
+
+- `PNG` (`"png"`) :
+- `WEBP` (`"webp"`) :
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+await writeImage(texture, { format: EImageFormat.WEBP, quality: 85 });
+```
+
+### `IReadImageOptions`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `texture-node`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`             |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/texture-node/read-image/read-image.ts`      |
+| Tests          | `src/texture-node/read-image/read-image.test.ts` |
+
+**Signature**
+
+```ts
+interface IReadImageOptions {
+  readonly maxPixels?: number;
+}
+```
+
+**Description** : options de `readImage`.
+
+**Membres**
+
+- `maxPixels` : nombre maximal de pixels (largeur × hauteur) accepté, pour refuser une image démesurée avant de la décoder. Par défaut, la limite de `sharp` : 268 402 689 (16 383²).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IReadImageOptions = { maxPixels: 4096 * 4096 };
+```
+
+### `readImage`
+
+| Champ          | Valeur                                           |
+| -------------- | ------------------------------------------------ |
+| Catégorie      | `texture-node`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`             |
+| Statut         | stable                                           |
+| Depuis         | 0.1.0                                            |
+| Source         | `src/texture-node/read-image/read-image.ts`      |
+| Tests          | `src/texture-node/read-image/read-image.test.ts` |
+
+**Signature**
+
+```ts
+async function readImage(
+  input: string | Uint8Array,
+  options: IReadImageOptions = {},
+): Promise<IPixelBuffer>;
+```
+
+**Description** : lit un fichier image (PNG, JPEG, WebP, AVIF, TIFF, GIF, SVG…) et le décode en tampon de pixels RGBA 8 bits, prêt pour les algorithmes de `/texture`. L'image est redressée selon son orientation EXIF, convertie en sRGB, ramenée à 8 bits par canal et dotée d'un canal alpha opaque s'il manque. À utiliser sous Node (script de préparation des textures, serveur) ; dans le navigateur, passer par un `canvas` (`getImageData`).
+
+**Paramètres**
+
+- `input` : chemin du fichier, ou contenu du fichier en mémoire.
+- `options` : limite de taille.
+
+**Retour** : une promesse du tampon de pixels décodé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` (promesse rejetée) si `maxPixels` n'est pas un entier strictement positif, ou si le fichier est absent, illisible, d'un format inconnu ou plus grand que `maxPixels`.
+
+**Exemple**
+
+```ts
+const photo = await readImage("textures/noyer.jpg", { maxPixels: 4096 * 4096 });
+const tile = makeSeamless(equalizeLighting(photo));
+```
+
+### `IWriteImageFileOptions`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `texture-node`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`                         |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/texture-node/write-image-file/write-image-file.ts`      |
+| Tests          | `src/texture-node/write-image-file/write-image-file.test.ts` |
+
+**Signature**
+
+```ts
+interface IWriteImageFileOptions {
+  readonly quality?: number;
+  readonly lossless?: boolean;
+}
+```
+
+**Description** : options de `writeImageFile`.
+
+**Membres**
+
+- `quality` : qualité WebP avec perte, entier de 1 à 100 (80 par défaut) ; ignorée pour PNG.
+- `lossless` : webP sans perte (`false` par défaut) ; PNG est toujours sans perte.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IWriteImageFileOptions = { lossless: true };
+```
+
+### `writeImageFile`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `texture-node`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`                         |
+| Statut         | stable                                                       |
+| Depuis         | 0.1.0                                                        |
+| Source         | `src/texture-node/write-image-file/write-image-file.ts`      |
+| Tests          | `src/texture-node/write-image-file/write-image-file.test.ts` |
+
+**Signature**
+
+```ts
+async function writeImageFile(
+  image: IPixelBuffer,
+  path: string,
+  options: IWriteImageFileOptions = {},
+): Promise<void>;
+```
+
+**Description** : encode un tampon de pixels et l'écrit dans un fichier, au format donné par l'extension (`.png` ou `.webp`, sans distinction de casse). Le dossier doit exister (voir `writeImageVariants`, qui le crée).
+
+**Paramètres**
+
+- `image` : tampon de pixels RGBA 8 bits.
+- `path` : chemin du fichier écrit (remplacé s'il existe).
+- `options` : compression.
+
+**Retour** : une promesse résolue une fois le fichier écrit.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` (promesse rejetée) pour une extension autre que `.png` ou `.webp`, et dans les cas de `writeImage`. Les erreurs du système de fichiers (dossier absent, droits) sont propagées telles quelles.
+
+**Exemple**
+
+```ts
+await writeImageFile(normalMapFromImage(tile), "public/textures/noyer-normal.webp");
+```
+
+### `IWriteImageVariantsOptions`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `texture-node`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`                                 |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/texture-node/write-image-variants/write-image-variants.ts`      |
+| Tests          | `src/texture-node/write-image-variants/write-image-variants.test.ts` |
+
+**Signature**
+
+```ts
+interface IWriteImageVariantsOptions {
+  readonly directory: string;
+  readonly name: string;
+  readonly sizes: readonly number[];
+  readonly format: EImageFormat;
+  readonly quality?: number;
+}
+```
+
+**Description** : options de `writeImageVariants`.
+
+**Membres**
+
+- `directory` : dossier de destination, créé s'il n'existe pas.
+- `name` : début du nom des fichiers, sans séparateur de dossier : `<name>-<taille>.<format>`.
+- `sizes` : plus grand côté de chaque variante, en pixels (voir `createVariants`).
+- `format` : format des fichiers.
+- `quality` : qualité WebP avec perte, entier de 1 à 100 (80 par défaut) ; ignorée pour PNG.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IWriteImageVariantsOptions = {
+  directory: "public/textures",
+  name: "noyer",
+  sizes: [256, 1024],
+  format: EImageFormat.WEBP,
+};
+```
+
+### `IWrittenImageVariant`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `texture-node`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`                                 |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/texture-node/write-image-variants/write-image-variants.ts`      |
+| Tests          | `src/texture-node/write-image-variants/write-image-variants.test.ts` |
+
+**Signature**
+
+```ts
+interface IWrittenImageVariant {
+  readonly size: number;
+  readonly path: string;
+  readonly bytes: number;
+}
+```
+
+**Description** : fichier écrit par `writeImageVariants`.
+
+**Membres**
+
+- `size` : taille demandée (plus grand côté maximal, en pixels).
+- `path` : chemin du fichier écrit.
+- `bytes` : taille du fichier, en octets.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const [small]: IWrittenImageVariant[] = await writeImageVariants(image, options);
+console.log(`${small.path} : ${small.bytes} octets`);
+```
+
+### `writeImageVariants`
+
+| Champ          | Valeur                                                               |
+| -------------- | -------------------------------------------------------------------- |
+| Catégorie      | `texture-node`                                                       |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`                                 |
+| Statut         | stable                                                               |
+| Depuis         | 0.1.0                                                                |
+| Source         | `src/texture-node/write-image-variants/write-image-variants.ts`      |
+| Tests          | `src/texture-node/write-image-variants/write-image-variants.test.ts` |
+
+**Signature**
+
+```ts
+async function writeImageVariants(
+  image: IPixelBuffer,
+  options: IWriteImageVariantsOptions,
+): Promise<readonly IWrittenImageVariant[]>;
+```
+
+**Description** : écrit une image en plusieurs résolutions (`<name>-<taille>.<format>`), par exemple pour servir une texture adaptée à l'écran ou au niveau de détail d'un configurateur 3D. Chaque variante garde les proportions de l'image, son plus grand côté valant au plus la taille demandée (`createVariants` de `/texture`).
+
+**Paramètres**
+
+- `image` : tampon de pixels RGBA 8 bits.
+- `options` : dossier, nom, tailles, format et qualité.
+
+**Retour** : une promesse des fichiers écrits, dans l'ordre de `sizes`.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` (promesse rejetée) pour un nom vide ou contenant un séparateur de dossier, une taille invalide, et dans les cas de `writeImage`. Les erreurs du système de fichiers sont propagées telles quelles.
+
+**Exemple**
+
+```ts
+const files = await writeImageVariants(tile, {
+  directory: "public/textures",
+  name: "noyer",
+  sizes: [2048, 1024, 512],
+  format: EImageFormat.WEBP,
+});
+// [{ size: 2048, path: "public/textures/noyer-2048.webp", bytes: 412337 }, …]
+```
+
+### `IWriteImageOptions`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `texture-node`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`               |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/texture-node/write-image/write-image.ts`      |
+| Tests          | `src/texture-node/write-image/write-image.test.ts` |
+
+**Signature**
+
+```ts
+interface IWriteImageOptions {
+  readonly format: EImageFormat;
+  readonly quality?: number;
+  readonly lossless?: boolean;
+}
+```
+
+**Description** : options de `writeImage`.
+
+**Membres**
+
+- `format` : format du fichier produit.
+- `quality` : qualité WebP avec perte, entier de 1 à 100 (80 par défaut) ; ignorée pour PNG.
+- `lossless` : webP sans perte (`false` par défaut) ; PNG est toujours sans perte.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IWriteImageOptions = { format: EImageFormat.WEBP, quality: 85 };
+```
+
+### `writeImage`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `texture-node`                                     |
+| Point d'entrée | `@etiennea20/adr-shape/texture-node`               |
+| Statut         | stable                                             |
+| Depuis         | 0.1.0                                              |
+| Source         | `src/texture-node/write-image/write-image.ts`      |
+| Tests          | `src/texture-node/write-image/write-image.test.ts` |
+
+**Signature**
+
+```ts
+async function writeImage(image: IPixelBuffer, options: IWriteImageOptions): Promise<Uint8Array>;
+```
+
+**Description** : encode un tampon de pixels en PNG ou en WebP, en mémoire. À utiliser pour servir une texture produite par `/texture` sans passer par le disque (réponse HTTP, stockage objet) ; `writeImageFile` écrit directement un fichier.
+
+**Paramètres**
+
+- `image` : tampon de pixels RGBA 8 bits.
+- `options` : format et compression.
+
+**Retour** : une promesse du contenu du fichier encodé.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` (promesse rejetée) pour un tampon incohérent, un format inconnu, une qualité hors des entiers de 1 à 100, ou si l'encodage échoue (WebP est limité à 16 383 pixels de côté).
+
+**Exemple**
+
+```ts
+const bytes = await writeImage(texture, { format: EImageFormat.WEBP, quality: 85 });
+```
+
 ## three
 
 ### `disposeObject`
@@ -13281,7 +16044,7 @@ const port: IMeshWorkerPort = new Worker(new URL("./mesh.worker.ts", import.meta
 function disposeObject(object: Object3D): void;
 ```
 
-**Description** : libère les géométries et les matériaux des `Mesh` d'un objet et de ses descendants. Les textures ne sont pas libérées : elles peuvent être partagées (catalogue de matériaux). À utiliser avant de remplacer ou de retirer l'objet d'un document (`createDocumentObject`).
+**Description** : libère les géométries et les matériaux des `Mesh` d'un objet et de ses descendants. Les textures ne sont pas libérées directement, car elles peuvent être partagées ; celles que crée `toThreeMaterial` appartiennent à leur matériau et sont libérées avec lui. À utiliser avant de remplacer ou de retirer l'objet d'un document (`createDocumentObject`).
 
 **Paramètres**
 
@@ -13296,6 +16059,87 @@ function disposeObject(object: Object3D): void;
 ```ts
 scene.remove(object);
 disposeObject(object);
+```
+
+### `IDocumentMaterials`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `three`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/three`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/three/document-materials/document-materials.ts`      |
+| Tests          | `src/three/document-materials/document-materials.test.ts` |
+
+**Signature**
+
+```ts
+interface IDocumentMaterials {
+  readonly materialFor: (group: IMeshGroup, partId: string) => Material;
+  dispose(): void;
+}
+```
+
+**Description** : matériaux three.js d'un document, créés à la demande et partagés : un par matériau du document, un par motif de pièce, et les matériaux d'aperçu pour les zones sans matériau.
+
+**Membres**
+
+- `materialFor` : matériau d'une zone du maillage d'une pièce (forme attendue par `createDocumentObject`).
+- `dispose` : libère les matériaux créés et leurs textures (et le cache, s'il a été créé ici).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const materials = createDocumentMaterials(document);
+const object = createDocumentObject(mesh, { materialFor: materials.materialFor });
+// …
+disposeObject(object);
+materials.dispose();
+```
+
+### `createDocumentMaterials`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `three`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/three`                             |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/three/document-materials/document-materials.ts`      |
+| Tests          | `src/three/document-materials/document-materials.test.ts` |
+
+**Signature**
+
+```ts
+function createDocumentMaterials(
+  document: IShapeDocument,
+  options: {
+    readonly textures?: ITextureCache;
+    readonly previewColors?: Partial<IPreviewColors>;
+  } = {},
+): IDocumentMaterials;
+```
+
+**Description** : crée les matériaux three.js d'un document : chaque zone du maillage d'une pièce reçoit le matériau que lui donne l'apparence de la pièce (`partZoneMaterial`, `toThreeMaterial`), sinon le matériau d'aperçu de sa nature. Une zone de motif reçoit le matériau du motif, sinon celui de la zone recouverte, avec la carte de normales du motif. Les matériaux sont créés à la demande et partagés entre les pièces. À utiliser avec `createDocumentObject` pour rendre un document avec ses matériaux. Ils reflètent le document reçu : en créer de nouveaux quand il change, et libérer les anciens.
+
+**Paramètres**
+
+- `document` : document, qui contient les matériaux.
+- `options` : `textures` : cache partagé (sinon un cache propre, libéré avec les matériaux) ; `previewColors` : couleurs des zones sans matériau.
+
+**Retour** : les matériaux du document.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const textures = createTextureCache();
+const materials = createDocumentMaterials(document, { textures });
+scene.add(createDocumentObject(meshDocument(document), materials));
 ```
 
 ### `createDocumentObject`
@@ -13393,6 +16237,7 @@ interface IPreviewColors {
   readonly side: string;
   readonly profile: string;
   readonly cap: string;
+  readonly pattern: string;
 }
 ```
 
@@ -13405,6 +16250,7 @@ interface IPreviewColors {
 - `side` : flancs, surface latérale d'un loft.
 - `profile` : zones profilées par un traitement de bord.
 - `cap` : extrémités d'un loft.
+- `pattern` : bandes couvertes par un motif de surface.
 
 **Erreurs** : aucune.
 
@@ -13433,7 +16279,7 @@ function createPreviewMaterials(
 ): Record<EMeshGroupKind, MeshStandardMaterial>;
 ```
 
-**Description** : crée les matériaux d'aperçu d'un maillage : un `MeshStandardMaterial` mat par nature de zone (face haute, face basse, flancs, profils, extrémités), en attendant les matériaux réels de la pièce. À utiliser pour un aperçu 3D ; libérer les matériaux (`dispose()`) quand ils ne servent plus.
+**Description** : crée les matériaux d'aperçu d'un maillage : un `MeshStandardMaterial` mat par nature de zone (face haute, face basse, flancs, profils, extrémités, motifs), en attendant les matériaux réels de la pièce. À utiliser pour un aperçu 3D ; libérer les matériaux (`dispose()`) quand ils ne servent plus.
 
 **Paramètres**
 
@@ -13451,6 +16297,112 @@ const object = new Mesh(
   geometry,
   mesh.groups.map(({ kind }) => materials[kind]),
 );
+```
+
+### `ITextureCache`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `three`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/three`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/three/texture-cache/texture-cache.ts`      |
+| Tests          | `src/three/texture-cache/texture-cache.test.ts` |
+
+**Signature**
+
+```ts
+interface ITextureCache {
+  load(url: string): Texture;
+  dispose(): void;
+}
+```
+
+**Description** : cache de textures : chaque image n'est chargée qu'une fois par URL, et chaque appel à `load` renvoie une texture propre qui partage cette image (une seule copie en mémoire graphique). Chaque matériau règle ainsi sa répétition, sa rotation et son espace colorimétrique sans toucher aux autres. Partager un cache entre plusieurs documents évite de recharger les textures d'un catalogue.
+
+**Membres**
+
+- `load` : texture d'une URL (ou data URL), répétée sur les deux axes. Elle appartient à l'appelant, qui la libère (`dispose()`) ; l'image reste dans le cache.
+- `dispose` : oublie les images chargées. Les textures déjà renvoyées restent utilisables.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const textures = createTextureCache();
+const material = toThreeMaterial(walnut, { textures });
+// …
+material.dispose();
+textures.dispose();
+```
+
+### `ITextureLoader`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `three`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/three`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/three/texture-cache/texture-cache.ts`      |
+| Tests          | `src/three/texture-cache/texture-cache.test.ts` |
+
+**Signature**
+
+```ts
+interface ITextureLoader {
+  load(url: string, onLoad: () => void): Texture;
+}
+```
+
+**Description** : chargeur d'images : la forme de `TextureLoader.load` dont le cache se sert.
+
+**Membres**
+
+- `load` : lance le chargement et renvoie la texture tout de suite ; `onLoad` à l'arrivée de l'image.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const loader: ITextureLoader = new TextureLoader().setPath("/textures/");
+```
+
+### `createTextureCache`
+
+| Champ          | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| Catégorie      | `three`                                         |
+| Point d'entrée | `@etiennea20/adr-shape/three`                   |
+| Statut         | stable                                          |
+| Depuis         | 0.1.0                                           |
+| Source         | `src/three/texture-cache/texture-cache.ts`      |
+| Tests          | `src/three/texture-cache/texture-cache.test.ts` |
+
+**Signature**
+
+```ts
+function createTextureCache(loader: ITextureLoader = new TextureLoader()): ITextureCache;
+```
+
+**Description** : crée un cache de textures (voir `ITextureCache`). À utiliser pour partager les images des matériaux entre plusieurs matériaux ou documents (`toThreeMaterial`, `createDocumentMaterials`).
+
+**Paramètres**
+
+- `loader` : chargeur d'images (`load(url, onLoad)`, comme `TextureLoader`) ; par défaut un `TextureLoader` de three.js (navigateur).
+
+**Retour** : le cache.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const textures = createTextureCache(new TextureLoader().setPath("/textures/"));
+const map = textures.load("noyer.webp");
 ```
 
 ### `toBufferGeometry`
@@ -13485,6 +16437,47 @@ function toBufferGeometry(mesh: IMeshData): BufferGeometry;
 ```ts
 const geometry = toBufferGeometry(meshPart(part));
 const object = new Mesh(geometry, Object.values(createPreviewMaterials()));
+```
+
+### `toThreeMaterial`
+
+| Champ          | Valeur                                                  |
+| -------------- | ------------------------------------------------------- |
+| Catégorie      | `three`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/three`                           |
+| Statut         | stable                                                  |
+| Depuis         | 0.1.0                                                   |
+| Source         | `src/three/to-three-material/to-three-material.ts`      |
+| Tests          | `src/three/to-three-material/to-three-material.test.ts` |
+
+**Signature**
+
+```ts
+function toThreeMaterial(
+  material: IMaterial,
+  options: {
+    readonly textures?: ITextureCache;
+  } = {},
+): MeshPhysicalMaterial;
+```
+
+**Description** : crée le `MeshPhysicalMaterial` d'un matériau, à partir de ses paramètres effectifs (`resolveMaterial` : couleur teintée, rugosité, vernis de la finition en `clearcoat`). Les cartes se répètent tous les `textureSize` mm, tournées de `textureRotation` : les coordonnées de texture du maillage étant en mm, la texture garde son échelle réelle. Rugosité et métallicité sont lues dans les canaux vert et bleu de leurs cartes (convention glTF). À utiliser pour rendre un matériau avec three.js seul ; `createDocumentMaterials` s'en sert pour un document entier. `dispose()` libère aussi les textures du matériau (pas les images du cache).
+
+**Paramètres**
+
+- `material` : matériau.
+- `options` : `textures` : cache partagé ; sans lui, un cache propre à l'appel charge les images (dans un navigateur).
+
+**Retour** : le matériau three.js, nommé comme le matériau, son identifiant dans `userData.materialId`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const textures = createTextureCache();
+const material = toThreeMaterial(walnut, { textures });
+const object = new Mesh(geometry, material);
 ```
 
 ## react
@@ -13563,8 +16556,7 @@ function createLocalStorageDraft(key: string): IDraftStorage;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const storage = useMemo(() => createLocalStorageDraft("configurateur-plaque"), []);
 const configurator = useConfigurator(steps, { storage, parseDocument: parseShapeDocument });
 ```
@@ -14191,8 +17183,7 @@ interface IShapeEditorProviderProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeEditorProviderProps = { document, options: { historyLimit: 200 } };
 ```
 
@@ -14230,8 +17221,7 @@ function ShapeEditorProvider({
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document} options={{ onDocumentChange: save }}>
   <ShapeCanvas />
 </ShapeEditorProvider>
@@ -14789,8 +17779,7 @@ interface IUseConfiguratorResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { statuses, active, next, previous }: IUseConfiguratorResult = useConfigurator(steps);
 ```
 
@@ -14827,8 +17816,7 @@ function useConfigurator(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const draft = useMemo(
   () => ({ storage: createLocalStorageDraft("plaque"), parseDocument: parseShapeDocument }),
   [],
@@ -14875,8 +17863,7 @@ interface IUseDimensionsResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { dimensions, setValue }: IUseDimensionsResult = useDimensions();
 ```
 
@@ -14907,10 +17894,12 @@ function useDimensions(): IUseDimensionsResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { textOf, setValue } = useDimensions();
-<input defaultValue={textOf("longueur")} onBlur={(e) => setValue("longueur", Number(e.target.value))} />;
+<input
+  defaultValue={textOf("longueur")}
+  onBlur={(e) => setValue("longueur", Number(e.target.value))}
+/>;
 ```
 
 ### `IUseHistoryResult`
@@ -14952,8 +17941,7 @@ interface IUseHistoryResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { canUndo, undo }: IUseHistoryResult = useHistory();
 ```
 
@@ -14984,10 +17972,97 @@ function useHistory(): IUseHistoryResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { canUndo, undo, undoLabel } = useHistory();
-<button type="button" disabled={!canUndo} onClick={undo} title={undoLabel}>Annuler</button>;
+<button type="button" disabled={!canUndo} onClick={undo} title={undoLabel}>
+  Annuler
+</button>;
+```
+
+### `IMaterialCatalogState`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-material-catalog/use-material-catalog.ts`       |
+| Tests          | `src/react/use-material-catalog/use-material-catalog.test.tsx` |
+
+**Signature**
+
+```ts
+interface IMaterialCatalogState {
+  readonly items: readonly IMaterialSummary[];
+  readonly total: number;
+  readonly loading: boolean;
+  readonly error?: Error;
+  reload(): void;
+}
+```
+
+**Description** : état d'un catalogue de matériaux interrogé par `useMaterialCatalog`.
+
+**Membres**
+
+- `items` : matériaux de la dernière page reçue (gardés pendant le chargement suivant).
+- `total` : nombre total de matériaux qui répondent à la requête.
+- `loading` : une requête est en attente ou en cours.
+- `error` : erreur de la dernière requête, absente pendant un chargement.
+- `reload` : interroge de nouveau le catalogue avec la même requête.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const { items, total, loading, error, reload }: IMaterialCatalogState = useMaterialCatalog(
+  catalog,
+  { text: "noyer" },
+);
+```
+
+### `useMaterialCatalog`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `react`                                                        |
+| Point d'entrée | `@etiennea20/adr-shape/react`                                  |
+| Statut         | stable                                                         |
+| Depuis         | 0.1.0                                                          |
+| Source         | `src/react/use-material-catalog/use-material-catalog.ts`       |
+| Tests          | `src/react/use-material-catalog/use-material-catalog.test.tsx` |
+
+**Signature**
+
+```ts
+function useMaterialCatalog(
+  catalog: IMaterialCatalog,
+  query: IMaterialQuery = {},
+  options: {
+    readonly debounceMs?: number;
+  } = {},
+): IMaterialCatalogState;
+```
+
+**Description** : interroge un catalogue de matériaux (`IMaterialCatalog.list`) et suit la réponse. Le premier chargement part tout de suite ; ensuite, une requête modifiée (saisie d'une recherche) n'est envoyée qu'après `debounceMs` sans autre changement, et la réponse d'une requête dépassée est ignorée. La requête est comparée par sa valeur : un objet recréé à chaque rendu ne relance rien. À utiliser pour afficher un catalogue (grille de vignettes, recherche, pagination) ; charger ensuite le matériau choisi par `catalog.load(id)`.
+
+**Paramètres**
+
+- `catalog` : catalogue (mémoïsé par l'application : un nouveau catalogue relance la requête).
+- `query` : recherche, étiquettes et pagination.
+- `options` : `debounceMs` : délai avant d'envoyer une requête modifiée (défaut 250).
+
+**Retour** : l'état du catalogue.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const [text, setText] = useState("");
+const { items, loading } = useMaterialCatalog(catalog, { text, limit: 24 });
 ```
 
 ### `IUsePointerControllerOptions`
@@ -15052,8 +18127,7 @@ interface IUsePointerControllerResult extends IPointerController {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { down, move, up, cancel, hover }: IUsePointerControllerResult = usePointerController();
 ```
 
@@ -15088,8 +18162,7 @@ function usePointerController(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { down, move, up, cancel, hover } = usePointerController();
 <svg onPointerDown={(event) => down(toInput(event))} onPointerCancel={cancel} />;
 ```
@@ -15135,8 +18208,7 @@ interface IUseReferenceImagesResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { references, add }: IUseReferenceImagesResult = useReferenceImages();
 ```
 
@@ -15167,8 +18239,7 @@ function useReferenceImages(): IUseReferenceImagesResult;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { calibration, calibrate } = useReferenceImages();
 if (calibration) calibrate(calibration.referenceId, calibration.a, calibration.b, 300);
 ```
@@ -15215,8 +18286,7 @@ interface IUseSelectionResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { selection, select }: IUseSelectionResult = useSelection();
 ```
 
@@ -15247,10 +18317,11 @@ function useSelection(): IUseSelectionResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { select } = useSelection();
-<li onClick={(event) => select({ kind: ESelectionKind.PART, partId }, { additive: event.shiftKey })} />;
+<li
+  onClick={(event) => select({ kind: ESelectionKind.PART, partId }, { additive: event.shiftKey })}
+/>;
 ```
 
 ### `IUseShapeDocumentResult`
@@ -15286,8 +18357,7 @@ interface IUseShapeDocumentResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { document, execute }: IUseShapeDocumentResult = useShapeDocument();
 ```
 
@@ -15318,8 +18388,7 @@ function useShapeDocument(): IUseShapeDocumentResult;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { document, execute } = useShapeDocument();
 execute({ type: EShapeCommandType.RENAME_PART, partId, name: "Lame" });
 ```
@@ -15351,8 +18420,7 @@ function useShapeEditorStore(): IShapeEditorStore;
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const store = useShapeEditorStore();
 const onSave = () => save(store.getState().editor.document);
 ```
@@ -15391,8 +18459,7 @@ function useShapeEditor<T>(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const zoom = useShapeEditor((state) => state.viewport.zoom);
 const count = useShapeEditor((state) => state.selection.length);
 ```
@@ -15430,11 +18497,14 @@ function useShortcuts(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const ref = useRef<HTMLDivElement>(null);
 useShortcuts(ref, { [EShortcutAction.TOOL_CALIBRATE]: ["k"] });
-return <div ref={ref} tabIndex={0}>…</div>;
+return (
+  <div ref={ref} tabIndex={0}>
+    …
+  </div>
+);
 ```
 
 ### `IUseSnappingResult`
@@ -15470,8 +18540,7 @@ interface IUseSnappingResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { settings, setSettings }: IUseSnappingResult = useSnapping();
 ```
 
@@ -15502,10 +18571,13 @@ function useSnapping(): IUseSnappingResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { settings, setSettings } = useSnapping();
-<input type="checkbox" checked={settings.enabled} onChange={(e) => setSettings({ enabled: e.target.checked })} />;
+<input
+  type="checkbox"
+  checked={settings.enabled}
+  onChange={(e) => setSettings({ enabled: e.target.checked })}
+/>;
 ```
 
 ### `IUseSymmetryResult`
@@ -15539,8 +18611,7 @@ interface IUseSymmetryResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { symmetry, setSymmetry }: IUseSymmetryResult = useSymmetry();
 ```
 
@@ -15571,11 +18642,14 @@ function useSymmetry(): IUseSymmetryResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { symmetry, setSymmetry } = useSymmetry();
 const axis = { point: vec2(0, 0), direction: vec2(0, 1) };
-<button type="button" aria-pressed={symmetry !== undefined} onClick={() => setSymmetry(symmetry ? undefined : { partId, axis })}>
+<button
+  type="button"
+  aria-pressed={symmetry !== undefined}
+  onClick={() => setSymmetry(symmetry ? undefined : { partId, axis })}
+>
   Symétrie
 </button>;
 ```
@@ -15611,8 +18685,7 @@ interface IUseToolResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { tool, setTool }: IUseToolResult = useTool();
 ```
 
@@ -15643,10 +18716,15 @@ function useTool(): IUseToolResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { tool, setTool } = useTool();
-<button type="button" aria-pressed={tool === EEditorTool.PAN} onClick={() => setTool(EEditorTool.PAN)}>Main</button>;
+<button
+  type="button"
+  aria-pressed={tool === EEditorTool.PAN}
+  onClick={() => setTool(EEditorTool.PAN)}
+>
+  Main
+</button>;
 ```
 
 ### `IUseViewportResult`
@@ -15696,8 +18774,7 @@ interface IUseViewportResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { zoomAt, fitToDocument }: IUseViewportResult = useViewport();
 ```
 
@@ -15728,10 +18805,11 @@ function useViewport(): IUseViewportResult;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const { zoomAt } = useViewport();
-<button type="button" onClick={() => zoomAt(vec2(400, 300), 1.25)}>Zoom +</button>;
+<button type="button" onClick={() => zoomAt(vec2(400, 300), 1.25)}>
+  Zoom +
+</button>;
 ```
 
 ### `worldToScreen`
@@ -15915,6 +18993,45 @@ setViewport(zoomViewportAt(viewport, vec2(event.offsetX, event.offsetY), 1.1));
 
 ## react-konva
 
+### `IPartFill`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `react-konva`                                               |
+| Point d'entrée | `@etiennea20/adr-shape/react-konva`                         |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/react-konva/canvas-renderers/canvas-renderers.ts`      |
+| Tests          | `src/react-konva/canvas-renderers/canvas-renderers.test.ts` |
+
+**Signature**
+
+```ts
+interface IPartFill {
+  readonly color: string;
+  readonly image?: HTMLImageElement;
+  readonly textureSize: number;
+  readonly textureRotation: number;
+}
+```
+
+**Description** : remplissage d'une pièce par le matériau de sa face haute (`resolveMaterial`) : couleur effective et, une fois chargée, carte de couleur à l'échelle réelle. Le rendu par défaut multiplie la carte par la couleur, comme la 3D.
+
+**Membres**
+
+- `color` : couleur effective du matériau, `#rrggbb` (teinte appliquée).
+- `image` : carte de couleur, présente une fois l'image chargée.
+- `textureSize` : côté d'une répétition de la carte (mm).
+- `textureRotation` : rotation de la carte dans le repère de la pièce (radians).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const fillOf = ({ fill, theme }: IPartRenderProps) => fill?.color ?? theme.colors.partFill;
+```
+
 ### `IPartRenderProps`
 
 | Champ          | Valeur                                                      |
@@ -15935,6 +19052,7 @@ interface IPartRenderProps {
   readonly selected: boolean;
   readonly hovered: boolean;
   readonly theme: ICanvasTheme;
+  readonly fill?: IPartFill;
 }
 ```
 
@@ -15947,14 +19065,16 @@ interface IPartRenderProps {
 - `selected` : vrai si la pièce entière est sélectionnée.
 - `hovered` : vrai si la pièce est survolée.
 - `theme` : thème.
+- `fill` : remplissage par le matériau de la pièce ; absent : sans matériau ou matériaux masqués.
 
 **Erreurs** : aucune.
 
 **Exemple**
 
-```ts
-x
-const part = ({ part, matrix, theme }: IPartRenderProps) => <MyPart key={part.id} part={part} matrix={matrix} />;
+```tsx
+const part = ({ part, matrix, theme }: IPartRenderProps) => (
+  <MyPart key={part.id} part={part} matrix={matrix} />
+);
 ```
 
 ### `IAnchorRenderProps`
@@ -15996,9 +19116,10 @@ interface IAnchorRenderProps {
 
 **Exemple**
 
-```ts
-x
-const anchor = ({ position, selected }: IAnchorRenderProps) => <Circle x={position.x} y={position.y} radius={selected ? 5 : 3} />;
+```tsx
+const anchor = ({ position, selected }: IAnchorRenderProps) => (
+  <Circle x={position.x} y={position.y} radius={selected ? 5 : 3} />
+);
 ```
 
 ### `IHandleRenderProps`
@@ -16044,9 +19165,10 @@ interface IHandleRenderProps {
 
 **Exemple**
 
-```ts
-x
-const handle = ({ from, to }: IHandleRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} stroke="gray" />;
+```tsx
+const handle = ({ from, to }: IHandleRenderProps) => (
+  <Line points={[from.x, from.y, to.x, to.y]} stroke="gray" />
+);
 ```
 
 ### `IDimensionRenderProps`
@@ -16084,9 +19206,10 @@ interface IDimensionRenderProps {
 
 **Exemple**
 
-```ts
-x
-const dimension = ({ geometry, text }: IDimensionRenderProps) => <Text x={geometry.textPosition.x} y={geometry.textPosition.y} text={text} />;
+```tsx
+const dimension = ({ geometry, text }: IDimensionRenderProps) => (
+  <Text x={geometry.textPosition.x} y={geometry.textPosition.y} text={text} />
+);
 ```
 
 ### `IGuideRenderProps`
@@ -16124,9 +19247,10 @@ interface IGuideRenderProps {
 
 **Exemple**
 
-```ts
-x
-const guide = ({ from, to }: IGuideRenderProps) => <Line points={[from.x, from.y, to.x, to.y]} dash={[4, 4]} stroke="orange" />;
+```tsx
+const guide = ({ from, to }: IGuideRenderProps) => (
+  <Line points={[from.x, from.y, to.x, to.y]} dash={[4, 4]} stroke="orange" />
+);
 ```
 
 ### `IIssueRenderProps`
@@ -16162,9 +19286,15 @@ interface IIssueRenderProps {
 
 **Exemple**
 
-```ts
-x
-const issue = ({ position, issue }: IIssueRenderProps) => <Circle x={position.x} y={position.y} radius={6} stroke={issue.severity === "error" ? "red" : "orange"} />;
+```tsx
+const issue = ({ position, issue }: IIssueRenderProps) => (
+  <Circle
+    x={position.x}
+    y={position.y}
+    radius={6}
+    stroke={issue.severity === "error" ? "red" : "orange"}
+  />
+);
 ```
 
 ### `ICanvasRenderers`
@@ -16206,9 +19336,22 @@ interface ICanvasRenderers {
 
 **Exemple**
 
-```ts
-x
-<ShapeCanvas renderers={{ anchor: ({ position, partId, anchor }) => <Star key={`${partId}/${anchor.id}`} x={position.x} y={position.y} numPoints={5} innerRadius={2} outerRadius={5} fill="gold" /> }} />;
+```tsx
+<ShapeCanvas
+  renderers={{
+    anchor: ({ position, partId, anchor }) => (
+      <Star
+        key={`${partId}/${anchor.id}`}
+        x={position.x}
+        y={position.y}
+        numPoints={5}
+        innerRadius={2}
+        outerRadius={5}
+        fill="gold"
+      />
+    ),
+  }}
+/>
 ```
 
 ### `ICanvasTheme`
@@ -16272,8 +19415,7 @@ interface ICanvasTheme {
 
 **Exemple**
 
-```ts
-x
+```tsx
 const theme: ICanvasTheme = {
   ...DEFAULT_CANVAS_THEME,
   colors: { ...DEFAULT_CANVAS_THEME.colors, selection: "#0b7285" },
@@ -16332,9 +19474,8 @@ const DEFAULT_CANVAS_THEME: ICanvasTheme = Object.freeze({
 
 **Exemple**
 
-```ts
-x
-<ShapeCanvas theme={DEFAULT_CANVAS_THEME} />;
+```tsx
+<ShapeCanvas theme={DEFAULT_CANVAS_THEME} />
 ```
 
 ### `DARK_CANVAS_THEME`
@@ -16388,9 +19529,8 @@ const DARK_CANVAS_THEME: ICanvasTheme = Object.freeze({
 
 **Exemple**
 
-```ts
-x
-<ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />;
+```tsx
+<ShapeCanvas theme={dark ? DARK_CANVAS_THEME : DEFAULT_CANVAS_THEME} />
 ```
 
 ### `ISectionViewProps`
@@ -16417,6 +19557,7 @@ interface ISectionViewProps {
   readonly showThickness?: boolean;
   readonly formatLength?: (value: number) => string;
   readonly label?: string;
+  readonly material?: IMaterial;
 }
 ```
 
@@ -16433,13 +19574,13 @@ interface ISectionViewProps {
 - `showThickness` : affiche les cotes de l'épaisseur maximale et au bord (défaut `true`).
 - `formatLength` : texte d'une épaisseur (mm) ; défaut : « 4,5 mm ».
 - `label` : nom accessible (défaut « Coupe de la pièce ») ; les épaisseurs y sont ajoutées.
+- `material` : matériau de la pièce : sa couleur effective remplit la coupe (par exemple `partZoneMaterial(document, part, ESurfaceZone.TOP)`) ; défaut `theme.colors.partFill`.
 
 **Erreurs** : aucune.
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: ISectionViewProps = { part, line, width: 480, height: 160 };
 ```
 
@@ -16472,9 +19613,13 @@ function SectionView(props: ISectionViewProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
-<SectionView part={blade} line={{ from: vec2(40, -20), to: vec2(40, 30) }} width={480} height={160} />
+```tsx
+<SectionView
+  part={blade}
+  line={{ from: vec2(40, -20), to: vec2(40, 30) }}
+  width={480}
+  height={160}
+/>
 ```
 
 ### `IShapeCanvasProps`
@@ -16502,6 +19647,7 @@ interface IShapeCanvasProps {
     readonly issues?: boolean;
     readonly dimensions?: boolean;
     readonly references?: boolean;
+    readonly materials?: boolean;
   };
   readonly fitOnMount?: boolean;
   readonly "aria-label"?: string;
@@ -16526,8 +19672,7 @@ interface IShapeCanvasProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeCanvasProps = { height: 480, show: { rulers: false } };
 ```
 
@@ -16560,13 +19705,12 @@ function ShapeCanvas(props: IShapeCanvasProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <div style={{ height: 480 }}>
     <ShapeCanvas />
   </div>
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## react-three
@@ -16602,8 +19746,7 @@ interface IShapeViewerHandle {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const viewer = useRef<IShapeViewerHandle>(null);
 const png = await viewer.current?.capture({ width: 1200, height: 800 });
 ```
@@ -16630,6 +19773,8 @@ interface IShapeViewerProps {
   readonly view?: EViewPreset;
   readonly defaultView?: EViewPreset;
   readonly onViewChange?: (view: EViewPreset | undefined) => void;
+  readonly materials?: "document" | "preview";
+  readonly textures?: ITextureCache;
   readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
   readonly environment?: {
     readonly files?: string;
@@ -16655,7 +19800,9 @@ interface IShapeViewerProps {
 - `view` : vue imposée (contrôlée) ; une nouvelle valeur recadre la scène.
 - `defaultView` : vue initiale (non contrôlée, défaut `THREE_QUARTER`).
 - `onViewChange` : appelée quand la vue change : vue choisie, ou `undefined` après une rotation libre.
-- `materialFor` : matériau d'une zone d'une pièce (défaut : matériaux d'aperçu neutres).
+- `materials` : matériaux : ceux du document (`"document"`, défaut : apparence des pièces, motifs compris, aperçu pour les zones sans matériau) ou les matériaux d'aperçu neutres (`"preview"`).
+- `textures` : cache de textures partagé (`createTextureCache`), par exemple entre plusieurs visionneuses ; sans lui, la visionneuse en crée un et le libère au démontage.
+- `materialFor` : matériau d'une zone d'une pièce, à la place de `materials`.
 - `environment` : environnement : HDRI par URL (sinon studio procédural, sans réseau) et intensité.
 - `background` : fond (couleur CSS) ; transparent par défaut.
 - `shadows` : ombre de contact sous les pièces (défaut `true`).
@@ -16668,8 +19815,7 @@ interface IShapeViewerProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeViewerProps = { document, height: 480, label: "Aperçu de la lame" };
 ```
 
@@ -16690,7 +19836,7 @@ const props: IShapeViewerProps = { document, height: 480, label: "Aperçu de la 
 function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement;
 ```
 
-**Description** : visionneuse 3D d'un document : maillage (fil principal ou Web Worker, différé pendant l'édition), matériaux d'aperçu ou fournis, contrôles orbitaux, cadrage sur les pièces, vues prédéfinies, éclairage de studio sans réseau, ombre de contact et capture en image. La scène est à l'échelle du mètre, z du document vers le haut. Le canevas porte le rôle `img` et son nom accessible (`label`) ; les vues se choisissent par des boutons de l'application (`view` ou `ref.setView`). Charger ce sous-chemin à la demande (`React.lazy`) : three.js est volumineux.
+**Description** : visionneuse 3D d'un document : maillage (fil principal ou Web Worker, différé pendant l'édition), matériaux du document (textures à l'échelle réelle, motifs), d'aperçu ou fournis, contrôles orbitaux, cadrage sur les pièces, vues prédéfinies, éclairage de studio sans réseau, ombre de contact et capture en image. La scène est à l'échelle du mètre, z du document vers le haut. Le canevas porte le rôle `img` et son nom accessible (`label`) ; les vues se choisissent par des boutons de l'application (`view` ou `ref.setView`). Charger ce sous-chemin à la demande (`React.lazy`) : three.js est volumineux.
 
 **Paramètres**
 
@@ -16702,8 +19848,7 @@ function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const viewer = useRef<IShapeViewerHandle>(null);
 <ShapeViewer ref={viewer} document={document} worker={client} height={480} />;
 <button onClick={() => viewer.current?.setView(EViewPreset.TOP)}>Dessus</button>;
@@ -16742,8 +19887,7 @@ interface IUseDocumentMeshOptions {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const options: IUseDocumentMeshOptions = { meshOptions: { tolerance: 0.2 }, debounceMs: 300 };
 ```
 
@@ -16780,8 +19924,7 @@ interface IUseDocumentMeshResult {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { mesh, pending, error }: IUseDocumentMeshResult = useDocumentMesh(document);
 ```
 
@@ -16818,8 +19961,7 @@ function useDocumentMesh(
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const { mesh, pending } = useDocumentMesh(document, { worker: client });
 const volume = mesh ? analyzeMesh(mergeDocumentMesh(mesh)).volume : undefined;
 ```
@@ -16976,8 +20118,7 @@ function canvasThemeFromPalette(palette: ICanvasPalette, fontFamily?: string): I
 
 **Exemple**
 
-```ts
-x
+```tsx
 const theme = useTheme();
 <ShapeCanvas theme={canvasThemeFromPalette(theme.palette, theme.typography.fontFamily)} />;
 ```
@@ -17046,8 +20187,7 @@ function mergeShapeUiLocale(
 
 **Exemple**
 
-```ts
-x
+```tsx
 const locale = mergeShapeUiLocale(SHAPE_UI_LOCALE_FR, { export: { button: "Télécharger" } });
 <ShapeEditor document={document} locale={locale} />;
 ```
@@ -17161,7 +20301,67 @@ const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     warning: "Warning",
     part: "Part “{name}”",
   },
-  export: { button: "Export", svg: "SVG at 1:1 scale", json: "Document (JSON)" },
+  export: {
+    button: "Export",
+    svg: "SVG at 1:1 scale",
+    json: "Document (JSON)",
+    dxf: "DXF (cutting)",
+    png: "PNG image",
+    print: "Printable template (HTML)",
+    stl: "STL 3D model",
+    glb: "GLB 3D model",
+    busy: "Exporting {format}…",
+    done: "File {name} is ready.",
+    error: "Export failed: {message}",
+    printTexts: {
+      calibration:
+        "This square must measure {size} mm. Print at 100%, without fitting to the page.",
+      page: "Page {label} ({index} / {count})",
+      assembly: "Assemble the pages by overlapping the marks.",
+    },
+  },
+  material: {
+    title: "Material",
+    empty: "Select a part to choose its material.",
+    catalog: "Material catalog",
+    search: "Search materials",
+    tags: "Tags",
+    loading: "Loading catalog…",
+    error: "The catalog could not be loaded: {message}",
+    retry: "Retry",
+    noResult: "No matching material.",
+    pages: "Catalog pages",
+    page: "Page {page}",
+    previousPage: "Previous page",
+    nextPage: "Next page",
+    zone: "Zone",
+    wholePart: "Whole part",
+    zones: {
+      top: "Top face",
+      bottom: "Bottom face",
+      side: "Sides",
+      profile: "Edge profiles",
+      cap: "Ends",
+    },
+    current: "Material: {name}",
+    none: "No material (neutral preview)",
+    remove: "Remove material",
+    tint: "Tint",
+    tintIntensity: "Tint strength",
+    finish: "Finish",
+    finishes: { matte: "Matte", satin: "Satin", gloss: "Gloss" },
+    shared: "Material used by {count} parts: changing it changes them all.",
+    duplicate: "Duplicate for this part",
+    copyName: "{name} (copy)",
+    patterns: "Surface patterns",
+    noPatterns: "No pattern.",
+    patternSummary: "{zones}, {ranges}",
+    allEdges: "whole outline",
+    patternWidth: "Width",
+    patternStep: "Period",
+    patternStrength: "Relief",
+    removePattern: "Remove pattern {name}",
+  },
   configurator: {
     label: "Configuration steps",
     previous: "Back",
@@ -17236,9 +20436,8 @@ const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
 
 **Exemple**
 
-```ts
-x
-<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />;
+```tsx
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />
 ```
 
 ### `SHAPE_UI_LOCALE_FR`
@@ -17350,7 +20549,66 @@ const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     warning: "Avertissement",
     part: "Pièce « {name} »",
   },
-  export: { button: "Exporter", svg: "SVG à l'échelle 1:1", json: "Document (JSON)" },
+  export: {
+    button: "Exporter",
+    svg: "SVG à l'échelle 1:1",
+    json: "Document (JSON)",
+    dxf: "DXF (découpe)",
+    png: "Image PNG",
+    print: "Gabarit imprimable (HTML)",
+    stl: "Modèle 3D STL",
+    glb: "Modèle 3D GLB",
+    busy: "Export {format} en cours…",
+    done: "Fichier {name} prêt.",
+    error: "Export impossible : {message}",
+    printTexts: {
+      calibration: "Ce carré doit mesurer {size} mm. Imprimez à 100 %, sans ajustement à la page.",
+      page: "Page {label} ({index} / {count})",
+      assembly: "Assemblez les pages en superposant les repères.",
+    },
+  },
+  material: {
+    title: "Matériau",
+    empty: "Sélectionnez une pièce pour choisir son matériau.",
+    catalog: "Catalogue de matériaux",
+    search: "Rechercher un matériau",
+    tags: "Étiquettes",
+    loading: "Chargement du catalogue…",
+    error: "Le catalogue n'a pas pu être chargé : {message}",
+    retry: "Réessayer",
+    noResult: "Aucun matériau ne correspond.",
+    pages: "Pages du catalogue",
+    page: "Page {page}",
+    previousPage: "Page précédente",
+    nextPage: "Page suivante",
+    zone: "Zone",
+    wholePart: "Toute la pièce",
+    zones: {
+      top: "Face haute",
+      bottom: "Face basse",
+      side: "Flancs",
+      profile: "Profils de bord",
+      cap: "Extrémités",
+    },
+    current: "Matériau : {name}",
+    none: "Aucun matériau (aperçu neutre)",
+    remove: "Retirer le matériau",
+    tint: "Teinte",
+    tintIntensity: "Intensité de la teinte",
+    finish: "Finition",
+    finishes: { matte: "Mate", satin: "Satinée", gloss: "Brillante" },
+    shared: "Matériau utilisé par {count} pièces : le modifier les change toutes.",
+    duplicate: "Dupliquer pour cette pièce",
+    copyName: "{name} (copie)",
+    patterns: "Motifs de surface",
+    noPatterns: "Aucun motif.",
+    patternSummary: "{zones}, {ranges}",
+    allEdges: "tout le pourtour",
+    patternWidth: "Largeur",
+    patternStep: "Période",
+    patternStrength: "Relief",
+    removePattern: "Retirer le motif {name}",
+  },
   configurator: {
     label: "Étapes de la configuration",
     previous: "Précédent",
@@ -17425,9 +20683,8 @@ const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
 
 **Exemple**
 
-```ts
-x
-<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_FR} />;
+```tsx
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_FR} />
 ```
 
 ### `IShapeUiLocaleProviderProps`
@@ -17461,8 +20718,7 @@ interface IShapeUiLocaleProviderProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeUiLocaleProviderProps = { locale: SHAPE_UI_LOCALE_EN, children: null };
 ```
 
@@ -17495,11 +20751,10 @@ function ShapeUiLocaleProvider({ locale, children }: IShapeUiLocaleProviderProps
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeUiLocaleProvider locale={SHAPE_UI_LOCALE_EN}>
   <DimensionPanel />
-</ShapeUiLocaleProvider>;
+</ShapeUiLocaleProvider>
 ```
 
 ### `useShapeUiLocale`
@@ -17529,8 +20784,7 @@ function useShapeUiLocale(): IShapeUiLocale;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const locale = useShapeUiLocale();
 return <h2>{locale.parts.title}</h2>;
 ```
@@ -17644,6 +20898,51 @@ interface IShapeUiLocale {
     readonly button: string;
     readonly svg: string;
     readonly json: string;
+    readonly dxf: string;
+    readonly png: string;
+    readonly print: string;
+    readonly stl: string;
+    readonly glb: string;
+    readonly busy: string;
+    readonly done: string;
+    readonly error: string;
+    readonly printTexts: IPrintTemplateTexts;
+  };
+  readonly material: {
+    readonly title: string;
+    readonly empty: string;
+    readonly catalog: string;
+    readonly search: string;
+    readonly tags: string;
+    readonly loading: string;
+    readonly error: string;
+    readonly retry: string;
+    readonly noResult: string;
+    readonly pages: string;
+    readonly page: string;
+    readonly previousPage: string;
+    readonly nextPage: string;
+    readonly zone: string;
+    readonly wholePart: string;
+    readonly zones: Readonly<Record<MaterialZone, string>>;
+    readonly current: string;
+    readonly none: string;
+    readonly remove: string;
+    readonly tint: string;
+    readonly tintIntensity: string;
+    readonly finish: string;
+    readonly finishes: Readonly<Record<EMaterialFinish, string>>;
+    readonly shared: string;
+    readonly duplicate: string;
+    readonly copyName: string;
+    readonly patterns: string;
+    readonly noPatterns: string;
+    readonly patternSummary: string;
+    readonly allEdges: string;
+    readonly patternWidth: string;
+    readonly patternStep: string;
+    readonly patternStrength: string;
+    readonly removePattern: string;
   };
   readonly configurator: {
     readonly label: string;
@@ -17716,6 +21015,7 @@ interface IShapeUiLocale {
 - `references` : `ReferenceImagePanel`.
 - `validation` : `ValidationPanel`.
 - `export` : `ExportMenu`.
+- `material` : `MaterialPicker` et `MaterialPanel`.
 - `configurator` : `ConfiguratorStepper`.
 - `volume` : `VolumePanel` et `EdgeProfileEditor`.
 
@@ -17723,9 +21023,8 @@ interface IShapeUiLocale {
 
 **Exemple**
 
-```ts
-x
-<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />;
+```tsx
+<ShapeEditor document={document} locale={SHAPE_UI_LOCALE_EN} />
 ```
 
 ### `useMuiCanvasTheme`
@@ -17755,8 +21054,7 @@ function useMuiCanvasTheme(): ICanvasTheme;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const theme = useMuiCanvasTheme();
 return <ShapeCanvas theme={theme} />;
 ```
@@ -17786,6 +21084,7 @@ interface IShapeEditorProps {
   readonly height?: number | string;
   readonly tools?: readonly EEditorTool[];
   readonly symmetryAxis?: ISymmetryAxis;
+  readonly catalog?: IMaterialCatalog;
   readonly panels?: ReactNode;
   readonly toolbarActions?: ReactNode;
   readonly canvasProps?: Omit<IShapeCanvasProps, "theme" | "width" | "height">;
@@ -17804,6 +21103,7 @@ interface IShapeEditorProps {
 - `height` : hauteur de la zone d'édition (560 pixels par défaut).
 - `tools` : outils proposés par la barre d'outils (tous par défaut).
 - `symmetryAxis` : axe de l'édition symétrique proposée par la barre d'outils.
+- `catalog` : catalogue de matériaux : avec lui, le panneau `MaterialPanel` s'ajoute aux panneaux par défaut (mémoïser le catalogue).
 - `panels` : panneaux latéraux (tous les panneaux de `/mui` par défaut ; `null` pour aucun).
 - `toolbarActions` : actions de la barre d'outils (menu d'export par défaut).
 - `canvasProps` : props passées au canevas (affichage de la grille, des règles, rendus…).
@@ -17812,8 +21112,7 @@ interface IShapeEditorProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeEditorProps = { document, height: 640 };
 ```
 
@@ -17834,7 +21133,7 @@ const props: IShapeEditorProps = { document, height: 640 };
 function ShapeEditor(props: IShapeEditorProps): ReactElement;
 ```
 
-**Description** : éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
+**Description** : éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume, matériau si un catalogue est fourni, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
 
 **Paramètres**
 
@@ -17846,13 +21145,12 @@ function ShapeEditor(props: IShapeEditorProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditor
   document={document}
   options={{ onDocumentChange: save }}
   toolbarActions={<ExportMenu fileName="plaque" />}
-/>;
+/>
 ```
 
 ### `IShapeToolbarProps`
@@ -17893,8 +21191,7 @@ interface IShapeToolbarProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IShapeToolbarProps = { tools: [EEditorTool.SELECT, EEditorTool.PAN] };
 ```
 
@@ -17927,14 +21224,13 @@ function ShapeToolbar(props: IShapeToolbarProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeToolbar getViewSize={() => ({ width: 800, height: 500 })}>
     <ExportMenu />
   </ShapeToolbar>
   <ShapeCanvas width={800} height={500} />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## mui-panels
@@ -17966,12 +21262,93 @@ function AnchorInspector(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <AnchorInspector />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
+```
+
+### `IDefaultExportOptions`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                            |
+| Statut         | stable                                                                 |
+| Depuis         | 0.1.0                                                                  |
+| Source         | `src/mui-panels/default-export-formats/default-export-formats.ts`      |
+| Tests          | `src/mui-panels/default-export-formats/default-export-formats.test.ts` |
+
+**Signature**
+
+```ts
+interface IDefaultExportOptions {
+  readonly png?: IPngExportOptions;
+  readonly print?: IPrintTemplateOptions;
+  readonly dxf?: IDxfExportOptions;
+  readonly mesh?: IMeshOptions;
+}
+```
+
+**Description** : réglages des formats de `defaultExportFormats`.
+
+**Membres**
+
+- `png` : image PNG : largeur ou densité, fond.
+- `print` : gabarit imprimable (les textes imprimés viennent de la locale, sauf s'ils sont fournis).
+- `dxf` : dXF : version, calques, précision.
+- `mesh` : maillage des modèles 3D (STL, GLB).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IDefaultExportOptions = {
+  png: { width: 1600 },
+  print: { paper: EPaperSize.LETTER },
+  dxf: { version: EDxfVersion.R2000 },
+};
+```
+
+### `defaultExportFormats`
+
+| Champ          | Valeur                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Catégorie      | `mui-panels`                                                           |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                            |
+| Statut         | stable                                                                 |
+| Depuis         | 0.1.0                                                                  |
+| Source         | `src/mui-panels/default-export-formats/default-export-formats.ts`      |
+| Tests          | `src/mui-panels/default-export-formats/default-export-formats.test.ts` |
+
+**Signature**
+
+```ts
+function defaultExportFormats(
+  locale: IShapeUiLocale,
+  options: IDefaultExportOptions = {},
+): IExportFormat[];
+```
+
+**Description** : formats d'export par défaut, libellés dans la locale donnée : SVG à l'échelle 1:1 (`exportSvg`), document JSON (`serializeDocument`, relisible par `parseShapeDocument` de `/schema`), DXF (`exportDxf`), image PNG (rastérisation de l'SVG dans le navigateur), gabarit imprimable HTML (`exportPrintTemplate`, textes de la locale), modèles 3D STL et GLB (`/mesh`, chargé au moment de l'export). À filtrer ou compléter selon l'application.
+
+**Paramètres**
+
+- `locale` : locale des libellés et des textes du gabarit.
+- `options` : réglages des formats PNG, gabarit, DXF et maillage.
+
+**Retour** : les formats.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const locale = useShapeUiLocale();
+const formats = defaultExportFormats(locale, { png: { width: 1600 } });
+<ExportMenu formats={formats.filter(({ id }) => id !== "glb")} />;
 ```
 
 ### `DimensionPanel`
@@ -18001,12 +21378,11 @@ function DimensionPanel(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <DimensionPanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `IExportFormat`
@@ -18017,7 +21393,7 @@ x
 | Point d'entrée | `@etiennea20/adr-shape/mui`                       |
 | Statut         | stable                                            |
 | Depuis         | 0.1.0                                             |
-| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Source         | `src/mui-panels/export-format/export-format.ts`   |
 | Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
 
 **Signature**
@@ -18028,7 +21404,7 @@ interface IExportFormat {
   readonly label: string;
   readonly extension: string;
   readonly mimeType: string;
-  readonly write: (document: IShapeDocument) => string | Blob;
+  readonly write: (document: IShapeDocument) => string | Blob | Promise<string | Blob>;
 }
 ```
 
@@ -18040,7 +21416,7 @@ interface IExportFormat {
 - `label` : libellé de l'entrée du menu.
 - `extension` : extension du fichier, sans point.
 - `mimeType` : type MIME du fichier.
-- `write` : produit le contenu du fichier à partir du document.
+- `write` : produit le contenu du fichier à partir du document, éventuellement de façon asynchrone (rastérisation, module chargé à la demande).
 
 **Erreurs** : aucune.
 
@@ -18048,11 +21424,11 @@ interface IExportFormat {
 
 ```ts
 const dxf: IExportFormat = {
-  id: "dxf",
-  label: "DXF (découpe)",
+  id: "dxf-r2000",
+  label: "DXF R2000",
   extension: "dxf",
   mimeType: "application/dxf",
-  write: (document) => exportDxf(document),
+  write: (document) => exportDxf(document, { version: EDxfVersion.R2000 }),
 };
 ```
 
@@ -18064,7 +21440,7 @@ const dxf: IExportFormat = {
 | Point d'entrée | `@etiennea20/adr-shape/mui`                       |
 | Statut         | stable                                            |
 | Depuis         | 0.1.0                                             |
-| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
+| Source         | `src/mui-panels/export-format/export-format.ts`   |
 | Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
 
 **Signature**
@@ -18091,41 +21467,6 @@ interface IExportedFile {
 
 ```ts
 const file: IExportedFile = { name: "forme.svg", blob: new Blob(["<svg/>"]), format };
-```
-
-### `defaultExportFormats`
-
-| Champ          | Valeur                                            |
-| -------------- | ------------------------------------------------- |
-| Catégorie      | `mui-panels`                                      |
-| Point d'entrée | `@etiennea20/adr-shape/mui`                       |
-| Statut         | stable                                            |
-| Depuis         | 0.1.0                                             |
-| Source         | `src/mui-panels/export-menu/export-menu.tsx`      |
-| Tests          | `src/mui-panels/export-menu/export-menu.test.tsx` |
-
-**Signature**
-
-```ts
-function defaultExportFormats(locale: IShapeUiLocale): IExportFormat[];
-```
-
-**Description** : formats d'export par défaut : SVG à l'échelle 1:1 (`exportSvg`) et document JSON (`serializeDocument`, relisible par `parseShapeDocument` de `/schema`), libellés dans la locale donnée. À compléter avec des formats de l'application (DXF, gabarit imprimable…).
-
-**Paramètres**
-
-- `locale` : locale des libellés.
-
-**Retour** : les formats.
-
-**Erreurs** : aucune.
-
-**Exemple**
-
-```ts
-x
-const locale = useShapeUiLocale();
-<ExportMenu formats={[...defaultExportFormats(locale), dxfFormat]} />;
 ```
 
 ### `IExportMenuProps`
@@ -18161,8 +21502,7 @@ interface IExportMenuProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IExportMenuProps = { fileName: "plaque", onExport: upload };
 ```
 
@@ -18187,7 +21527,7 @@ function ExportMenu({
 }: IExportMenuProps): ReactElement;
 ```
 
-**Description** : bouton « Exporter » et son menu de formats : le document courant est écrit dans le format choisi puis téléchargé (ou passé à `onExport`). À placer sous un `ShapeEditorProvider` (`ShapeToolbar` l'affiche par défaut).
+**Description** : bouton « Exporter » et son menu de formats : le document courant est écrit dans le format choisi puis téléchargé (ou passé à `onExport`). Un export asynchrone (PNG, modèles 3D) désactive le bouton jusqu'à sa fin ; le début, la fin et un échec sont annoncés dans la région `aria-live` de l'éditeur. À placer sous un `ShapeEditorProvider` (`ShapeToolbar` l'affiche par défaut).
 
 **Paramètres**
 
@@ -18199,11 +21539,10 @@ function ExportMenu({
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ExportMenu fileName="plaque" />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `GridSettings`
@@ -18233,12 +21572,11 @@ function GridSettings(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <GridSettings />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `PartList`
@@ -18268,12 +21606,11 @@ function PartList(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <PartList />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `IImageFile`
@@ -18342,8 +21679,7 @@ interface IReferenceImagePanelProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IReferenceImagePanelProps = { readImage: uploadAndMeasure };
 ```
 
@@ -18378,12 +21714,11 @@ function ReferenceImagePanel({
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <ReferenceImagePanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ### `SelectionInspector`
@@ -18413,12 +21748,48 @@ function SelectionInspector(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <SelectionInspector />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
+```
+
+### `IPngExportOptions`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `mui-panels`                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.1.0                                          |
+| Source         | `src/mui-panels/svg-to-png/svg-to-png.ts`      |
+| Tests          | `src/mui-panels/svg-to-png/svg-to-png.test.ts` |
+
+**Signature**
+
+```ts
+interface IPngExportOptions {
+  readonly width?: number;
+  readonly density?: number;
+  readonly background?: string;
+}
+```
+
+**Description** : réglages de l'export PNG.
+
+**Membres**
+
+- `width` : largeur de l'image (px) ; prioritaire sur `density`.
+- `density` : densité (pixels par mm, défaut 4, soit environ 100 dpi).
+- `background` : fond (couleur CSS) ; transparent par défaut.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const png: IPngExportOptions = { width: 1600, background: "#ffffff" };
 ```
 
 ### `ValidationPanel`
@@ -18448,12 +21819,11 @@ function ValidationPanel(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <ValidationPanel />
-</ShapeEditorProvider>;
+</ShapeEditorProvider>
 ```
 
 ## mui-volume
@@ -18497,8 +21867,7 @@ interface IEdgeProfileEditorProps {
 
 **Exemple**
 
-```ts
-x;
+```tsx
 const props: IEdgeProfileEditorProps = {
   value: { kind: EEdgeProfileKind.ROUNDED, radius: 1 },
   onChange: setProfile,
@@ -18536,8 +21905,7 @@ function EdgeProfileEditor(props: IEdgeProfileEditorProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const [profile, setProfile] = useState<EdgeProfile>({
   kind: EEdgeProfileKind.FLAT,
   width: 12,
@@ -18573,12 +21941,160 @@ function VolumePanel(): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 <ShapeEditorProvider document={document}>
   <ShapeCanvas />
   <VolumePanel />
+</ShapeEditorProvider>
+```
+
+## mui-material
+
+### `IMaterialPanelProps`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `mui-material`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                               |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/mui-material/material-panel/material-panel.tsx`      |
+| Tests          | `src/mui-material/material-panel/material-panel.test.tsx` |
+
+**Signature**
+
+```ts
+interface IMaterialPanelProps {
+  readonly catalog: IMaterialCatalog;
+}
+```
+
+**Description** : propriétés de `MaterialPanel`.
+
+**Membres**
+
+- `catalog` : catalogue où choisir les matériaux (mémoïsé par l'application).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const props: IMaterialPanelProps = { catalog };
+```
+
+### `MaterialPanel`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `mui-material`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                               |
+| Statut         | stable                                                    |
+| Depuis         | 0.1.0                                                     |
+| Source         | `src/mui-material/material-panel/material-panel.tsx`      |
+| Tests          | `src/mui-material/material-panel/material-panel.test.tsx` |
+
+**Signature**
+
+```ts
+function MaterialPanel({ catalog }: IMaterialPanelProps): ReactElement;
+```
+
+**Description** : panneau du matériau de la pièce sélectionnée : choix de la cible (toute la pièce ou une zone : faces, flancs, profils, extrémités), du matériau dans le catalogue (copié dans le document par `SET_MATERIAL`, désigné par `SET_PART_APPEARANCE`, en une commande annulable), de sa teinte et de sa finition (partagées par toutes les pièces qui l'utilisent ; « Dupliquer pour cette pièce » en fait une copie propre), et réglage des motifs de surface. Les champs d'une pièce verrouillée sont en lecture seule. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche quand il reçoit un catalogue).
+
+**Paramètres**
+
+- `props` : voir `IMaterialPanelProps`.
+
+**Retour** : le panneau.
+
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
+
+**Exemple**
+
+```tsx
+const catalog = useMemo(() => createMemoryCatalog(materials), [materials]);
+<ShapeEditorProvider document={document}>
+  <ShapeCanvas />
+  <MaterialPanel catalog={catalog} />
 </ShapeEditorProvider>;
+```
+
+### `IMaterialPickerProps`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `mui-material`                                              |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                 |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/mui-material/material-picker/material-picker.tsx`      |
+| Tests          | `src/mui-material/material-picker/material-picker.test.tsx` |
+
+**Signature**
+
+```ts
+interface IMaterialPickerProps {
+  readonly catalog: IMaterialCatalog;
+  readonly value?: string;
+  readonly onChange: (material: IMaterial) => void;
+  readonly pageSize?: number;
+  readonly disabled?: boolean;
+  readonly label?: string;
+}
+```
+
+**Description** : propriétés de `MaterialPicker`.
+
+**Membres**
+
+- `catalog` : catalogue interrogé (mémoïsé par l'application).
+- `value` : identifiant du matériau sélectionné.
+- `onChange` : reçoit le matériau choisi, chargé par `catalog.load`.
+- `pageSize` : nombre de vignettes par page (défaut 12).
+- `disabled` : lecture seule.
+- `label` : nom accessible de la grille (défaut : `material.catalog` de la locale).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const props: IMaterialPickerProps = { catalog, value: "noyer", onChange: setMaterial };
+```
+
+### `MaterialPicker`
+
+| Champ          | Valeur                                                      |
+| -------------- | ----------------------------------------------------------- |
+| Catégorie      | `mui-material`                                              |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                 |
+| Statut         | stable                                                      |
+| Depuis         | 0.1.0                                                       |
+| Source         | `src/mui-material/material-picker/material-picker.tsx`      |
+| Tests          | `src/mui-material/material-picker/material-picker.test.tsx` |
+
+**Signature**
+
+```ts
+function MaterialPicker(props: IMaterialPickerProps): ReactElement;
+```
+
+**Description** : choix d'un matériau dans un catalogue : recherche, filtre par étiquette, grille de vignettes (rôle `listbox`, flèches, Entrée) et pagination. Le matériau choisi est chargé (`catalog.load`) puis passé à `onChange` ; une erreur du catalogue s'affiche avec un bouton pour réessayer. Les textes viennent de la locale (`ShapeUiLocaleProvider`).
+
+**Paramètres**
+
+- `props` : voir `IMaterialPickerProps`.
+
+**Retour** : le sélecteur.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const catalog = useMemo(() => createMemoryCatalog(materials), [materials]);
+<MaterialPicker catalog={catalog} value={material?.id} onChange={setMaterial} />;
 ```
 
 ## mui-configurator
@@ -18616,8 +22132,7 @@ interface IConfiguratorStepperProps {
 
 **Exemple**
 
-```ts
-x
+```tsx
 const props: IConfiguratorStepperProps = { configurator, children: <PlateForm /> };
 ```
 
@@ -18650,8 +22165,7 @@ function ConfiguratorStepper(props: IConfiguratorStepperProps): ReactElement;
 
 **Exemple**
 
-```ts
-x
+```tsx
 const configurator = useConfigurator(STEPS, { onComplete: order });
 return (
   <ConfiguratorStepper configurator={configurator}>

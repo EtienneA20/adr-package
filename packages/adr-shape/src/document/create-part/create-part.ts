@@ -1,6 +1,7 @@
 import type { IIdOptions } from "../../create";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { idGeneratorOf } from "../../id";
+import type { IPartAppearance } from "../../material";
 import type { IContour, IEdgeRange, INamedPoint } from "../../path";
 import type { PartVolume } from "../../volume";
 import { freePlacement } from "../free-placement";
@@ -36,6 +37,8 @@ export interface ICreatePartOptions extends IIdOptions {
   readonly metadata?: Readonly<Record<string, unknown>>;
   /** Volume (défaut : aucun, pièce plane). */
   readonly volume?: PartVolume;
+  /** Apparence (défaut : aucune, matériaux d'aperçu). */
+  readonly appearance?: IPartAppearance;
 }
 
 /**
@@ -57,6 +60,23 @@ function assertUniqueNames(marks: readonly { readonly name: string }[], label: s
     }
     seen.add(name);
   }
+}
+
+/**
+ * Champs facultatifs d'une pièce, présents seulement s'ils sont fournis
+ * (`exactOptionalPropertyTypes`).
+ *
+ * @param options - Options de la pièce.
+ * @returns Le volume et l'apparence fournis.
+ */
+function optionalFields({
+  volume,
+  appearance,
+}: ICreatePartOptions): Pick<IPart, "volume" | "appearance"> {
+  return {
+    ...(volume === undefined ? {} : { volume }),
+    ...(appearance === undefined ? {} : { appearance }),
+  };
 }
 
 /**
@@ -90,6 +110,6 @@ export function createPart(contour: IContour, options: ICreatePartOptions = {}):
     placement: options.placement ?? freePlacement(),
     locked: options.locked ?? false,
     metadata: options.metadata ?? {},
-    ...(options.volume === undefined ? {} : { volume: options.volume }),
+    ...optionalFields(options),
   };
 }

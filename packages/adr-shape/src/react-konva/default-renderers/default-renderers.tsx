@@ -34,18 +34,83 @@ function partStroke({ part, selected, hovered, theme }: IPartRenderProps): strin
 }
 
 /**
- * Pièce : contour et trous en Bézier natives, remplissage `evenodd`, en coordonnées du
- * document (épaisseur de trait constante à l'écran).
+ * Remplissage d'une pièce : carte de couleur du matériau, répétée tous les `textureSize` mm
+ * dans le repère de la pièce (comme en 3D) ; sinon couleur du matériau, ou du thème.
+ *
+ * Le motif est posé en coordonnées du document : origine et rotation suivent le placement de
+ * la pièce, et l'échelle verticale est retournée car le repère du document a y vers le haut
+ * (l'image apparaît à l'endroit).
+ *
+ * @param props - Données du rendu.
+ * @returns Les propriétés de remplissage de la forme.
+ */
+function partFillConfig({ fill, matrix, theme }: IPartRenderProps): Konva.ShapeConfig {
+  if (fill?.image === undefined) return { fill: fill?.color ?? theme.colors.partFill };
+  const { image, textureSize, textureRotation } = fill;
+  const angle = Math.atan2(matrix.b, matrix.a) + textureRotation;
+  return {
+    fillPriority: "pattern",
+    fillPatternImage: image,
+    fillPatternRepeat: "repeat",
+    fillPatternX: matrix.e,
+    fillPatternY: matrix.f,
+    fillPatternRotation: (angle * 180) / Math.PI,
+    fillPatternScaleX: textureSize / image.width,
+    fillPatternScaleY: -textureSize / image.height,
+  };
+}
+
+/** Couleur neutre de la multiplication : elle laisse la carte de couleur inchangée. */
+const NEUTRAL_TINT = "#ffffff";
+
+/**
+ * Couleur à multiplier à la carte de couleur d'une pièce texturée, comme le fait la 3D
+ * (`toThreeMaterial`) : la couleur de base teintée du matériau. Rien sans carte, ni pour le
+ * blanc, neutre.
+ *
+ * @param props - Données du rendu.
+ * @returns La couleur, ou `undefined`.
+ */
+function textureTint({ fill }: IPartRenderProps): string | undefined {
+  if (fill?.image === undefined || fill.color.toLowerCase() === NEUTRAL_TINT) return undefined;
+  return fill.color;
+}
+
+/**
+ * Remplit le tracé courant de la carte de couleur, multipliée par la couleur du matériau
+ * (opération `multiply` : sur la carte opaque, le résultat est le produit des deux), puis
+ * trace le contour par-dessus, pour que le trait garde sa couleur.
+ *
+ * @param context - Contexte Konva, tracé en cours.
+ * @param shape - Forme dessinée.
+ * @param tint - Couleur multipliée.
+ */
+function fillTinted(context: Konva.Context, shape: Konva.Shape, tint: string): void {
+  context.fillShape(shape);
+  context.save();
+  context.setAttr("globalCompositeOperation", "multiply");
+  context.setAttr("fillStyle", tint);
+  context.fill("evenodd");
+  context.restore();
+  context.strokeShape(shape);
+}
+
+/**
+ * Pièce : contour et trous en Bézier natives, remplissage `evenodd` (matériau de la pièce ou
+ * thème ; carte de couleur multipliée par la couleur du matériau), en coordonnées du document
+ * (épaisseur de trait constante à l'écran).
  *
  * @param props - Données du rendu.
  * @returns Le nœud.
  */
 function renderPart(props: IPartRenderProps): ReactNode {
   const { part, matrix, selected, theme } = props;
+  const tint = textureTint(props);
   const draw = (context: Konva.Context, shape: Konva.Shape): void => {
     context.beginPath();
     traceContour(context, part.contour, matrix);
-    context.fillStrokeShape(shape);
+    if (tint === undefined) context.fillStrokeShape(shape);
+    else fillTinted(context, shape, tint);
   };
   return (
     <Shape
@@ -53,7 +118,7 @@ function renderPart(props: IPartRenderProps): ReactNode {
       name="part"
       id={part.id}
       sceneFunc={draw}
-      fill={theme.colors.partFill}
+      {...partFillConfig(props)}
       fillRule="evenodd"
       stroke={partStroke(props)}
       strokeWidth={selected ? theme.sizes.selectionWidth : theme.sizes.strokeWidth}

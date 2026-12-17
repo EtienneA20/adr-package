@@ -49,6 +49,10 @@ export const EValidationIssueCode = {
   PROFILE_TOO_DEEP: "profile-too-deep",
   /** Loft dont l'axe sort du contour, ou dont une perpendiculaire coupe le contour plus de deux fois. */
   LOFT_OUTSIDE_CONTOUR: "loft-outside-contour",
+  /** Apparence qui désigne un matériau absent de `IShapeDocument.materials`. */
+  UNKNOWN_MATERIAL: "unknown-material",
+  /** Motif de surface impossible : sur une pièce sans plaque (plane ou loft). */
+  INVALID_PATTERN: "invalid-pattern",
 } as const;
 
 /** Valeur possible de {@link EValidationIssueCode}. */

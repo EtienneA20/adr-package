@@ -1,4 +1,5 @@
 import { EShapeErrorCode, ShapeError } from "../../errors";
+import type { IMaterial } from "../../material";
 import { ELengthUnit } from "../../units";
 import { dimensionPartIds, type Dimension } from "../dimension-model";
 import { DEFAULT_GRID, type IGridSettings } from "../grid-settings";
@@ -27,6 +28,8 @@ export interface ICreateDocumentOptions {
   readonly dimensions?: readonly Dimension[];
   /** Calques de référence (défaut : aucun). */
   readonly references?: readonly IReferenceImage[];
+  /** Matériaux (défaut : aucun). */
+  readonly materials?: readonly IMaterial[];
   /** Métadonnées (défaut : aucune). */
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
@@ -79,12 +82,12 @@ function assertDimensionParts(dimensions: readonly Dimension[], parts: readonly 
  * D-018), cotes sur des pièces existantes. La géométrie n'est pas validée ici, ni les ancres
  * et repères visés par les cotes (voir `validateDocument`).
  *
- * @param options - Pièces, unité d'affichage, grille, cotes, calques et métadonnées.
+ * @param options - Pièces, unité d'affichage, grille, cotes, calques, matériaux et métadonnées.
  * @returns Le document.
- * @throws {@link ShapeError} `DUPLICATE_ID` si deux pièces, deux cotes ou deux calques ont le
- * même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce absente ou dans
- * un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé absent ;
- * `PART_NOT_FOUND` si une cote vise une pièce absente.
+ * @throws {@link ShapeError} `DUPLICATE_ID` si deux pièces, deux cotes, deux calques ou deux
+ * matériaux ont le même identifiant ; `INVALID_PLACEMENT` si une pièce est ancrée sur une pièce
+ * absente ou dans un cycle ; `NAMED_POINT_NOT_FOUND` si un ancrage utilise un point nommé
+ * absent ; `PART_NOT_FOUND` si une cote vise une pièce absente.
  * @example
  * ```ts
  * const document = createDocument({ parts: [blade, handle] });
@@ -95,6 +98,7 @@ export function createDocument(options: ICreateDocumentOptions = {}): IShapeDocu
   const parts = options.parts ?? [];
   const dimensions = options.dimensions ?? [];
   const references = options.references ?? [];
+  const materials = options.materials ?? [];
   assertUniqueIds(
     parts.map((part) => part.id),
     "de pièce",
@@ -107,6 +111,10 @@ export function createDocument(options: ICreateDocumentOptions = {}): IShapeDocu
     references.map((reference) => reference.id),
     "de calque",
   );
+  assertUniqueIds(
+    materials.map((material) => material.id),
+    "de matériau",
+  );
   assertPlacements(parts);
   assertDimensionParts(dimensions, parts);
   return {
@@ -116,6 +124,7 @@ export function createDocument(options: ICreateDocumentOptions = {}): IShapeDocu
     grid: options.grid ?? DEFAULT_GRID,
     dimensions,
     references,
+    materials,
     metadata: options.metadata ?? {},
   };
 }

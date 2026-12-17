@@ -27,6 +27,8 @@ export interface ICanvasVisibility {
   readonly dimensions: boolean;
   /** Calques de référence. */
   readonly references: boolean;
+  /** Remplissage des pièces par leur matériau. */
+  readonly materials: boolean;
 }
 
 /**
@@ -82,6 +84,7 @@ export function CanvasStage({
         renderPart={renderers.part}
         grid={show.grid}
         references={show.references}
+        materials={show.materials}
       />
       <AnnotationLayer
         {...common}

@@ -10,6 +10,7 @@ const DEFAULT_COLORS: Readonly<Record<EMeshGroupKind, string>> = {
   side: "#a39d93",
   profile: "#e6e2da",
   cap: "#a39d93",
+  pattern: "#c8c1b4",
 };
 
 /** Constantes du format glTF 2.0 (types de composants, cibles, mode triangles, GLB). */

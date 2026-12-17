@@ -4,11 +4,11 @@ import { createDocument, createPart, type IPart } from "../../document";
 import { normalizeOrientation } from "../../edit";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { idGeneratorOf } from "../../id";
+import { nestContours, utf8Length } from "../../io-shared";
 import type { IPath } from "../../path";
 import { DEFAULT_ARC_TOLERANCE, DEFAULT_DPI } from "../../units";
 import { parseXml } from "../../xml";
 import { collectPaths } from "../collect-paths";
-import { nestContours } from "../nest-contours";
 import { svgElementName } from "../svg-element-name";
 import type { ISvgImportOptions } from "../svg-import-options";
 import type { ISvgImportResult } from "../svg-import-result";
@@ -21,21 +21,6 @@ const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 
 /** Nombre maximal d'éléments par défaut. */
 const DEFAULT_MAX_ELEMENTS = 10_000;
-
-/**
- * Taille d'un texte en UTF-8, sans l'encoder.
- *
- * @param text - Texte.
- * @returns Le nombre d'octets.
- */
-function utf8Length(text: string): number {
-  let bytes = 0;
-  for (const char of text) {
-    const code = Number(char.codePointAt(0));
-    bytes += 1 + Number(code >= 0x80) + Number(code >= 0x800) + Number(code >= 0x10000);
-  }
-  return bytes;
-}
 
 /**
  * Valide les options et complète les valeurs par défaut.

@@ -25,6 +25,7 @@ export * from "./snap-settings";
 export * from "./use-configurator";
 export * from "./use-dimensions";
 export * from "./use-history";
+export * from "./use-material-catalog";
 export * from "./use-pointer-controller";
 export * from "./use-reference-images";
 export * from "./use-selection";

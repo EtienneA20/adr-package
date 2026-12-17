@@ -1,5 +1,10 @@
 import { assertPositive, itemAt } from "../../assert";
-import { flattenBezier, type IFlattenedBezier, type IFlattenOptions } from "../../bezier";
+import {
+  flattenBezier,
+  type ICubicBezier,
+  type IFlattenedBezier,
+  type IFlattenOptions,
+} from "../../bezier";
 import { DEFAULT_FLATTEN_TOLERANCE } from "../../units";
 import type { IVec2 } from "../../vector";
 import type { IAnchor } from "../anchor";
@@ -38,10 +43,17 @@ const CACHE = new WeakMap<IAnchor, WeakMap<IAnchor, Map<number, IFlattenedBezier
  *
  * @param path - Tracé.
  * @param index - Index du segment.
+ * @param curve - Segment (passé par l'appelant : le recalculer par `pathSegments` à chaque
+ * segment rendait l'aplatissement quadratique en nombre de segments).
  * @param tolerance - Tolérance (mm).
  * @returns La polyligne du segment.
  */
-function flattenSegment(path: IPath, index: number, tolerance: number): IFlattenedBezier {
+function flattenSegment(
+  path: IPath,
+  index: number,
+  curve: ICubicBezier,
+  tolerance: number,
+): IFlattenedBezier {
   const from = itemAt(path.anchors, index);
   const to = itemAt(path.anchors, (index + 1) % path.anchors.length);
   let byEnd = CACHE.get(from);
@@ -56,7 +68,7 @@ function flattenSegment(path: IPath, index: number, tolerance: number): IFlatten
   }
   let flattened = byTolerance.get(tolerance);
   if (!flattened) {
-    flattened = flattenBezier(itemAt(pathSegments(path), index), { tolerance });
+    flattened = flattenBezier(curve, { tolerance });
     byTolerance.set(tolerance, flattened);
   }
   return flattened;
@@ -84,16 +96,15 @@ export function flattenPath(path: IPath, options: IFlattenOptions = {}): IFlatte
   assertPositive(tolerance, "tolerance");
   const points: IVec2[] = [];
   const locations: IPathLocation[] = [];
-  const count = pathSegments(path).length;
-  for (let index = 0; index < count; index++) {
+  pathSegments(path).forEach((curve, index) => {
     const anchorId = itemAt(path.anchors, index).id;
-    const segment = flattenSegment(path, index, tolerance);
+    const segment = flattenSegment(path, index, curve, tolerance);
     // Le dernier point d'un segment est le premier du suivant : on ne le garde qu'une fois.
     for (let point = 0; point < segment.points.length - 1; point++) {
       points.push(itemAt(segment.points, point));
       locations.push({ anchorId, t: itemAt(segment.params, point) });
     }
-  }
+  });
   const last = path.anchors.at(-1);
   if (!path.closed && last) {
     points.push(last.position);

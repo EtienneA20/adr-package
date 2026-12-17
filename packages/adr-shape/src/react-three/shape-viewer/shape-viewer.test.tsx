@@ -4,7 +4,9 @@ import {
   Color,
   EventDispatcher,
   Group,
+  Mesh,
   MeshBasicMaterial,
+  MeshPhysicalMaterial,
   OrthographicCamera,
   PerspectiveCamera,
   Scene,
@@ -13,8 +15,10 @@ import {
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createDocument } from "../../document";
+import { createDocument, type IPart, type IShapeDocument } from "../../document";
+import { createMaterial } from "../../material";
 import { twoPartDocument } from "../../test-utils";
+import { createTextureCache } from "../../three";
 import { EViewPreset } from "../view-preset";
 import { ShapeViewer, type IShapeViewerHandle } from "./shape-viewer";
 
@@ -112,6 +116,40 @@ function viewerRoot(): Group | undefined {
 }
 
 const DOCUMENT = twoPartDocument();
+
+/**
+ * Document de test habillé : toutes les pièces dans un même matériau.
+ *
+ * @param materialId - Matériau des pièces.
+ * @returns Le document.
+ */
+function dressedDocument(materialId = "noyer"): IShapeDocument {
+  const appearance: IPart["appearance"] = { materialId, zoneMaterials: {}, patterns: [] };
+  return {
+    ...DOCUMENT,
+    materials: [
+      createMaterial({ id: "noyer", color: "#6b4a32" }),
+      createMaterial({ id: "erable", color: "#e8d6b0" }),
+    ],
+    parts: DOCUMENT.parts.map((part) => ({ ...part, appearance })),
+  };
+}
+
+/**
+ * Matériau de la première zone de la première pièce affichée.
+ *
+ * @returns Le matériau, une fois le document maillé.
+ */
+async function firstMaterial(): Promise<unknown> {
+  let material: unknown;
+  await waitFor(() => {
+    const object = viewerRoot()?.children[0];
+    const mesh = object?.children.find((child): child is Mesh => child instanceof Mesh);
+    expect(mesh).toBeDefined();
+    material = Array.isArray(mesh?.material) ? mesh.material[0] : mesh?.material;
+  });
+  return material;
+}
 
 describe("ShapeViewer", () => {
   beforeEach(() => {
@@ -245,6 +283,48 @@ describe("ShapeViewer", () => {
     expect(fiber.shadow).toBeUndefined();
     unmount();
     expect(viewerRoot()).toBeUndefined();
+  });
+
+  it("rend les matériaux du document, ou l'aperçu neutre sur demande", async () => {
+    const document = dressedDocument();
+    const { rerender } = render(<ShapeViewer document={document} debounceMs={0} />);
+    const material = await firstMaterial();
+    expect(material).toBeInstanceOf(MeshPhysicalMaterial);
+    expect((material as MeshPhysicalMaterial).userData).toEqual({ materialId: "noyer" });
+    rerender(<ShapeViewer document={document} debounceMs={0} materials="preview" />);
+    await waitFor(async () => {
+      expect(await firstMaterial()).not.toBeInstanceOf(MeshPhysicalMaterial);
+    });
+  });
+
+  it("garde les matériaux pendant l'édition, les recrée quand l'apparence change", async () => {
+    const document = dressedDocument();
+    const { rerender } = render(<ShapeViewer document={document} debounceMs={0} />);
+    const first = (await firstMaterial()) as MeshPhysicalMaterial;
+    const disposed = vi.fn();
+    first.addEventListener("dispose", disposed);
+    const renamed = { ...document, parts: document.parts.map((part) => ({ ...part, name: "x" })) };
+    rerender(<ShapeViewer document={renamed} debounceMs={0} />);
+    expect(await firstMaterial()).toBe(first);
+    expect(disposed).not.toHaveBeenCalled();
+    rerender(<ShapeViewer document={dressedDocument("erable")} debounceMs={0} />);
+    await waitFor(async () => {
+      expect(((await firstMaterial()) as MeshPhysicalMaterial).userData).toEqual({
+        materialId: "erable",
+      });
+    });
+    expect(disposed).toHaveBeenCalled();
+  });
+
+  it("ne libère pas le cache de textures fourni", async () => {
+    const textures = createTextureCache();
+    const dispose = vi.spyOn(textures, "dispose");
+    const { unmount } = render(
+      <ShapeViewer document={dressedDocument()} debounceMs={0} textures={textures} />,
+    );
+    await firstMaterial();
+    unmount();
+    expect(dispose).not.toHaveBeenCalled();
   });
 
   it("cadre aussi sans contrôles orbitaux, avec une caméra orthographique", async () => {

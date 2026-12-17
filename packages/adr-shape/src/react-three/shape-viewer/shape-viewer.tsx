@@ -12,9 +12,11 @@ import type { Material } from "three";
 
 import type { IShapeDocument } from "../../document";
 import type { IMeshGroup, IMeshOptions, IMeshWorkerClient } from "../../mesh";
+import type { ITextureCache } from "../../three";
 import { useDocumentMesh } from "../use-document-mesh";
 import { EViewPreset } from "../view-preset";
 import type { IShapeViewerCaptureOptions } from "../viewer-capture";
+import { useViewerMaterials } from "../viewer-materials";
 import { ViewerScene, type IViewerApi } from "../viewer-scene";
 
 /**
@@ -58,7 +60,17 @@ export interface IShapeViewerProps {
   readonly defaultView?: EViewPreset;
   /** Appelée quand la vue change : vue choisie, ou `undefined` après une rotation libre. */
   readonly onViewChange?: (view: EViewPreset | undefined) => void;
-  /** Matériau d'une zone d'une pièce (défaut : matériaux d'aperçu neutres). */
+  /**
+   * Matériaux : ceux du document (`"document"`, défaut : apparence des pièces, motifs compris,
+   * aperçu pour les zones sans matériau) ou les matériaux d'aperçu neutres (`"preview"`).
+   */
+  readonly materials?: "document" | "preview";
+  /**
+   * Cache de textures partagé (`createTextureCache`), par exemple entre plusieurs
+   * visionneuses ; sans lui, la visionneuse en crée un et le libère au démontage.
+   */
+  readonly textures?: ITextureCache;
+  /** Matériau d'une zone d'une pièce, à la place de `materials`. */
   readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
   /** Environnement : HDRI par URL (sinon studio procédural, sans réseau) et intensité. */
   readonly environment?: { readonly files?: string; readonly intensity?: number };
@@ -121,7 +133,7 @@ function useViewRequest(
 
 /**
  * Visionneuse 3D d'un document : maillage (fil principal ou Web Worker, différé pendant
- * l'édition), matériaux d'aperçu ou fournis, contrôles orbitaux, cadrage sur les pièces, vues
+ * l'édition), matériaux du document (textures à l'échelle réelle, motifs), d'aperçu ou fournis, contrôles orbitaux, cadrage sur les pièces, vues
  * prédéfinies, éclairage de studio sans réseau, ombre de contact et capture en image. La scène
  * est à l'échelle du mètre, z du document vers le haut.
  *
@@ -150,6 +162,11 @@ export function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement 
     props.defaultView ?? EViewPreset.THREE_QUARTER,
     props.onViewChange,
   );
+  const documentMaterial = useViewerMaterials(
+    props.document,
+    props.materialFor === undefined && props.materials !== "preview",
+    props.textures,
+  );
   const api = useRef<IViewerApi>(null);
   useImperativeHandle(
     ref,
@@ -176,7 +193,7 @@ export function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement 
       >
         <ViewerScene
           mesh={mesh}
-          materialFor={props.materialFor}
+          materialFor={props.materialFor ?? documentMaterial}
           view={request.view}
           viewVersion={request.version}
           environment={props.environment}

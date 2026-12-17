@@ -3,6 +3,7 @@ import { z } from "zod";
 import { EPlacementKind, type IPart, type Placement } from "../../document";
 import type { IEdgeRange, INamedPoint, IPathLocation } from "../../path";
 import { contourSchema, vec2Schema } from "../geometry-schemas";
+import { partAppearanceSchema } from "../material-schema";
 import { partVolumeSchema } from "../volume-schema";
 
 /**
@@ -119,7 +120,7 @@ function checkLocations(part: IPart, context: z.core.$RefinementCtx): void {
 
 /**
  * Schéma d'une pièce : contour, repères aux noms uniques posés sur des ancres existantes,
- * placement, verrou (défaut `false`), métadonnées et volume facultatif.
+ * placement, verrou (défaut `false`), métadonnées, volume et apparence facultatifs.
  *
  * @example
  * ```ts
@@ -139,6 +140,7 @@ export const partSchema: z.ZodType<IPart> = z
     locked: z.boolean().default(false),
     metadata: metadataSchema,
     volume: partVolumeSchema.optional(),
+    appearance: partAppearanceSchema.optional(),
   })
   .superRefine((part, context) => {
     checkUniqueNames(part.namedPoints, "namedPoints", context);

@@ -8,7 +8,10 @@
  */
 
 export * from "./dispose-object";
+export * from "./document-materials";
 export * from "./document-object";
 export * from "./placement-matrix";
 export * from "./preview-materials";
+export * from "./texture-cache";
 export * from "./to-buffer-geometry";
+export * from "./to-three-material";

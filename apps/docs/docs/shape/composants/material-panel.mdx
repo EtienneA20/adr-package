@@ -1,0 +1,175 @@
+---
+title: MaterialPanel
+sidebar_position: 10
+---
+
+# MaterialPanel
+
+Panneau MUI du matériau de la pièce sélectionnée, relié au store de l'éditeur : choix de la
+**zone** (toute la pièce, faces, flancs, profils de bord, extrémités), du **matériau** dans un
+catalogue ([`MaterialPicker`](./material-picker.mdx)), de sa **teinte** et de sa
+**finition**, et réglage des **motifs de surface**. Chaque modification est une commande
+annulable. [`ShapeEditor`](./shape-editor.mdx) l'ajoute à ses panneaux quand il reçoit un
+`catalog`.
+
+```tsx
+import { MaterialPanel } from "@etiennea20/adr-shape/mui";
+```
+
+## Démo
+
+Une plaque striée et une patte, toutes deux en noyer. Sélectionner une pièce, puis choisir un
+autre matériau, une zone (« Flancs » en laiton…), une finition ou une teinte : l'aperçu 3D
+suit, et `Ctrl+Z` annule. Le noyer étant partagé, le panneau prévient que le modifier change
+les deux pièces ; « Dupliquer pour cette pièce » en fait une copie propre.
+
+```jsx live noInline
+const MATERIALS = [
+  createMaterial({
+    id: "noyer",
+    name: "Noyer",
+    color: "#d9a877",
+    maps: { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" },
+    textureSize: 1000,
+    tint: { color: "#6b3e1f", intensity: 0.4 },
+    finish: EMaterialFinish.SATIN,
+  }),
+  createMaterial({
+    id: "chene",
+    name: "Chêne",
+    color: "#ffffff",
+    maps: { color: "/textures/chene.webp", normal: "/textures/chene-n.webp" },
+    textureSize: 1830,
+  }),
+  createMaterial({
+    id: "tole",
+    name: "Tôle larmée",
+    color: "#ffffff",
+    maps: { color: "/textures/tole.webp", normal: "/textures/tole-n.webp" },
+    metalness: 0.8,
+    roughness: 0.5,
+    textureSize: 500,
+  }),
+  createMaterial({ id: "laiton", name: "Laiton", color: "#c9a24a", metalness: 1, roughness: 0.3 }),
+];
+
+function createStore() {
+  let next = 0;
+  const createId = () => `a${next++}`;
+  const grooves = createSurfacePattern({
+    id: "stries",
+    edgeRanges: ["dos"],
+    zones: [ESurfaceZone.TOP, ESurfaceZone.SIDE],
+    width: 10,
+    step: 3,
+    normalMap: "/textures/stries-n.webp",
+  });
+  const plate = createPart(
+    createContour(createRectanglePath(vec2(0, 0), 300, 120, { cornerRadius: 12, createId })),
+    {
+      id: "plaque",
+      name: "Plaque",
+      edgeRanges: [{ name: "dos", start: { anchorId: "a5", t: 0 }, end: { anchorId: "a6", t: 0 } }],
+      volume: createExtrusion(18),
+      appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [grooves] },
+    },
+  );
+  const tab = createPart(
+    // Le trou d'un contour tourne en sens horaire : normalizeOrientation le retourne.
+    normalizeOrientation(
+      createContour(createRectanglePath(vec2(0, 0), 80, 60, { cornerRadius: 30, createId }), [
+        createCirclePath(vec2(40, 30), 10, { createId }),
+      ]),
+    ),
+    {
+      id: "patte",
+      name: "Patte",
+      placement: freePlacement(vec2(330, 30)),
+      volume: createExtrusion(12),
+      appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [] },
+    },
+  );
+  const store = createShapeEditorStore(
+    createDocument({ parts: [plate, tab], materials: [MATERIALS[0]] }),
+  );
+  store.setSelection([{ kind: ESelectionKind.PART, partId: "plaque" }]);
+  return store;
+}
+
+function Preview({ store }) {
+  const document = useSyncExternalStore(store.subscribe, () => store.getState().editor.document);
+  return (
+    <ShapeViewer
+      document={document}
+      meshOptions={{ tolerance: 0.2 }}
+      height={320}
+      label="Aperçu 3D de la plaque et de la patte"
+    />
+  );
+}
+
+function Demo() {
+  const [store] = useState(createStore);
+  const [catalog] = useState(() =>
+    createMemoryCatalog(MATERIALS, {
+      thumbnails: {
+        noyer: "/textures/noyer-128.webp",
+        chene: "/textures/chene-128.webp",
+        tole: "/textures/tole-128.webp",
+      },
+      tags: { noyer: ["bois"], chene: ["bois"], tole: ["métal"], laiton: ["métal"] },
+    }),
+  );
+  return (
+    <Box component="section" aria-label="Démo du panneau de matériau">
+      <ShapeEditor store={store} catalog={catalog} height={420} />
+      <Box sx={{ mt: 2 }}>
+        <Preview store={store} />
+      </Box>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Utilisation seule
+
+Comme les autres panneaux, il s'utilise sous un `ShapeEditorProvider` :
+
+```tsx
+const catalog = useMemo(() => createMemoryCatalog(materials), [materials]);
+
+<ShapeEditorProvider store={store}>
+  <ShapeCanvas theme={useMuiCanvasTheme()} />
+  <MaterialPanel catalog={catalog} />
+</ShapeEditorProvider>;
+```
+
+| Prop      | Type               | Rôle                                   |
+| --------- | ------------------ | -------------------------------------- |
+| `catalog` | `IMaterialCatalog` | catalogue proposé (requis, à mémoïser) |
+
+La pièce habillée est celle du premier élément sélectionné. Les textes sont dans la section
+`material` de la locale (`IShapeUiLocale`).
+
+## Comportement
+
+- **Choisir un matériau** le copie dans le document (`SET_MATERIAL`, seulement s'il n'y est
+  pas déjà) et le désigne pour la zone (`SET_PART_APPEARANCE`), en une seule commande
+  annulable. « Retirer le matériau » rend la zone à l'aperçu neutre (ou au matériau de la
+  pièce).
+- **Teinte et finition** appartiennent au matériau, partagé entre pièces : quand il sert à
+  plusieurs pièces, le panneau le signale, et « Dupliquer pour cette pièce » crée une copie
+  (« Noyer (copie) ») réservée à la pièce et à la zone courantes.
+- **Motifs** : chaque motif de la pièce affiche ses zones et ses plages de bord, et se règle
+  (largeur, période, relief) ou se retire. Un motif se crée par commande (voir le
+  [guide des matériaux](../guides/materiaux.mdx#motifs-de-surface)).
+- Les champs d'une pièce verrouillée sont en lecture seule.
+
+## Accessibilité
+
+Le panneau est une région nommée « Matériau ». La grille du catalogue se parcourt aux flèches
+(voir [`MaterialPicker`](./material-picker.mdx#accessibilité)) ; chaque bouton de
+suppression de motif est nommé (« Retirer le motif stries »). Toute saisie refusée est
+annoncée dans la région `aria-live` de l'éditeur.

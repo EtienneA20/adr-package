@@ -56,6 +56,11 @@ export interface IShapeCanvasProps {
     readonly dimensions?: boolean;
     /** Calques de référence. */
     readonly references?: boolean;
+    /**
+     * Remplissage des pièces par le matériau de leur face haute (couleur, ou carte de couleur à
+     * l'échelle réelle) ; sinon `theme.colors.partFill`.
+     */
+    readonly materials?: boolean;
   };
   /** Ajuste la vue au document dès que la taille est connue (défaut vrai). */
   readonly fitOnMount?: boolean;
@@ -89,6 +94,7 @@ function visibilityOf(show: NonNullable<IShapeCanvasProps["show"]>): ICanvasVisi
     issues: show.issues ?? true,
     dimensions: show.dimensions ?? true,
     references: show.references ?? true,
+    materials: show.materials ?? true,
   };
 }
 

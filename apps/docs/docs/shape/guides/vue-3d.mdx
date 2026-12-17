@@ -59,9 +59,12 @@ que soit la taille de l'objet. Le cadrage suit la boîte englobante du document.
 
 ## Matériaux et éclairage
 
-Par défaut, chaque zone du maillage a un matériau d'aperçu neutre (faces, flancs, zones
-profilées en teintes voisines). `materialFor(group, partId)` les remplace ; les matériaux
-décrits (`IMaterial`, textures) arrivent avec la phase 6.
+Par défaut, la visionneuse rend les [matériaux du document](./materiaux.mdx)
+(`materials="document"`) : chaque zone reçoit le matériau de l'apparence de sa pièce, textures
+à l'échelle réelle et motifs compris ; une zone sans matériau garde un matériau d'aperçu neutre
+(faces, flancs, zones profilées en teintes voisines). `materials="preview"` impose les
+matériaux d'aperçu partout, `textures` partage un cache d'images entre plusieurs visionneuses,
+et `materialFor(group, partId)` remplace tout :
 
 ```tsx
 <ShapeViewer
@@ -93,8 +96,17 @@ disposeObject(object); // géométries et matériaux, jamais les textures partag
 ```
 
 `toBufferGeometry(mesh)` convertit un seul maillage (groupes reportés, un matériau par zone),
-`placementMatrix(partMesh)` donne la matrice three.js d'un placement, et
-`createPreviewMaterials(colors)` les matériaux neutres de la visionneuse.
+`placementMatrix(partMesh)` donne la matrice three.js d'un placement,
+`createPreviewMaterials(colors)` les matériaux neutres de la visionneuse et
+`createDocumentMaterials(document)` les matériaux du document :
+
+```ts
+const materials = createDocumentMaterials(document, { textures: createTextureCache() });
+const object = createDocumentObject(meshDocument(document), {
+  materialFor: materials.materialFor,
+});
+// … au remplacement : disposeObject(object), puis materials.dispose()
+```
 
 ## Accessibilité
 

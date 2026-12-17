@@ -21,6 +21,18 @@ const DEMOS = [
     region: "Démo du panneau de volume",
     ready: "application",
   },
+  {
+    path: "/shape/composants/material-picker",
+    region: "Démo du choix de matériau",
+    ready: "listbox",
+  },
+  {
+    path: "/shape/composants/material-panel",
+    region: "Démo du panneau de matériau",
+    ready: "application",
+  },
+  { path: "/shape/guides/materiaux", region: "Démo des matériaux", ready: "img" },
+  { path: "/shape/guides/textures", region: "Démo des textures", ready: "img" },
 ] as const;
 
 /** Modes de couleur du site (clé `theme` de Docusaurus dans `localStorage`). */

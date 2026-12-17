@@ -74,19 +74,20 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété        | Type                             | Défaut               | Rôle                                                             |
-| ---------------- | -------------------------------- | -------------------- | ---------------------------------------------------------------- |
-| `document`       | `IShapeDocument`                 | document vide        | Document de départ (ignoré si `store` est donné).                |
-| `store`          | `IShapeEditorStore`              | créé par l'éditeur   | Store de l'application, pour lire le document hors de l'éditeur. |
-| `options`        | `ICreateShapeEditorStoreOptions` | aucune               | Options du store créé (`onDocumentChange`, historique…).         |
-| `locale`         | `IShapeUiLocale`                 | `SHAPE_UI_LOCALE_FR` | Textes de l'interface et des annonces.                           |
-| `canvasTheme`    | `ICanvasTheme`                   | dérivé du thème MUI  | Thème du canevas imposé (voir `useMuiCanvasTheme`).              |
-| `height`         | `number \| string`               | `560`                | Hauteur de la zone d'édition.                                    |
-| `tools`          | `EEditorTool[]`                  | tous                 | Outils proposés par la barre d'outils.                           |
-| `symmetryAxis`   | `ISymmetryAxis`                  | aucun                | Axe proposé pour l'édition symétrique (bouton de la barre).      |
-| `panels`         | `ReactNode`                      | tous les panneaux    | Panneaux latéraux ; `null` pour aucun.                           |
-| `toolbarActions` | `ReactNode`                      | `<ExportMenu />`     | Actions à la fin de la barre d'outils.                           |
-| `canvasProps`    | `IShapeCanvasProps` (partiel)    | aucune               | Props du canevas (`show`, `renderers`, `fitOnMount`…).           |
+| Propriété        | Type                             | Défaut               | Rôle                                                                                  |
+| ---------------- | -------------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| `document`       | `IShapeDocument`                 | document vide        | Document de départ (ignoré si `store` est donné).                                     |
+| `store`          | `IShapeEditorStore`              | créé par l'éditeur   | Store de l'application, pour lire le document hors de l'éditeur.                      |
+| `options`        | `ICreateShapeEditorStoreOptions` | aucune               | Options du store créé (`onDocumentChange`, historique…).                              |
+| `locale`         | `IShapeUiLocale`                 | `SHAPE_UI_LOCALE_FR` | Textes de l'interface et des annonces.                                                |
+| `canvasTheme`    | `ICanvasTheme`                   | dérivé du thème MUI  | Thème du canevas imposé (voir `useMuiCanvasTheme`).                                   |
+| `height`         | `number \| string`               | `560`                | Hauteur de la zone d'édition.                                                         |
+| `tools`          | `EEditorTool[]`                  | tous                 | Outils proposés par la barre d'outils.                                                |
+| `symmetryAxis`   | `ISymmetryAxis`                  | aucun                | Axe proposé pour l'édition symétrique (bouton de la barre).                           |
+| `catalog`        | `IMaterialCatalog`               | aucun                | Catalogue de matériaux : ajoute [`MaterialPanel`](./material-panel.mdx) aux panneaux. |
+| `panels`         | `ReactNode`                      | tous les panneaux    | Panneaux latéraux ; `null` pour aucun.                                                |
+| `toolbarActions` | `ReactNode`                      | `<ExportMenu />`     | Actions à la fin de la barre d'outils.                                                |
+| `canvasProps`    | `IShapeCanvasProps` (partiel)    | aucune               | Props du canevas (`show`, `renderers`, `fitOnMount`…).                                |
 
 Pour enregistrer le document à chaque modification, passer `options={{ onDocumentChange }}` ;
 pour le lire ailleurs (bouton « Commander », aperçu), créer le store avec

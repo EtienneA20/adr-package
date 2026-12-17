@@ -6,9 +6,10 @@ import { valueOf } from "../../assert";
 import { type IShapeDocument, resolvePlacements } from "../../document";
 import type { IViewport } from "../../react";
 import { ESelectionKind, type IHit, type Selection } from "../../selection";
-import type { IPartRenderProps } from "../canvas-renderers";
+import type { IPartFill, IPartRenderProps } from "../canvas-renderers";
 import type { ICanvasTheme } from "../canvas-theme";
 import { gridLines } from "../grid-lines";
+import { usePartFills } from "../part-fills";
 import { PartNode } from "../part-node";
 import { ReferenceNode } from "../reference-node";
 import type { IElementSize } from "../use-element-size";
@@ -37,6 +38,8 @@ export interface ISceneLayerProps {
   readonly grid: boolean;
   /** Afficher les calques de référence. */
   readonly references: boolean;
+  /** Remplit les pièces de leur matériau. */
+  readonly materials: boolean;
 }
 
 /**
@@ -85,6 +88,16 @@ function GridShapes({ document, viewport, size, theme }: ISceneLayerProps): Reac
 }
 
 /**
+ * Propriété `fill` d'une pièce, omise sans remplissage (`exactOptionalPropertyTypes`).
+ *
+ * @param fill - Remplissage.
+ * @returns La propriété, ou rien.
+ */
+function withFill(fill: IPartFill | undefined): { readonly fill?: IPartFill } {
+  return fill ? { fill } : {};
+}
+
+/**
  * Calque de la scène : fond, grille, puis, dans un groupe en coordonnées du document (seule sa
  * transformation change quand la vue défile ou zoome), les calques de référence et les pièces.
  *
@@ -95,6 +108,7 @@ function GridShapes({ document, viewport, size, theme }: ISceneLayerProps): Reac
 export function SceneLayer(props: ISceneLayerProps): ReactElement {
   const { document, selection, hover, viewport, size, theme, renderPart } = props;
   const matrices = useMemo(() => resolvePlacements(document), [document]);
+  const fillOf = usePartFills(document, props.materials);
   const selectedParts = new Set(
     selection.flatMap((item) => (item.kind === ESelectionKind.PART ? [item.partId] : [])),
   );
@@ -125,6 +139,7 @@ export function SceneLayer(props: ISceneLayerProps): ReactElement {
             selected={selectedParts.has(part.id)}
             hovered={hoveredPart === part.id}
             theme={theme}
+            {...withFill(fillOf(part))}
             render={renderPart}
           />
         ))}

@@ -1,0 +1,166 @@
+---
+title: Textures (navigateur et Node)
+sidebar_position: 15
+---
+
+# Textures (navigateur et Node)
+
+Préparer une texture à partir d'une photo demande quelques traitements : égaliser l'éclairage,
+la rendre raccordable (répétable sans couture), en déduire une carte de normales ou de
+rugosité, produire plusieurs résolutions. Deux sous-chemins s'en chargent :
+
+- `/texture` : les algorithmes, **purs**, sur un tampon de pixels RGBA (`IPixelBuffer`). Ils
+  tournent dans le navigateur, un Web Worker ou Node, sans dépendance.
+- `/texture-node` : la lecture et l'écriture de fichiers image sous Node, avec `sharp`
+  (peerDependency optionnelle, ≥ 0.34).
+
+## Le tampon de pixels
+
+`IPixelBuffer` (`{ data, width, height }`, 4 octets par pixel, lignes de haut en bas) a la
+forme d'`ImageData` dans le navigateur et de la sortie brute de `sharp` : une image passe de
+l'un à l'autre sans conversion. Aucune fonction ne modifie le tampon reçu.
+
+```ts
+// Navigateur : depuis un canvas
+const pixels = context.getImageData(0, 0, width, height); // c'est un IPixelBuffer
+const seamless = makeSeamless(pixels);
+context.putImageData(new ImageData(seamless.data, seamless.width, seamless.height), 0, 0);
+```
+
+## Démo
+
+Le placage de chêne de la documentation, réduit à 128 px : l'original répété 2 × 2 (coutures
+visibles), puis la version raccordable et sa carte de normales.
+
+```jsx live noInline
+function useImagePixels(url, size) {
+  const [pixels, setPixels] = useState();
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const full = context.getImageData(0, 0, image.width, image.height);
+      setPixels(resizePixels(full, size, size));
+    };
+    image.src = url;
+  }, [url, size]);
+  return pixels;
+}
+
+function Tiled({ pixels, label }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const context = ref.current.getContext("2d");
+    const image = new ImageData(pixels.data, pixels.width, pixels.height);
+    for (const [x, y] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      context.putImageData(image, x * pixels.width, y * pixels.height);
+    }
+  }, [pixels]);
+  return (
+    <Box component="figure" sx={{ m: 0 }}>
+      <Box
+        component="canvas"
+        ref={ref}
+        width={pixels.width * 2}
+        height={pixels.height * 2}
+        role="img"
+        aria-label={label}
+        sx={{ width: "100%", maxWidth: 256, display: "block" }}
+      />
+      <Typography component="figcaption" variant="body2" sx={{ mt: 1 }}>
+        {label}
+      </Typography>
+    </Box>
+  );
+}
+
+function Demo() {
+  const original = useImagePixels("/textures/chene.webp", 128);
+  const results = useMemo(() => {
+    if (!original) return undefined;
+    const seamless = makeSeamless(original, { blend: 0.25 });
+    return { seamless, normals: normalMapFromImage(seamless, { strength: 2 }) };
+  }, [original]);
+  if (!original || !results) return <Typography>Chargement de la texture…</Typography>;
+  return (
+    <Box
+      component="section"
+      aria-label="Démo des textures"
+      sx={{ display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))" }}
+    >
+      <Tiled pixels={original} label="Original répété" />
+      <Tiled pixels={results.seamless} label="makeSeamless" />
+      <Tiled pixels={results.normals} label="normalMapFromImage" />
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Traitements (`/texture`)
+
+| Fonction                | Rôle                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `equalizeLighting`      | supprime les variations lentes d'éclairage (vignetage, lumière rasante), garde le grain  |
+| `makeSeamless`          | rend l'image raccordable par décalage d'une demi-tuile et fondu (`blend`)                |
+| `normalMapFromImage`    | carte de normales (luminance prise pour une hauteur, filtre de Sobel), convention OpenGL |
+| `roughnessMapFromImage` | carte de rugosité (luminance inversée et contraste local), étirée de `min` à `max`       |
+| `adjustColor`           | luminosité, contraste, saturation, gamma                                                 |
+| `resizePixels`          | redimensionne (moyenne de zone en réduction, bilinéaire en agrandissement)               |
+| `cropPixels`            | recadre                                                                                  |
+| `createThumbnail`       | vignette carrée centrée                                                                  |
+| `createVariants`        | plusieurs résolutions, proportions gardées                                               |
+| `createPixelBuffer`     | image unie, par exemple pour dessiner une hauteur                                        |
+
+Les bords sont **repliés** dans les filtres : une image raccordable donne une carte de normales
+ou de rugosité raccordable. Sur une image de 1024 × 1024, `makeSeamless`, `equalizeLighting`
+et `normalMapFromImage` prennent chacun moins de 100 ms (benchmarks du package).
+
+## Préparer les textures sous Node (`/texture-node`)
+
+Un script de préparation lit la photo, la traite et écrit les fichiers servis par
+l'application :
+
+```ts
+import {
+  equalizeLighting,
+  makeSeamless,
+  normalMapFromImage,
+  roughnessMapFromImage,
+} from "@etiennea20/adr-shape/texture";
+import { EImageFormat, readImage, writeImageVariants } from "@etiennea20/adr-shape/texture-node";
+
+const photo = await readImage("photos/noyer.jpg"); // PNG, JPEG, WebP, AVIF, TIFF…
+const color = makeSeamless(equalizeLighting(photo));
+
+const write = (image, name) =>
+  writeImageVariants(image, {
+    directory: "public/textures",
+    name,
+    sizes: [2048, 1024, 512],
+    format: EImageFormat.WEBP,
+  });
+await write(color, "noyer"); // noyer-2048.webp, noyer-1024.webp, noyer-512.webp
+await write(normalMapFromImage(color), "noyer-n");
+await write(roughnessMapFromImage(color), "noyer-r");
+```
+
+- `readImage` redresse l'image selon son orientation EXIF, la convertit en sRGB 8 bits avec
+  alpha ; `maxPixels` borne la taille d'un fichier non fiable.
+- `writeImage` encode en mémoire (réponse HTTP, stockage objet), `writeImageFile` écrit un
+  fichier (format selon l'extension), `writeImageVariants` plusieurs résolutions.
+- WebP avec perte (`quality`, 80 par défaut) convient aux cartes de couleur ; préférer
+  `lossless: true` pour une petite carte de normales de motif.
+
+Les textures de cette documentation (Poly Haven, CC0) ont été converties ainsi : couleur en
+1024 px, normales en 512 px, vignettes de catalogue en 128 px.

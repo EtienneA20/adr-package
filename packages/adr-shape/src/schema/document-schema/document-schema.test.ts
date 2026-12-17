@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createDocument, EDimensionDrive, EDimensionKind, findPart } from "../../document";
 import { EAxis } from "../../edit";
+import { createMaterial } from "../../material";
 import { twoPartDocument } from "../../test-utils";
 import { shapeDocumentSchema } from "./document-schema";
 
@@ -34,6 +35,7 @@ describe("shapeDocumentSchema", () => {
     };
     delete legacy.dimensions;
     delete legacy.references;
+    delete legacy.materials;
     for (const part of legacy.parts) delete part.locked;
     expect(shapeDocumentSchema.parse(legacy)).toEqual(document);
   });
@@ -67,5 +69,13 @@ describe("shapeDocumentSchema", () => {
       references: [reference, reference],
     });
     expect(twice.error?.issues[0]?.path).toEqual(["references"]);
+  });
+
+  it("relit les matériaux et situe un matériau répété", () => {
+    const walnut = createMaterial({ id: "noyer" });
+    const dressed = { ...document, materials: [walnut] };
+    expect(shapeDocumentSchema.parse(dressed)).toEqual(dressed);
+    const twice = shapeDocumentSchema.safeParse({ ...document, materials: [walnut, walnut] });
+    expect(twice.error?.issues[0]?.path).toEqual(["materials"]);
   });
 });

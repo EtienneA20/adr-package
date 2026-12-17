@@ -1,4 +1,5 @@
 import { itemAt, numberAt } from "../../assert";
+import type { PatternZone } from "../../material";
 import type { EMeshGroupKind, IMeshData, IMeshGroup } from "../../mesh-data";
 
 /**
@@ -11,6 +12,10 @@ export interface ISurfaceGroup {
   readonly kind: EMeshGroupKind;
   /** Traitement de bord (`PROFILE`). */
   readonly treatmentId?: string;
+  /** Motif de surface (`PATTERN`). */
+  readonly patternId?: string;
+  /** Zone recouverte par le motif (`PATTERN`). */
+  readonly coveredZone?: PatternZone;
 }
 
 /**

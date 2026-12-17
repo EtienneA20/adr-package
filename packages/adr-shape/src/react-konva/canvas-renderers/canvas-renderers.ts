@@ -10,6 +10,28 @@ import type { IVec2 } from "../../vector";
 import type { ICanvasTheme } from "../canvas-theme";
 
 /**
+ * Remplissage d'une pièce par le matériau de sa face haute (`resolveMaterial`) : couleur
+ * effective et, une fois chargée, carte de couleur à l'échelle réelle. Le rendu par défaut
+ * multiplie la carte par la couleur, comme la 3D.
+ *
+ * @example
+ * ```tsx
+ * const fillOf = ({ fill, theme }: IPartRenderProps) => fill?.color ?? theme.colors.partFill;
+ * ```
+ * @since 0.1.0
+ */
+export interface IPartFill {
+  /** Couleur effective du matériau, `#rrggbb` (teinte appliquée). */
+  readonly color: string;
+  /** Carte de couleur, présente une fois l'image chargée. */
+  readonly image?: HTMLImageElement;
+  /** Côté d'une répétition de la carte (mm). */
+  readonly textureSize: number;
+  /** Rotation de la carte dans le repère de la pièce (radians). */
+  readonly textureRotation: number;
+}
+
+/**
  * Données du rendu d'une pièce. Le rendu est placé dans un groupe en **coordonnées du
  * document** (mm, y vers le haut) : il ne se refait pas quand la vue défile ou zoome. Les
  * épaisseurs de trait se donnent en pixels avec `strokeScaleEnabled={false}`.
@@ -31,6 +53,8 @@ export interface IPartRenderProps {
   readonly hovered: boolean;
   /** Thème. */
   readonly theme: ICanvasTheme;
+  /** Remplissage par le matériau de la pièce ; absent : sans matériau ou matériaux masqués. */
+  readonly fill?: IPartFill;
 }
 
 /**

@@ -1,9 +1,14 @@
 import type { EStepStatus } from "../../configurator";
 import type { EDimensionDrive } from "../../document";
+import type { IPrintTemplateTexts } from "../../io-print";
+import type { EMaterialFinish, ESurfaceZone } from "../../material";
 import type { EAnchorKind } from "../../path";
 import type { IEditorLocale } from "../../react";
 import type { ELengthUnit } from "../../units";
 import type { EEdgeFace, EEdgeProfileKind, ESectionInterpolation } from "../../volume";
+
+/** Zones auxquelles un matériau s'attribue dans `MaterialPanel` (les motifs ont le leur). */
+type MaterialZone = Exclude<ESurfaceZone, typeof ESurfaceZone.PATTERN>;
 
 /**
  * Textes de l'interface MUI de l'éditeur, par composant. Les gabarits contiennent des
@@ -123,6 +128,63 @@ export interface IShapeUiLocale {
     readonly button: string;
     readonly svg: string;
     readonly json: string;
+    readonly dxf: string;
+    readonly png: string;
+    readonly print: string;
+    readonly stl: string;
+    readonly glb: string;
+    /** Annonce d'un export en cours (`{format}`). */
+    readonly busy: string;
+    /** Annonce d'un export terminé (`{name}`). */
+    readonly done: string;
+    /** Annonce d'un échec (`{message}`). */
+    readonly error: string;
+    /** Textes imprimés sur le gabarit. */
+    readonly printTexts: IPrintTemplateTexts;
+  };
+  /** `MaterialPicker` et `MaterialPanel`. */
+  readonly material: {
+    readonly title: string;
+    readonly empty: string;
+    /** Nom accessible de la grille du catalogue. */
+    readonly catalog: string;
+    readonly search: string;
+    readonly tags: string;
+    readonly loading: string;
+    readonly error: string;
+    readonly retry: string;
+    readonly noResult: string;
+    /** Nom accessible de la pagination. */
+    readonly pages: string;
+    /** Bouton d'une page (`{page}`). */
+    readonly page: string;
+    readonly previousPage: string;
+    readonly nextPage: string;
+    readonly zone: string;
+    readonly wholePart: string;
+    readonly zones: Readonly<Record<MaterialZone, string>>;
+    /** Matériau courant (`{name}`), ou absence de matériau. */
+    readonly current: string;
+    readonly none: string;
+    readonly remove: string;
+    readonly tint: string;
+    readonly tintIntensity: string;
+    readonly finish: string;
+    readonly finishes: Readonly<Record<EMaterialFinish, string>>;
+    /** Avertissement d'un matériau partagé (`{count}` pièces). */
+    readonly shared: string;
+    readonly duplicate: string;
+    /** Nom de la copie (`{name}`). */
+    readonly copyName: string;
+    readonly patterns: string;
+    readonly noPatterns: string;
+    /** Résumé d'un motif (`{zones}`, `{ranges}`). */
+    readonly patternSummary: string;
+    readonly allEdges: string;
+    readonly patternWidth: string;
+    readonly patternStep: string;
+    readonly patternStrength: string;
+    readonly removePattern: string;
   };
   /** `ConfiguratorStepper`. */
   readonly configurator: {
