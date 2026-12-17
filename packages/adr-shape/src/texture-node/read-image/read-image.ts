@@ -7,6 +7,10 @@ import { withImageErrors } from "../image-error";
 /**
  * Options de {@link readImage}.
  *
+ * @example
+ * ```ts
+ * const options: IReadImageOptions = { maxPixels: 4096 * 4096 };
+ * ```
  * @since 0.1.0
  */
 export interface IReadImageOptions {

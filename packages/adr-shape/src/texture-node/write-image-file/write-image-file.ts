@@ -9,6 +9,10 @@ import { writeImage } from "../write-image";
 /**
  * Options de {@link writeImageFile}.
  *
+ * @example
+ * ```ts
+ * const options: IWriteImageFileOptions = { lossless: true };
+ * ```
  * @since 0.1.0
  */
 export interface IWriteImageFileOptions {

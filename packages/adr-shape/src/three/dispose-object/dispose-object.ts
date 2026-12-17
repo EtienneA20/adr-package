@@ -2,7 +2,8 @@ import { Mesh, type Material, type Object3D } from "three";
 
 /**
  * Libère les géométries et les matériaux des `Mesh` d'un objet et de ses descendants. Les
- * textures ne sont pas libérées : elles peuvent être partagées (catalogue de matériaux).
+ * textures ne sont pas libérées directement, car elles peuvent être partagées ; celles que crée
+ * `toThreeMaterial` appartiennent à leur matériau et sont libérées avec lui.
  *
  * À utiliser avant de remplacer ou de retirer l'objet d'un document (`createDocumentObject`).
  *

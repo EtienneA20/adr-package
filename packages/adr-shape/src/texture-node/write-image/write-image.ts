@@ -13,6 +13,10 @@ import { EImageFormat } from "../image-format";
 /**
  * Options de {@link writeImage}.
  *
+ * @example
+ * ```ts
+ * const options: IWriteImageOptions = { format: EImageFormat.WEBP, quality: 85 };
+ * ```
  * @since 0.1.0
  */
 export interface IWriteImageOptions {

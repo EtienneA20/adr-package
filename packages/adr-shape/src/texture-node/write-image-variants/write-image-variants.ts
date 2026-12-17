@@ -10,6 +10,15 @@ import { writeImage } from "../write-image";
 /**
  * Options de {@link writeImageVariants}.
  *
+ * @example
+ * ```ts
+ * const options: IWriteImageVariantsOptions = {
+ *   directory: "public/textures",
+ *   name: "noyer",
+ *   sizes: [256, 1024],
+ *   format: EImageFormat.WEBP,
+ * };
+ * ```
  * @since 0.1.0
  */
 export interface IWriteImageVariantsOptions {
@@ -28,6 +37,11 @@ export interface IWriteImageVariantsOptions {
 /**
  * Fichier écrit par {@link writeImageVariants}.
  *
+ * @example
+ * ```ts
+ * const [small]: IWrittenImageVariant[] = await writeImageVariants(image, options);
+ * console.log(`${small.path} : ${small.bytes} octets`);
+ * ```
  * @since 0.1.0
  */
 export interface IWrittenImageVariant {
