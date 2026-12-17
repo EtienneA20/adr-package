@@ -99,6 +99,16 @@
         "default": "./dist/next/index.cjs"
       }
     },
+    "./keyboard": {
+      "import": {
+        "types": "./dist/keyboard/index.d.ts",
+        "default": "./dist/keyboard/index.js"
+      },
+      "require": {
+        "types": "./dist/keyboard/index.d.cts",
+        "default": "./dist/keyboard/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {

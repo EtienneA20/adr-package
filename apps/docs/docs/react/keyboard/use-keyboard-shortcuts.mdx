@@ -1,0 +1,72 @@
+---
+title: useKeyboardShortcuts
+sidebar_position: 1
+---
+
+# useKeyboardShortcuts
+
+Raccourcis clavier sur un élément ou sur toute la page, écrits en texte (`"mod+s"`) : la
+fonction du premier raccourci qui correspond est appelée, et l'effet par défaut de la touche est
+annulé. `mod` vaut Ctrl, ou Cmd sur un Mac. La frappe dans un champ de saisie est ignorée.
+
+```tsx
+import { useKeyboardShortcuts } from "@etiennea20/adr-react/keyboard";
+```
+
+La syntaxe des raccourcis, leur affichage (`formatShortcut`) et une table d'actions
+(`findShortcut`) sont décrits dans le guide
+[Raccourcis clavier](../../misc/guides/keyboard.mdx) d'adr-misc.
+
+## Démo
+
+Cliquez dans la zone, puis : Ctrl (ou Cmd) + S, Alt + N, Échap. Dans le champ, la frappe garde
+son sens.
+
+```jsx live
+function Demo() {
+  const zone = useRef(null);
+  const [log, setLog] = useState("Aucun raccourci.");
+  const [count, setCount] = useState(0);
+  useKeyboardShortcuts(
+    {
+      "mod+s": () => setLog("Catalogue enregistré."),
+      "alt+n": () => setCount((value) => value + 1),
+      escape: () => setLog("Saisie abandonnée."),
+    },
+    { target: zone },
+  );
+  return (
+    <Box
+      ref={zone}
+      tabIndex={0}
+      role="region"
+      aria-label="Zone des raccourcis"
+      sx={{ p: 2, border: 1, borderColor: "divider", borderRadius: 1 }}
+    >
+      <Stack spacing={1.5}>
+        <TextField size="small" label="Titre (la frappe y garde son sens)" />
+        <Typography variant="body2">
+          {log} Nouveaux livres : {count}.
+        </Typography>
+      </Stack>
+    </Box>
+  );
+}
+```
+
+## Paramètres
+
+| Paramètre                 | Type                              | Défaut  | Description                                    |
+| ------------------------- | --------------------------------- | ------- | ---------------------------------------------- |
+| `shortcuts`               | `Record<string, (event) => void>` |         | Raccourcis et fonctions, essayés dans l'ordre. |
+| `options.target`          | `RefObject<HTMLElement \| null>`  | la page | Élément qui reçoit les touches (focalisable).  |
+| `options.enabled`         | `boolean`                         | `true`  | À couper quand une fenêtre modale est ouverte. |
+| `options.allowInEditable` | `boolean`                         | `false` | Garde les raccourcis dans un champ de saisie.  |
+
+Un raccourci mal écrit (`"hyper+s"`) lève une `RangeError` à la première frappe.
+
+## Quand ne pas l'utiliser
+
+- Pour remplacer un raccourci du navigateur (`mod+t`, `mod+w`) : il ne parvient pas toujours à
+  la page.
+- Pour une seule touche dans un composant (Entrée dans un champ) : un `onKeyDown` suffit.

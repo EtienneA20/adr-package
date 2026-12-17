@@ -21,6 +21,7 @@ const MUI = [
   "src/content-display/**",
   "src/value-display/**",
   "src/data-table/**",
+  "src/input/**",
   "src/icons/**",
   "src/mui-shared/**",
   ...FORM,
@@ -42,7 +43,10 @@ export default defineAdrConfig({
     { name: "@mui/x-date-pickers/locales", allowedIn: "src/form-date/**" },
     { name: "dayjs", allowedIn: "src/form-date/**" },
     { name: "dayjs/locale/fr.js", allowedIn: "src/form-date/**" },
-    { name: "@etiennea20/adr-misc", allowedIn: [...MUI, "src/fetch/**", LIST] },
+    {
+      name: "@etiennea20/adr-misc",
+      allowedIn: [...MUI, "src/fetch/**", "src/keyboard/**", LIST],
+    },
     {
       name: "@etiennea20/adr-misc/contract",
       allowedIn: [...MUI, "src/fetch/**", "src/routing/**", LIST],

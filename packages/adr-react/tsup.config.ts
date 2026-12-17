@@ -12,6 +12,7 @@ export default defineConfig((options) => ({
     "permissions/index": "src/permissions/index.ts",
     "list/index": "src/list/index.ts",
     "next/index": "src/next/index.ts",
+    "keyboard/index": "src/keyboard/index.ts",
   },
   format: ["esm", "cjs"],
   target: "es2022",
