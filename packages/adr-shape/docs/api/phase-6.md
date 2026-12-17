@@ -545,3 +545,96 @@ dossier temporaire, avec ton accord au moment de la vérification.
 7. Budgets du § 8 (cœur 32 kB, point d'entrée entier 55 kB, `/mui` 20 kB) ?
 
 Réponses (2026-12-16) : oui aux sept questions.
+
+## 11. Écarts de l'implémentation
+
+Constatés en codant la phase ; à valider avec le reste dans la PR.
+
+### Catégories et nombre d'exports
+
+| Dossier             | Exports | Contenu                                                                                                                     |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `src/material/`     | 20      | matériau, motif et leurs options de création, apparence, zones, catalogue, résolution                                       |
+| `src/io-dxf/`       | 8       | options, version, avertissements, `exportDxf`, `importDxf`                                                                  |
+| `src/io-print/`     | 10      | papier, orientation, mise en page, pages, options, textes, `exportPrintTemplate`                                            |
+| `src/texture/`      | 15      | tampon, rectangle, recadrage, redimensionnement, raccord, éclairage, couleur, cartes, tailles                               |
+| `src/texture-node/` | 10      | format, lecture, écriture en mémoire, en fichier, en variantes, et leurs options                                            |
+| `src/three/`        | +6      | `toThreeMaterial`, `ITextureCache`, `ITextureLoader`, `createTextureCache`, `createDocumentMaterials`, `IDocumentMaterials` |
+| `src/react/`        | +2      | `useMaterialCatalog`, `IMaterialCatalogState`                                                                               |
+| `src/react-konva/`  | +1      | `IPartFill`                                                                                                                 |
+| `src/mui-material/` | 4       | `MaterialPicker`, `MaterialPanel` et leurs props                                                                            |
+| `src/mui-panels/`   | +2      | `IPngExportOptions`, `IDefaultExportOptions`                                                                                |
+
+Ajouts hors proposition : `ICreateMaterialOptions`, `createSurfacePattern` et
+`ICreateSurfacePatternOptions` (contrôle des valeurs d'un motif, comme `createMaterial`),
+`IMemoryCatalogOptions`, `IImageVariant`, `IRoughnessOptions`, `IReadImageOptions`,
+`IWriteImageOptions`, `IWriteImageFileOptions`, `IWriteImageVariantsOptions` et
+`IWrittenImageVariant` (types nommés au lieu de types en ligne). `partZoneMaterial` est rangé
+dans `document` (il lit le document) et non dans `material`. Catégories privées : `io-shared` gagne aussi le chaînage des tracés et la soudure des ancres
+(`chainPaths`, `appendAnchors`), et `texture` a son dossier `texel` (lecture contrôlée d'un
+octet ou d'un réel d'un tampon, à la place des assertions non nulles dans les filtres).
+
+### Matériaux
+
+- Couleurs : `#rgb` ou `#rrggbb` uniquement (et non toute couleur CSS) ; le cœur n'a pas de
+  lecteur de couleurs CSS, et `resolveMaterial` doit calculer la teinte.
+- `IMaterialSummary.color` : couleur de repli de la vignette, affichée sans `thumbnail`.
+- `validateDocument` signale `UNKNOWN_MATERIAL`, `UNKNOWN_EDGE_RANGE` et `INVALID_PATTERN` en
+  **avertissements** (le document reste utilisable : zone en aperçu neutre, motif ignoré).
+  `INVALID_PATTERN` ne couvre que le motif sur une pièce sans plaque : largeur, période et
+  intensité sont contrôlées à la création (`createSurfacePattern`) et par le schéma.
+
+### Maillage des motifs
+
+- `IMeshGroup` gagne `patternId` (motif d'un groupe `PATTERN`) et `coveredZone` (zone
+  recouverte : `TOP`, `BOTTOM` ou `SIDE`), pour retrouver le matériau sous le motif.
+  `IPreviewColors` gagne `pattern`.
+- Le premier motif qui recouvre un triangle l'emporte ; les zones profilées par un traitement
+  de bord ne sont pas recouvertes.
+- Seule une plaque **déclarée** reçoit ses motifs : le volume par défaut d'une pièce sans
+  volume les ignore, comme `validateDocument`.
+- Performance : le champ de distance au bord indexe ses segments dans une grille
+  (`segment-grid`, privé) ; `appendAnchors` (`io-shared`) complète la suite en place, la
+  copie rendait l'import DXF quadratique.
+
+### Formats
+
+- DXF : les segments à origine d'arc sont écrits en **renflements** de polyligne (arcs
+  exacts) plutôt qu'en entités `ARC` : un contour reste une seule entité fermée, ce que
+  demandent les logiciels de découpe. En R2000, un tracé à cubiques est écrit en polylignes et
+  splines mises bout à bout.
+- Gabarit : au plus 400 pages (`INVALID_ARGUMENT` au-delà) ; une bande en bas de chaque page
+  porte son libellé (« B2 (5 / 6) »), hors de la zone de dessin.
+- Benchmarks : celui des trois filtres de texture est dans `make-seamless.bench.ts` ;
+  `importDxf` en a deux (5 000 entités sur 10 calques, contour unique de 5 000 `LINE`, qui
+  mesure le chaînage).
+- Budgets : le format SVG passe de 23 à **24 kB** (il embarque le cœur, qui a grossi des
+  matériaux). Mesures : cœur 31,2 / 32 kB, SVG 23,4 / 24 kB, DXF 21,8 / 22 kB, gabarit
+  18 / 24 kB, point d'entrée entier 50,3 / 55 kB, `/texture` 3,1 / 10 kB, `/three`
+  1,9 / 10 kB, `/mui` 18,9 / 20 kB. `/texture-node` n'a pas de budget (Node seulement).
+
+### `/three` et `/react-three`
+
+- `ITextureCache.load` renvoie une texture **propre à l'appelant** qui partage l'image du
+  cache (et non la même texture pour tous) : chaque matériau règle sa répétition, sa rotation
+  et son espace colorimétrique ; une texture clonée avant le chargement de l'image n'était
+  jamais envoyée au GPU. `toThreeMaterial` la libère avec le matériau.
+- `createTextureCache(loader)` accepte un `ITextureLoader` (`load(url, onLoad)`), plus large
+  que `TextureLoader` : tests sous Node, chargeurs de l'application.
+- `createDocumentMaterials` renvoie le type nommé `IDocumentMaterials`.
+
+### Composants
+
+- `ShapeCanvas` : `show.materials` (oui par défaut) au lieu d'une prop `materials`, comme les
+  autres éléments masquables. Une carte de couleur est multipliée par la couleur du matériau
+  (opération `multiply`), comme en 3D.
+- `SectionView` gagne `material` : sa couleur (teinte comprise) remplit la coupe.
+- `useMaterialCatalog(catalog, query, { debounceMs })` : troisième argument d'options
+  (250 ms par défaut) ; `error` est une `Error` (les rejets non `Error` sont enveloppés).
+- `ExportMenu` : pendant un export asynchrone, le bouton est désactivé (`aria-busy`) ; le
+  début, le fichier produit et l'erreur éventuelle sont annoncés (`export.busy`, `done`,
+  `error` de la locale).
+- `MaterialPanel` règle et retire les motifs existants, sans les créer : un motif demande une
+  carte de normales, fournie par l'application.
+- `ValidationPanel` : chaque problème est désormais dans un élément de liste (défaut
+  d'accessibilité relevé par l'audit axe des nouvelles démos).
