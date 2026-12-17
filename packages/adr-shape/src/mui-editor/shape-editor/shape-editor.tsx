@@ -136,7 +136,7 @@ export function ShapeEditor(props: IShapeEditorProps): ReactElement {
             <Box
               ref={canvas}
               sx={{
-                flex: 1,
+                flex: { md: 1 },
                 minWidth: 0,
                 height,
                 border: 1,
