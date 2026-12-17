@@ -1,0 +1,217 @@
+---
+title: Corps de guitare
+sidebar_position: 2
+---
+
+# Corps de guitare
+
+Un **éditeur complet** pour un objet d'un seul tenant : le corps d'une guitare électrique
+pleine. Le luthier ajuste le contour en n'éditant qu'une moitié, place les cavités, règle les
+arrondis de bord, choisit le bois et le vernis, et voit le résultat en 3D pendant qu'il
+dessine.
+
+Ce que la démo montre :
+
+- un contour **exactement symétrique**, construit par `mirrorComplete` à partir d'une moitié
+  ajustée par `fitPolyline` ; l'édition symétrique de `ShapeEditor` le garde symétrique
+  ([Édition](../guides/edition.mdx)) ;
+- des cavités (trous du contour) et une épaisseur constante de 45 mm, aux bords arrondis plus
+  largement sur la face avant ([Volume et profils de bord](../guides/volume.mdx)) ;
+- un catalogue de bois avec un vernis brillant (`MaterialPanel`, apparu dans `ShapeEditor`
+  avec la prop `catalog`) : voir [Matériaux](../guides/materiaux.mdx) ;
+- `ShapeViewer` à côté de l'éditeur, remaillé à chaque modification
+  ([Vue 3D](../guides/vue-3d.mdx)) ;
+- les exports du menu de l'éditeur : SVG 1:1, DXF, gabarit imprimable, STL et GLB.
+
+## Démo
+
+Activer l'**édition symétrique** dans la barre d'outils, puis déplacer une ancre du contour :
+son reflet suit. La cote de longueur est pilotante : saisir une autre longueur met le corps à
+l'échelle. Choisir un bois dans le panneau « Matériau » : l'aperçu 3D suit.
+
+```jsx live noInline
+const WOODS = [
+  createMaterial({
+    id: "noyer",
+    name: "Noyer verni",
+    color: "#d9a877",
+    maps: { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" },
+    textureSize: 1000,
+    tint: { color: "#6b3e1f", intensity: 0.3 },
+    finish: EMaterialFinish.GLOSS,
+  }),
+  createMaterial({
+    id: "chene",
+    name: "Chêne verni",
+    color: "#ffffff",
+    maps: { color: "/textures/chene.webp", normal: "/textures/chene-n.webp" },
+    textureSize: 1830,
+    finish: EMaterialFinish.GLOSS,
+  }),
+  createMaterial({
+    id: "olivier",
+    name: "Olivier",
+    color: "#e8c89a",
+    maps: { color: "/textures/olivier.webp", normal: "/textures/olivier-n.webp" },
+    textureSize: 1000,
+    finish: EMaterialFinish.SATIN,
+  }),
+  createMaterial({
+    id: "palissandre",
+    name: "Palissandre",
+    color: "#ffffff",
+    maps: { color: "/textures/palissandre.webp", normal: "/textures/palissandre-n.webp" },
+    textureSize: 1000,
+    finish: EMaterialFinish.SATIN,
+  }),
+  createMaterial({
+    id: "laque",
+    name: "Laque noire",
+    color: "#1c1c1e",
+    finish: EMaterialFinish.GLOSS,
+  }),
+];
+
+// Axe du corps : la droite y = 180 mm, le long des cordes.
+const AXIS = { point: vec2(0, 180), direction: vec2(1, 0) };
+
+// Moitié du contour (y ≥ 180) : deux lobes et une taille, ajustée en Bézier, puis complétée
+// par son reflet. Les extrémités de la moitié sont sur l'axe : elles deviennent les ancres
+// de jonction.
+function bodyOutline() {
+  const half = Array.from({ length: 61 }, (_, index) => {
+    const t = (Math.PI * index) / 60;
+    const c = Math.cos(t);
+    const halfWidth = 140 - 25 * c - 30 * Math.cos(2 * Math.PI * c);
+    return vec2(230 + 230 * c, 180 + Math.sin(t) * halfWidth);
+  });
+  return mirrorComplete(fitPolyline(half, { closed: false, tolerance: 0.2 }), AXIS);
+}
+
+function createBodyDocument() {
+  const body = createPart(
+    normalizeOrientation(
+      createContour(bodyOutline(), [
+        // Micros manche et chevalet, centrés sur l'axe, puis la cavité de l'électronique.
+        createRectanglePath(vec2(285, 142), 22, 76, { cornerRadius: 6 }),
+        createRectanglePath(vec2(185, 142), 22, 76, { cornerRadius: 6 }),
+        createCirclePath(vec2(115, 75), 22),
+      ]),
+    ),
+    {
+      id: "corps",
+      name: "Corps",
+      volume: createExtrusion(45, [
+        {
+          id: "arrondi-avant",
+          faces: EEdgeFace.TOP,
+          profile: { kind: EEdgeProfileKind.ROUNDED, radius: 9 },
+        },
+        {
+          id: "arrondi-arriere",
+          faces: EEdgeFace.BOTTOM,
+          profile: { kind: EEdgeProfileKind.ROUNDED, radius: 5 },
+        },
+      ]),
+      appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [] },
+    },
+  );
+  const length = {
+    id: "longueur",
+    label: "Longueur",
+    kind: EDimensionKind.EXTENT,
+    partId: "corps",
+    axis: EAxis.X,
+    offset: -20,
+    drive: EDimensionDrive.SCALE,
+  };
+  const width = {
+    ...length,
+    id: "largeur",
+    label: "Largeur",
+    axis: EAxis.Y,
+    drive: EDimensionDrive.NONE,
+  };
+  return createDocument({ parts: [body], materials: [WOODS[0]], dimensions: [length, width] });
+}
+
+function createStore() {
+  const store = createShapeEditorStore(createBodyDocument());
+  store.setSelection([{ kind: ESelectionKind.PART, partId: "corps" }]);
+  return store;
+}
+
+function Preview({ store }) {
+  const document = useSyncExternalStore(store.subscribe, () => store.getState().editor.document);
+  return (
+    <ShapeViewer
+      document={document}
+      // Plus léger que les réglages par défaut : remaillé à chaque modification.
+      meshOptions={{ tolerance: 1, profileEdgeLength: 3 }}
+      defaultView={EViewPreset.THREE_QUARTER}
+      height={420}
+      label="Aperçu 3D du corps de guitare"
+    />
+  );
+}
+
+function Demo() {
+  const [store] = useState(createStore);
+  const [catalog] = useState(() =>
+    createMemoryCatalog(WOODS, {
+      thumbnails: {
+        noyer: "/textures/noyer-128.webp",
+        chene: "/textures/chene-128.webp",
+        olivier: "/textures/olivier-128.webp",
+        palissandre: "/textures/palissandre-128.webp",
+      },
+      tags: {
+        noyer: ["bois"],
+        chene: ["bois"],
+        olivier: ["bois"],
+        palissandre: ["bois"],
+        laque: ["laque"],
+      },
+    }),
+  );
+  return (
+    <Box component="section" aria-label="Démo du corps de guitare">
+      <Stack direction={{ xs: "column", xl: "row" }} spacing={2}>
+        <Box sx={{ flex: 3, minWidth: 0 }}>
+          <ShapeEditor
+            store={store}
+            catalog={catalog}
+            symmetryAxis={{ partId: "corps", axis: AXIS }}
+            height={480}
+          />
+        </Box>
+        <Box sx={{ flex: 2, minWidth: 0 }}>
+          <Preview store={store} />
+        </Box>
+      </Stack>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Points d'attention
+
+- **Symétrie exacte** : un contour ajusté d'un seul tenant n'a pas d'ancres deux à deux
+  symétriques ; `mirrorComplete` construit la seconde moitié par réflexion, si bien que
+  `mirrorPartner` retrouve le reflet de chaque ancre et que l'édition symétrique le déplace
+  avec elle.
+- **Faces différentes** : deux traitements de bord, un par face (`EEdgeFace.TOP` et
+  `BOTTOM`), donnent un arrondi généreux sur la table et plus discret au dos.
+- **Vernis** : la finition `GLOSS` ajoute un vernis (clearcoat) au rendu 3D ; la teinte et la
+  finition appartiennent au matériau, partagé par les pièces qui l'utilisent.
+- **Aperçu à jour** : `useSyncExternalStore` lit le document du store de l'éditeur ;
+  `ShapeViewer` remaille après un court délai, et seule la dernière version s'affiche. Pour un
+  document plus lourd, passer le maillage dans un [Web Worker](../guides/web-worker.mdx).
+
+## Ce qui reste dans l'application
+
+La forme de départ (ici une courbe paramétrique), la position des cavités, la liste des bois
+et leur prix, et ce qui n'est pas un profil 2D : le manche, la quincaillerie, le routage des
+cavités à profondeur partielle (les cavités sont des trous traversants dans le modèle).
