@@ -1,3 +1,4 @@
+import { interpolate } from "@etiennea20/adr-misc";
 import {
   Alert,
   Button,
@@ -11,7 +12,6 @@ import {
 import { type ReactElement, useState } from "react";
 
 import type { IMaterial, IMaterialCatalog, IMaterialQuery, IMaterialSummary } from "../../material";
-import { fillText } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useMaterialCatalog } from "../../react";
 import { MaterialGrid } from "../material-grid";
@@ -239,7 +239,7 @@ function CatalogStatus(props: {
             )
           }
         >
-          {fillText(locale.error, { message: props.failure })}
+          {interpolate(locale.error, { message: props.failure })}
         </Alert>
       )}
       {props.empty && (
@@ -273,7 +273,7 @@ function CatalogPages(props: {
       getItemAriaLabel={(type, item) => {
         if (type === "previous") return locale.previousPage;
         if (type === "next") return locale.nextPage;
-        return fillText(locale.page, { page: String(item) });
+        return interpolate(locale.page, { page: String(item) });
       }}
       onChange={(_event, next) => {
         props.onChange(next);

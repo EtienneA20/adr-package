@@ -1,10 +1,11 @@
+import { TitledSection } from "@etiennea20/adr-react/mui";
 import { FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { type ReactElement, useId } from "react";
 
 import { EShapeCommandType, type ShapeCommand } from "../../command";
 import type { IPart } from "../../document";
 import { EHandleSide } from "../../edit";
-import { NumberField, PanelSection, useExecuteSafely } from "../../mui-shared";
+import { NumberField, useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { EAnchorKind, findPathOfAnchor, type IAnchor } from "../../path";
 import { useSelection, useShapeDocument } from "../../react";
@@ -122,7 +123,7 @@ export function AnchorInspector(): ReactElement {
   const { selection } = useSelection();
   const target = inspectedAnchor(document.parts, selection);
   return (
-    <PanelSection title={locale.anchor.title}>
+    <TitledSection size="small" title={locale.anchor.title}>
       {target ? (
         <AnchorFields {...target} unit={document.displayUnit} />
       ) : (
@@ -130,7 +131,7 @@ export function AnchorInspector(): ReactElement {
           {locale.anchor.empty}
         </Typography>
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }
 

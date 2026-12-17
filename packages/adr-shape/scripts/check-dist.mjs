@@ -55,6 +55,7 @@ const PEERS = [
   "@emotion/react",
   "@emotion/styled",
   "@etiennea20/adr-react",
+  "@etiennea20/adr-misc",
 ];
 
 /** @type {{ exports: Record<string, unknown> }} */

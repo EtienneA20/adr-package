@@ -1,26 +1,22 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { downloadBlob } from "@etiennea20/adr-react";
 import { Button, Menu, MenuItem } from "@mui/material";
 import { type ReactElement, useId, useState } from "react";
 
 import type { IShapeDocument } from "../../document";
 import { DownloadIcon } from "../../mui-icons";
-import { fillText } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument, useShapeEditorStore } from "../../react";
 import { defaultExportFormats } from "../default-export-formats";
 import type { IExportedFile, IExportFormat } from "../export-format";
 
 /**
- * Télécharge un fichier par un lien temporaire.
+ * Téléchargement par défaut : `downloadBlob` d'adr-react.
  *
  * @param file - Fichier exporté.
  */
 function download({ name, blob }: IExportedFile): void {
-  const url = URL.createObjectURL(blob);
-  const link = window.document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, name);
 }
 
 /**
@@ -99,13 +95,13 @@ export function ExportMenu({
   const run = async (format: IExportFormat): Promise<void> => {
     close();
     setBusy(true);
-    store.announce(fillText(locale.export.busy, { format: format.label }));
+    store.announce(interpolate(locale.export.busy, { format: format.label }));
     try {
       const name = `${fileName}.${format.extension}`;
       onExport({ name, blob: await writeFile(format, document), format });
-      store.announce(fillText(locale.export.done, { name }));
+      store.announce(interpolate(locale.export.done, { name }));
     } catch (error) {
-      store.announce(fillText(locale.export.error, { message: messageOf(error) }));
+      store.announce(interpolate(locale.export.error, { message: messageOf(error) }));
     } finally {
       setBusy(false);
     }

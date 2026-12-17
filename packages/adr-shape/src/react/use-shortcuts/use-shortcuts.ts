@@ -1,6 +1,6 @@
+import { findShortcut } from "@etiennea20/adr-misc";
 import { type RefObject, useEffect, useRef } from "react";
 
-import { matchShortcut } from "../match-shortcut";
 import { runShortcut } from "../run-shortcut";
 import { DEFAULT_SHORTCUTS, type IShortcutBindings } from "../shortcut-bindings";
 import { useShapeEditorStore } from "../use-shape-editor-store";
@@ -49,7 +49,7 @@ export function useShortcuts(
     if (!element) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.isComposing || isEditable(event.target)) return;
-      const action = matchShortcut(merged.current, event);
+      const action = findShortcut(merged.current, event);
       if (action === undefined) return;
       const size = { width: element.clientWidth, height: element.clientHeight };
       const context = { size, shift: event.shiftKey, alt: event.altKey };

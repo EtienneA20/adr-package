@@ -41,7 +41,12 @@ export default [
   { name: "/mesh", path: "dist/mesh/index.js", limit: "30 kB" },
   { name: "/texture", path: "dist/texture/index.js", limit: "10 kB" },
   { name: "/three", path: "dist/three/index.js", limit: "10 kB", ignore: ["three"] },
-  { name: "/react", path: "dist/react/index.js", limit: "15 kB", ignore: ["react", "react-dom"] },
+  {
+    name: "/react",
+    path: "dist/react/index.js",
+    limit: "15 kB",
+    ignore: ["react", "react-dom", "@etiennea20/adr-misc"],
+  },
   {
     name: "/react-konva",
     path: "dist/react-konva/index.js",
@@ -67,6 +72,7 @@ export default [
       "@emotion/react",
       "@emotion/styled",
       "@etiennea20/adr-react",
+      "@etiennea20/adr-misc",
     ],
   },
 ].map((check) => ({

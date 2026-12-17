@@ -45,7 +45,9 @@ describe("ExportMenu", () => {
     await user.click(screen.getByRole("menuitem", { name: "DXF" }));
     expect(createObjectURL).toHaveBeenCalledWith(blob);
     expect(click).toHaveBeenCalledOnce();
-    expect(revokeObjectURL).toHaveBeenCalledWith("blob:fichier");
+    expect(click.mock.contexts[0]).toHaveAttribute("download", "forme.dxf");
+    // `downloadBlob` ne révoque l'URL qu'après le début du téléchargement (40 s).
+    expect(revokeObjectURL).not.toHaveBeenCalled();
   });
 
   it("attend un export asynchrone, bouton occupé, et annonce sa fin", async () => {

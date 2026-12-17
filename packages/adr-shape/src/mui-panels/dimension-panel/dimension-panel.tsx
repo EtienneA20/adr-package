@@ -1,17 +1,12 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TooltipIconButton, TitledSection } from "@etiennea20/adr-react/mui";
 import { List, ListItem, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
 import { EShapeCommandType } from "../../command";
 import { type Dimension, EDimensionDrive } from "../../document";
 import { DeleteIcon } from "../../mui-icons";
-import {
-  fillText,
-  IconAction,
-  NumberField,
-  PanelSection,
-  useExecuteSafely,
-  useGuardedAction,
-} from "../../mui-shared";
+import { NumberField, useExecuteSafely, useGuardedAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useDimensions, useShapeDocument } from "../../react";
 
@@ -77,8 +72,8 @@ function DimensionRow({
             </MenuItem>
           ))}
         </TextField>
-        <IconAction
-          label={fillText(locale.remove, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.remove, { name })}
           icon={<DeleteIcon fontSize="small" />}
           color="error"
           onClick={() => {
@@ -114,7 +109,7 @@ export function DimensionPanel(): ReactElement {
   const locale = useShapeUiLocale();
   const { dimensions } = useDimensions();
   return (
-    <PanelSection title={locale.dimensions.title}>
+    <TitledSection size="small" title={locale.dimensions.title}>
       {dimensions.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.dimensions.empty}
@@ -126,6 +121,6 @@ export function DimensionPanel(): ReactElement {
           ))}
         </List>
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }

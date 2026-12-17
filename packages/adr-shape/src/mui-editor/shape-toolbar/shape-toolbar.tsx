@@ -1,3 +1,4 @@
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
 import { Divider, Stack, ToggleButton, ToggleButtonGroup, Tooltip } from "@mui/material";
 import type { ReactElement, ReactNode } from "react";
 
@@ -17,7 +18,6 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from "../../mui-icons";
-import { IconAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import {
   DEFAULT_SHORTCUTS,
@@ -107,17 +107,17 @@ function ViewButtons({
   };
   return (
     <>
-      <IconAction
+      <TooltipIconButton
         label={locale.zoomIn}
         icon={<ZoomInIcon fontSize="small" />}
         onClick={zoom(ZOOM_FACTOR)}
       />
-      <IconAction
+      <TooltipIconButton
         label={locale.zoomOut}
         icon={<ZoomOutIcon fontSize="small" />}
         onClick={zoom(1 / ZOOM_FACTOR)}
       />
-      <IconAction
+      <TooltipIconButton
         label={locale.fit}
         icon={<FitIcon fontSize="small" />}
         onClick={() => {
@@ -202,20 +202,20 @@ export function ShapeToolbar(props: IShapeToolbarProps): ReactElement {
     >
       <ToolButtons tools={tools} />
       <Divider orientation="vertical" flexItem />
-      <IconAction
+      <TooltipIconButton
         label={label(locale.toolbar.undo, history.undoLabel)}
         icon={<UndoIcon fontSize="small" />}
         disabled={!history.canUndo}
         onClick={history.undo}
       />
-      <IconAction
+      <TooltipIconButton
         label={label(locale.toolbar.redo, history.redoLabel)}
         icon={<RedoIcon fontSize="small" />}
         disabled={!history.canRedo}
         onClick={history.redo}
       />
       {getViewSize && <ViewButtons getViewSize={getViewSize} />}
-      <IconAction
+      <TooltipIconButton
         label={locale.toolbar.snapping}
         icon={<MagnetIcon fontSize="small" />}
         pressed={snapping.settings.enabled}
@@ -224,7 +224,7 @@ export function ShapeToolbar(props: IShapeToolbarProps): ReactElement {
         }}
       />
       {symmetryAxis && (
-        <IconAction
+        <TooltipIconButton
           label={locale.toolbar.symmetry}
           icon={<SymmetryIcon fontSize="small" />}
           pressed={symmetry !== undefined}
