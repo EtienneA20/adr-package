@@ -233,3 +233,54 @@ Réponses (2026-12-17) :
 6. Oui.
 7. Un seul skill pour adr-shape, comme les autres packages, avec toutes les fonctionnalités et
    les guides : c'est le skill existant, enrichi des recettes.
+
+## 9. Écarts de l'implémentation
+
+Constatés en codant la phase ; à valider avec le reste dans la PR.
+
+### Correctif du package
+
+- **`ShapeEditor` sur mobile** : sous `md`, la `Stack` du canevas et des panneaux passe en
+  colonne, et le `flex: 1` du canevas (base 0) y annulait sa hauteur : zone de dessin de 0 px
+  à 360 px de large. `flex` ne s'applique plus qu'à partir de `md`. Reproduit par le scénario
+  e2e « tient sur un écran de 360 px » de la démo guitare (jsdom ne calcule pas la mise en
+  page).
+
+### Démos
+
+| Démo     | Proposition (§ 1)                           | Réalisé                                                                                                                                                                           |
+| -------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couteau  | Canevas limité à la lame aux étapes 1 et 2  | Canevas du couteau entier : le manche ancré suit la lame, ce qui est le propos de l'étape.                                                                                        |
+| Couteau  | Un manche qui croise la lame bloque l'étape | L'ancrage rend le croisement impossible ; la règle devient « manche d'au moins les trois quarts de la lame », message chiffré.                                                    |
+| Couteau  | Champs numériques pour les longueurs        | Curseurs MUI (`Slider`, valeur validée au relâchement). `adr-react` n'a de champ numérique en millimètres que pour react-hook-form (`RHFNumberField`) : manque générique signalé. |
+| Couteau  | Teinte du bois réglable                     | Teinte portée par le matériau du catalogue (noyer teinté) ; le choix se fait dans `MaterialPicker`.                                                                               |
+| Guitare  | Bois frêne et aulne                         | Noyer et chêne vernis (`GLOSS`), olivier, palissandre, laque noire : textures déjà présentes, aucune de plus (D-065 limitait l'ajout au couteau).                                 |
+| Guitare  | Aperçu par `useDocumentMesh`                | `ShapeViewer` (qui l'utilise), lu par `useSyncExternalStore` dans un composant à part : l'éditeur ne se rend pas à chaque maillage.                                               |
+| Plaque   | Angles par `offsetContour` ou ancres d'arc  | `createRectanglePath` avec rayon d'angle suffit.                                                                                                                                  |
+| Plaque   | Acier « métal »                             | Métallicité ramenée à 0,75 (acier) et 0,7 (aluminium) : à 1, sans environnement réfléchi, la plaque paraissait noire.                                                             |
+| Textures | Acier brossé de Poly Haven ou ambientCG     | `Metal009` d'ambientCG (procédural) : la source ne donne pas de taille réelle ; `textureSize: 120` (mm) donne un brossage fin à l'échelle d'une lame.                             |
+
+### Maillage et budgets
+
+- **Options de maillage** des aperçus :
+  - guitare : `{ tolerance: 1, profileEdgeLength: 3 }`. Avec les réglages par défaut, les
+    arrondis de 9 et 5 mm sur tout le contour donnaient un maillage lent à refaire à chaque
+    modification ;
+  - plaque et couteau : `{ tolerance: 0.1 }`, pour des perçages et une pointe nets.
+- **Budget de la démo guitare** (éditeur et 3D ensemble), mesuré par
+  `e2e/shape-reference-demos.spec.ts` :
+  - glisser une ancre à la souris : médiane de 16,7 ms par image (60 images/s, D-023), p95
+    de 50 à 67 ms, identique avec SwiftShader et avec un GPU Intel UHD 620. Pendant le
+    glisser, le document ne change pas (aperçu transitoire), la 3D n'est pas remaillée ;
+  - chaque modification validée (relâchement, flèche du clavier) : de 45 à 80 ms de travail
+    de l'éditeur (rendu React des panneaux, surtout), puis le maillage une seule fois, 150 ms
+    après la dernière modification : de 115 à 165 ms de calcul. Le rendu WebGL qui suit prend
+    environ 1,5 s avec SwiftShader (Chromium sans écran, CI), et moins de 50 ms sur GPU.
+  - Piste pour la phase 8 : le coût d'une modification validée vient du rendu des panneaux
+    MUI. Il reste sous 100 ms, mais une rafale au clavier tombe à environ 12 images/s.
+- **e2e** :
+  - l'édition symétrique de la guitare est vérifiée au clavier (Tab jusqu'à une ancre, puis
+    Alt + flèche), et le budget au glisser à la souris ;
+  - la mise à jour de la 3D est vérifiée par une capture de la visionneuse qui change.
+- **D-066** : la prise en main ajoute une ancre puis l'annule (au lieu de dessiner une pièce),
+  ce qui teste le même chemin (commande, historique, bouton « Annuler »).
