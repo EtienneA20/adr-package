@@ -1,0 +1,51 @@
+---
+title: downloadBlob
+sidebar_position: 2
+---
+
+# downloadBlob
+
+Enregistre un fichier **produit dans le navigateur** (`Blob`) sur le poste de l'utilisateur,
+sous le nom donné. Un lien de téléchargement temporaire est créé et cliqué, puis son URL est
+libérée après 40 s : une libération immédiate interrompt le téléchargement dans certains
+navigateurs.
+
+```tsx
+import { downloadBlob } from "@etiennea20/adr-react";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const books = [
+    { title: "Dune", author: "Frank Herbert" },
+    { title: "Fondation", author: "Isaac Asimov" },
+  ];
+  const exportJson = () =>
+    downloadBlob(
+      new Blob([JSON.stringify(books, null, 2)], { type: "application/json" }),
+      "catalogue.json",
+    );
+  return (
+    <Button variant="outlined" onClick={exportJson}>
+      Exporter le catalogue (JSON)
+    </Button>
+  );
+}
+```
+
+## Paramètres
+
+| Paramètre  | Type     | Description                                      |
+| ---------- | -------- | ------------------------------------------------ |
+| `blob`     | `Blob`   | Contenu du fichier, avec son type MIME.          |
+| `fileName` | `string` | Nom proposé, extension comprise (`"prets.csv"`). |
+
+## Quand ne pas l'utiliser
+
+- Pour un fichier servi par l'API : `downloadFile` (`@etiennea20/adr-react/fetch`) lit aussi
+  son nom dans la réponse, et [`DownloadButton`](../content-display/download-button.mdx)
+  affiche l'attente et l'erreur.
+- Hors d'une action de l'utilisateur : les navigateurs bloquent les téléchargements lancés sans
+  geste.
