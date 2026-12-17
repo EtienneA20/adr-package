@@ -1,0 +1,141 @@
+---
+title: MaterialPicker
+sidebar_position: 9
+---
+
+# MaterialPicker
+
+Grille de vignettes d'un [catalogue de matériaux](../guides/materiaux.mdx#catalogue), avec
+recherche, filtre par étiquette et pagination. Le matériau choisi est chargé par
+`catalog.load(id)` puis passé à `onChange`. Il ne dépend pas du store de l'éditeur : il
+s'utilise aussi dans un configurateur ou un formulaire.
+
+```tsx
+import { MaterialPicker } from "@etiennea20/adr-shape/mui";
+```
+
+## Démo
+
+Un catalogue en mémoire de cinq matériaux, dont trois textures CC0. Chercher « chene » (sans
+accent), filtrer par étiquette, puis choisir au clavier : `Tab` jusqu'à la grille, flèches,
+`Entrée`.
+
+```jsx live noInline
+function createCatalog() {
+  const materials = [
+    createMaterial({
+      id: "noyer",
+      name: "Noyer",
+      color: "#d9a877",
+      maps: { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" },
+      textureSize: 1000,
+      tint: { color: "#6b3e1f", intensity: 0.4 },
+      finish: EMaterialFinish.SATIN,
+    }),
+    createMaterial({
+      id: "chene",
+      name: "Chêne",
+      maps: { color: "/textures/chene.webp", normal: "/textures/chene-n.webp" },
+      color: "#ffffff",
+      textureSize: 1830,
+    }),
+    createMaterial({
+      id: "tole",
+      name: "Tôle larmée",
+      color: "#ffffff",
+      maps: { color: "/textures/tole.webp", normal: "/textures/tole-n.webp" },
+      metalness: 0.8,
+      roughness: 0.5,
+      textureSize: 500,
+    }),
+    createMaterial({
+      id: "laiton",
+      name: "Laiton",
+      color: "#c9a24a",
+      metalness: 1,
+      roughness: 0.3,
+    }),
+    createMaterial({
+      id: "laque",
+      name: "Laque noire",
+      color: "#202020",
+      finish: EMaterialFinish.GLOSS,
+    }),
+  ];
+  return createMemoryCatalog(materials, {
+    thumbnails: {
+      noyer: "/textures/noyer-128.webp",
+      chene: "/textures/chene-128.webp",
+      tole: "/textures/tole-128.webp",
+    },
+    tags: {
+      noyer: ["bois", "foncé"],
+      chene: ["bois", "clair"],
+      tole: ["métal"],
+      laiton: ["métal"],
+      laque: ["peinture", "foncé"],
+    },
+  });
+}
+
+function Demo() {
+  const [catalog] = useState(createCatalog);
+  const [material, setMaterial] = useState();
+  return (
+    <Box component="section" aria-label="Démo du choix de matériau">
+      <MaterialPicker
+        catalog={catalog}
+        value={material?.id}
+        onChange={setMaterial}
+        pageSize={4}
+        label="Matériaux"
+      />
+      <Typography sx={{ mt: 2 }} aria-live="polite">
+        {material
+          ? `Choisi : ${material.name} (rugosité ${material.roughness}, finition ${material.finish})`
+          : "Aucun matériau choisi."}
+      </Typography>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Props
+
+| Prop       | Type                            | Défaut                      | Rôle                                         |
+| ---------- | ------------------------------- | --------------------------- | -------------------------------------------- |
+| `catalog`  | `IMaterialCatalog`              | requis                      | catalogue interrogé (à mémoïser)             |
+| `value`    | `string`                        | aucun                       | identifiant du matériau sélectionné          |
+| `onChange` | `(material: IMaterial) => void` | requis                      | reçoit le matériau choisi, chargé par `load` |
+| `pageSize` | `number`                        | 12                          | vignettes par page                           |
+| `disabled` | `boolean`                       | `false`                     | lecture seule                                |
+| `label`    | `string`                        | `material.catalog` (locale) | nom accessible de la grille                  |
+
+Un nouvel objet `catalog` relance la requête : le créer une fois (`useState`, `useMemo` ou
+hors du composant). La recherche part après 250 ms sans frappe (`useMaterialCatalog`) ; une
+réponse dépassée est ignorée.
+
+## Comportement
+
+- Une vignette affiche `thumbnail`, sinon la couleur `color` du résumé.
+- Les étiquettes proposées sont celles des résultats affichés ; plusieurs étiquettes
+  choisies se cumulent (toutes exigées).
+- Une erreur du catalogue s'affiche avec un bouton « Réessayer » ; pendant un chargement, une
+  barre de progression s'affiche et la grille porte `aria-busy`.
+- Hors d'un `ShapeEditorProvider`, les textes viennent de la locale française par défaut
+  (`ShapeUiLocaleProvider` pour une autre locale).
+
+## Quand ne pas l'utiliser
+
+- Pour habiller une pièce dans l'éditeur : [`MaterialPanel`](./material-panel.mdx) l'intègre
+  et écrit les commandes.
+- Pour deux ou trois matériaux fixes : un `ToggleButtonGroup` ou un `Select` suffit.
+
+## Accessibilité
+
+La grille est une `listbox` nommée (`label`), à une seule tabulation : les flèches déplacent
+le focus (`Origine` et `Fin` vont aux extrémités), `Entrée` ou `Espace` choisit, l'option
+choisie porte `aria-selected`. La recherche et les étiquettes la précèdent dans l'ordre de
+tabulation ; la pagination la suit.

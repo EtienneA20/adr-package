@@ -33,7 +33,8 @@ import {
 | `ValidationPanel`     | Problèmes du document, gravité en texte ; choisir un problème sélectionne sa pièce.                        |
 | `GridSettings`        | Pas et subdivisions de la grille, unité d'affichage, aimantation (rayon, pas d'angle).                     |
 | `ReferenceImagePanel` | Calques d'images : ajout, opacité, affichage, verrou, calibration à l'échelle réelle.                      |
-| `ExportMenu`          | Bouton « Exporter » : SVG à l'échelle 1:1, document JSON, ou formats de l'application.                     |
+| `MaterialPanel`       | Matériau, teinte, finition et motifs de la pièce sélectionnée (voir [sa page](./material-panel.mdx)).      |
+| `ExportMenu`          | Bouton « Exporter » : SVG, JSON, DXF, PNG, gabarit imprimable, STL, GLB, ou formats de l'application.      |
 
 ## Démo
 
@@ -93,21 +94,33 @@ render(<Demo />);
 
 ## Export
 
-`ExportMenu` propose par défaut `defaultExportFormats(locale)` : SVG à l'échelle 1:1
-(`exportSvg`) et document JSON (`serializeDocument`, relisible par `parseShapeDocument`). Un
-format de l'application s'ajoute avec un objet `IExportFormat` ; `onExport` reçoit le fichier
-au lieu de le télécharger (envoi au serveur, par exemple).
+`ExportMenu` propose par défaut `defaultExportFormats(locale)` :
+
+| Format              | Fonction                                                                  |
+| ------------------- | ------------------------------------------------------------------------- |
+| SVG à l'échelle 1:1 | `exportSvg`                                                               |
+| Document (JSON)     | `serializeDocument`, relisible par `parseShapeDocument`                   |
+| DXF (découpe)       | `exportDxf` (voir [le guide](../guides/import-export-dxf.mdx))            |
+| Image PNG           | rastérisation de l'SVG dans le navigateur (4 px/mm par défaut)            |
+| Gabarit imprimable  | `exportPrintTemplate` (voir [le guide](../guides/gabarit-imprimable.mdx)) |
+| STL, GLB            | `/mesh`, chargé seulement au moment de l'export                           |
+
+`defaultExportFormats(locale, { png, print, dxf, mesh })` en change les réglages (densité ou
+largeur du PNG, papier du gabarit, version du DXF, finesse du maillage). `write` peut être
+asynchrone : pendant l'export, le bouton est désactivé et l'export est annoncé, comme son
+résultat ou son erreur. Un format de l'application s'ajoute avec un objet `IExportFormat` ;
+`onExport` reçoit le fichier au lieu de le télécharger (envoi au serveur, par exemple).
 
 ```tsx
-const dxf: IExportFormat = {
-  id: "dxf",
-  label: "DXF (découpe)",
-  extension: "dxf",
-  mimeType: "application/dxf",
-  write: (document) => toDxf(document),
+const pdf: IExportFormat = {
+  id: "pdf",
+  label: "Gabarit (PDF)",
+  extension: "pdf",
+  mimeType: "application/pdf",
+  write: async (document) => await renderPdfOnServer(document),
 };
 
-<ExportMenu formats={[...defaultExportFormats(useShapeUiLocale()), dxf]} />;
+<ExportMenu formats={[...defaultExportFormats(useShapeUiLocale()), pdf]} />;
 ```
 
 ## Calques de référence

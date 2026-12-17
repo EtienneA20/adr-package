@@ -1,0 +1,97 @@
+---
+title: Import et export DXF
+sidebar_position: 8.1
+---
+
+# Import et export DXF
+
+Le DXF est le format d'échange des logiciels de CAO et de la plupart des machines de découpe
+(laser, jet d'eau, plasma, fraiseuse). Comme pour le [SVG](./import-export-svg.mdx), la
+bibliothèque l'écrit et le relit **sans dépendance ni DOM**, en millimètres : sous Node, dans un
+Web Worker ou dans le navigateur.
+
+## Exporter
+
+```ts
+import { EDxfVersion, exportDxf } from "@etiennea20/adr-shape";
+
+const dxf = exportDxf(assembly); // R12 par défaut
+const blob = new Blob([dxf], { type: "application/dxf" });
+```
+
+- Les pièces sont placées (assemblage résolu) dans le repère du document, y vers le haut,
+  comme en CAO.
+- Chaque pièce a son propre **calque**, nommé d'après la pièce et nettoyé (lettres et
+  chiffres ASCII, `$`, `-`, `_`) ; `layerName(part)` le remplace.
+- Chaque tracé (extérieur et trous) donne un `CIRCLE` s'il en est un, sinon une polyligne
+  fermée. Les arcs créés par `createArcPath` sont des **renflements** (arcs exacts).
+- L'en-tête déclare le millimètre (`$INSUNITS` = 4).
+
+Deux versions :
+
+| Version        | Courbes de Bézier                                       | Pour                                         |
+| -------------- | ------------------------------------------------------- | -------------------------------------------- |
+| `R12` (défaut) | aplaties en polylignes, à `tolerance` près (0,01 mm)    | tous les logiciels de découpe, même anciens  |
+| `R2000`        | `SPLINE` exactes, mises bout à bout avec les polylignes | logiciels de CAO récents (courbes éditables) |
+
+```ts
+exportDxf(assembly, {
+  version: EDxfVersion.R2000,
+  partIds: ["plaque"], // défaut : toutes les pièces
+  decimals: 4, // défaut 6
+  layerName: (part) => `DECOUPE_${part.name}`,
+});
+```
+
+## Importer
+
+```ts
+import { EDxfImportWarningCode, importDxf } from "@etiennea20/adr-shape";
+
+const { document, warnings } = importDxf(await file.text());
+const skipped = warnings.filter(({ code }) => code === EDxfImportWarningCode.OPEN_CHAIN_IGNORED);
+```
+
+Ce qui est lu (DXF ASCII, R12 à R2018) :
+
+- `LINE`, `ARC`, `CIRCLE`, `LWPOLYLINE` et `POLYLINE` (renflements compris) ;
+- `SPLINE` : exacte jusqu'au degré 3, approchée si elle est rationnelle ou définie par ses
+  points de passage ;
+- `ELLIPSE` : approchée par des courbes de Bézier ;
+- les entités du plan XY, y compris retournées (normale −z).
+
+Les entités ouvertes d'un même calque sont **chaînées** par leurs extrémités (à
+`joinTolerance` près, 0,01 mm par défaut) ; les boucles fermées sont regroupées en contours
+par imbrication (extérieur, trous) et orientées selon la convention de la bibliothèque. Chaque
+contour donne une pièce placée à l'origine, nommée d'après son calque (sauf le calque `0`).
+
+Les coordonnées sont converties en millimètres d'après `$INSUNITS`. Sans unité déclarée, elles
+sont lues dans l'unité de l'option `unit` (mm par défaut) et l'avertissement `UNKNOWN_UNIT` le
+signale.
+
+### Avertissements
+
+Rien n'est ignoré en silence : chaque perte est signalée une fois par code et par entité,
+avec un code stable à traduire.
+
+| Code                   | Cause                                                            |
+| ---------------------- | ---------------------------------------------------------------- |
+| `UNSUPPORTED_ENTITY`   | texte, cote, hachure, solide 3D… ignorés                         |
+| `BLOCK_IGNORED`        | insertion de bloc (`INSERT`) : exploser les blocs avant l'export |
+| `OPEN_CHAIN_IGNORED`   | suite d'entités qui ne se referme pas                            |
+| `ELLIPSE_APPROXIMATED` | ellipse approchée                                                |
+| `SPLINE_APPROXIMATED`  | spline rationnelle ou par points de passage, approchée           |
+| `UNKNOWN_UNIT`         | unité absente : coordonnées lues dans l'unité de `unit`          |
+
+### Fichier non fiable
+
+Le texte reçu est traité comme une donnée non fiable : rien n'est chargé, la taille
+(`maxBytes`, 5 Mo par défaut) et le nombre d'entités (`maxEntities`, 10 000) sont bornés. Un
+fichier binaire, tronqué, trop gros ou sans section `ENTITIES` lève une `ShapeError` de code
+`INVALID_DXF`.
+
+## Aller-retour
+
+Un export relu redonne les mêmes pièces, à la tolérance d'aplatissement près en R12, exactes en
+R2000 (propriété vérifiée par des tests aléatoires). Le placement d'une pièce est appliqué à
+l'export : à la relecture, ses coordonnées sont absolues et son placement est à l'origine.

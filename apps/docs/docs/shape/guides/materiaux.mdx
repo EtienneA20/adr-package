@@ -1,0 +1,242 @@
+---
+title: Matériaux et catalogue
+sidebar_position: 14
+---
+
+# Matériaux et catalogue
+
+Un matériau (`IMaterial`) décrit l'aspect d'une surface **indépendamment du moteur de rendu** :
+couleur et cartes de texture, rugosité, métallicité, teinte, finition et taille réelle de la
+texture. Il est embarqué dans le document (`IShapeDocument.materials`) : un document
+sérialisé garde son apparence. Le cœur ne charge jamais d'image : les cartes sont des URL,
+chargées par le rendu (`/three`, `/react-konva`).
+
+## Démo
+
+Une plaque de noyer de 18 mm, au bord haut arrondi, avec des stries le long du dos. Changer la
+finition ou l'intensité de la teinte : la plaque est rendue avec ses textures à l'échelle
+réelle (le placage mesure 1 m), le motif par sa carte de normales.
+
+```jsx live noInline
+// Ancres nommées a0, a1… pour désigner le dos (bord haut) par une plage de bord.
+function createPlate(finish, intensity) {
+  let next = 0;
+  const createId = () => `a${next++}`;
+  const walnut = createMaterial({
+    id: "noyer",
+    name: "Noyer",
+    color: "#d9a877",
+    maps: { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" },
+    textureSize: 1000,
+    finish,
+    tint: { color: "#6b3e1f", intensity },
+  });
+  const grooves = createSurfacePattern({
+    id: "stries",
+    edgeRanges: ["dos"],
+    zones: [ESurfaceZone.TOP, ESurfaceZone.SIDE],
+    width: 10,
+    step: 3,
+    normalMap: "/textures/stries-n.webp",
+  });
+  const plate = createPart(
+    createContour(createRectanglePath(vec2(0, 0), 300, 120, { cornerRadius: 12, createId })),
+    {
+      id: "plaque",
+      name: "Plaque",
+      edgeRanges: [{ name: "dos", start: { anchorId: "a5", t: 0 }, end: { anchorId: "a6", t: 0 } }],
+      volume: createExtrusion(18, [
+        {
+          id: "arrondi",
+          faces: EEdgeFace.TOP,
+          profile: { kind: EEdgeProfileKind.ROUNDED, radius: 3 },
+        },
+      ]),
+      appearance: { materialId: "noyer", zoneMaterials: {}, patterns: [grooves] },
+    },
+  );
+  return createDocument({ parts: [plate], materials: [walnut] });
+}
+
+function Demo() {
+  const [finish, setFinish] = useState(EMaterialFinish.SATIN);
+  const [intensity, setIntensity] = useState(0.4);
+  const document = useMemo(() => createPlate(finish, intensity), [finish, intensity]);
+  return (
+    <Box component="section" aria-label="Démo des matériaux">
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={3} sx={{ mb: 2 }}>
+        <FormControl>
+          <FormLabel id="finition">Finition</FormLabel>
+          <RadioGroup
+            row
+            aria-labelledby="finition"
+            value={finish}
+            onChange={(event) => setFinish(event.target.value)}
+          >
+            <FormControlLabel value={EMaterialFinish.MATTE} control={<Radio />} label="Mate" />
+            <FormControlLabel value={EMaterialFinish.SATIN} control={<Radio />} label="Satinée" />
+            <FormControlLabel value={EMaterialFinish.GLOSS} control={<Radio />} label="Brillante" />
+          </RadioGroup>
+        </FormControl>
+        <Box sx={{ flex: 1, minWidth: 180 }}>
+          <Typography id="teinte" variant="body2">
+            Teinte : {Math.round(intensity * 100)} %
+          </Typography>
+          <Slider
+            aria-labelledby="teinte"
+            min={0}
+            max={1}
+            step={0.05}
+            value={intensity}
+            onChange={(event, value) => setIntensity(value)}
+          />
+        </Box>
+      </Stack>
+      <ShapeViewer
+        document={document}
+        meshOptions={{ tolerance: 0.2, profileEdgeLength: 2 }}
+        height={360}
+        label="Plaque de noyer striée le long du dos"
+      />
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Décrire un matériau
+
+```ts
+import { createMaterial, EMaterialFinish } from "@etiennea20/adr-shape";
+
+const walnut = createMaterial({
+  id: "noyer",
+  name: "Noyer",
+  color: "#d9a877", // multipliée à la carte de couleur
+  maps: { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" },
+  textureSize: 1000, // une répétition de la texture couvre 1 000 mm
+  roughness: 0.6,
+  tint: { color: "#6b3e1f", intensity: 0.4 }, // lasure
+  finish: EMaterialFinish.SATIN,
+});
+```
+
+`createMaterial` contrôle chaque valeur (couleurs `#rgb` ou `#rrggbb`, rugosité et métallicité
+dans [0, 1], taille strictement positive) et complète les valeurs absentes ; passé à un
+matériau reçu (catalogue, fichier), il le revérifie.
+
+- **Cartes** (`maps`) : `color` (sRGB), `normal` (convention OpenGL), `roughness` (canal vert)
+  et `metalness` (canal bleu), comme glTF. Toutes facultatives.
+- **Échelle réelle** : les coordonnées de texture du maillage sont en millimètres, et la texture
+  se répète tous les `textureSize` mm, tournée de `textureRotation` radians. Un veinage garde sa
+  taille quelle que soit la pièce.
+- **Teinte** : couleur multipliée à la couleur de base, d'intensité 0 (aucune) à 1 (pleine),
+  comme une lasure sur du bois.
+- **Finition** : `MATTE` (rugosité d'au moins 0,7, sans vernis), `SATIN` (vernis 0,6) ou
+  `GLOSS` (vernis plein, reflets francs).
+
+`resolveMaterial(material)` calcule les paramètres effectifs (couleur teintée, rugosité,
+vernis) : la 2D et la 3D s'en servent pour un rendu cohérent.
+
+## Apparence d'une pièce
+
+L'apparence (`IPart.appearance`) désigne les matériaux par leur identifiant :
+
+```ts
+const appearance: IPartAppearance = {
+  materialId: "noyer", // toute la pièce
+  zoneMaterials: { [ESurfaceZone.PROFILE]: "laiton" }, // les zones profilées en laiton
+  patterns: [grooves],
+};
+```
+
+Les zones (`ESurfaceZone`) sont celles du maillage : faces `TOP` et `BOTTOM`, flancs `SIDE`,
+zones profilées `PROFILE`, extrémités d'un loft `CAP` et bandes de motif `PATTERN`
+(`EMeshGroupKind` en est un alias). `partZoneMaterial(document, part, zone)` résout le
+matériau d'une zone ; une pièce sans apparence garde les matériaux d'aperçu neutres.
+
+## Motifs de surface
+
+Un motif (`ISurfacePattern`) répète une carte de normales le long d'une ou plusieurs **plages
+de bord** : gravure, stries, guillochage, cannelures.
+
+```ts
+const grooves = createSurfacePattern({
+  id: "stries",
+  edgeRanges: ["dos"], // défaut : tout le pourtour
+  zones: [ESurfaceZone.TOP, ESurfaceZone.SIDE], // défaut : face haute
+  width: 10, // largeur de la bande sur les faces (mm)
+  step: 3, // période le long du bord (mm)
+  normalMap: "/textures/stries-n.webp", // une période du motif
+  strength: 1,
+});
+```
+
+- Sur les faces, il couvre une bande de `width` mm depuis le bord ; sur le flanc, toute sa
+  hauteur. Le maillage découpe la bande en zones `PATTERN` (la géométrie n'est pas déformée).
+- Il ne s'applique qu'aux extrusions. Le matériau de la bande est `materialId`, sinon celui de
+  la zone recouverte.
+- Une carte de normales se calcule depuis une image de hauteur avec `normalMapFromImage`
+  (voir [Textures](./textures.mdx)).
+
+## Commandes
+
+Comme le reste du document, les matériaux changent par des commandes annulables :
+
+```ts
+store.execute({
+  type: EShapeCommandType.BATCH,
+  commands: [
+    { type: EShapeCommandType.SET_MATERIAL, material: walnut }, // ajoute ou remplace
+    { type: EShapeCommandType.SET_PART_APPEARANCE, partId: "plaque", appearance },
+  ],
+});
+store.execute({ type: EShapeCommandType.REMOVE_MATERIAL, materialId: "laiton" });
+```
+
+`validateDocument` signale une apparence qui désigne un matériau absent (`UNKNOWN_MATERIAL`)
+et un motif sur une pièce sans plaque (`INVALID_PATTERN`).
+
+## Catalogue
+
+La bibliothèque n'impose aucune source de matériaux : l'application implémente
+`IMaterialCatalog` sur son API, sa base ou un fichier.
+
+```ts
+const catalog: IMaterialCatalog = {
+  // résumés (nom, vignette, étiquettes), paginés
+  list: (query) => fetchJson(`/api/materials?${toSearch(query)}`),
+  // matériau complet, au moment du choix
+  load: (id) => fetchJson(`/api/materials/${id}`).then(createMaterial),
+};
+```
+
+Pour une démo ou une petite liste fixe, `createMemoryCatalog` cherche sans casse ni accents
+dans les noms et les étiquettes, filtre et pagine :
+
+```ts
+const catalog = createMemoryCatalog([walnut, oak, steel], {
+  thumbnails: { noyer: "/textures/noyer-128.webp" },
+  tags: { noyer: ["bois", "foncé"], tole: ["métal"] },
+});
+const { items, total } = await catalog.list({ text: "chene", limit: 12 }); // trouve « Chêne »
+```
+
+Côté interface : `useMaterialCatalog(catalog, query)` (`/react`) interroge le catalogue avec
+anti-rebond, [`MaterialPicker`](../composants/material-picker.mdx) affiche la grille de
+vignettes et [`MaterialPanel`](../composants/material-panel.mdx) habille la pièce
+sélectionnée. Mémoïser le catalogue : un nouvel objet relance la requête.
+
+## Rendu
+
+- **3D** : [`ShapeViewer`](../composants/shape-viewer.mdx) rend les matériaux du document par
+  défaut (`materials="document"`). Pour une scène three.js sur mesure,
+  `createDocumentMaterials(document)` (`/three`) fournit `materialFor` à
+  `createDocumentObject`, et `createTextureCache()` partage les images entre documents.
+- **2D** : [`ShapeCanvas`](../composants/shape-canvas.mdx) remplit chaque pièce du matériau
+  de sa face haute : sa couleur, ou sa texture à l'échelle du millimètre multipliée par sa
+  couleur, comme en 3D (`show.materials`, oui par défaut). Les motifs ne sont pas dessinés en
+  2D.
+- **Coupe** : [`SectionView`](../composants/section-view.mdx) remplit la coupe de la couleur de
+  sa prop `material`.

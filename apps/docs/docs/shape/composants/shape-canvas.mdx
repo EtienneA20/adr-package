@@ -139,16 +139,16 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété    | Type                                                    | Défaut                     | Rôle                                                            |
-| ------------ | ------------------------------------------------------- | -------------------------- | --------------------------------------------------------------- |
-| `width`      | `number`                                                | largeur du parent          | Largeur en pixels, sinon suivie par `ResizeObserver`.           |
-| `height`     | `number`                                                | hauteur du parent          | Hauteur en pixels ; donner une hauteur au parent sinon.         |
-| `theme`      | `ICanvasTheme`                                          | `DEFAULT_CANVAS_THEME`     | Couleurs et tailles (`DARK_CANVAS_THEME` pour le mode sombre).  |
-| `renderers`  | `ICanvasRenderers`                                      | rendus par défaut          | Remplace le dessin d'un élément (pièce, ancre, poignée, cote…). |
-| `show`       | `{ grid?, rulers?, issues?, dimensions?, references? }` | tout affiché               | Masque des éléments.                                            |
-| `fitOnMount` | `boolean`                                               | `true`                     | Ajuste la vue au document dès que la taille est connue.         |
-| `aria-label` | `string`                                                | `canvasLabel` de la locale | Nom accessible du canevas (« Éditeur de formes »).              |
-| `className`  | `string`                                                | aucune                     | Classe CSS du conteneur.                                        |
+| Propriété    | Type                                                                | Défaut                     | Rôle                                                                                |
+| ------------ | ------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `width`      | `number`                                                            | largeur du parent          | Largeur en pixels, sinon suivie par `ResizeObserver`.                               |
+| `height`     | `number`                                                            | hauteur du parent          | Hauteur en pixels ; donner une hauteur au parent sinon.                             |
+| `theme`      | `ICanvasTheme`                                                      | `DEFAULT_CANVAS_THEME`     | Couleurs et tailles (`DARK_CANVAS_THEME` pour le mode sombre).                      |
+| `renderers`  | `ICanvasRenderers`                                                  | rendus par défaut          | Remplace le dessin d'un élément (pièce, ancre, poignée, cote…).                     |
+| `show`       | `{ grid?, rulers?, issues?, dimensions?, references?, materials? }` | tout affiché               | Masque des éléments ; `materials: false` remplit les pièces de la couleur du thème. |
+| `fitOnMount` | `boolean`                                                           | `true`                     | Ajuste la vue au document dès que la taille est connue.                             |
+| `aria-label` | `string`                                                            | `canvasLabel` de la locale | Nom accessible du canevas (« Éditeur de formes »).                                  |
+| `className`  | `string`                                                            | aucune                     | Classe CSS du conteneur.                                                            |
 
 ## Thème et rendus substituables
 

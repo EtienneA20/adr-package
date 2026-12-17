@@ -1,0 +1,87 @@
+---
+title: Gabarit imprimable
+sidebar_position: 8.2
+---
+
+# Gabarit imprimable
+
+Sans machine de découpe, un gabarit papier à l'**échelle 1:1** suffit souvent : on l'imprime,
+on assemble les pages, on reporte le contour sur la matière. `exportPrintTemplate` découpe le
+dessin en pages du format choisi, avec un carré de calibration et des repères d'assemblage. Il
+est pur (ni DOM, ni réseau) : le HTML produit s'imprime depuis le navigateur ou se convertit en
+PDF côté serveur.
+
+## Produire le gabarit
+
+```ts
+import { EPaperSize, exportPrintTemplate } from "@etiennea20/adr-shape";
+
+const template = exportPrintTemplate(assembly, { paper: EPaperSize.A4, title: "Plaque" });
+template.columns * template.rows; // nombre de pages
+template.pages[0].label; // "A1"
+template.pages[0].svg; // la page entière en SVG, width et height en mm
+
+const url = URL.createObjectURL(new Blob([template.html], { type: "text/html" }));
+window.open(url)?.print(); // « Imprimer », échelle 100 %
+```
+
+`template.html` contient une feuille par page (`@page` aux dimensions du papier, sans marge
+d'imprimante ajoutée) : il s'imprime tel quel. Chaque page existe aussi en SVG
+(`template.pages`), pour une autre chaîne d'impression.
+
+## Ce qui est imprimé
+
+- Les pièces, placées comme dans l'assemblage, et leurs **cotes** (`dimensions: false` pour
+  les retirer).
+- Sur la première page, au-dessus du dessin : le **carré de calibration** (50 mm par défaut) et
+  le titre. Mesurer le carré après impression : s'il ne fait pas sa taille, l'impression a été
+  mise à l'échelle (« Ajuster à la page »).
+- Entre deux pages voisines, une bande de **recouvrement** (`overlap`, 10 mm) avec une ligne
+  pointillée et une croix d'assemblage au même point du dessin sur les deux pages, libellée
+  avec la page voisine.
+- En bas de chaque page, son libellé : rangée en lettre, colonne en chiffre (« B2 (5 / 6) »).
+
+## Options
+
+| Option            | Défaut                   | Rôle                                                        |
+| ----------------- | ------------------------ | ----------------------------------------------------------- |
+| `paper`           | `EPaperSize.A4`          | A4, A3, LETTER, LEGAL ou `{ width, height }` en mm          |
+| `orientation`     | `EPaperOrientation.AUTO` | `PORTRAIT`, `LANDSCAPE` ou celle qui fait le moins de pages |
+| `margin`          | 10                       | marge non imprimable de chaque bord (mm)                    |
+| `overlap`         | 10                       | recouvrement entre pages voisines (mm)                      |
+| `calibrationSize` | 50                       | côté du carré de calibration (mm)                           |
+| `partIds`         | toutes                   | pièces imprimées                                            |
+| `dimensions`      | `true`                   | imprimer les cotes                                          |
+| `title`           | aucun                    | titre, à côté du carré de calibration                       |
+| `texts`           | français                 | textes imprimés (`calibration`, `page`, `assembly`)         |
+
+Les textes acceptent des jetons : `{size}` (côté du carré), `{label}`, `{index}` et `{count}`.
+
+```ts
+exportPrintTemplate(assembly, {
+  paper: EPaperSize.LETTER,
+  texts: {
+    calibration: "This square must measure {size} mm. Print at 100%.",
+    page: "Page {label} ({index} / {count})",
+  },
+});
+```
+
+## Annoncer le nombre de pages
+
+`layoutPrintTemplate` calcule la mise en page sans écrire les pages : de quoi afficher le
+nombre de feuilles avant d'imprimer.
+
+```ts
+const { columns, rows, orientation } = layoutPrintTemplate(assembly, { paper: EPaperSize.A4 });
+label.textContent = `${columns * rows} page(s) en ${orientation}`;
+```
+
+Un papier trop petit pour la marge, le recouvrement ou le carré de calibration, ou un dessin
+qui demanderait plus de 400 pages, lève une `ShapeError` de code `INVALID_ARGUMENT`.
+
+## Dans l'éditeur
+
+Le menu d'export de [`ShapeEditor`](../composants/shape-editor.mdx) propose « Gabarit
+imprimable (HTML) » : il télécharge le HTML, avec les textes de la locale de l'interface.
+`defaultExportFormats(locale, { print: { paper: EPaperSize.A3 } })` en change les réglages.

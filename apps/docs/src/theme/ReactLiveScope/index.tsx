@@ -12,6 +12,7 @@ import * as adrShapeReact from "@etiennea20/adr-shape/react";
 import * as adrShapeReactKonva from "@etiennea20/adr-shape/react-konva";
 import * as adrShapeReactThree from "@etiennea20/adr-shape/react-three";
 import * as adrShapeSchema from "@etiennea20/adr-shape/schema";
+import * as adrShapeTexture from "@etiennea20/adr-shape/texture";
 import * as adrShapeThree from "@etiennea20/adr-shape/three";
 import * as mui from "@mui/material";
 import * as muiDatePickers from "@mui/x-date-pickers";
@@ -23,10 +24,9 @@ import { DemoForm } from "../../components";
 
 // Portée des blocs ```tsx live : React, les composants MUI et MUI X (dates), react-hook-form, zod (`z`), le contrat
 // d'adr-misc, tous les exports publics de @etiennea20/adr-react (entrée principale et
-// sous-chemins) et @etiennea20/adr-shape (cœur, `/schema`, maillage `/mesh`, three.js `/three`,
-// éditeur headless `/react`, canevas `/react-konva`, visionneuse `/react-three` et interface MUI
-// `/mui` ; `/texture` entrera avec son premier export, `/texture-node` jamais : il lit des
-// fichiers). Les exports adr passent en dernier : ils l'emportent en cas d'homonymie.
+// sous-chemins) et @etiennea20/adr-shape (cœur, `/schema`, maillage `/mesh`, pixels `/texture`,
+// three.js `/three`, éditeur headless `/react`, canevas `/react-konva`, visionneuse
+// `/react-three` et interface MUI `/mui` ; `/texture-node` jamais : il lit des fichiers). Les exports adr passent en dernier : ils l'emportent en cas d'homonymie.
 const ReactLiveScope = {
   React,
   ...React,
@@ -44,6 +44,7 @@ const ReactLiveScope = {
   ...adrShape,
   ...adrShapeSchema,
   ...adrShapeMesh,
+  ...adrShapeTexture,
   ...adrShapeThree,
   ...adrShapeReact,
   ...adrShapeReactKonva,
