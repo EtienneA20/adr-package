@@ -159,22 +159,26 @@ function fabricationWarnings(plate) {
   return warnings;
 }
 
+// Champs par paires, empilés sur mobile : un libellé long (« Diamètre des perçages ») passe
+// sinon sur deux lignes et recouvre la saisie, qui devient une cible trop petite (WCAG 2.5.8).
+const PAIR = { xs: "column", sm: "row" };
+
 function PlateForm() {
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5}>
+      <Stack direction={PAIR} spacing={1.5}>
         <RHFNumberField name="width" label="Largeur" unit="mm" decimals={1} />
         <RHFNumberField name="height" label="Hauteur" unit="mm" decimals={1} />
       </Stack>
-      <Stack direction="row" spacing={1.5}>
+      <Stack direction={PAIR} spacing={1.5}>
         <RHFNumberField name="thickness" label="Épaisseur" unit="mm" decimals={1} />
         <RHFNumberField name="cornerRadius" label="Rayon des angles" unit="mm" decimals={1} />
       </Stack>
-      <Stack direction="row" spacing={1.5}>
+      <Stack direction={PAIR} spacing={1.5}>
         <RHFNumberField name="columns" label="Colonnes" decimals={0} />
         <RHFNumberField name="rows" label="Rangées" decimals={0} />
       </Stack>
-      <Stack direction="row" spacing={1.5}>
+      <Stack direction={PAIR} spacing={1.5}>
         <RHFNumberField name="holeDiameter" label="Diamètre des perçages" unit="mm" decimals={1} />
         <RHFNumberField name="margin" label="Distance au bord" unit="mm" decimals={1} />
       </Stack>
