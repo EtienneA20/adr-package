@@ -8,7 +8,7 @@ import {
   AnchorInspector,
   DimensionPanel,
   ExportMenu,
-  GridSettings,
+  GridPanel,
   PartList,
   ReferenceImagePanel,
   SelectionInspector,
@@ -85,7 +85,7 @@ const defaultPanels = (catalog: IMaterialCatalog | undefined): ReactNode => (
     {catalog && <MaterialPanel catalog={catalog} />}
     <PartList />
     <ValidationPanel />
-    <GridSettings />
+    <GridPanel />
     <ReferenceImagePanel />
   </>
 );
@@ -136,7 +136,7 @@ export function ShapeEditor(props: IShapeEditorProps): ReactElement {
             <Box
               ref={canvas}
               sx={{
-                flex: 1,
+                flex: { md: 1 },
                 minWidth: 0,
                 height,
                 border: 1,

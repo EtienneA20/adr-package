@@ -1,7 +1,8 @@
 import { itemAt, numberAt } from "../../assert";
 import type { IPart } from "../../document";
+import { ESurfaceZone } from "../../material";
 import type { ISurfacePattern } from "../../material";
-import { EMeshGroupKind, type IMeshData } from "../../mesh-data";
+import { type IMeshData } from "../../mesh-data";
 import { contourLoops } from "../../mesh-field";
 import { edgeLength, insertIsoline, refineMesh, triangulateLoops } from "../../mesh-triangulate";
 import type { IExtrusionVolume } from "../../volume";
@@ -61,10 +62,10 @@ function splitRule(
  */
 function extrusionGroups(volume: IExtrusionVolume): ISurfaceGroup[] {
   return [
-    { kind: EMeshGroupKind.TOP },
-    { kind: EMeshGroupKind.BOTTOM },
-    { kind: EMeshGroupKind.SIDE },
-    ...volume.edges.map(({ id }) => ({ kind: EMeshGroupKind.PROFILE, treatmentId: id })),
+    { kind: ESurfaceZone.TOP },
+    { kind: ESurfaceZone.BOTTOM },
+    { kind: ESurfaceZone.SIDE },
+    ...volume.edges.map(({ id }) => ({ kind: ESurfaceZone.PROFILE, treatmentId: id })),
   ];
 }
 

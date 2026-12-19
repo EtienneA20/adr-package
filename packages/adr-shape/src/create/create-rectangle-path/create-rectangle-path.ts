@@ -5,7 +5,7 @@ import { EAnchorKind, type IAnchor, type IPath } from "../../path";
 import { EPSILON } from "../../units";
 import { type IVec2, vec2Distance } from "../../vector";
 import { arcAnchors } from "../arc-anchors";
-import type { IArcPathOptions } from "../create-arc-path";
+import type { ICreateArcPathOptions } from "../create-arc-path";
 import { createPath } from "../create-path";
 import { createPolylinePath } from "../create-polyline-path";
 
@@ -14,11 +14,11 @@ import { createPolylinePath } from "../create-polyline-path";
  *
  * @example
  * ```ts
- * const options: IRectanglePathOptions = { cornerRadius: 3 };
+ * const options: ICreateRectanglePathOptions = { cornerRadius: 3 };
  * ```
  * @since 0.1.0
  */
-export interface IRectanglePathOptions extends IArcPathOptions {
+export interface ICreateRectanglePathOptions extends ICreateArcPathOptions {
   /** Rayon des coins arrondis, en mm (défaut 0 : coins vifs), au plus la moitié du petit côté. */
   readonly cornerRadius?: number;
 }
@@ -97,7 +97,7 @@ export function createRectanglePath(
   origin: IVec2,
   width: number,
   height: number,
-  options: IRectanglePathOptions = {},
+  options: ICreateRectanglePathOptions = {},
 ): IPath {
   assertFinite(origin.x, "origin.x");
   assertFinite(origin.y, "origin.y");

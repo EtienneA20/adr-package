@@ -1,6 +1,6 @@
 import { MeshStandardMaterial } from "three";
 
-import { EMeshGroupKind } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
 
 /**
  * Couleurs des matériaux d'aperçu, une par nature de zone (couleurs CSS).
@@ -54,16 +54,16 @@ const DEFAULT_PREVIEW_COLORS: IPreviewColors = {
  */
 export function createPreviewMaterials(
   colors: Partial<IPreviewColors> = {},
-): Record<EMeshGroupKind, MeshStandardMaterial> {
+): Record<ESurfaceZone, MeshStandardMaterial> {
   const merged = { ...DEFAULT_PREVIEW_COLORS, ...colors };
-  const material = (kind: EMeshGroupKind): MeshStandardMaterial =>
+  const material = (kind: ESurfaceZone): MeshStandardMaterial =>
     new MeshStandardMaterial({ name: kind, color: merged[kind], roughness: 0.6, metalness: 0 });
   return {
-    [EMeshGroupKind.TOP]: material(EMeshGroupKind.TOP),
-    [EMeshGroupKind.BOTTOM]: material(EMeshGroupKind.BOTTOM),
-    [EMeshGroupKind.SIDE]: material(EMeshGroupKind.SIDE),
-    [EMeshGroupKind.PROFILE]: material(EMeshGroupKind.PROFILE),
-    [EMeshGroupKind.CAP]: material(EMeshGroupKind.CAP),
-    [EMeshGroupKind.PATTERN]: material(EMeshGroupKind.PATTERN),
+    [ESurfaceZone.TOP]: material(ESurfaceZone.TOP),
+    [ESurfaceZone.BOTTOM]: material(ESurfaceZone.BOTTOM),
+    [ESurfaceZone.SIDE]: material(ESurfaceZone.SIDE),
+    [ESurfaceZone.PROFILE]: material(ESurfaceZone.PROFILE),
+    [ESurfaceZone.CAP]: material(ESurfaceZone.CAP),
+    [ESurfaceZone.PATTERN]: material(ESurfaceZone.PATTERN),
   };
 }

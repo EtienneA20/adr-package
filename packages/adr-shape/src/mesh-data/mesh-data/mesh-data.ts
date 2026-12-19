@@ -1,7 +1,6 @@
 import type { IDocumentIssue } from "../../document";
-import type { PatternZone } from "../../material";
+import type { PatternZone, ESurfaceZone } from "../../material";
 import type { IMatrix2D } from "../../transform";
-import type { EMeshGroupKind } from "../mesh-group-kind";
 
 /**
  * Point ou vecteur de l'espace (mm). Le plan de la pièce est le plan (x, y), l'épaisseur va
@@ -33,7 +32,7 @@ export interface IVec3 {
  */
 export interface IMeshGroup {
   /** Nature de la zone. */
-  readonly kind: EMeshGroupKind;
+  readonly kind: ESurfaceZone;
   /** Premier indice de la zone dans `indices`. */
   readonly start: number;
   /** Nombre d'indices (multiple de 3). */

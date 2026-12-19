@@ -1,8 +1,9 @@
 /**
  * Zone de la surface d'une pièce en volume, à laquelle on associe un matériau : faces haute
  * et basse, flancs, zones profilées par un traitement de bord, extrémités d'un loft, bandes de
- * motif. Les groupes du maillage de `/mesh` portent les mêmes valeurs (`EMeshGroupKind` en est
- * un alias).
+ * motif. C'est aussi le type des groupes d'un maillage de `/mesh` (`IMeshGroup.kind`) : une
+ * pièce associe ses matériaux aux zones sans dépendre de `/mesh`, et le rendu retrouve le
+ * matériau de chaque groupe.
  *
  * @example
  * ```ts

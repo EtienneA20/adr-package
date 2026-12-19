@@ -10,11 +10,11 @@ import type { IIdOptions } from "../id-options";
  *
  * @example
  * ```ts
- * const options: IArcPathOptions = { tolerance: 0.001 };
+ * const options: ICreateArcPathOptions = { tolerance: 0.001 };
  * ```
  * @since 0.1.0
  */
-export interface IArcPathOptions extends IIdOptions {
+export interface ICreateArcPathOptions extends IIdOptions {
   /**
    * Écart radial maximal entre les cubiques et l'arc exact, en mm (défaut
    * `DEFAULT_ARC_TOLERANCE`). Fixe le nombre de segments : au moins un par quart de tour.
@@ -39,7 +39,7 @@ export interface IArcPathOptions extends IIdOptions {
  * ```
  * @since 0.1.0
  */
-export function createArcPath(arc: IArcOrigin, options: IArcPathOptions = {}): IPath {
+export function createArcPath(arc: IArcOrigin, options: ICreateArcPathOptions = {}): IPath {
   const anchors = arcAnchors(arc, {
     tolerance: options.tolerance,
     createId: idGeneratorOf(options),
@@ -67,7 +67,7 @@ export function createArcPath(arc: IArcOrigin, options: IArcPathOptions = {}): I
 export function createCirclePath(
   center: IVec2,
   radius: number,
-  options: IArcPathOptions = {},
+  options: ICreateArcPathOptions = {},
 ): IPath {
   const anchors = arcAnchors(
     { center, radius, startAngle: 0, sweepAngle: 2 * Math.PI },

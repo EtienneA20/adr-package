@@ -124,12 +124,12 @@ function SnapFields(): ReactElement {
  * ```tsx
  * <ShapeEditorProvider document={document}>
  *   <ShapeCanvas />
- *   <GridSettings />
+ *   <GridPanel />
  * </ShapeEditorProvider>;
  * ```
  * @since 0.1.0
  */
-export function GridSettings(): ReactElement {
+export function GridPanel(): ReactElement {
   const locale = useShapeUiLocale();
   return (
     <PanelSection title={locale.grid.title}>

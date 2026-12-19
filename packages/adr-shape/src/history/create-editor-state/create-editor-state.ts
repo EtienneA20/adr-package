@@ -1,5 +1,5 @@
 import type { IShapeDocument } from "../../document";
-import { createHistory } from "../create-history";
+import { createHistory, type IHistoryOptions } from "../create-history";
 import type { IEditorState } from "../editor-state";
 
 /**
@@ -17,7 +17,7 @@ import type { IEditorState } from "../editor-state";
  */
 export function createEditorState(
   document: IShapeDocument,
-  options: { readonly limit?: number } = {},
+  options: IHistoryOptions = {},
 ): IEditorState {
   return { document, history: createHistory(options) };
 }

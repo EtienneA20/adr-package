@@ -1,6 +1,5 @@
 import { numberAt } from "../../assert";
 import { ESurfaceZone, type PatternZone } from "../../material";
-import { EMeshGroupKind } from "../../mesh-data";
 import type { TriangleMesh } from "../../mesh-triangulate";
 import type { ISurfaceGroup } from "../mesh-emitter";
 import { bandCoordinates, bandOffset, type IPatternBand } from "../pattern-bands";
@@ -48,7 +47,7 @@ export class PatternZones {
     bands.forEach(({ pattern }, index) => {
       for (const zone of new Set(pattern.zones)) {
         this.groupIndex.set(`${String(index)}:${zone}`, firstGroup + groups.length);
-        groups.push({ kind: EMeshGroupKind.PATTERN, patternId: pattern.id, coveredZone: zone });
+        groups.push({ kind: ESurfaceZone.PATTERN, patternId: pattern.id, coveredZone: zone });
       }
     });
     this.groups = groups;

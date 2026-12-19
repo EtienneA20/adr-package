@@ -39,7 +39,7 @@ export interface IValidationIssue {
  * ```
  * @since 0.1.0
  */
-export interface IValidateOptions extends IFlattenOptions {
+export interface IValidateContourOptions extends IFlattenOptions {
   /** Longueur sous laquelle un segment est signalé (mm, défaut `DEFAULT_MIN_SEGMENT_LENGTH`). */
   readonly minSegmentLength?: number;
   /** Points nommés dont on vérifie que l'ancre existe. */

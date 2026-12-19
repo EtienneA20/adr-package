@@ -3,7 +3,7 @@ export * from "./default-export-formats";
 export * from "./dimension-panel";
 export type * from "./export-format";
 export * from "./export-menu";
-export * from "./grid-settings";
+export * from "./grid-panel";
 export * from "./part-list";
 export type { IImageFile } from "./read-image-file";
 export * from "./reference-image-panel";

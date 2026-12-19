@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createContour, createPolylinePath, createRectanglePath } from "../../create";
 import { createPart, type IPart } from "../../document";
 import { createSurfacePattern, ESurfaceZone, type ISurfacePattern } from "../../material";
-import { analyzeMesh, EMeshGroupKind, type IMeshData, type IMeshGroup } from "../../mesh-data";
+import { analyzeMesh, type IMeshData, type IMeshGroup } from "../../mesh-data";
 import { samplePath } from "../../path";
 import { vec2 } from "../../vector";
 import {
@@ -138,7 +138,7 @@ function groupArea(mesh: IMeshData, group: IMeshGroup): number {
  * @returns Les groupes.
  */
 function patternGroups(mesh: IMeshData): IMeshGroup[] {
-  return mesh.groups.filter(({ kind }) => kind === EMeshGroupKind.PATTERN);
+  return mesh.groups.filter(({ kind }) => kind === ESurfaceZone.PATTERN);
 }
 
 describe("motifs de surface d'une plaque", () => {
@@ -224,7 +224,7 @@ describe("motifs de surface d'une plaque", () => {
     const mesh = meshPart(
       plate([pattern({ zones: [ESurfaceZone.TOP], width: 2, edgeRanges: ["bas"] })], [rounded]),
     );
-    const profile = mesh.groups.find(({ kind }) => kind === EMeshGroupKind.PROFILE);
+    const profile = mesh.groups.find(({ kind }) => kind === ESurfaceZone.PROFILE);
     if (!profile) throw new Error("profil absent");
     const onLine = corners(mesh, profile).filter(
       (corner) => Math.abs(corner.y - 2) < 1e-6 && corner.x > 15 && corner.x < 45,

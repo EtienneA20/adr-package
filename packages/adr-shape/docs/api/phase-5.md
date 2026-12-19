@@ -4,6 +4,9 @@ Statut : **validée** le 2026-12-15 (réponses au § 10), **implémentée** ; le
 en codant sont au § 11. Les TSDoc ci-dessous sont résumés ; le code a le TSDoc complet exigé
 par le `CLAUDE.md` racine.
 
+> Noms revus en phase 7 : certains éléments cités ici ont été renommés ou retirés
+> ([`phase-7.md`](phase-7.md), § 3). `SKILLS.md` fait foi.
+
 La phase donne un volume aux pièces : épaisseur, profils de bord, sections interpolées (loft).
 Elle produit un maillage étanche (`/mesh`, pur, exécutable dans un Web Worker), l'exporte en
 STL / GLB, le convertit pour three.js (`/three`) et l'affiche (`ShapeViewer`, `/react-three`).

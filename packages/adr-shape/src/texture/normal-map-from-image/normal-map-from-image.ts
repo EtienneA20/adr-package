@@ -34,6 +34,22 @@ function writeNormal(data: Uint8ClampedArray, offset: number, nx: number, ny: nu
 }
 
 /**
+ * Options de `normalMapFromImage`.
+ *
+ * @example
+ * ```ts
+ * const options: INormalMapOptions = { strength: 2, invertY: true };
+ * ```
+ * @since 0.1.0
+ */
+export interface INormalMapOptions {
+  /** Intensité du relief, strictement positive (défaut 1). */
+  readonly strength?: number;
+  /** Convention DirectX : vert vers le bas de l'image (défaut : convention OpenGL). */
+  readonly invertY?: boolean;
+}
+
+/**
  * Calcule une carte de normales en prenant la luminance pour une hauteur (clair : en relief),
  * pentes par le filtre de Sobel. Convention OpenGL (celle de three.js et du glTF) : vert vers
  * le haut de l'image ; `invertY` donne la convention DirectX. Les bords sont repliés : une
@@ -52,7 +68,7 @@ function writeNormal(data: Uint8ClampedArray, offset: number, nx: number, ny: nu
  */
 export function normalMapFromImage(
   image: IPixelBuffer,
-  options: { readonly strength?: number; readonly invertY?: boolean } = {},
+  options: INormalMapOptions = {},
 ): IPixelBuffer {
   assertPixelBuffer(image);
   const { strength = 1, invertY = false } = options;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EMeshGroupKind, analyzeMesh } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
+import { analyzeMesh } from "../../mesh-data";
 import { SurfaceBuilder } from "./surface-builder";
 
 /** Faces d'un cube unité, deux triangles chacune, orientées vers l'extérieur. */
@@ -19,7 +20,7 @@ const CUBE_FACES: readonly (readonly [number, number, number])[] = [
   [1, 7, 5],
 ];
 
-const GROUPS = [{ kind: EMeshGroupKind.SIDE }, { kind: EMeshGroupKind.TOP }];
+const GROUPS = [{ kind: ESurfaceZone.SIDE }, { kind: ESurfaceZone.TOP }];
 
 /**
  * Cube unité dans un assembleur, sommet `x + 2y + 4z`.
@@ -69,8 +70,8 @@ describe("SurfaceBuilder", () => {
       creaseAngle: Math.PI,
     });
     expect(mesh.groups).toEqual([
-      { kind: EMeshGroupKind.SIDE, start: 0, count: 30 },
-      { kind: EMeshGroupKind.TOP, start: 30, count: 6 },
+      { kind: ESurfaceZone.SIDE, start: 0, count: 30 },
+      { kind: ESurfaceZone.TOP, start: 30, count: 6 },
     ]);
   });
 

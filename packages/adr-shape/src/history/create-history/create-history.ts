@@ -13,9 +13,23 @@ import type { IHistory } from "../history-entry";
 export const DEFAULT_HISTORY_LIMIT = 100;
 
 /**
+ * Options de `createHistory` et de `createEditorState`.
+ *
+ * @example
+ * ```ts
+ * const options: IHistoryOptions = { limit: 50 };
+ * ```
+ * @since 0.1.0
+ */
+export interface IHistoryOptions {
+  /** Nombre maximal d'entrées annulables, entier ≥ 1 (défaut : `DEFAULT_HISTORY_LIMIT`). */
+  readonly limit?: number;
+}
+
+/**
  * Crée un historique vide.
  *
- * @param options - Nombre maximal d'entrées annulables (défaut : `DEFAULT_HISTORY_LIMIT`).
+ * @param options - Nombre maximal d'entrées annulables.
  * @returns L'historique.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` si la limite n'est pas un entier ≥ 1.
  * @example
@@ -24,7 +38,7 @@ export const DEFAULT_HISTORY_LIMIT = 100;
  * ```
  * @since 0.1.0
  */
-export function createHistory(options: { readonly limit?: number } = {}): IHistory {
+export function createHistory(options: IHistoryOptions = {}): IHistory {
   const { limit = DEFAULT_HISTORY_LIMIT } = options;
   if (!Number.isInteger(limit) || limit < 1) {
     throw new ShapeError(

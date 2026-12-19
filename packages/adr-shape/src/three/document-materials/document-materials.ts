@@ -1,8 +1,9 @@
 import { NoColorSpace, type Material, type MeshStandardMaterial } from "three";
 
 import { type IPart, partZoneMaterial, type IShapeDocument } from "../../document";
+import { ESurfaceZone } from "../../material";
 import type { IMaterial, ISurfacePattern } from "../../material";
-import { EMeshGroupKind, type IMeshGroup } from "../../mesh-data";
+import { type IMeshGroup } from "../../mesh-data";
 import { ownMaps, placedTexture } from "../material-maps";
 import { createPreviewMaterials, type IPreviewColors } from "../preview-materials";
 import { createTextureCache, type ITextureCache } from "../texture-cache";
@@ -32,7 +33,7 @@ export interface IDocumentMaterials {
 /** État partagé de `createDocumentMaterials`. */
 interface IMaterialsState {
   readonly document: IShapeDocument;
-  readonly preview: Record<EMeshGroupKind, MeshStandardMaterial>;
+  readonly preview: Record<ESurfaceZone, MeshStandardMaterial>;
   readonly created: Map<string, MeshStandardMaterial>;
   readonly textures: () => ITextureCache;
 }
@@ -75,7 +76,7 @@ function underlyingMaterial(
   if (pattern.materialId !== undefined) {
     return state.document.materials.find(({ id }) => id === pattern.materialId);
   }
-  return partZoneMaterial(state.document, part, group.coveredZone ?? EMeshGroupKind.PATTERN);
+  return partZoneMaterial(state.document, part, group.coveredZone ?? ESurfaceZone.PATTERN);
 }
 
 /**
@@ -100,7 +101,7 @@ function patternMaterial(
   const textures = state.textures();
   let material: MeshStandardMaterial;
   if (underlying === undefined) {
-    material = state.preview[group.coveredZone ?? EMeshGroupKind.PATTERN].clone();
+    material = state.preview[group.coveredZone ?? ESurfaceZone.PATTERN].clone();
     ownMaps(material);
   } else material = toThreeMaterial(underlying, { textures });
   material.normalMap?.dispose();
@@ -124,7 +125,7 @@ function patternMaterial(
  * @returns Le matériau.
  */
 function zoneMaterial(state: IMaterialsState, part: IPart, group: IMeshGroup): Material {
-  if (group.kind === EMeshGroupKind.PATTERN) {
+  if (group.kind === ESurfaceZone.PATTERN) {
     const pattern = part.appearance?.patterns.find(({ id }) => id === group.patternId);
     if (pattern === undefined) return state.preview[group.kind];
     const key = `motif\n${part.id}\n${pattern.id}\n${group.coveredZone ?? ""}`;
@@ -135,6 +136,22 @@ function zoneMaterial(state: IMaterialsState, part: IPart, group: IMeshGroup): M
   return once(state, `matériau\n${material.id}`, () =>
     toThreeMaterial(material, { textures: state.textures() }),
   );
+}
+
+/**
+ * Options de `createDocumentMaterials`.
+ *
+ * @example
+ * ```ts
+ * const options: ICreateDocumentMaterialsOptions = { textures: createTextureCache() };
+ * ```
+ * @since 0.1.0
+ */
+export interface ICreateDocumentMaterialsOptions {
+  /** Cache de textures partagé (défaut : un cache propre, libéré avec les matériaux). */
+  readonly textures?: ITextureCache;
+  /** Couleurs des zones sans matériau (défaut : couleurs d'aperçu). */
+  readonly previewColors?: Partial<IPreviewColors>;
 }
 
 /**
@@ -161,10 +178,7 @@ function zoneMaterial(state: IMaterialsState, part: IPart, group: IMeshGroup): M
  */
 export function createDocumentMaterials(
   document: IShapeDocument,
-  options: {
-    readonly textures?: ITextureCache;
-    readonly previewColors?: Partial<IPreviewColors>;
-  } = {},
+  options: ICreateDocumentMaterialsOptions = {},
 ): IDocumentMaterials {
   let ownCache: ITextureCache | undefined;
   const state: IMaterialsState = {

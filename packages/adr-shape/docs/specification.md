@@ -137,7 +137,7 @@ Concepts génériques, sans vocabulaire métier :
 ## 9. Interface prête à l'emploi (`./mui`)
 
 - `ShapeEditor` : canevas + barre d'outils + inspecteur + panneau de cotes, configurable (outils visibles, panneaux).
-- `ShapeToolbar`, `AnchorInspector` (saisie numérique), `DimensionPanel`, `PartList` (pièces, visibilité, verrouillage), `GridSettings`, `ReferenceImagePanel` (calibration), `ValidationPanel`, `MaterialPicker` (catalogue + teinte + finition), `EdgeProfileEditor` (choix et réglage d'un profil de bord avec vue en coupe), `ExportMenu`.
+- `ShapeToolbar`, `AnchorInspector` (saisie numérique), `DimensionPanel`, `PartList` (pièces, visibilité, verrouillage), `GridPanel`, `ReferenceImagePanel` (calibration), `ValidationPanel`, `MaterialPicker` (catalogue + teinte + finition), `EdgeProfileEditor` (choix et réglage d'un profil de bord avec vue en coupe), `ExportMenu`.
 - Thème : s'appuie sur le thème MUI de l'application (et sur `AdrThemeProvider` s'il est présent), génère l'`ICanvasTheme` à partir de la palette, mode clair / sombre.
 - **Localisation** : tous les textes viennent d'un objet de locale complet et surchargeable ; français par défaut (comme `adr-react`), **locale anglaise fournie**.
 

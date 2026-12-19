@@ -1,0 +1,611 @@
+---
+title: Couteau
+sidebar_position: 1
+---
+
+# Couteau : configurateur par étapes
+
+Un **configurateur** pour un client qui commande un couteau sur mesure : il choisit la forme et
+la longueur de la lame, la taille du manche, l'acier et le bois, voit le résultat en 3D et
+télécharge les fichiers de fabrication. La configuration est enregistrée dans le navigateur :
+recharger la page la reprend où elle en était.
+
+Ce que la démo montre :
+
+- deux pièces **assemblées** : le manche est ancré au talon de la lame par des points nommés
+  (`IAnchoredPlacement`), il suit la lame quand elle change
+  ([Document et assemblage](../guides/document-et-assemblage.mdx)) ;
+- une épaisseur **variable** : la lame de 3,5 mm a une émouture plate (profil de bord sur la
+  plage « tranchant », avec un micro-biseau) ; le manche est un **loft** dont la section est
+  interpolée entre le pommeau et la garde ([Volume et profils de bord](../guides/volume.mdx)) ;
+- un motif de **stries** le long du dos de la lame et des matériaux acier et bois choisis dans
+  deux catalogues (`MaterialPicker`) : voir [Matériaux](../guides/materiaux.mdx) ;
+- `useConfigurator` et `ConfiguratorStepper` : étapes validées, brouillon repris
+  ([Configurateur](../guides/configurateur.mdx)) ;
+- une **cote pilotante** (longueur de la lame), le canevas `ShapeCanvas` pour ajuster la lame à
+  la souris, `ShapeViewer` et `ExportMenu` (gabarit imprimable, SVG, DXF, STL, GLB).
+
+## Démo
+
+À l'étape « Lame », glisser une ancre du profil au canevas pour l'ajuster, ou changer la
+longueur : la lame est mise à l'échelle et le manche reste accroché au talon. Une lame trop
+courte, ou un manche trop court pour elle, bloque le passage à l'étape suivante.
+
+```jsx live noInline
+const DRAFT_KEY = "adr-shape-demo-couteau";
+const BLADE_THICKNESS = 3.5;
+
+const BLADE_SHAPES = {
+  "pointe-abaissee": "Pointe abaissée",
+  "pointe-clip": "Pointe en clip",
+  "pied-de-mouton": "Pied de mouton",
+};
+
+const STEELS = [
+  createMaterial({
+    id: "acier-brosse",
+    name: "Acier inoxydable brossé",
+    color: "#e1e4e7",
+    maps: { color: "/textures/acier.webp", normal: "/textures/acier-n.webp" },
+    textureSize: 120,
+    metalness: 0.8,
+    roughness: 0.35,
+    finish: EMaterialFinish.SATIN,
+  }),
+  createMaterial({
+    id: "acier-poli",
+    name: "Acier poli miroir",
+    color: "#eef0f2",
+    metalness: 0.85,
+    roughness: 0.15,
+    finish: EMaterialFinish.GLOSS,
+  }),
+  createMaterial({
+    id: "acier-noirci",
+    name: "Acier carbone noirci",
+    color: "#45484b",
+    metalness: 0.6,
+    roughness: 0.6,
+    finish: EMaterialFinish.MATTE,
+  }),
+];
+
+const WOODS = [
+  createMaterial({
+    id: "olivier",
+    name: "Olivier",
+    color: "#e8c89a",
+    maps: { color: "/textures/olivier.webp", normal: "/textures/olivier-n.webp" },
+    textureSize: 600,
+    finish: EMaterialFinish.SATIN,
+  }),
+  createMaterial({
+    id: "palissandre",
+    name: "Palissandre",
+    color: "#ffffff",
+    maps: { color: "/textures/palissandre.webp", normal: "/textures/palissandre-n.webp" },
+    textureSize: 600,
+    finish: EMaterialFinish.SATIN,
+  }),
+  createMaterial({
+    id: "noyer",
+    name: "Noyer",
+    color: "#d9a877",
+    maps: { color: "/textures/noyer.webp", normal: "/textures/noyer-n.webp" },
+    textureSize: 600,
+    tint: { color: "#6b3e1f", intensity: 0.35 },
+    finish: EMaterialFinish.SATIN,
+  }),
+];
+
+const GROOVES = createSurfacePattern({
+  id: "stries",
+  edgeRanges: ["dos"],
+  zones: [ESurfaceZone.TOP, ESurfaceZone.BOTTOM, ESurfaceZone.SIDE],
+  width: 3,
+  step: 2.5,
+  normalMap: "/textures/stries-n.webp",
+});
+
+// --- Géométrie -----------------------------------------------------------------------------
+
+function anchor(id, x, y, handleIn = [0, 0], handleOut = [0, 0], kind) {
+  return createAnchor(vec2(x, y), {
+    id,
+    handleIn: vec2(...handleIn),
+    handleOut: vec2(...handleOut),
+    kind,
+  });
+}
+
+// Profil de lame, talon à x = 0, tranchant en bas. Mêmes identifiants d'ancres pour les trois
+// formes : la plage « tranchant » (talon-bas → pointe), la plage « dos » (pointe → talon-haut)
+// et le point « talon » (milieu du talon) restent valables quand la forme change.
+function bladePath(shape, L, H) {
+  const smooth = EAnchorKind.SMOOTH;
+  const heelBottom = anchor("talon-bas", 0, 0);
+  const heelTop = anchor("talon-haut", 0, H);
+  if (shape === "pied-de-mouton") {
+    return createPath(
+      [
+        heelBottom,
+        anchor("pointe", L, 0, [0, 0], [0, 0.55 * H]),
+        anchor("epaule", 0.55 * L, H, [0.3 * L, 0], [-0.1 * L, 0], smooth),
+        heelTop,
+      ],
+      true,
+    );
+  }
+  if (shape === "pointe-clip") {
+    return createPath(
+      [
+        heelBottom,
+        anchor("ventre", 0.66 * L, 0, [-0.15 * L, 0], [0.15 * L, 0], smooth),
+        anchor("pointe", L, 0.45 * H, [-0.07 * L, -0.25 * H], [-0.1 * L, 0.02 * H]),
+        anchor("clip", 0.62 * L, H, [0.08 * L, -0.2 * H]),
+        heelTop,
+      ],
+      true,
+    );
+  }
+  return createPath(
+    [
+      heelBottom,
+      anchor("ventre", 0.68 * L, 0, [-0.15 * L, 0], [0.14 * L, 0], smooth),
+      anchor("pointe", L, 0.4 * H, [-0.08 * L, -0.22 * H], [-0.1 * L, 0.12 * H]),
+      anchor("epaule", 0.6 * L, H, [0.2 * L, 0], [-0.1 * L, 0], smooth),
+      heelTop,
+    ],
+    true,
+  );
+}
+
+// Manche, garde à droite (contre le talon), pommeau arrondi à gauche, ventre sous la paume.
+function handlePath(length, height) {
+  const smooth = EAnchorKind.SMOOTH;
+  return createPath(
+    [
+      anchor("pommeau-bas", 0, 0.1 * height, [-0.28 * height, 0], [0.22 * length, -0.1 * height]),
+      anchor("ventre", 0.55 * length, 0, [-0.2 * length, 0], [0.2 * length, 0], smooth),
+      anchor("garde-bas", length, 0.12 * height, [-0.12 * length, -0.04 * height]),
+      anchor("garde-haut", length, 0.92 * height, [0, 0], [-0.3 * length, 0.04 * height]),
+      anchor("pommeau-haut", 0, height, [0.3 * length, 0], [-0.28 * height, 0]),
+    ],
+    true,
+  );
+}
+
+// Section du manche interpolée le long de son axe : ronde au pommeau, plus pleine au milieu.
+function handleVolume(length, height, thickness) {
+  const e = thickness;
+  return createLoft(
+    { from: vec2(2, height / 2), to: vec2(length - 1, height / 2) },
+    [
+      { position: 0, path: createCirclePath(vec2(0, 0), 0.4 * e) },
+      {
+        position: 0.55,
+        path: createRectanglePath(vec2(-e / 2, -0.42 * height), e, 0.84 * height, {
+          cornerRadius: 0.4 * e,
+        }),
+      },
+      {
+        position: 1,
+        path: createRectanglePath(vec2(-0.4 * e, -0.38 * height), 0.8 * e, 0.76 * height, {
+          cornerRadius: 0.35 * e,
+        }),
+      },
+    ],
+    ESectionInterpolation.SMOOTH,
+  );
+}
+
+function createKnifeDocument() {
+  const metadata = { forme: "pointe-abaissee", manche: { length: 115, height: 26, thickness: 20 } };
+  const blade = createPart(createContour(bladePath(metadata.forme, 110, 30)), {
+    id: "lame",
+    name: "Lame",
+    namedPoints: [{ name: "talon", location: { anchorId: "talon-haut", t: 0.5 } }],
+    edgeRanges: [
+      {
+        name: "tranchant",
+        start: { anchorId: "talon-bas", t: 0 },
+        end: { anchorId: "pointe", t: 0 },
+      },
+      { name: "dos", start: { anchorId: "pointe", t: 0 }, end: { anchorId: "talon-haut", t: 0 } },
+    ],
+    volume: createExtrusion(BLADE_THICKNESS, [
+      {
+        id: "emouture",
+        edgeRanges: ["tranchant"],
+        faces: EEdgeFace.BOTH,
+        profile: {
+          kind: EEdgeProfileKind.FLAT,
+          width: 12,
+          edgeThickness: 0.3,
+          microBevel: { width: 0.5, angle: (20 * Math.PI) / 180 },
+        },
+      },
+    ]),
+    appearance: { materialId: "acier-brosse", zoneMaterials: {}, patterns: [GROOVES] },
+  });
+  const { length, height, thickness } = metadata.manche;
+  const handle = createPart(createContour(handlePath(length, height)), {
+    id: "manche",
+    name: "Manche",
+    namedPoints: [{ name: "garde", location: { anchorId: "garde-bas", t: 0.5 } }],
+    placement: {
+      kind: EPlacementKind.ANCHORED,
+      targetPartId: "lame",
+      targetPoint: "talon",
+      point: "garde",
+      rotation: 0,
+      mirrored: false,
+    },
+    volume: handleVolume(length, height, thickness),
+    appearance: { materialId: "olivier", zoneMaterials: {}, patterns: [] },
+  });
+  const bladeLength = {
+    id: "longueur-lame",
+    label: "Lame",
+    kind: EDimensionKind.EXTENT,
+    partId: "lame",
+    axis: EAxis.X,
+    offset: -12,
+    drive: EDimensionDrive.SCALE,
+  };
+  return createDocument({
+    parts: [blade, handle],
+    materials: [STEELS[0], WOODS[0]],
+    dimensions: [bladeLength],
+    metadata,
+  });
+}
+
+// Longueur et hauteur actuelles de la lame, mesurées sur son contour (après une mise à
+// l'échelle par la cote pilotante ou un ajustement au canevas).
+function bladeSize(document) {
+  const outer = findPart(document, "lame").contour.outer;
+  return {
+    length: measureExtent(outer, vec2(1, 0)).size,
+    height: measureExtent(outer, vec2(0, 1)).size,
+  };
+}
+
+// --- Étapes ----------------------------------------------------------------------------------
+
+const STEPS = [
+  {
+    id: "lame",
+    title: "Lame",
+    description: "Forme et longueur de la lame ; ajustez le profil au canevas si besoin.",
+    partIds: ["lame"],
+    select: (document) => document.metadata.forme,
+    validate: (document) => {
+      const { length } = bladeSize(document);
+      const geometry = validateDocument(document)
+        .filter((issue) => issue.partId === "lame" && issue.severity === EIssueSeverity.ERROR)
+        .map((issue) => ({ message: issue.message }));
+      return length < 70 || length > 220
+        ? [{ message: "La lame doit mesurer entre 70 et 220 mm." }, ...geometry]
+        : geometry;
+    },
+  },
+  {
+    id: "manche",
+    title: "Manche",
+    description: "Longueur, hauteur et épaisseur du manche.",
+    partIds: ["manche"],
+    validate: (document) => {
+      const minimum = Math.ceil(0.75 * bladeSize(document).length);
+      return document.metadata.manche.length < minimum
+        ? [
+            {
+              message: `Pour l'équilibre, le manche doit mesurer au moins les trois quarts de la lame (${minimum} mm).`,
+            },
+          ]
+        : [];
+    },
+  },
+  {
+    id: "materiaux",
+    title: "Matériaux",
+    description: "Acier de la lame, bois du manche et finition du dos.",
+    select: (document) => document.parts.map((part) => part.appearance),
+  },
+  {
+    id: "fabrication",
+    title: "Aperçu et fabrication",
+    description: "Vérifiez le couteau en 3D, puis téléchargez les fichiers.",
+    select: () => 0,
+  },
+];
+
+// --- Champs ----------------------------------------------------------------------------------
+
+// Curseur qui n'envoie qu'une commande par geste (au relâchement) : une seule entrée
+// d'historique, et un remaillage 3D par réglage.
+function MmSlider({ label, value, min, max, onCommit }) {
+  const labelId = useId();
+  const [current, setCurrent] = useState(value);
+  useEffect(() => setCurrent(value), [value]);
+  return (
+    <Box>
+      <Typography id={labelId} variant="body2" gutterBottom>
+        {label} : {Math.round(current)} mm
+      </Typography>
+      <Slider
+        aria-labelledby={labelId}
+        value={current}
+        min={min}
+        max={max}
+        step={1}
+        valueLabelDisplay="auto"
+        getAriaValueText={(v) => `${v} mm`}
+        onChange={(_event, next) => setCurrent(next)}
+        onChangeCommitted={(_event, next) => next !== value && onCommit(next)}
+      />
+    </Box>
+  );
+}
+
+function BladeFields() {
+  const { document, execute } = useShapeDocument();
+  const { setValue } = useDimensions();
+  const { length, height } = bladeSize(document);
+  const changeShape = (forme) =>
+    execute({
+      type: EShapeCommandType.BATCH,
+      commands: [
+        {
+          type: EShapeCommandType.SET_DOCUMENT_METADATA,
+          metadata: { ...document.metadata, forme },
+        },
+        {
+          type: EShapeCommandType.SET_CONTOUR,
+          partId: "lame",
+          contour: createContour(bladePath(forme, length, height)),
+        },
+      ],
+    });
+  return (
+    <Stack spacing={2}>
+      <FormControl>
+        <FormLabel id="forme-lame">Forme</FormLabel>
+        <RadioGroup
+          aria-labelledby="forme-lame"
+          value={document.metadata.forme}
+          onChange={(event) => changeShape(event.target.value)}
+        >
+          {Object.entries(BLADE_SHAPES).map(([value, text]) => (
+            <FormControlLabel key={value} value={value} control={<Radio />} label={text} />
+          ))}
+        </RadioGroup>
+      </FormControl>
+      <MmSlider
+        label="Longueur de la lame"
+        value={Math.round(length)}
+        min={50}
+        max={240}
+        onCommit={(next) => setValue("longueur-lame", next)}
+      />
+    </Stack>
+  );
+}
+
+function HandleFields() {
+  const { document, execute } = useShapeDocument();
+  const update = (changes) => {
+    const manche = { ...document.metadata.manche, ...changes };
+    execute({
+      type: EShapeCommandType.BATCH,
+      commands: [
+        {
+          type: EShapeCommandType.SET_DOCUMENT_METADATA,
+          metadata: { ...document.metadata, manche },
+        },
+        {
+          type: EShapeCommandType.SET_CONTOUR,
+          partId: "manche",
+          contour: createContour(handlePath(manche.length, manche.height)),
+        },
+        {
+          type: EShapeCommandType.SET_PART_VOLUME,
+          partId: "manche",
+          volume: handleVolume(manche.length, manche.height, manche.thickness),
+        },
+      ],
+    });
+  };
+  const { length, height, thickness } = document.metadata.manche;
+  return (
+    <Stack spacing={1}>
+      <MmSlider
+        label="Longueur du manche"
+        value={length}
+        min={60}
+        max={160}
+        onCommit={(v) => update({ length: v })}
+      />
+      <MmSlider
+        label="Hauteur du manche"
+        value={height}
+        min={20}
+        max={34}
+        onCommit={(v) => update({ height: v })}
+      />
+      <MmSlider
+        label="Épaisseur du manche"
+        value={thickness}
+        min={14}
+        max={28}
+        onCommit={(v) => update({ thickness: v })}
+      />
+    </Stack>
+  );
+}
+
+function MaterialFields({ steels, woods }) {
+  const { document, execute, findPart } = useShapeDocument();
+  const choose = (partId, material) => {
+    const appearance = findPart(partId).appearance;
+    execute({
+      type: EShapeCommandType.BATCH,
+      commands: [
+        { type: EShapeCommandType.SET_MATERIAL, material },
+        {
+          type: EShapeCommandType.SET_PART_APPEARANCE,
+          partId,
+          appearance: { ...appearance, materialId: material.id },
+        },
+      ],
+    });
+  };
+  const blade = findPart("lame").appearance;
+  const toggleGrooves = (event) =>
+    execute({
+      type: EShapeCommandType.SET_PART_APPEARANCE,
+      partId: "lame",
+      appearance: { ...blade, patterns: event.target.checked ? [GROOVES] : [] },
+    });
+  return (
+    <Stack spacing={2}>
+      <MaterialPicker
+        catalog={steels}
+        label="Acier de la lame"
+        value={blade.materialId}
+        onChange={(material) => choose("lame", material)}
+      />
+      <FormControlLabel
+        control={<Checkbox checked={blade.patterns.length > 0} onChange={toggleGrooves} />}
+        label="Stries décoratives sur le dos"
+      />
+      <MaterialPicker
+        catalog={woods}
+        label="Bois du manche"
+        value={findPart("manche").appearance.materialId}
+        onChange={(material) => choose("manche", material)}
+      />
+    </Stack>
+  );
+}
+
+function StepFields({ stepId, catalogs }) {
+  if (stepId === "lame") return <BladeFields />;
+  if (stepId === "manche") return <HandleFields />;
+  if (stepId === "materiaux") return <MaterialFields {...catalogs} />;
+  return <ExportMenu fileName="couteau" />;
+}
+
+// --- Configurateur -----------------------------------------------------------------------------
+
+function KnifeView({ stepId }) {
+  const { document } = useShapeDocument();
+  const theme = useMuiCanvasTheme();
+  if (stepId === "lame" || stepId === "manche") {
+    return (
+      <Box sx={{ height: 380, border: 1, borderColor: "divider", borderRadius: 1 }}>
+        <ShapeCanvas
+          theme={theme}
+          show={{ rulers: false }}
+          aria-label="Profil du couteau, en millimètres"
+        />
+      </Box>
+    );
+  }
+  const { length } = bladeSize(document);
+  return (
+    <ShapeViewer
+      document={document}
+      meshOptions={{ tolerance: 0.1 }}
+      defaultView={EViewPreset.THREE_QUARTER}
+      height={380}
+      label={`Aperçu 3D du couteau : lame ${BLADE_SHAPES[document.metadata.forme].toLowerCase()} de ${Math.round(length)} mm`}
+    />
+  );
+}
+
+function Configurator() {
+  const store = useShapeEditorStore();
+  const [done, setDone] = useState(false);
+  const [storage] = useState(() => createLocalStorageDraft(DRAFT_KEY));
+  const [catalogs] = useState(() => ({
+    steels: createMemoryCatalog(STEELS, {
+      thumbnails: { "acier-brosse": "/textures/acier-128.webp" },
+    }),
+    woods: createMemoryCatalog(WOODS, {
+      thumbnails: {
+        olivier: "/textures/olivier-128.webp",
+        palissandre: "/textures/palissandre-128.webp",
+        noyer: "/textures/noyer-128.webp",
+      },
+    }),
+  }));
+  const configurator = useConfigurator(STEPS, {
+    draft: { storage, parseDocument: parseShapeDocument },
+    onComplete: () => setDone(true),
+  });
+  const restart = async () => {
+    await configurator.discardDraft();
+    store.replaceDocument(createKnifeDocument());
+    setDone(false);
+  };
+  const stepId = configurator.active?.step.id ?? "lame";
+  return (
+    <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <KnifeView stepId={stepId} />
+      </Box>
+      <Box sx={{ width: { md: 400 } }}>
+        <ConfiguratorStepper configurator={configurator} orientation="vertical">
+          {(step) => <StepFields stepId={step.step.id} catalogs={catalogs} />}
+        </ConfiguratorStepper>
+        {done && (
+          <Alert severity="success" sx={{ mt: 2 }}>
+            Couteau configuré : il ne reste qu'à passer commande.
+          </Alert>
+        )}
+        <Button size="small" sx={{ mt: 1 }} onClick={restart}>
+          Recommencer la configuration
+        </Button>
+      </Box>
+    </Stack>
+  );
+}
+
+function Demo() {
+  const [document] = useState(createKnifeDocument);
+  return (
+    <Box component="section" aria-label="Démo du configurateur de couteau">
+      <ShapeEditorProvider document={document}>
+        <Configurator />
+      </ShapeEditorProvider>
+    </Box>
+  );
+}
+
+render(<Demo />);
+```
+
+## Points d'attention
+
+- **Identifiants stables** : les ancres de la lame portent des noms (`talon-bas`, `pointe`,
+  `talon-haut`) communs aux trois formes. Les plages de bord (« tranchant », « dos ») et le
+  point « talon » s'y réfèrent : changer de forme remplace le contour (`SET_CONTOUR`) sans
+  toucher à l'émouture, au motif ni à l'assemblage.
+- **Assemblage** : le manche n'a pas de position propre ; son point « garde » est posé sur le
+  point « talon » de la lame (`EPlacementKind.ANCHORED`). Mettre la lame à l'échelle déplace
+  son talon, et le manche suit.
+- **Une commande par réglage** : chaque choix est une commande (souvent un `BATCH`), annulable
+  par `Ctrl` + `Z` au canevas, et le curseur n'en envoie qu'une au relâchement.
+- **Règles de l'application** : longueurs admises et équilibre lame / manche sont des règles
+  du métier, écrites dans `validate` ; `validateDocument` garde la géométrie fabricable
+  (profil qui se recoupe après un ajustement au canevas).
+- **Brouillon** : `createLocalStorageDraft` enregistre le document et l'étape ; au retour,
+  `parseShapeDocument` relit le brouillon en le validant (il n'est pas fiable).
+
+## Ce qui reste dans l'application
+
+Les formes de lame proposées, les bornes et la règle d'équilibre, les catalogues d'aciers et de
+bois (avec leurs prix et leurs stocks), le texte des étapes et la commande elle-même. Une
+« émouture » n'existe pas dans la bibliothèque : c'est un profil de bord plat appliqué à la
+plage « tranchant ».

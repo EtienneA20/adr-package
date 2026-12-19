@@ -152,8 +152,8 @@ const appearance: IPartAppearance = {
 ```
 
 Les zones (`ESurfaceZone`) sont celles du maillage : faces `TOP` et `BOTTOM`, flancs `SIDE`,
-zones profilées `PROFILE`, extrémités d'un loft `CAP` et bandes de motif `PATTERN`
-(`EMeshGroupKind` en est un alias). `partZoneMaterial(document, part, zone)` résout le
+zones profilées `PROFILE`, extrémités d'un loft `CAP` et bandes de motif `PATTERN` ; c'est
+aussi le type des groupes d'un maillage (`IMeshGroup.kind`). `partZoneMaterial(document, part, zone)` résout le
 matériau d'une zone ; une pièce sans apparence garde les matériaux d'aperçu neutres.
 
 ## Motifs de surface

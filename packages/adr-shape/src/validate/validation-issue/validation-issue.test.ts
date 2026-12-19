@@ -3,7 +3,7 @@ import { describe, expectTypeOf, it } from "vitest";
 import type { IFlattenOptions } from "../../bezier";
 import type { IPathLocation } from "../../path";
 import type { IVec2 } from "../../vector";
-import type { IValidateOptions, IValidationIssue } from "./validation-issue";
+import type { IValidateContourOptions, IValidationIssue } from "./validation-issue";
 
 describe("IValidationIssue", () => {
   it("rend la position et le point facultatifs", () => {
@@ -12,8 +12,8 @@ describe("IValidationIssue", () => {
   });
 });
 
-describe("IValidateOptions", () => {
+describe("IValidateContourOptions", () => {
   it("étend les options d'aplatissement", () => {
-    expectTypeOf<IValidateOptions>().toExtend<IFlattenOptions>();
+    expectTypeOf<IValidateContourOptions>().toExtend<IFlattenOptions>();
   });
 });

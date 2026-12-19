@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createContour, createRectanglePath } from "../../create";
 import { createPart } from "../../document";
-import { EMeshGroupKind, analyzeMesh, type IMeshData } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
+import { analyzeMesh, type IMeshData } from "../../mesh-data";
 import { vec2 } from "../../vector";
 import { EEdgeFace, EEdgeProfileKind, createExtrusion, type IEdgeTreatment } from "../../volume";
 import { resolveMeshOptions } from "../resolved-options";
@@ -52,9 +53,9 @@ describe("extrusionMesh", () => {
     expect(report.bounds.min.z).toBeCloseTo(-1, 5);
     expect(report.bounds.max.z).toBeCloseTo(3, 5);
     expect(mesh.groups.map(({ kind }) => kind)).toEqual([
-      EMeshGroupKind.TOP,
-      EMeshGroupKind.BOTTOM,
-      EMeshGroupKind.SIDE,
+      ESurfaceZone.TOP,
+      ESurfaceZone.BOTTOM,
+      ESurfaceZone.SIDE,
     ]);
     expect(unitNormals(mesh)).toBe(true);
   });
@@ -81,9 +82,9 @@ describe("extrusionMesh", () => {
     expect(report.watertight).toBe(true);
     expect(unitNormals(mesh)).toBe(true);
     expect(mesh.groups.map(({ kind, treatmentId }) => treatmentId ?? kind)).toEqual([
-      EMeshGroupKind.TOP,
-      EMeshGroupKind.BOTTOM,
-      EMeshGroupKind.SIDE,
+      ESurfaceZone.TOP,
+      ESurfaceZone.BOTTOM,
+      ESurfaceZone.SIDE,
       "grind",
       "round",
     ]);

@@ -33,7 +33,22 @@ const DEMOS = [
   },
   { path: "/shape/guides/materiaux", region: "Démo des matériaux", ready: "img" },
   { path: "/shape/guides/textures", region: "Démo des textures", ready: "img" },
+  { path: "/shape/prise-en-main", region: "Éditeur minimal", ready: "application" },
+  {
+    path: "/shape/demos/couteau",
+    region: "Démo du configurateur de couteau",
+    ready: "application",
+  },
+  {
+    path: "/shape/demos/corps-de-guitare",
+    region: "Démo du corps de guitare",
+    ready: "application",
+  },
+  { path: "/shape/demos/plaque-decoupee", region: "Démo de la plaque découpée", ready: "img" },
 ] as const;
+
+/** Démos de référence vérifiées sur un écran de 360 px de large. */
+const REFERENCE_DEMOS = DEMOS.filter(({ path }) => path.startsWith("/shape/demos/"));
 
 /** Modes de couleur du site (clé `theme` de Docusaurus dans `localStorage`). */
 const MODES = ["light", "dark"] as const;
@@ -61,4 +76,23 @@ for (const { path, region, ready } of DEMOS) {
       ).toEqual([]);
     });
   }
+}
+
+for (const { path, region, ready } of REFERENCE_DEMOS) {
+  test(`« ${region} » tient sur un écran de 360 px`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    const demo = page.getByRole("region", { name: region });
+    await demo.scrollIntoViewIfNeeded();
+    await expect(demo.getByRole(ready).first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const results = await new AxeBuilder({ page })
+      .include(`section[aria-label="${region}"]`)
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations.map(({ id }) => id)).toEqual([]);
+  });
 }

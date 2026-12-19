@@ -2,7 +2,8 @@ import earcut from "earcut";
 
 import { itemAt, numberAt } from "../../assert";
 import type { IPart } from "../../document";
-import { EMeshGroupKind, type IMeshData } from "../../mesh-data";
+import { ESurfaceZone } from "../../material";
+import { type IMeshData } from "../../mesh-data";
 import { contourLoops } from "../../mesh-field";
 import type { ILoftVolume } from "../../volume";
 import { loftFrame, requireLoftSections, stationSpan, type ILoftFrame } from "../loft-frame";
@@ -196,7 +197,7 @@ export function loftMesh(
     start: false,
   });
   return builder.build({
-    groups: [{ kind: EMeshGroupKind.SIDE }, { kind: EMeshGroupKind.CAP }],
+    groups: [{ kind: ESurfaceZone.SIDE }, { kind: ESurfaceZone.CAP }],
     creaseAngle: options.creaseAngle,
   });
 }

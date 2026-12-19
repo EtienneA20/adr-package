@@ -1,6 +1,6 @@
 import { itemAt, numberAt } from "../../assert";
-import type { PatternZone } from "../../material";
-import type { EMeshGroupKind, IMeshData, IMeshGroup } from "../../mesh-data";
+import type { PatternZone, ESurfaceZone } from "../../material";
+import type { IMeshData, IMeshGroup } from "../../mesh-data";
 
 /**
  * Zone d'un maillage en construction.
@@ -9,7 +9,7 @@ import type { EMeshGroupKind, IMeshData, IMeshGroup } from "../../mesh-data";
  */
 export interface ISurfaceGroup {
   /** Nature. */
-  readonly kind: EMeshGroupKind;
+  readonly kind: ESurfaceZone;
   /** Traitement de bord (`PROFILE`). */
   readonly treatmentId?: string;
   /** Motif de surface (`PATTERN`). */

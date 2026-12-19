@@ -3,6 +3,9 @@
 Statut : **validée** le 2026-12-16 (réponses au § 10). Les TSDoc ci-dessous sont
 résumés ; le code aura le TSDoc complet exigé par le `CLAUDE.md` racine.
 
+> Noms revus en phase 7 : certains éléments cités ici ont été renommés ou retirés
+> ([`phase-7.md`](phase-7.md), § 3). `SKILLS.md` fait foi.
+
 La phase habille les pièces et ouvre les formats de fabrication :
 
 - **Matériaux** (cœur) : description indépendante du moteur de rendu (`IMaterial`), motifs de

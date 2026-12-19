@@ -90,6 +90,22 @@ function asciiStl(mesh: IMeshData, name: string): string {
 }
 
 /**
+ * Options de `exportStl`.
+ *
+ * @example
+ * ```ts
+ * const options: IExportStlOptions = { format: EStlFormat.ASCII, name: "plaque" };
+ * ```
+ * @since 0.1.0
+ */
+export interface IExportStlOptions {
+  /** Encodage (défaut : binaire). */
+  readonly format?: EStlFormat;
+  /** Nom du solide (défaut `mesh`). */
+  readonly name?: string;
+}
+
+/**
  * Exporte un maillage au format STL, en millimètres (l'unité attendue par les logiciels
  * d'impression 3D et d'usinage). Un maillage de document est d'abord fusionné, placements
  * appliqués. Les normales de facette sont recalculées depuis les sommets ; les zones, normales
@@ -110,7 +126,7 @@ function asciiStl(mesh: IMeshData, name: string): string {
  */
 export function exportStl(
   mesh: IMeshData | IDocumentMesh,
-  options: { readonly format?: EStlFormat; readonly name?: string } = {},
+  options: IExportStlOptions = {},
 ): Uint8Array | string {
   const data = "parts" in mesh ? mergeDocumentMesh(mesh) : mesh;
   const name = options.name ?? "mesh";

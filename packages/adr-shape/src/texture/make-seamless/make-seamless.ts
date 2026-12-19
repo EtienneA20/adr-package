@@ -27,6 +27,20 @@ function edgeWeight(position: number, length: number, band: number): number {
 }
 
 /**
+ * Options de `makeSeamless`.
+ *
+ * @example
+ * ```ts
+ * const options: IMakeSeamlessOptions = { blend: 0.2 };
+ * ```
+ * @since 0.1.0
+ */
+export interface IMakeSeamlessOptions {
+  /** Largeur du fondu, fraction de la taille, dans ]0, 0,5] (défaut 0,25). */
+  readonly blend?: number;
+}
+
+/**
  * Rend une image raccordable (répétable sans couture visible) par décalage et fondu
  * (« offset and cross-fade ») : l'image décalée d'une demi-tuile, continue à travers les bords
  * puisque ses bords viennent du centre de l'originale, remplace l'originale près des bords ;
@@ -45,7 +59,7 @@ function edgeWeight(position: number, length: number, band: number): number {
  */
 export function makeSeamless(
   image: IPixelBuffer,
-  options: { readonly blend?: number } = {},
+  options: IMakeSeamlessOptions = {},
 ): IPixelBuffer {
   assertPixelBuffer(image);
   const { blend = 0.25 } = options;

@@ -13,7 +13,7 @@ import { type IPngExportOptions, svgToPng } from "../svg-to-png";
  *
  * @example
  * ```ts
- * const options: IDefaultExportOptions = {
+ * const options: IDefaultExportFormatsOptions = {
  *   png: { width: 1600 },
  *   print: { paper: EPaperSize.LETTER },
  *   dxf: { version: EDxfVersion.R2000 },
@@ -21,7 +21,7 @@ import { type IPngExportOptions, svgToPng } from "../svg-to-png";
  * ```
  * @since 0.1.0
  */
-export interface IDefaultExportOptions {
+export interface IDefaultExportFormatsOptions {
   /** Image PNG : largeur ou densité, fond. */
   readonly png?: IPngExportOptions;
   /** Gabarit imprimable (les textes imprimés viennent de la locale, sauf s'ils sont fournis). */
@@ -100,7 +100,7 @@ function meshFormats(locale: IShapeUiLocale, options: IMeshOptions | undefined):
  */
 export function defaultExportFormats(
   locale: IShapeUiLocale,
-  options: IDefaultExportOptions = {},
+  options: IDefaultExportFormatsOptions = {},
 ): IExportFormat[] {
   const { export: texts } = locale;
   return [

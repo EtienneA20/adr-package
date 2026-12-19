@@ -16,6 +16,20 @@ function previewMaterialFor(): (group: IMeshGroup) => Material {
 }
 
 /**
+ * Options de `createDocumentObject`. Les matériaux d'un document (`createDocumentMaterials`) en sont une.
+ *
+ * @example
+ * ```ts
+ * const options: ICreateDocumentObjectOptions = { materialFor: () => new MeshStandardMaterial() };
+ * ```
+ * @since 0.1.0
+ */
+export interface ICreateDocumentObjectOptions {
+  /** Matériau d'une zone d'une pièce (défaut : matériaux d'aperçu, partagés par toutes les pièces). */
+  readonly materialFor?: (group: IMeshGroup, partId: string) => Material;
+}
+
+/**
  * Crée l'objet three.js d'un document maillé : un `Mesh` par pièce (nommé d'après `partId`,
  * aussi dans `userData.partId`), placé par la matrice de son placement, avec un matériau par
  * zone. Le groupe racine est tourné pour que le z du document (millimètres) devienne le y de
@@ -37,7 +51,7 @@ function previewMaterialFor(): (group: IMeshGroup) => Material {
  */
 export function createDocumentObject(
   mesh: IDocumentMesh,
-  options: { readonly materialFor?: (group: IMeshGroup, partId: string) => Material } = {},
+  options: ICreateDocumentObjectOptions = {},
 ): Group {
   const materialFor = options.materialFor ?? previewMaterialFor();
   const root = new Group();
