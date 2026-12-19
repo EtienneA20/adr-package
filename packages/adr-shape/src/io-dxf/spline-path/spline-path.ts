@@ -1,22 +1,38 @@
 import { itemAt } from "../../assert";
-import type { ICubicBezier } from "../../bezier";
+import { bezierPoint, type ICubicBezier } from "../../bezier";
 import { createAnchor, createPath } from "../../create";
 import { fitPolyline } from "../../fit";
 import type { IAnchor, IPath } from "../../path";
-import { vec2, vec2Distance, vec2Lerp, vec2Sub, type IVec2 } from "../../vector";
+import { vec2, vec2Add, vec2Distance, vec2Scale, vec2Sub, type IVec2 } from "../../vector";
 import type { IDxfCurve } from "../dxf-curve";
 import type { IDxfEntity } from "../dxf-reader";
 import { dxfNumber, dxfNumbers } from "../dxf-values";
-import { splineBeziers, splinePoint, type IBSpline } from "../spline-beziers";
+import {
+  rationalPoint,
+  rationalSpan,
+  splineBeziers,
+  type IBSpline,
+  type ICurvePoint,
+  type IRationalBezier,
+} from "../spline-beziers";
 
 /** Degré maximal d'une spline DXF lue (au-delà, le fichier est incohérent). */
 const MAX_DEGREE = 25;
 
-/** Intervalles initiaux par intervalle de nœuds d'une spline échantillonnée. */
-const INITIAL_STEPS = 4;
-
-/** Profondeur maximale de la subdivision adaptative (2¹² sous-intervalles au plus). */
+/** Profondeur maximale de la subdivision d'un intervalle de nœuds. */
 const MAX_DEPTH = 12;
+
+/**
+ * Plus petit poids lu (le plus grand est borné avec les autres valeurs de l'entité) : un poids
+ * infime ferait déborder la division des coordonnées homogènes.
+ */
+const MIN_WEIGHT = 1e-12;
+
+/**
+ * Plus petite tolérance d'approximation, relative à l'étendue de la spline (2 µm pour 2 m) :
+ * borne le nombre de segments d'une spline kilométrique d'un fichier hostile.
+ */
+const RELATIVE_TOLERANCE = 1e-6;
 
 /** Distance sous laquelle deux points sont confondus (mm). */
 const SAME_POINT = 1e-9;
@@ -38,7 +54,7 @@ function pointsOf(entity: IDxfEntity, xCode: number): IVec2[] | undefined {
 
 /**
  * Description cohérente d'une spline : degré entier, assez de points, autant de nœuds que
- * points + degré + 1, nœuds finis et croissants, un poids strictement positif par point.
+ * points + degré + 1, nœuds finis et croissants, un poids strictement positif par point, points non confondus.
  *
  * @param spline - Spline lue.
  * @param weights - Poids lus.
@@ -54,7 +70,8 @@ function consistent(spline: IBSpline, weights: readonly number[]): boolean {
     knots.length === controls.length + degree + 1 &&
     knots.every((knot, index) => Number.isFinite(knot) && knot >= (knots[index - 1] ?? knot)) &&
     weights.length === controls.length &&
-    weights.every((weight) => weight > 0)
+    weights.every((weight) => weight >= MIN_WEIGHT) &&
+    controls.some((point) => vec2Distance(point, itemAt(controls, 0)) > SAME_POINT)
   );
 }
 
@@ -97,57 +114,83 @@ function bezierAnchors(segments: readonly ICubicBezier[], createId: () => string
 }
 
 /**
- * Échantillonne un arc de courbe par subdivision récursive : un intervalle est coupé en deux
- * tant que le point du milieu s'écarte de plus de `tolerance` du milieu de la corde. La
- * polyligne obtenue suit la courbe à la tolérance près, avec peu de points là où elle est
- * droite (contrairement à un pas fixe, qui manque la précision dans les virages serrés).
+ * Cubiques qui approchent une portion d'un intervalle de nœuds : la cubique d'Hermite (mêmes
+ * extrémités et mêmes dérivées que la courbe), coupée en deux tant qu'elle s'écarte de la courbe
+ * de plus de `tolerance` au quart, au milieu ou aux trois quarts. L'erreur décroît comme la
+ * puissance 4 du pas : quelques segments suffisent, et les tangentes exactes gardent le tracé
+ * lisse (de Boor, Höllig et Sabin, « High accuracy geometric Hermite interpolation », 1987).
  *
- * @param point - Point de la courbe au paramètre t.
- * @param range - Paramètres de début et de fin, et leurs points.
- * @param tolerance - Écart maximal à la corde (mm).
- * @param depth - Profondeur restante.
- * @returns Les points, début compris, fin exclue.
+ * @param exact - Courbe de l'intervalle.
+ * @param from - Début : position, point et dérivée.
+ * @param to - Fin.
+ * @param limits - Écart maximal (mm) et profondeur restante.
+ * @returns Les cubiques, dans l'ordre.
  */
-function refine(
-  point: (t: number) => IVec2,
-  range: readonly [number, IVec2, number, IVec2],
-  tolerance: number,
-  depth: number,
-): IVec2[] {
-  const [low, from, high, to] = range;
-  const middle = (low + high) / 2;
-  const at = point(middle);
-  if (depth === 0 || vec2Distance(at, vec2Lerp(from, to, 0.5)) <= tolerance) return [from];
-  return [
-    ...refine(point, [low, from, middle, at], tolerance, depth - 1),
-    ...refine(point, [middle, at, high, to], tolerance, depth - 1),
-  ];
+function hermiteBeziers(
+  exact: IRationalBezier,
+  from: ICurvePoint & { readonly s: number },
+  to: ICurvePoint & { readonly s: number },
+  limits: { readonly tolerance: number; readonly depth: number },
+): ICubicBezier[] {
+  const step = to.s - from.s;
+  const curve: ICubicBezier = {
+    p0: from.point,
+    p1: vec2Add(from.point, vec2Scale(from.derivative, step / 3)),
+    p2: vec2Sub(to.point, vec2Scale(to.derivative, step / 3)),
+    p3: to.point,
+  };
+  const { tolerance, depth } = limits;
+  const close = [0.25, 0.5, 0.75].every((t) => {
+    const { point } = rationalPoint(exact, from.s + step * t);
+    return vec2Distance(bezierPoint(curve, t), point) <= tolerance;
+  });
+  if (close || depth === 0) return [curve];
+  const s = from.s + step / 2;
+  const middle = { s, ...rationalPoint(exact, s) };
+  const next = { tolerance, depth: depth - 1 };
+  return [...hermiteBeziers(exact, from, middle, next), ...hermiteBeziers(exact, middle, to, next)];
 }
 
 /**
- * Points échantillonnés d'une spline à la tolérance près, sur chaque intervalle de nœuds non
- * vide (découpé d'abord en quelques pas réguliers, pour ne pas manquer une inflexion).
+ * Cubiques qui approchent une spline rationnelle ou de degré supérieur à 3, intervalle de nœuds
+ * par intervalle de nœuds (la courbe est lisse à l'intérieur de chacun).
  *
  * @param spline - Spline.
  * @param weights - Poids.
  * @param tolerance - Écart maximal à la courbe (mm).
- * @returns Les points, du début à la fin du domaine.
+ * @returns Les cubiques, du début à la fin du domaine.
  */
-function samplePoints(spline: IBSpline, weights: readonly number[], tolerance: number): IVec2[] {
+function approximateBeziers(
+  spline: IBSpline,
+  weights: readonly number[],
+  tolerance: number,
+): ICubicBezier[] {
   const { degree, knots, controls } = spline;
-  const point = (t: number) => splinePoint(spline, weights, t);
-  const points: IVec2[] = [];
+  const result: ICubicBezier[] = [];
   for (let span = degree; span < controls.length; span++) {
-    const low = itemAt(knots, span);
-    const step = (itemAt(knots, span + 1) - low) / INITIAL_STEPS;
-    for (let index = 0; step > 0 && index < INITIAL_STEPS; index++) {
-      const from = low + step * index;
-      const range = [from, point(from), from + step, point(from + step)] as const;
-      points.push(...refine(point, range, tolerance, MAX_DEPTH));
-    }
+    if (itemAt(knots, span + 1) <= itemAt(knots, span)) continue;
+    const exact = rationalSpan(spline, weights, span);
+    const from = { s: 0, ...rationalPoint(exact, 0) };
+    const to = { s: 1, ...rationalPoint(exact, 1) };
+    const curves = hermiteBeziers(exact, from, to, { tolerance, depth: MAX_DEPTH });
+    for (const curve of curves) result.push(curve);
   }
-  points.push(point(itemAt(knots, controls.length)));
-  return points;
+  return result;
+}
+
+/**
+ * Étendue des points de contrôle : la plus grande dimension de leur boîte englobante.
+ *
+ * @param controls - Points, au moins un.
+ * @returns L'étendue (mm).
+ */
+function extentOf(controls: readonly IVec2[]): number {
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { x, y } of controls) {
+    [minX, maxX] = [Math.min(minX, x), Math.max(maxX, x)];
+    [minY, maxY] = [Math.min(minY, y), Math.max(maxY, y)];
+  }
+  return Math.max(maxX - minX, maxY - minY);
 }
 
 /**
@@ -175,8 +218,8 @@ function fitted(
  *
  * Une spline non rationnelle de degré 1 à 3 est convertie exactement en cubiques
  * (décomposition en segments de Bézier) ; une spline rationnelle ou de degré supérieur est
- * échantillonnée puis ajustée (Schneider) ; une spline sans points de contrôle utilisables est
- * ajustée sur ses points de passage (groupes 11 / 21). La fermeture éventuelle est faite par le
+ * approchée par des cubiques de mêmes tangentes ; une spline sans points de contrôle utilisables est
+ * ajustée sur ses points de passage (groupes 11 / 21 ; Schneider). La fermeture éventuelle est faite par le
  * chaînage des extrémités.
  *
  * @param entity - Entité SPLINE.
@@ -193,11 +236,13 @@ export function splinePath(
   const control = controlSpline(entity);
   if (control === undefined) return fitted(pointsOf(entity, 11) ?? [], tolerance, createId);
   const { spline, weights } = control;
-  if (spline.degree > 3 || weights.some((weight) => weight !== 1)) {
-    return fitted(samplePoints(spline, weights, tolerance / 4), tolerance / 2, createId);
-  }
-  const segments = splineBeziers(spline);
+  const approximated = spline.degree > 3 || weights.some((weight) => weight !== 1);
+  // La moitié de la tolérance : l'écart n'est mesuré qu'en trois positions par segment.
+  const limit = Math.max(tolerance, extentOf(spline.controls) * RELATIVE_TOLERANCE) / 2;
+  const segments = approximated
+    ? approximateBeziers(spline, weights, limit)
+    : splineBeziers(spline);
   if (segments.length === 0) return undefined;
   const path: IPath = createPath(bezierAnchors(segments, createId), false);
-  return { path, approximated: false };
+  return { path, approximated };
 }

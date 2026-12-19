@@ -36,23 +36,31 @@ export interface IFlattenedBezier {
 }
 
 /**
+ * Nombre maximal de sous-segments : la tolérance par défaut est tenue jusqu'à des courbes de
+ * plusieurs kilomètres (`MAX_COORDINATE`). Au-delà, une coordonnée aberrante (1e30) demanderait
+ * des milliards de points.
+ */
+const MAX_SEGMENTS = 20_000;
+
+/**
  * Nombre de subdivisions uniformes qui garantit l'écart demandé.
  *
  * Formule de Wang (Wang Guo-Jin, 1984 ; voir Filip, Magedson et Markot, « Surface algorithms
  * using bounds on derivatives », CAGD, 1986) : pour une cubique, n = ⌈√(3 · 2 · M / (8 ·
  * tolérance))⌉ où M majore la norme des différences secondes des points de contrôle. La borne
- * est garantie (pas d'estimation), déterministe et sans récursion : le coût est connu d'avance.
+ * est garantie (pas d'estimation), déterministe et sans récursion : le coût est connu d'avance,
+ * et plafonné à `MAX_SEGMENTS`.
  *
  * @param curve - Segment.
  * @param tolerance - Écart maximal (mm).
- * @returns Le nombre de sous-segments (au moins 1).
+ * @returns Le nombre de sous-segments (de 1 à `MAX_SEGMENTS`).
  */
 function wangSegmentCount(curve: ICubicBezier, tolerance: number): number {
   const { p0, p1, p2, p3 } = curve;
   const first = vec2Length({ x: p2.x - 2 * p1.x + p0.x, y: p2.y - 2 * p1.y + p0.y });
   const second = vec2Length({ x: p3.x - 2 * p2.x + p1.x, y: p3.y - 2 * p2.y + p1.y });
   const bound = Math.max(first, second);
-  return Math.max(1, Math.ceil(Math.sqrt((0.75 * bound) / tolerance)));
+  return Math.min(MAX_SEGMENTS, Math.max(1, Math.ceil(Math.sqrt((0.75 * bound) / tolerance))));
 }
 
 /**

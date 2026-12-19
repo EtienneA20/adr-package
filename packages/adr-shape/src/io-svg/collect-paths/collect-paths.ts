@@ -1,10 +1,12 @@
 import { transformPath } from "../../edit";
-import { classifyAnchor } from "../../io-shared";
+import { EShapeErrorCode, ShapeError } from "../../errors";
+import { classifyAnchor, isPathWithinRange } from "../../io-shared";
 import type { IPath } from "../../path";
 import type { SvgPathSegment } from "../../svg-path-data";
 import { multiplyMatrices, translationMatrix, type IMatrix2D } from "../../transform";
 import { EPSILON } from "../../units";
 import type { IXmlElement } from "../../xml";
+import { areSegmentsUsable } from "../segment-range";
 import { shapeSegments } from "../shape-segments";
 import { buildSubpaths } from "../subpath-builder";
 import { svgElementLabel, svgElementName } from "../svg-element-name";
@@ -24,6 +26,8 @@ interface ISourcePath {
 interface ICollectContext {
   /** Écart maximal de l'approximation des arcs (mm). */
   readonly tolerance: number;
+  /** Nombre maximal de tracés fermés : un seul élément `path` peut en contenir des milliers. */
+  readonly maxPaths: number;
   /** Ajoute un avertissement (sans doublon). */
   readonly warn: (code: ESvgImportWarningCode, message: string, element: string) => void;
 }
@@ -58,6 +62,32 @@ function maxScale({ a, b, c, d }: IMatrix2D): number {
   return Math.sqrt((sum + Math.sqrt(Math.max(0, sum * sum - 4 * determinant * determinant))) / 2);
 }
 
+/**
+ * Signale une forme hors des limites.
+ *
+ * @param label - Désignation de l'élément.
+ * @param context - Avertissements.
+ */
+function warnOutOfRange(label: string, context: ICollectContext): void {
+  const message = "Forme hors des limites (1 km) ou aux dimensions aberrantes, ignorée.";
+  context.warn(ESvgImportWarningCode.OUT_OF_RANGE, message, label);
+}
+
+/**
+ * Signale un élément sans géométrie lue, sauf ceux qui n'ont pas de rendu direct.
+ *
+ * @param name - Nom de l'élément.
+ * @param label - Désignation de l'élément.
+ * @param context - Avertissements.
+ */
+function warnIgnored(name: string, label: string, context: ICollectContext): void {
+  if (name === "style") {
+    context.warn(ESvgImportWarningCode.STYLE_IGNORED, "Feuille de style ignorée.", label);
+  } else if (!SILENT.has(name)) {
+    context.warn(ESvgImportWarningCode.UNSUPPORTED_ELEMENT, `Élément « ${name} » ignoré.`, label);
+  }
+}
+
 /** Élément de forme à lire. */
 interface IShape {
   readonly element: IXmlElement;
@@ -69,7 +99,8 @@ interface IShape {
 
 /**
  * Lit les tracés d'un élément de forme et les porte en millimètres. Les sous-tracés ouverts
- * sont signalés et ignorés ; un arc qui ne reste pas circulaire est signalé.
+ * et ceux qui sortent des limites sont signalés et ignorés ; un arc qui ne reste pas circulaire
+ * est signalé.
  *
  * @param shape - Élément, segments et désignation.
  * @param matrix - Unités de l'élément → millimètres.
@@ -81,6 +112,10 @@ function shapePaths(
   matrix: IMatrix2D,
   context: ICollectContext,
 ): ISourcePath[] {
+  if (!areSegmentsUsable(segments, matrix)) {
+    warnOutOfRange(label, context);
+    return [];
+  }
   const tolerance = context.tolerance / Math.max(maxScale(matrix), EPSILON);
   const { subpaths, elliptic } = buildSubpaths(segments, tolerance);
   let approximated = elliptic;
@@ -91,6 +126,10 @@ function shapePaths(
       continue;
     }
     const path = transformPath({ anchors, closed }, matrix);
+    if (!isPathWithinRange(path)) {
+      warnOutOfRange(label, context);
+      continue;
+    }
     approximated ||= anchors.some(({ arc }) => arc) && !path.anchors.some(({ arc }) => arc);
     result.push({ path: { ...path, anchors: path.anchors.map(classifyAnchor) }, element });
   }
@@ -118,6 +157,25 @@ function nestedOffset(element: IXmlElement, matrix: IMatrix2D): IMatrix2D {
 }
 
 /**
+ * Ajoute les tracés d'une forme au résultat, dans la limite du nombre de tracés.
+ *
+ * @param result - Tracés déjà lus, complétés.
+ * @param paths - Tracés de la forme.
+ * @param maxPaths - Nombre maximal de tracés.
+ * @throws {@link ShapeError} `INVALID_SVG` au-delà de la limite.
+ */
+function addPaths(result: ISourcePath[], paths: readonly ISourcePath[], maxPaths: number): void {
+  if (result.length + paths.length > maxPaths) {
+    throw new ShapeError(
+      EShapeErrorCode.INVALID_SVG,
+      `Le fichier SVG contient plus de ${String(maxPaths)} tracés fermés.`,
+      { maxElements: maxPaths },
+    );
+  }
+  for (const path of paths) result.push(path);
+}
+
+/**
  * Parcourt l'arbre SVG (sans récursion) et lit les tracés fermés de ses formes, en
  * millimètres : transformations des groupes composées, éléments masqués (`display="none"`)
  * et éléments d'autres espaces de noms ignorés, éléments non pris en charge signalés.
@@ -126,7 +184,8 @@ function nestedOffset(element: IXmlElement, matrix: IMatrix2D): IMatrix2D {
  * @param matrix - Unités de la racine → millimètres.
  * @param context - Réglages et avertissements.
  * @returns Les tracés fermés, dans l'ordre du document.
- * @throws {@link ShapeError} `INVALID_SVG` pour une transformation ou une forme mal formée.
+ * @throws {@link ShapeError} `INVALID_SVG` pour une transformation ou une forme mal formée, ou
+ * au-delà de `maxPaths` tracés fermés.
  * @internal
  */
 export function collectPaths(
@@ -146,13 +205,11 @@ export function collectPaths(
     const segments = shapeSegments(element, name);
     if (CONTAINERS.has(name)) {
       const inner = name === "svg" && element !== root ? nestedOffset(element, local) : local;
-      stack.push(...element.children.map((child) => ({ element: child, parent: inner })).reverse());
-    } else if (segments) result.push(...shapePaths({ element, segments, label }, local, context));
-    else if (name === "style") {
-      context.warn(ESvgImportWarningCode.STYLE_IGNORED, "Feuille de style ignorée.", label);
-    } else if (!SILENT.has(name)) {
-      context.warn(ESvgImportWarningCode.UNSUPPORTED_ELEMENT, `Élément « ${name} » ignoré.`, label);
-    }
+      for (const child of [...element.children].reverse())
+        stack.push({ element: child, parent: inner });
+    } else if (segments) {
+      addPaths(result, shapePaths({ element, segments, label }, local, context), context.maxPaths);
+    } else warnIgnored(name, label, context);
   }
   return result;
 }

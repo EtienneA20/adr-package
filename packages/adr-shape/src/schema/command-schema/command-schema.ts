@@ -8,6 +8,7 @@ import { dimensionSchema } from "../dimension-schema";
 import { gridSchema } from "../document-schema";
 import { contourSchema, vec2Schema } from "../geometry-schemas";
 import { materialSchema, partAppearanceSchema } from "../material-schema";
+import { isWithinDepth, MAX_COMMAND_DEPTH } from "../nesting-depth";
 import {
   edgeRangeSchema,
   metadataSchema,
@@ -33,20 +34,8 @@ const id = z.string().min(1);
 const command = <T extends EShapeCommandType, S extends z.ZodRawShape>(type: T, shape: S) =>
   z.object({ type: z.literal(type), ...shape });
 
-/**
- * Schéma d'une commande (`ShapeCommand`), lots compris : pour valider une commande reçue du
- * réseau ou relue d'un journal avant de l'appliquer. Les références (pièce, ancre, repère)
- * ne sont vérifiées qu'à l'application, par `applyCommand`.
- *
- * @example
- * ```ts
- * socket.on("command", (data: unknown) => {
- *   state = execute(state, shapeCommandSchema.parse(data));
- * });
- * ```
- * @since 0.1.0
- */
-export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
+/** Schéma récursif d'une commande, sans contrôle de la profondeur des lots. */
+const anyCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
   z.discriminatedUnion("type", [
     command(EShapeCommandType.SET_DISPLAY_UNIT, { unit: z.enum(ELengthUnit) }),
     command(EShapeCommandType.SET_GRID, { grid: gridSchema }),
@@ -102,7 +91,29 @@ export const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
       partId: id,
       appearance: partAppearanceSchema.optional(),
     }),
-    command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
+    command(EShapeCommandType.BATCH, { commands: z.array(anyCommandSchema) }),
     command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
   ]),
 );
+
+/**
+ * Schéma d'une commande (`ShapeCommand`), lots compris : pour valider une commande reçue du
+ * réseau ou relue d'un journal avant de l'appliquer. Les références (pièce, ancre, repère)
+ * ne sont vérifiées qu'à l'application, par `applyCommand`. Une commande trop imbriquée (lots dans
+ * des lots, plus de 150 niveaux de JSON) est refusée.
+ *
+ * @example
+ * ```ts
+ * socket.on("command", (data: unknown) => {
+ *   state = execute(state, shapeCommandSchema.parse(data));
+ * });
+ * ```
+ * @since 0.1.0
+ */
+export const shapeCommandSchema: z.ZodType<ShapeCommand> = z
+  .unknown()
+  .refine(
+    (value) => isWithinDepth(value, MAX_COMMAND_DEPTH),
+    `Plus de ${String(MAX_COMMAND_DEPTH)} niveaux d'imbrication.`,
+  )
+  .pipe(anyCommandSchema);

@@ -173,4 +173,35 @@ describe("importSvg", () => {
       { numRuns: 30 },
     );
   });
+
+  it.each([
+    ["un cercle démesuré", '<circle r="1e15"/>'],
+    [
+      "une échelle qui déborde",
+      '<rect width="1" height="1" transform="scale(1e200) scale(1e200)"/>',
+    ],
+    ["une forme à plus d'1 km", '<rect x="2000000" width="5" height="5"/>'],
+  ])("ignore et signale %s", (_, content) => {
+    const { document, warnings } = importSvg(sheet(content));
+    expect(document.parts).toEqual([]);
+    expect(warnings.map(({ code }) => code)).toEqual([ESvgImportWarningCode.OUT_OF_RANGE]);
+  });
+
+  it("compte aussi les tracés d'un seul élément dans maxElements", () => {
+    const text = sheet(`<path d="${"M0 0h1v1z".repeat(11)}"/>`);
+    expect(importSvg(text, { maxElements: 11 }).document.parts).not.toEqual([]);
+    expect(() => importSvg(text, { maxElements: 10 })).toThrow(
+      expect.objectContaining({ code: EShapeErrorCode.INVALID_SVG }),
+    );
+  });
+
+  it("n'exporte jamais un nom lu comme du balisage", () => {
+    const { document } = importSvg(
+      sheet(
+        '<rect id="r" data-name="&quot;>&lt;script>alert(1)&lt;/script>" width="5" height="5"/>',
+      ),
+    );
+    expect(document.parts[0]?.name).toContain("<script>");
+    expect(exportSvg(document)).not.toContain("<script");
+  });
 });

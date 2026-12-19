@@ -10,6 +10,7 @@ import type { ShapeError } from "../../errors";
 import { ELengthUnit } from "../../units";
 import { dimensionSchema } from "../dimension-schema";
 import { materialSchema } from "../material-schema";
+import { lengthSchema } from "../number-schemas";
 import { metadataSchema, partSchema } from "../part-schema";
 import { referenceImageSchema } from "../reference-image-schema";
 
@@ -19,7 +20,7 @@ import { referenceImageSchema } from "../reference-image-schema";
  * @internal
  */
 export const gridSchema: z.ZodType<IGridSettings> = z.object({
-  spacing: z.number().positive(),
+  spacing: lengthSchema,
   subdivisions: z.int().min(1),
 });
 

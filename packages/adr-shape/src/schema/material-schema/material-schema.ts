@@ -7,6 +7,7 @@ import {
   type IPartAppearance,
   type ISurfacePattern,
 } from "../../material";
+import { coordinateSchema, lengthSchema } from "../number-schemas";
 
 /** Couleur `#rgb` ou `#rrggbb`, comme l'exige `createMaterial`. */
 const hexColor = z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i);
@@ -38,7 +39,7 @@ export const materialSchema: z.ZodType<IMaterial> = z.object({
   metalness: unit,
   tint: z.object({ color: hexColor, intensity: unit }).optional(),
   finish: z.enum(EMaterialFinish),
-  textureSize: z.number().positive(),
+  textureSize: lengthSchema,
   textureRotation: z.number(),
   // Comme les métadonnées d'une pièce (`part-schema` importe ce fichier : pas d'import inverse).
   metadata: z.record(z.string(), z.unknown()),
@@ -52,9 +53,9 @@ const surfacePatternSchema: z.ZodType<ISurfacePattern> = z.object({
     .array(z.enum([ESurfaceZone.TOP, ESurfaceZone.BOTTOM, ESurfaceZone.SIDE]))
     .min(1)
     .refine((zones) => new Set(zones).size === zones.length, "Zones répétées."),
-  width: z.number().positive(),
-  step: z.number().positive(),
-  offset: z.number(),
+  width: lengthSchema,
+  step: lengthSchema,
+  offset: coordinateSchema,
   normalMap: z.string().min(1),
   strength: z.number().min(0),
   materialId: z.string().min(1).optional(),

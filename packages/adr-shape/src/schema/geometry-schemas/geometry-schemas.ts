@@ -4,6 +4,7 @@ import { createContour } from "../../create";
 import type { ShapeError } from "../../errors";
 import { EAnchorKind, type IAnchor, type IContour, type IPath } from "../../path";
 import type { IVec2 } from "../../vector";
+import { coordinateSchema } from "../number-schemas";
 
 /**
  * Schéma d'un point ou d'un vecteur 2D (nombres finis).
@@ -14,11 +15,15 @@ import type { IVec2 } from "../../vector";
  * ```
  * @since 0.1.0
  */
-export const vec2Schema: z.ZodType<IVec2> = z.object({ x: z.number(), y: z.number() });
+export const vec2Schema: z.ZodType<IVec2> = z.object({
+  x: coordinateSchema,
+  y: coordinateSchema,
+});
 
 /** Origine d'arc : rayon positif, balayage non nul. */
 const arcOriginSchema = z.object({
-  center: vec2Schema,
+  // Non borné : le centre d'un arc presque plat est très loin de la pièce.
+  center: z.object({ x: z.number(), y: z.number() }),
   radius: z.number().positive(),
   startAngle: z.number(),
   sweepAngle: z.number().refine((sweep) => sweep !== 0, "Le balayage de l'arc est nul."),

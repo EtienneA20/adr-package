@@ -4,6 +4,7 @@ import { EPlacementKind, type IPart, type Placement } from "../../document";
 import type { IEdgeRange, INamedPoint, IPathLocation } from "../../path";
 import { contourSchema, vec2Schema } from "../geometry-schemas";
 import { partAppearanceSchema } from "../material-schema";
+import { isWithinDepth, MAX_METADATA_DEPTH } from "../nesting-depth";
 import { partVolumeSchema } from "../volume-schema";
 
 /**
@@ -64,7 +65,12 @@ export const placementSchema: z.ZodType<Placement> = z.discriminatedUnion("kind"
  *
  * @internal
  */
-export const metadataSchema = z.record(z.string(), z.unknown());
+export const metadataSchema = z
+  .record(z.string(), z.unknown())
+  .refine(
+    (metadata) => isWithinDepth(metadata, MAX_METADATA_DEPTH),
+    `Plus de ${String(MAX_METADATA_DEPTH)} niveaux d'imbrication.`,
+  );
 
 /**
  * Signale les noms répétés d'une liste de repères.

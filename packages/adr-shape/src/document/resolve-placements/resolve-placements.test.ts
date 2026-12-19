@@ -98,4 +98,16 @@ describe("resolvePlacements", () => {
       expect.objectContaining({ code: EShapeErrorCode.INVALID_PLACEMENT }),
     );
   });
+
+  it("résout une longue file de pièces ancrées sans épuiser la pile, cible déclarée après", () => {
+    const count = 20_000;
+    const parts = Array.from({ length: count }, (_, index) => ({
+      ...createPart(contour, { id: String(index), namedPoints }),
+      placement: index === count - 1 ? freePlacement() : anchored(String(index + 1)),
+    }));
+    const document = { ...createDocument(), parts };
+    const matrices = resolvePlacements(document);
+    expect(matrices.size).toBe(count);
+    expect(resolvePlacements({ ...document })).toBe(matrices);
+  });
 });

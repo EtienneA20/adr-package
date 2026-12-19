@@ -42,6 +42,32 @@ const NEIGHBOURS: readonly INeighbour[] = [
 const CELL_MASK = 0x7fff;
 
 /**
+ * Nombre maximal de cases sur la plus grande dimension des segments : au-delà, les cases sont
+ * plus grandes que la distance de recherche (pièce de 1 km à profil de bord d'un millimètre).
+ */
+const MAX_COLUMNS = 16_384;
+
+/** Marge sur l'ordonnée d'un segment dans une colonne, en fraction de case (arrondis). */
+const ROW_MARGIN = 1e-6;
+
+/**
+ * Plus grande dimension de la boîte englobante de segments.
+ *
+ * @param segments - Segments.
+ * @returns La dimension (mm), négative sans segment.
+ */
+function extentOf(segments: readonly IGridSegment[]): number {
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { ax, ay, dx, dy } of segments) {
+    minX = Math.min(minX, ax, ax + dx);
+    maxX = Math.max(maxX, ax, ax + dx);
+    minY = Math.min(minY, ay, ay + dy);
+    maxY = Math.max(maxY, ay, ay + dy);
+  }
+  return Math.max(maxX - minX, maxY - minY);
+}
+
+/**
  * Clé d'une case de la grille. Les indices sont repliés modulo 2^15 : deux cases éloignées
  * peuvent partager une clé, ce qui ajoute des segments candidats sans fausser la distance
  * (elle est toujours calculée exactement).
@@ -115,8 +141,8 @@ function segmentDistance2(x: number, y: number, segment: IGridSegment): number {
 
 /**
  * Index de segments pour trouver le plus proche d'un point, à moins de `cutoff`. Les segments
- * sont rangés dans une grille de cases de côté `cutoff` (chaque segment dans toutes les cases
- * que touche sa boîte englobante) : un segment à moins de `cutoff` d'un point est forcément
+ * sont rangés dans une grille de cases de côté `cutoff` au moins (chaque segment dans toutes les
+ * cases qu'il traverse) : un segment à moins de `cutoff` d'un point est forcément
  * dans la case du point ou l'une de ses huit voisines. Une requête commence par sa propre case
  * et saute toute voisine plus éloignée que le meilleur segment déjà trouvé (ou que `cutoff`) :
  * près d'un bord, la plupart des cases ne sont pas parcourues.
@@ -131,37 +157,40 @@ export class SegmentGrid<T extends IGridSegment> {
    */
   distance2 = Infinity;
   private readonly cells = new Map<number, T[]>();
+  private readonly cutoff2: number;
   private readonly size: number;
 
   /**
    * Indexe des segments.
    *
    * @param segments - Segments.
-   * @param cutoff - Distance de recherche (mm, strictement positive), aussi côté des cases.
+   * @param cutoff - Distance de recherche (mm, strictement positive).
    */
   constructor(segments: readonly T[], cutoff: number) {
-    this.size = cutoff;
+    this.cutoff2 = cutoff * cutoff;
+    this.size = Math.max(cutoff, extentOf(segments) / MAX_COLUMNS);
     for (const segment of segments) this.add(segment);
   }
 
   /**
-   * Range un segment dans toutes les cases que touche sa boîte englobante.
+   * Range un segment dans toutes les cases qu'il traverse, colonne par colonne : remplir sa
+   * boîte englobante coûterait, pour une grande diagonale, le carré de sa longueur.
    *
    * @param segment - Segment.
    */
   private add(segment: T): void {
     const { ax, ay, dx, dy } = segment;
     const size = this.size;
-    for (
-      let i = Math.floor(Math.min(ax, ax + dx) / size);
-      i <= Math.floor(Math.max(ax, ax + dx) / size);
-      i++
-    ) {
-      for (
-        let j = Math.floor(Math.min(ay, ay + dy) / size);
-        j <= Math.floor(Math.max(ay, ay + dy) / size);
-        j++
-      ) {
+    const last = Math.floor(Math.max(ax, ax + dx) / size);
+    for (let i = Math.floor(Math.min(ax, ax + dx) / size); i <= last; i++) {
+      // Paramètres du segment aux deux bords de la colonne (tout le segment s'il est vertical).
+      const t0 = dx === 0 ? 0 : Math.min(1, Math.max(0, (i * size - ax) / dx));
+      const t1 = dx === 0 ? 1 : Math.min(1, Math.max(0, ((i + 1) * size - ax) / dx));
+      const low = ay + Math.min(t0 * dy, t1 * dy);
+      const high = ay + Math.max(t0 * dy, t1 * dy);
+      const bottom = Math.floor(low / size - ROW_MARGIN);
+      const top = Math.floor(high / size + ROW_MARGIN);
+      for (let j = bottom; j <= top; j++) {
         const key = cellKey(i, j);
         const bucket = this.cells.get(key);
         if (bucket) bucket.push(segment);
@@ -184,7 +213,7 @@ export class SegmentGrid<T extends IGridSegment> {
     const j = Math.floor(y / size);
     const fx = x - i * size;
     const fy = y - j * size;
-    this.distance2 = size * size;
+    this.distance2 = this.cutoff2;
     let best = this.scan(x, y, cellKey(i, j), undefined);
     for (const { di, dj } of NEIGHBOURS) {
       const gx = cellGap(fx, di, size);

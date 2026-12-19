@@ -157,7 +157,9 @@ export function closestPoint(
     };
   }
   const candidates = polylineCandidates(path, flattenPath(path), point);
-  const threshold = Math.min(...candidates.map((c) => c.distance)) + 2 * DEFAULT_FLATTEN_TOLERANCE;
+  // `reduce` plutôt que `Math.min(...)` : pas de `RangeError` sur un tracé de 100 000 segments.
+  const nearest = candidates.reduce((low, { distance }) => Math.min(low, distance), Infinity);
+  const threshold = nearest + 2 * DEFAULT_FLATTEN_TOLERANCE;
   let best = { index: 0, t: 0, point: anchors[0].position, distance: Infinity };
   for (const candidate of candidates.filter((c) => c.distance <= threshold)) {
     const segment = itemAt(segments, candidate.index);

@@ -12,6 +12,12 @@ import { EValidationIssueCode } from "../validation-issue-code";
 type PairKey = string;
 
 /**
+ * Nombre maximal d'intersections signalées par paire de tracés : au-delà, deux bords qui se
+ * longent rempliraient la liste de milliers de problèmes identiques, sans rien apprendre.
+ */
+const MAX_REPORTED = 100;
+
+/**
  * Clé d'une paire de tracés.
  *
  * @param a - Index d'un tracé.
@@ -50,7 +56,8 @@ function orientationIssues(contour: IContour): { issues: IValidationIssue[]; deg
 
 /**
  * Problèmes d'intersection, un par point distinct (un croisement situé sur un sommet de la
- * polyligne est trouvé par plusieurs paires de côtés : on ne le signale qu'une fois).
+ * polyligne est trouvé par plusieurs paires de côtés : on ne le signale qu'une fois), et
+ * {@link MAX_REPORTED} au plus par paire de tracés.
  *
  * @param crossings - Croisements entre côtés.
  * @param flats - Aplatissements des tracés, qui donnent la position de chaque côté.
@@ -64,12 +71,15 @@ function crossingIssues(
 ): { issues: IValidationIssue[]; pairs: Set<PairKey> } {
   const issues: IValidationIssue[] = [];
   const pairs = new Set<PairKey>();
-  const reported: { key: PairKey; point: ICrossing["point"] }[] = [];
+  const reported = new Map<PairKey, ICrossing["point"][]>();
   for (const { first, second, point } of crossings) {
     const key = pairKey(first.path, second.path);
     pairs.add(key);
-    if (reported.some((r) => r.key === key && vec2Distance(r.point, point) <= tolerance)) continue;
-    reported.push({ key, point });
+    const points = reported.get(key) ?? [];
+    if (points.length >= MAX_REPORTED) continue;
+    if (points.some((other) => vec2Distance(other, point) <= tolerance)) continue;
+    points.push(point);
+    reported.set(key, points);
     const [a, b] = first.path <= second.path ? [first, second] : [second, first];
     const self = a.path === b.path;
     const code = self

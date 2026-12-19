@@ -14,6 +14,12 @@ const ERROR_SAMPLES = 32;
  * trouver entre deux d'entre eux.
  */
 const SAMPLING_MARGIN = 0.9;
+/**
+ * Écart relatif au rayon en dessous duquel on ne descend pas : sous le bruit de la double
+ * précision (environ 1e-16 × rayon), ajouter des segments ne réduit plus l'écart mesuré et la
+ * recherche ne finirait jamais (cercle de rayon 1e15 d'un fichier hostile).
+ */
+const RELATIVE_PRECISION = 1e-12;
 
 /**
  * Longueur signée des poignées d'une cubique qui approche un arc de balayage `sweep` sur un
@@ -54,15 +60,17 @@ function radialError(sweep: number, radius: number): number {
 
 /**
  * Nombre de segments pour approcher un arc à la tolérance près : au moins un par quart de
- * tour, puis autant que nécessaire (l'écart décroît comme la puissance 6 du balayage).
+ * tour, puis autant que nécessaire (l'écart décroît comme la puissance 6 du balayage), dans la
+ * limite de la précision des nombres.
  *
  * @param arc - Arc complet.
  * @param tolerance - Écart radial maximal (mm).
  * @returns Le nombre de segments.
  */
 function segmentCountFor(arc: IArcOrigin, tolerance: number): number {
+  const limit = Math.max(tolerance * SAMPLING_MARGIN, arc.radius * RELATIVE_PRECISION);
   let count = Math.max(1, Math.ceil(Math.abs(arc.sweepAngle) / MAX_SWEEP_PER_SEGMENT));
-  while (radialError(arc.sweepAngle / count, arc.radius) > tolerance * SAMPLING_MARGIN) count++;
+  while (radialError(arc.sweepAngle / count, arc.radius) > limit) count++;
   return count;
 }
 

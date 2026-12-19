@@ -4,10 +4,16 @@ import { createDocument, createPart, type IPart } from "../../document";
 import { normalizeOrientation, transformPath } from "../../edit";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { idGeneratorOf } from "../../id";
-import { chainPaths, classifyAnchor, nestContours, utf8Length } from "../../io-shared";
+import {
+  chainPaths,
+  classifyAnchor,
+  isPathWithinRange,
+  nestContours,
+  utf8Length,
+} from "../../io-shared";
 import type { IPath } from "../../path";
 import { scalingMatrix } from "../../transform";
-import { DEFAULT_ARC_TOLERANCE, ELengthUnit, toMillimeters } from "../../units";
+import { DEFAULT_ARC_TOLERANCE, ELengthUnit, MAX_COORDINATE, toMillimeters } from "../../units";
 import type { IDxfImportOptions } from "../dxf-import-options";
 import type { IDxfImportResult } from "../dxf-import-result";
 import type { IDxfImportWarning } from "../dxf-import-warning";
@@ -16,6 +22,7 @@ import { readDxf, type IDxfEntity } from "../dxf-reader";
 import { dxfUnitScale } from "../dxf-units";
 import { dxfLabel, dxfLayer } from "../dxf-values";
 import { entityPath } from "../entity-path";
+import { isEntityWithinRange } from "../entity-range";
 
 /** Taille maximale par défaut du texte (octets). */
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
@@ -146,7 +153,7 @@ function closedLoops(
   let open = 0;
   for (const [layer, layerPaths] of layers) {
     const { closed, openCount } = chainPaths(layerPaths, joinTolerance);
-    loops.push(...closed.map((path) => ({ path, layer })));
+    for (const path of closed) loops.push({ path, layer });
     open += openCount;
   }
   if (open > 0) {
@@ -159,7 +166,9 @@ function closedLoops(
 }
 
 /**
- * Lit les tracés des entités, convertis en millimètres.
+ * Lit les tracés des entités, convertis en millimètres. Une entité hors des limites est ignorée
+ * avec un avertissement, avant calcul (valeurs aberrantes) ou après (arc presque plat, dont le
+ * cercle est démesuré).
  *
  * @param entities - Entités.
  * @param settings - Réglages.
@@ -180,10 +189,17 @@ function readPaths(
     },
   };
   const matrix = scalingMatrix(scale, scale);
+  const outOfRange = (entity: IDxfEntity): [] => {
+    const message = "Entité hors des limites (1 km) ou aux valeurs aberrantes, ignorée.";
+    warnings.add(EDxfImportWarningCode.OUT_OF_RANGE, message, entity);
+    return [];
+  };
   return entities.flatMap((entity) => {
-    const path = entityPath(entity, entityContext);
-    if (path === undefined) return [];
-    return [{ path: scale === 1 ? path : transformPath(path, matrix), layer: dxfLayer(entity) }];
+    if (!isEntityWithinRange(entity, MAX_COORDINATE / scale)) return outOfRange(entity);
+    const read = entityPath(entity, entityContext);
+    if (read === undefined) return [];
+    const path = scale === 1 ? read : transformPath(read, matrix);
+    return isPathWithinRange(path) ? [{ path, layer: dxfLayer(entity) }] : outOfRange(entity);
   });
 }
 
@@ -191,7 +207,8 @@ function readPaths(
  * Lit un fichier DXF (ASCII, R12 à R2018) en pièces : une par contour fermé.
  *
  * Le texte est traité comme une donnée non fiable : taille et nombre d'entités bornés, aucune
- * ressource chargée. Sont lus : LINE, ARC, CIRCLE, LWPOLYLINE et POLYLINE (renflements),
+ * ressource chargée ; une entité qui sort de `MAX_COORDINATE` (1 km) est ignorée et signalée.
+ * Sont lus : LINE, ARC, CIRCLE, LWPOLYLINE et POLYLINE (renflements),
  * SPLINE (exacte jusqu'au degré 3, approchée si rationnelle) et ELLIPSE (approchée), dans le
  * plan XY, y compris les entités retournées (normale −z). Les coordonnées sont converties en
  * millimètres d'après `$INSUNITS` (à défaut : l'option `unit`).

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { IReferenceImage } from "../../document";
 import { vec2Schema } from "../geometry-schemas";
+import { lengthSchema } from "../number-schemas";
 
 /**
  * Schéma d'un calque de référence : dimensions de l'image et échelle strictement positives,
@@ -17,11 +18,11 @@ export const referenceImageSchema: z.ZodType<IReferenceImage> = z.object({
   id: z.string().min(1),
   name: z.string(),
   source: z.string(),
-  width: z.number().positive(),
-  height: z.number().positive(),
+  width: lengthSchema,
+  height: lengthSchema,
   position: vec2Schema,
   rotation: z.number(),
-  scale: z.number().positive(),
+  scale: lengthSchema,
   opacity: z.number().min(0).max(1),
   visible: z.boolean(),
   locked: z.boolean(),

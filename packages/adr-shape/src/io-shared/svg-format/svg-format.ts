@@ -12,7 +12,16 @@ export function formatSvgNumber(value: number, decimals: number): string {
 }
 
 /**
- * Échappe une valeur d'attribut XML écrite entre guillemets doubles.
+ * Caractères interdits dans un document XML 1.0, même sous forme de référence (§ 2.2) :
+ * contrôles sauf tabulation et fins de ligne, U+FFFE et U+FFFF, demi-paires isolées.
+ */
+const FORBIDDEN = /[^\P{Cc}\t\n\r\u007F-\u009F]|[\uFFFE\uFFFF]|\p{Surrogate}/gu;
+
+/**
+ * Échappe une valeur d'attribut XML écrite entre guillemets doubles. Un caractère interdit en XML
+ * (venu d'un nom de pièce importé, par exemple) est remplacé par U+FFFD : le fichier resterait
+ * sinon illisible par les logiciels de découpe et les navigateurs. Les tabulations et fins de
+ * ligne deviennent des références, qu'un lecteur XML ne remplace pas par des espaces.
  *
  * @param value - Valeur brute.
  * @returns La valeur échappée.
@@ -23,5 +32,7 @@ export function escapeXmlAttribute(value: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replace(/[\t\n\r]/g, (char) => `&#${String(char.charCodeAt(0))};`)
+    .replace(FORBIDDEN, "\uFFFD");
 }

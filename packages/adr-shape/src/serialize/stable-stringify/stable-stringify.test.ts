@@ -109,4 +109,15 @@ describe("stableStringify", () => {
       );
     }
   });
+
+  it("lève INVALID_ARGUMENT au-delà de 200 niveaux d'imbrication", () => {
+    let value: unknown = 1;
+    for (let level = 0; level < 10_000; level++) value = { a: value };
+    expect(() => stableStringify(value)).toThrow(
+      expect.objectContaining({
+        code: EShapeErrorCode.INVALID_ARGUMENT,
+        message: expect.stringContaining("plus de 200 niveaux") as string,
+      }),
+    );
+  });
 });

@@ -8,6 +8,7 @@ import {
   DEFAULT_MIN_THICKNESS,
   DEFAULT_PRECISION,
   EPSILON,
+  MAX_COORDINATE,
 } from "./tolerances";
 
 /** Précision exigée par la spécification (§ 11), en millimètres. */
@@ -33,5 +34,10 @@ describe("tolérances", () => {
   it("ordonnent EPSILON sous la précision de calcul", () => {
     expect(EPSILON).toBeLessThan(DEFAULT_PRECISION);
     expect(EPSILON).toBeGreaterThan(0);
+  });
+
+  it("gardent la précision d'EPSILON à la plus grande coordonnée", () => {
+    expect(MAX_COORDINATE).toBe(1_000_000);
+    expect(MAX_COORDINATE * Number.EPSILON).toBeLessThan(EPSILON);
   });
 });

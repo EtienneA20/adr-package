@@ -10,6 +10,7 @@ const collect = (source: string, matrix = IDENTITY_MATRIX) => {
   const warn = vi.fn();
   const paths = collectPaths(parseXml(source, { maxElements: 100 }), matrix, {
     tolerance: 0.001,
+    maxPaths: 100,
     warn,
   });
   return { paths, warn };

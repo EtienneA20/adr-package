@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { bezierPoint } from "../../bezier";
 import { vec2 } from "../../vector";
-import { splineBeziers, splinePoint, type IBSpline } from "./spline-beziers";
+import { rationalPoint, rationalSpan, splineBeziers, type IBSpline } from "./spline-beziers";
 
 const close = (a: { x: number; y: number }, b: { x: number; y: number }, digits = 9) => {
   expect(a.x).toBeCloseTo(b.x, digits);
@@ -81,11 +81,14 @@ describe("splineBeziers", () => {
           if (segment === undefined) return;
           close(
             bezierPoint(segment, local),
-            splinePoint(
-              spline,
-              controls.map(() => 1),
-              degree + span + local,
-            ),
+            rationalPoint(
+              rationalSpan(
+                spline,
+                controls.map(() => 1),
+                degree + span,
+              ),
+              local,
+            ).point,
             6,
           );
         },
@@ -94,7 +97,7 @@ describe("splineBeziers", () => {
   });
 });
 
-describe("splinePoint", () => {
+describe("rationalPoint", () => {
   it("suit un quart de cercle exact en spline rationnelle quadratique", () => {
     const spline = {
       degree: 2,
@@ -102,8 +105,26 @@ describe("splinePoint", () => {
       controls: [vec2(1, 0), vec2(1, 1), vec2(0, 1)],
     };
     for (const t of [0, 0.25, 0.5, 1]) {
-      const { x, y } = splinePoint(spline, [1, Math.SQRT1_2, 1], t);
-      expect(Math.hypot(x, y)).toBeCloseTo(1, 12);
+      const { point, derivative } = rationalPoint(rationalSpan(spline, [1, Math.SQRT1_2, 1], 2), t);
+      expect(Math.hypot(point.x, point.y)).toBeCloseTo(1, 12);
+      // Tangente perpendiculaire au rayon, dans le sens trigonométrique.
+      expect(point.x * derivative.x + point.y * derivative.y).toBeCloseTo(0, 12);
+      expect(point.x * derivative.y - point.y * derivative.x).toBeGreaterThan(0);
     }
+  });
+
+  it("donne la dérivée de la courbe, vérifiée par différences finies", () => {
+    const spline = {
+      degree: 4,
+      knots: [0, 0, 0, 0, 0, 2, 5, 5, 5, 5, 5],
+      controls: [vec2(0, 0), vec2(3, 8), vec2(9, -4), vec2(12, 6), vec2(20, 1), vec2(25, 5)],
+    };
+    const weights = [1, 2, 0.5, 3, 1, 1];
+    const curve = rationalSpan(spline, weights, 5);
+    const h = 1e-5;
+    const [before, after] = [rationalPoint(curve, 0.4 - h), rationalPoint(curve, 0.4 + h)];
+    const { derivative } = rationalPoint(curve, 0.4);
+    expect(derivative.x).toBeCloseTo((after.point.x - before.point.x) / (2 * h), 4);
+    expect(derivative.y).toBeCloseTo((after.point.y - before.point.y) / (2 * h), 4);
   });
 });

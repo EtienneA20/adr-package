@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { EDimensionDrive, EDimensionKind, type Dimension, type PointRef } from "../../document";
 import { EAxis } from "../../edit";
+import { coordinateSchema } from "../number-schemas";
 import { locationSchema } from "../part-schema";
 
 /** Point d'une pièce : position sur son contour ou point nommé. */
@@ -14,7 +15,7 @@ const pointRefSchema: z.ZodType<PointRef> = z.union([
 const base = {
   id: z.string().min(1),
   label: z.string().optional(),
-  offset: z.number(),
+  offset: coordinateSchema,
   drive: z.enum(EDimensionDrive),
 };
 

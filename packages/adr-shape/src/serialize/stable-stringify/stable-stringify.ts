@@ -7,6 +7,12 @@ const DEFAULT_DECIMALS = 6;
 /** Indentation par défaut. */
 const DEFAULT_INDENT = 2;
 
+/**
+ * Niveaux d'imbrication acceptés : bien plus que n'en a un document, et assez peu pour qu'une
+ * métadonnée hostile donne une erreur lisible au lieu d'épuiser la pile (`RangeError`).
+ */
+const MAX_DEPTH = 200;
+
 /** État de l'écriture : réglages et chemin courant (pour les messages d'erreur). */
 interface IWriter {
   readonly decimals: number;
@@ -122,7 +128,14 @@ function writeValue(value: unknown, writer: IWriter, path: string, depth: number
     case "boolean":
       return JSON.stringify(value);
     case "object":
-      return value === null ? "null" : writeComposite(value, writer, path, depth);
+      if (value === null) return "null";
+      if (depth > MAX_DEPTH) {
+        throw notJson(
+          `${path.slice(0, 40)}…`,
+          `plus de ${String(MAX_DEPTH)} niveaux d'imbrication`,
+        );
+      }
+      return writeComposite(value, writer, path, depth);
     default:
       throw notJson(path, `type « ${typeof value} »`);
   }

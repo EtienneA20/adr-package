@@ -16,6 +16,6 @@ export interface ISvgImportOptions extends IIdOptions {
   readonly dpi?: number;
   /** Taille maximale du texte, en octets UTF-8 (défaut : 5 Mo). */
   readonly maxBytes?: number;
-  /** Nombre maximal d'éléments (défaut : 10 000). */
+  /** Nombre maximal d'éléments, et de tracés fermés tous éléments confondus (défaut : 10 000). */
   readonly maxElements?: number;
 }
