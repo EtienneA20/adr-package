@@ -76,4 +76,9 @@ describe("flattenBezier", () => {
       expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
     );
   });
+
+  it("borne le nombre de segments d'une courbe démesurée", () => {
+    const far = { p0: vec2(0, 0), p1: vec2(0, 1e12), p2: vec2(1e12, 1e12), p3: vec2(1e12, 0) };
+    expect(flattenBezier(far).points).toHaveLength(20_001);
+  });
 });

@@ -1,11 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { createContour } from "../../create";
+import { createContour, createRectanglePath } from "../../create";
 import { createDocument, createPart, freePlacement } from "../../document";
 import { EShapeErrorCode } from "../../errors";
 import { serializeDocument } from "../../serialize";
 import { pointArbitrary, starPathArbitrary, twoPartDocument } from "../../test-utils";
+import { vec2 } from "../../vector";
+import { createExtrusion } from "../../volume";
 import { shapeDocumentSchema } from "../document-schema";
 import { parseShapeDocument, safeParseShapeDocument } from "./parse-shape-document";
 
@@ -80,5 +82,26 @@ describe("safeParseShapeDocument", () => {
     const failure = safeParseShapeDocument("texte");
     expect(failure.success).toBe(false);
     expect(failure.success ? undefined : failure.error.code).toBe(EShapeErrorCode.INVALID_DOCUMENT);
+  });
+
+  it("refuse une coordonnée ou une épaisseur au-delà de 1 km", () => {
+    const document = twoPartDocument();
+    const [first, ...rest] = document.parts;
+    const far = createPart(createContour(createRectanglePath(vec2(0, 0), 1e9, 5)), { id: "far" });
+    expect(safeParseShapeDocument({ ...document, parts: [far] }).success).toBe(false);
+    const thick = { ...first, volume: { ...createExtrusion(5), thickness: 1e300 } };
+    expect(safeParseShapeDocument({ ...document, parts: [thick, ...rest] }).success).toBe(false);
+  });
+
+  it("refuse des métadonnées trop imbriquées et n'en pollue pas les prototypes", () => {
+    let metadata: unknown = 1;
+    for (let level = 0; level < 20_000; level++) metadata = { a: metadata };
+    const document = { ...twoPartDocument(), metadata };
+    expect(() => parseShapeDocument(document)).toThrow(
+      expect.objectContaining({ code: EShapeErrorCode.INVALID_DOCUMENT }),
+    );
+    const hostile = JSON.parse('{"__proto__":{"pollué":true}}') as object;
+    safeParseShapeDocument({ ...twoPartDocument(), metadata: hostile });
+    expect(({} as Record<string, unknown>)["pollué"]).toBeUndefined();
   });
 });

@@ -200,17 +200,6 @@ se demande, comme ailleurs dans le monorepo.
   catégories pures (liste `PURE` de `eslint.config.js`, à compléter avec toute nouvelle
   catégorie pure).
 
-## Publication retenue jusqu'à la phase 8
-
-Décision D-008 : le package n'est pas publié pendant le développement, mais il n'est **pas**
-`private` (les scripts de skills et la CI l'ignoreraient).
-
-- `@etiennea20/adr-shape` figure dans `ignore` de `.changeset/config.json` : la PR « chore:
-  version des packages » ne le versionne pas.
-- Chaque PR qui touche `packages/adr-shape` porte un changeset **vide**
-  (`pnpm exec changeset --empty`) qui décrit la phase.
-- Phase 8 : retirer `ignore`, ajouter le changeset `minor` de la première version publiée.
-
 ### Noms de l'API (D-064)
 
 - Tout objet d'options est une interface exportée et nommée, jamais un type littéral en ligne.
@@ -220,8 +209,8 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
 - Hooks : `IUse<Hook>Options` et `IUse<Hook>Result`.
 - Composants : props `I<Composant>Props` ; panneaux MUI suffixés `Panel`, `Inspector`,
   `List`, `Menu` ou `Editor`.
-- Jusqu'à la publication (fin de la phase 8), un renommage ou un retrait se fait directement,
-  sans `@deprecated` (D-063).
+- Un renommage ou un retrait passe par `@deprecated` pendant au moins une version `minor` ; les
+  ruptures directes (D-063) ont pris fin avec la publication.
 
 ### Erreurs
 
@@ -229,6 +218,24 @@ Décision D-008 : le package n'est pas publié pendant le développement, mais i
   puisse les traduire ; message en français.
 - La validation géométrique ne lève pas d'erreur : elle renvoie une liste de problèmes
   localisés (`IValidationIssue`) affichables dans l'éditeur.
+
+### Données externes (D-069)
+
+- Toute entrée non fiable (SVG, DXF, JSON, image) est bornée : taille, nombre d'éléments,
+  coordonnées (`MAX_COORDINATE`), profondeur. Une valeur hors limites donne une `ShapeError` ou
+  un avertissement documentés, jamais `RangeError`, boucle sans fin ni `NaN`.
+- Pas de `push(...liste)` ni de récursion dont la profondeur dépend de l'entrée, pas de coût
+  quadratique sans borne. Un cas hostile trouvé devient un test.
+
+## Publication
+
+Publié en `0.x` depuis la phase 8 (D-070), par le flux commun (changeset, PR « chore: version des
+packages », `release.yml`). Jusqu'à la `1.0.0`, décidée après un usage réel :
+
+- `patch` pour un correctif, `minor` pour un ajout **ou une rupture** de l'API (règle SemVer des
+  versions 0.x), la rupture étant décrite en tête du changeset ; jamais `major` sans accord.
+- Un document enregistré reste lisible : tout changement du schéma incrémente `SCHEMA_VERSION` et
+  ajoute une migration testée à `/schema`.
 
 ## Tests
 

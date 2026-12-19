@@ -75,4 +75,9 @@ describe("arcAnchors", () => {
       expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
     );
   });
+
+  it("termine pour un rayon dont la tolérance passe sous la précision des nombres", () => {
+    const anchors = arcAnchors({ ...ARC, radius: 1e15 }, OPTIONS);
+    expect(anchors.length).toBeLessThan(1000);
+  });
 });

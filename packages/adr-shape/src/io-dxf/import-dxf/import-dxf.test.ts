@@ -228,4 +228,14 @@ describe("importDxf", () => {
       ),
     );
   });
+
+  it.each([
+    ["une coordonnée démesurée", circle(1e15, 0, 5)],
+    ["un rayon démesuré", circle(0, 0, 1e15)],
+    ["un cercle dont seul le bord dépasse la limite", circle(9e5, 0, 5e5)],
+  ] satisfies [string, Entity][])("ignore et signale %s", (_, entity) => {
+    const { document, warnings } = importDxf(dxfText([entity]));
+    expect(document.parts).toEqual([]);
+    expect(warnings.map(({ code }) => code)).toContain(EDxfImportWarningCode.OUT_OF_RANGE);
+  });
 });

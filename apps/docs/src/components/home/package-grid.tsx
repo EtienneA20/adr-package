@@ -60,7 +60,7 @@ const PACKAGES: readonly IPackageCard[] = [
   {
     section: "shape",
     description:
-      "Conception d'objets à partir de profils 2D : tracés précis, volume, 3D et exports (en développement).",
+      "Conception d'objets à partir de profils 2D : tracés précis, volume, 3D et exports.",
     tags: ["Tracés", "Mesures", "3D", "Fabrication"],
     icon: (
       <svg {...ICON_PROPS}>

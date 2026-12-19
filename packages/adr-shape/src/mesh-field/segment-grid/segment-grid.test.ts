@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { gridSegment, segmentParameter, SegmentGrid } from "./segment-grid";
+import { gridSegment, segmentParameter, SegmentGrid, type IGridSegment } from "./segment-grid";
 
 describe("gridSegment et segmentParameter", () => {
   it("projette un point sur la droite du segment, sans borner le paramètre", () => {
@@ -68,5 +68,22 @@ describe("SegmentGrid", () => {
         },
       ),
     );
+  });
+
+  it("garde une grille modeste pour un profil minuscule sur une pièce immense", () => {
+    const [far, side] = [1_000_000, { x: 0, y: 0 }];
+    const diagonal = { ...gridSegment(side, { x: far, y: far }), name: "diagonale" };
+    const vertical = { ...gridSegment({ x: far, y: 0 }, { x: far, y: far }), name: "bord" };
+    const grid = new SegmentGrid([diagonal, vertical], 2);
+    expect(grid.nearest(400_001, 400_000)?.name).toBe("diagonale");
+    expect(grid.distance2).toBeCloseTo(0.5, 6);
+    expect(grid.nearest(far - 1, 1234)?.name).toBe("bord");
+    // Les cases dépassent la distance de recherche, pas la recherche.
+    expect(grid.nearest(far - 3, 1234)).toBeUndefined();
+  });
+
+  it("accepte une liste de segments vide", () => {
+    const grid = new SegmentGrid<IGridSegment>([], 1);
+    expect(grid.nearest(0, 0)).toBeUndefined();
   });
 });

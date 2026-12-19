@@ -20,9 +20,14 @@ export function windingIndex(polygons: readonly (readonly IVec2[])[]): (point: I
   const sides: Side[] = polygons.flatMap((polygon) =>
     polygon.map((a, index): Side => [a, itemAt(polygon, (index + 1) % polygon.length)]),
   );
-  const ys = sides.flatMap(([a, b]) => [a.y, b.y]);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
+  // Boucle plutôt que `Math.min(...ys)` : pas de `RangeError` sur plus de 100 000 côtés. Chaque
+  // sommet commence un côté, il suffit de lire les premières extrémités.
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const [{ y }] of sides) {
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
   const count = Math.max(1, Math.ceil(Math.sqrt(sides.length)));
   const height = (maxY - minY) / count || 1;
   const bucketOf = (y: number): number => Math.min(count - 1, Math.floor((y - minY) / height));

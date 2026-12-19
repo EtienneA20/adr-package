@@ -67,7 +67,8 @@ function reject(message: string, details: Readonly<Record<string, unknown>>): ne
  * Lit un fichier SVG en pièces : une par contour.
  *
  * Le texte est traité comme une donnée non fiable : lecteur XML sans DTD ni entité externe,
- * aucune ressource chargée, taille et nombre d'éléments bornés. Sont lus : `path` (toutes
+ * aucune ressource chargée ; taille, nombre d'éléments et de tracés fermés bornés ; une forme qui
+ * sort de `MAX_COORDINATE` (1 km) est ignorée et signalée. Sont lus : `path` (toutes
  * les commandes, relatives comprises), `rect` (coins arrondis), `circle`, `ellipse`,
  * `line`, `polyline`, `polygon`, les groupes et leurs transformations (`matrix`,
  * `translate`, `scale`, `rotate`, `skewX`, `skewY`), et les unités de `width`, `height` et
@@ -117,7 +118,11 @@ export function importSvg(svg: string, options: ISvgImportOptions = {}): ISvgImp
       `Taille sans unité physique : pixels convertis à ${String(dpi)} points par pouce.`,
     );
   }
-  const sources = collectPaths(root, viewport.matrix, { tolerance, warn });
+  const sources = collectPaths(root, viewport.matrix, {
+    tolerance,
+    maxPaths: maxElements,
+    warn,
+  });
   const createId = idGeneratorOf(options);
   const withIds = (path: IPath): IPath => ({
     ...path,

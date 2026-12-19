@@ -87,5 +87,5 @@ documentation, son entrée dans le skill de son package et ses tests.
 
 ## Phase 8 — Publication
 
-- Revue de sécurité des imports, tailles finales.
+- Revue de sécurité des imports, tailles finales : bilan dans `docs/api/phase-8.md`.
 - Publication par le flux habituel du monorepo (changesets → PR « chore: version des packages » → `release.yml`), en `0.x`, puis itérations jusqu'à la `1.0.0` après une utilisation réelle (ex. intégration future dans le site de coutellerie).

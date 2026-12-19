@@ -1,0 +1,91 @@
+---
+title: Fichiers non fiables
+sidebar_position: 8.3
+---
+
+# Fichiers non fiables
+
+Un fichier déposé par un utilisateur, ou un document relu d'une base partagée, peut être
+malveillant ou simplement absurde. Les lecteurs d'`adr-shape` sont écrits pour : ils ne chargent
+rien, n'exécutent rien, et rejettent un contenu invalide par une `ShapeError`.
+
+## Ce que la bibliothèque garantit
+
+| Source                                | Protections                                                                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `importSvg`                           | lecteur XML sans DTD ni entité externe, aucune ressource chargée, 5 Mo et 10 000 éléments ou tracés au plus (`maxBytes`, `maxElements`) |
+| `importDxf`                           | aucune ressource chargée, 5 Mo et 10 000 entités au plus (`maxBytes`, `maxEntities`)                                                    |
+| `parseShapeDocument`, `historySchema` | structure vérifiée, coordonnées et longueurs bornées, métadonnées limitées à 100 niveaux d'imbrication                                  |
+| `readImage` (`/texture-node`)         | nombre de pixels borné (`maxPixels`)                                                                                                    |
+| `exportSvg`, `exportPrintTemplate`    | noms et textes échappés : un nom de pièce ne peut pas devenir une balise                                                                |
+
+Aucune coordonnée ne dépasse `MAX_COORDINATE` (1 km) : les imports ignorent ce qui en sort, avec
+l'avertissement `OUT_OF_RANGE`, et les schémas le refusent. Sans cette borne, un cercle d'un rayon
+de 10¹⁵ mm, en quelques octets, occuperait le processeur sans fin.
+
+## Ce qui reste à la charge de l'application
+
+### Relire par le schéma, jamais par un simple `JSON.parse`
+
+Les fonctions du cœur supposent un document valide. Toute donnée externe passe par `/schema`, y
+compris côté serveur, avant un enregistrement.
+
+```ts
+import { parseShapeDocument } from "@etiennea20/adr-shape/schema";
+
+const document = parseShapeDocument(JSON.parse(await file.text()));
+```
+
+### Borner la taille et le temps
+
+Les imports sont synchrones. Un fichier ordinaire se lit en quelques millisecondes ; un fichier
+construit pour coûter cher, dans les limites par défaut, peut prendre plusieurs secondes. Pour des
+fichiers d'inconnus :
+
+- abaisser `maxBytes`, `maxElements` et `maxEntities` au besoin réel ;
+- limiter aussi la taille d'un document JSON avant `JSON.parse` : le schéma ne borne ni le nombre
+  de pièces ni celui d'ancres, et `validateDocument` compare les côtés qui se chevauchent ;
+- lire, valider et mailler dans un [Web Worker](./web-worker.mdx) (ou un worker de Node), arrêté
+  au-delà d'un délai ; `maxVertices` borne chaque maillage.
+
+### Filtrer les adresses d'images d'un document
+
+Les images de référence, les cartes des matériaux et les motifs sont des adresses que le navigateur
+charge à l'affichage. Elles n'exécutent rien, mais un document reçu d'un tiers peut ainsi déclencher
+des requêtes vers le serveur de son choix. La bibliothèque ne sait pas quelles adresses sont
+légitimes : vérifiez-les avant d'afficher le document.
+
+```ts
+import type { IShapeDocument } from "@etiennea20/adr-shape";
+
+/** Adresses d'images d'un document. */
+function imageUrls({ references, materials, parts }: IShapeDocument): string[] {
+  return [
+    ...references.map(({ source }) => source),
+    ...materials.flatMap(({ maps }) => Object.values(maps) as string[]),
+    ...parts
+      .flatMap(({ appearance }) => appearance?.patterns ?? [])
+      .map(({ normalMap }) => normalMap),
+  ];
+}
+
+/** Même origine que la page, ou image embarquée. */
+const isAllowed = (url: string): boolean =>
+  url.startsWith("data:image/") || new URL(url, location.href).origin === location.origin;
+
+if (!imageUrls(document).every(isAllowed)) throw new Error("Image externe refusée.");
+```
+
+Une directive `img-src` et `connect-src` dans la politique de sécurité du contenu (CSP) ajoute une
+seconde barrière.
+
+### Ne pas lire un chemin choisi par l'utilisateur
+
+`readImage` accepte un chemin de fichier : sur un serveur, lui passer le **contenu** reçu
+(`Uint8Array`), jamais un chemin ou un nom venu d'une requête.
+
+```ts
+const pixels = await readImage(new Uint8Array(await file.arrayBuffer()), {
+  maxPixels: 4096 * 4096,
+});
+```

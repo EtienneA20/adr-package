@@ -64,8 +64,38 @@ function placementMatrix(
 }
 
 /**
+ * Matrices déjà résolues, par liste de pièces : les documents sont immuables, et l'éditeur comme
+ * les exports demandent les matrices pièce par pièce.
+ */
+const CACHE = new WeakMap<readonly IPart[], ReadonlyMap<string, IMatrix2D>>();
+
+/**
+ * Résout les placements d'une liste de pièces, sans récursion : la longueur d'une file de pièces
+ * ancrées ne peut pas épuiser la pile.
+ *
+ * @param parts - Pièces, aux placements valides.
+ * @returns Les matrices, par identifiant de pièce.
+ */
+function resolveParts(parts: readonly IPart[]): ReadonlyMap<string, IMatrix2D> {
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const resolved = new Map<string, IMatrix2D>();
+  for (const start of parts) {
+    const chain: IPart[] = [];
+    for (let part = start; !resolved.has(part.id);) {
+      chain.push(part);
+      if (part.placement.kind !== EPlacementKind.ANCHORED) break;
+      part = valueOf(byId, part.placement.targetPartId);
+    }
+    for (const part of chain.reverse())
+      resolved.set(part.id, placementMatrix(part, byId, resolved));
+  }
+  return resolved;
+}
+
+/**
  * Matrice locale → document de chaque pièce. Une pièce ancrée est placée après sa cible
- * (tri topologique) : déplacer la cible déplace toutes les pièces qui en dépendent.
+ * (tri topologique) : déplacer la cible déplace toutes les pièces qui en dépendent. Le résultat
+ * est gardé en mémoire pour la même liste de pièces (`document.parts`).
  *
  * @param document - Document.
  * @returns Les matrices, par identifiant de pièce.
@@ -81,16 +111,10 @@ function placementMatrix(
  * @since 0.1.0
  */
 export function resolvePlacements(document: IShapeDocument): ReadonlyMap<string, IMatrix2D> {
+  const cached = CACHE.get(document.parts);
+  if (cached) return cached;
   assertPlacements(document.parts);
-  const byId = new Map(document.parts.map((part) => [part.id, part]));
-  const resolved = new Map<string, IMatrix2D>();
-  const resolve = (part: IPart): void => {
-    if (resolved.has(part.id)) return;
-    if (part.placement.kind === EPlacementKind.ANCHORED) {
-      resolve(valueOf(byId, part.placement.targetPartId));
-    }
-    resolved.set(part.id, placementMatrix(part, byId, resolved));
-  };
-  document.parts.forEach(resolve);
+  const resolved = resolveParts(document.parts);
+  CACHE.set(document.parts, resolved);
   return resolved;
 }

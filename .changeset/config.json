@@ -10,7 +10,7 @@
     }
   ],
   "commit": false,
-  "ignore": ["@etiennea20/example-nest", "@etiennea20/adr-shape"],
+  "ignore": ["@etiennea20/example-nest"],
   "fixed": [],
   "linked": [],
   "updateInternalDependencies": "patch",

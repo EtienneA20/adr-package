@@ -18,21 +18,41 @@ function issueOf(part: IPart, code: EValidationIssueCode, message: string): IDoc
 }
 
 /**
- * La chaîne des cibles d'une pièce ancrée revient-elle à elle-même ? La chaîne est suivie au
- * plus `parts.length` fois : au-delà, elle boucle forcément.
+ * Cible d'une pièce ancrée.
  *
- * @param part - Pièce ancrée.
+ * @param part - Pièce.
  * @param byId - Pièces par identifiant.
- * @returns `true` si la pièce appartient à un cycle d'ancrages.
+ * @returns La pièce cible, ou `undefined` pour une pièce libre ou une cible absente.
  */
-function inCycle(part: IPart, byId: ReadonlyMap<string, IPart>): boolean {
-  let current: IPart | undefined = part;
-  for (let step = 0; step < byId.size; step++) {
-    if (current?.placement.kind !== EPlacementKind.ANCHORED) return false;
-    current = byId.get(current.placement.targetPartId);
-    if (current === part) return true;
+function targetOf({ placement }: IPart, byId: ReadonlyMap<string, IPart>): IPart | undefined {
+  return placement.kind === EPlacementKind.ANCHORED ? byId.get(placement.targetPartId) : undefined;
+}
+
+/**
+ * Pièces qui appartiennent à un cycle d'ancrages (leur chaîne de cibles revient à elles-mêmes).
+ *
+ * Chaque pièce a une cible au plus : en suivant les chaînes sans jamais repasser par une pièce
+ * déjà vue, le coût reste linéaire, même pour des milliers de pièces ancrées en file. Une chaîne
+ * qui s'arrête sur l'une de ses propres pièces a trouvé un cycle, qui commence à cette pièce.
+ *
+ * @param byId - Pièces par identifiant.
+ * @returns Les pièces des cycles.
+ */
+function cyclicParts(byId: ReadonlyMap<string, IPart>): ReadonlySet<IPart> {
+  const cyclic = new Set<IPart>();
+  const seen = new Set<IPart>();
+  for (const start of byId.values()) {
+    const chain: IPart[] = [];
+    let current: IPart | undefined = start;
+    while (current && !seen.has(current)) {
+      seen.add(current);
+      chain.push(current);
+      current = targetOf(current, byId);
+    }
+    const first = current ? chain.indexOf(current) : -1;
+    if (first >= 0) for (const part of chain.slice(first)) cyclic.add(part);
   }
-  return false;
+  return cyclic;
 }
 
 /**
@@ -40,15 +60,16 @@ function inCycle(part: IPart, byId: ReadonlyMap<string, IPart>): boolean {
  *
  * @param part - Pièce.
  * @param placement - Son placement ancré.
- * @param byId - Pièces par identifiant.
+ * @param target - Pièce cible, si elle existe.
+ * @param cyclic - Pièces des cycles d'ancrages.
  * @returns Les problèmes.
  */
 function anchoredIssues(
   part: IPart,
   placement: IAnchoredPlacement,
-  byId: ReadonlyMap<string, IPart>,
+  target: IPart | undefined,
+  cyclic: ReadonlySet<IPart>,
 ): IDocumentIssue[] {
-  const target = byId.get(placement.targetPartId);
   if (!target) {
     return [
       issueOf(
@@ -58,7 +79,7 @@ function anchoredIssues(
       ),
     ];
   }
-  if (inCycle(part, byId)) {
+  if (cyclic.has(part)) {
     return [
       issueOf(
         part,
@@ -90,9 +111,10 @@ function anchoredIssues(
  */
 export function placementIssues(parts: readonly IPart[]): IDocumentIssue[] {
   const byId = new Map(parts.map((part) => [part.id, part]));
+  const cyclic = cyclicParts(byId);
   return parts.flatMap((part) =>
     part.placement.kind === EPlacementKind.ANCHORED
-      ? anchoredIssues(part, part.placement, byId)
+      ? anchoredIssues(part, part.placement, targetOf(part, byId), cyclic)
       : [],
   );
 }

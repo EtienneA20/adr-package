@@ -16,4 +16,10 @@ describe("escapeXmlAttribute", () => {
   it("échappe &, <, > et les guillemets doubles", () => {
     expect(escapeXmlAttribute(`a & "b" <c> 'd'`)).toBe("a &amp; &quot;b&quot; &lt;c&gt; 'd'");
   });
+
+  it("remplace les caractères interdits en XML et protège les blancs", () => {
+    expect(escapeXmlAttribute("a\u0000b\u001Bc\uFFFF")).toBe("a\uFFFDb\uFFFDc\uFFFD");
+    expect(escapeXmlAttribute("a\tb\nc\rd")).toBe("a&#9;b&#10;c&#13;d");
+    expect(escapeXmlAttribute("\uD800 😀")).toBe("\uFFFD 😀");
+  });
 });

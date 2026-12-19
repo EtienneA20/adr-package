@@ -5,7 +5,7 @@ interface ISvgLength {
 }
 
 /** Nombre suivi d'une unité facultative. */
-const LENGTH = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([a-zA-Z]+|%)?\s*$/;
+const LENGTH = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([a-zA-Z]+|%)?$/;
 
 /** Millimètres par unité physique (CSS : 1 in = 25,4 mm = 72 pt = 6 pc = 96 px). */
 const MILLIMETERS: ReadonlyMap<string, number> = new Map([
@@ -28,7 +28,7 @@ const PX_PER_MM = 96 / 25.4;
  * @internal
  */
 export function parseSvgLength(text: string | undefined): ISvgLength | undefined {
-  const match = text === undefined ? null : LENGTH.exec(text);
+  const match = text === undefined ? null : LENGTH.exec(text.trim());
   if (!match) return undefined;
   const value = Number(match[1]);
   return Number.isFinite(value) ? { value, unit: (match[2] ?? "").toLowerCase() } : undefined;

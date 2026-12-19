@@ -40,4 +40,13 @@ describe("placementIssues", () => {
       ["d", "unknown-named-point"],
     ]);
   });
+
+  it("ne signale que les pièces du cycle, pas celles qui y mènent", () => {
+    const part = (id: string, target: string) => ({
+      ...createPart(contour, { id, namedPoints: corner }),
+      placement: anchored(target),
+    });
+    const issues = placementIssues([part("avant", "a"), part("a", "b"), part("b", "a")]);
+    expect(issues.map(({ partId }) => partId)).toEqual(["a", "b"]);
+  });
 });

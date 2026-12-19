@@ -58,4 +58,24 @@ describe("nestContours", () => {
       { outer: 2, holes: [] },
     ]);
   });
+
+  it("trouve le plus petit conteneur parmi des grands tracés et des petits", () => {
+    // Beaucoup de petits tracés rendent la grille fine : « a » et « b » y couvrent trop de cases.
+    const tiles = Array.from({ length: 400 }, (_, i) =>
+      square(`t${String(i)}`, vec2(200 + (i % 20) * 10, Math.floor(i / 20) * 10), 8),
+    );
+    const paths = [
+      square("a", vec2(0, 0), 190),
+      square("b", vec2(5, 5), 180),
+      square("c", vec2(10, 10), 12),
+      square("d", vec2(12, 12), 2),
+      square("e", vec2(100, 100), 2),
+      ...tiles,
+    ];
+    const nested = nestContours(paths);
+    expect(nested).toContainEqual({ outer: 0, holes: [1] });
+    expect(nested).toContainEqual({ outer: 2, holes: [3] });
+    expect(nested).toContainEqual({ outer: 4, holes: [] });
+    expect(nested).toHaveLength(403);
+  });
 });

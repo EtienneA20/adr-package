@@ -26,6 +26,23 @@ export const EPSILON = 1e-9;
 export const DEFAULT_PRECISION = 1e-4;
 
 /**
+ * Plus grande coordonnée (en valeur absolue) et plus grande longueur acceptées d'une source
+ * externe, en millimètres (1 km) : `importSvg` et `importDxf` ignorent ce qui en sort, les
+ * schémas de `/schema` le refusent.
+ *
+ * Largement au-dessus des pièces visées (2 m), elle borne le coût des calculs qu'un fichier
+ * hostile ou absurde peut déclencher (aplatissement, maillage) et garde la double précision
+ * loin sous la précision exigée.
+ *
+ * @example
+ * ```ts
+ * const usable = Math.abs(position.x) <= MAX_COORDINATE;
+ * ```
+ * @since 0.1.0
+ */
+export const MAX_COORDINATE = 1_000_000;
+
+/**
  * Écart maximal par défaut entre une courbe et sa polyligne d'aplatissement, en millimètres
  * (0,01 mm : la précision exigée, suffisante pour l'affichage et la validation).
  *

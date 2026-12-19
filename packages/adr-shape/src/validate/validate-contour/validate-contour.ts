@@ -22,7 +22,8 @@ const BLOCKING: ReadonlySet<EValidationIssueCode> = new Set([
  * Contrôles, dans l'ordre : structure (tracé ouvert, trop peu d'ancres, coordonnée non finie,
  * identifiant en double), points nommés et plages de bord, segments (trop courts, origine
  * d'arc incohérente), puis géométrie (aire nulle, sens de parcours, intersections, trous hors
- * de l'extérieur ou imbriqués). Les contrôles géométriques sont sautés si la structure les
+ * de l'extérieur ou imbriqués). Deux tracés (ou un tracé avec lui-même) donnent au plus
+ * 100 intersections. Les contrôles géométriques sont sautés si la structure les
  * rend impossibles (coordonnée non finie, tracé ouvert, trop peu d'ancres).
  *
  * @param contour - Contour à valider.
@@ -53,7 +54,7 @@ export function validateContour(
     return issues;
   const minSegmentLength = options.minSegmentLength ?? DEFAULT_MIN_SEGMENT_LENGTH;
   for (const path of [contour.outer, ...contour.holes]) {
-    issues.push(...segmentIssues(path, minSegmentLength, tolerance));
+    for (const issue of segmentIssues(path, minSegmentLength, tolerance)) issues.push(issue);
   }
   if (structural.some((issue) => BLOCKING.has(issue.code))) return issues;
   return [...issues, ...geometryIssues(contour, tolerance)];

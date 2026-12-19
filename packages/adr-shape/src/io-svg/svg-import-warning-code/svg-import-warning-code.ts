@@ -19,6 +19,8 @@ export const ESvgImportWarningCode = {
   UNKNOWN_UNIT: "unknown-unit",
   /** Feuille de style (`<style>`) ignorée : seuls les attributs de géométrie sont lus. */
   STYLE_IGNORED: "style-ignored",
+  /** Forme hors des limites (`MAX_COORDINATE`) ou aux dimensions aberrantes, ignorée. */
+  OUT_OF_RANGE: "out-of-range",
 } as const;
 
 /** Valeur possible de {@link ESvgImportWarningCode}. */

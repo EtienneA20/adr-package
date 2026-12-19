@@ -43,4 +43,8 @@ describe("physicalMillimeters", () => {
     expect(physicalMillimeters({ value: 2, unit: "px" })).toBeUndefined();
     expect(physicalMillimeters({ value: 2, unit: "" })).toBeUndefined();
   });
+
+  it("reste rapide sur une valeur hostile pleine d'espaces", () => {
+    expect(parseSvgLength(`1${" ".repeat(1_000_000)}!`)).toBeUndefined();
+  });
 });

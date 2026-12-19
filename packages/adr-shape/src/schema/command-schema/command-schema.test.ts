@@ -131,4 +131,11 @@ describe("shapeCommandSchema", () => {
     const nested = { type: EShapeCommandType.BATCH, commands: [{ type: "explode" }] };
     expect(shapeCommandSchema.safeParse(nested).success).toBe(false);
   });
+
+  it("refuse une commande groupée trop imbriquée, sans épuiser la pile", () => {
+    let command: unknown = { type: EShapeCommandType.REMOVE_PART, partId: "a" };
+    for (let level = 0; level < 20_000; level++)
+      command = { type: EShapeCommandType.BATCH, commands: [command] };
+    expect(shapeCommandSchema.safeParse(command).success).toBe(false);
+  });
 });

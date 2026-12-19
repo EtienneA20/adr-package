@@ -513,3 +513,29 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   `/texture` restent sans dépendance (earcut excepté) : utilisables dans un worker et sous Node.
 - `/react-konva` importe `/react` (D-030) : il demande donc lui aussi adr-misc. Le guide
   « Prise en main » l'indique dans sa table d'installation.
+
+## D-069 : données externes bornées (2026-12-19, à valider dans la PR de la phase 8)
+
+- Contexte : la revue de sécurité a trouvé des fichiers de quelques octets qui bloquaient le
+  processus (cercle de 10¹⁵ mm de rayon) ou levaient une `RangeError` non documentée.
+- Choix : constante publique `MAX_COORDINATE` (1 km). Les imports ignorent et signalent ce qui en
+  sort (code `OUT_OF_RANGE`, comme les autres pertes), les schémas le refusent. `maxElements`
+  compte aussi les tracés fermés ; métadonnées à 100 niveaux au plus, commandes à 150 ; 100
+  intersections signalées au plus par paire de tracés.
+- Le cœur n'est pas borné pour un document construit par l'application : seules les entrées
+  externes le sont.
+- Les adresses d'images d'un document ne sont pas filtrées : seule l'application connaît les
+  origines légitimes (guide « Fichiers non fiables »).
+- Budgets de taille relevés : SVG 25 kB (24), DXF 24 kB (22).
+- Écartés : une erreur au premier élément hors limites (un seul point aberrant ferait perdre tout
+  le fichier) ; une option pour changer la borne (aucun besoin connu).
+
+## D-070 : première publication en 0.1.0 (2026-12-19, à valider dans la PR de la phase 8)
+
+- D-008 prend fin : adr-shape quitte `ignore`, changeset `minor`, première version `0.1.0` (celle
+  des tags `@since`).
+- En `0.x`, une rupture est un `minor`, précédée d'une dépréciation quand c'est possible (fin de
+  D-063) ; la `1.0.0` attend un usage réel.
+- npm n'accepte le trusted publishing que sur un package existant : une `0.0.0` est publiée à la
+  main depuis `main` pour réserver le nom, puis la CI publie la `0.1.0` avec provenance (README
+  racine).

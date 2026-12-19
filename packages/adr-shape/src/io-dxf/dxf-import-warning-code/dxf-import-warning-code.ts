@@ -20,6 +20,8 @@ export const EDxfImportWarningCode = {
   SPLINE_APPROXIMATED: "spline-approximated",
   /** Unité absente ou inconnue : coordonnées lues dans l'unité de l'option `unit`. */
   UNKNOWN_UNIT: "unknown-unit",
+  /** Entité hors des limites (`MAX_COORDINATE`) ou aux valeurs aberrantes, ignorée. */
+  OUT_OF_RANGE: "out-of-range",
 } as const;
 
 /** Valeur possible de {@link EDxfImportWarningCode}. */

@@ -19,8 +19,8 @@ description: >-
 
 Bibliothèque générique pour concevoir des objets à partir de profils 2D : tracés en
 millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur par
-étapes et exports de fabrication. **Pas encore publiée sur npm** (fin de la phase 8). Doc :
-section « adr-shape » du monorepo (prise en main, démos couteau, guitare, plaque découpée).
+étapes et exports de fabrication. Doc : section « adr-shape » du monorepo (prise en main, guides,
+démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 
 - Unité : le millimètre ; repère mathématique (y vers le haut). Tracé (`IPath`) : ancres à
   poignées **relatives**, segments cubiques ; position sur un tracé `{ anchorId, t }`.
@@ -73,7 +73,7 @@ parseShapeDocument }, onComplete })` et `ConfiguratorStepper` ; une commande par
 ## Table des matières
 
 - [errors](#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
-- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`, `DEFAULT_MIN_THICKNESS`)
+- [units](#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `MAX_COORDINATE`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`, `DEFAULT_MIN_THICKNESS`)
 - [vector](#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
 - [transform](#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `ILineSegment`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)
@@ -589,6 +589,33 @@ const EPSILON = 1e-9;
 
 ```ts
 nearlyEqual(0.1 + 0.2, 0.3, EPSILON); // true
+```
+
+### `MAX_COORDINATE`
+
+| Champ          | Valeur                                    |
+| -------------- | ----------------------------------------- |
+| Catégorie      | `units`                                   |
+| Point d'entrée | `@etiennea20/adr-shape`                   |
+| Statut         | stable                                    |
+| Depuis         | 0.1.0                                     |
+| Source         | `src/units/tolerances/tolerances.ts`      |
+| Tests          | `src/units/tolerances/tolerances.test.ts` |
+
+**Signature**
+
+```ts
+const MAX_COORDINATE = 1_000_000;
+```
+
+**Description** : plus grande coordonnée (en valeur absolue) et plus grande longueur acceptées d'une source externe, en millimètres (1 km). `importSvg` et `importDxf` ignorent ce qui en sort (avertissement `OUT_OF_RANGE`), les schémas de `/schema` le refusent. Largement au-dessus des pièces visées (2 m), elle borne le coût des calculs qu'un fichier hostile ou absurde peut déclencher.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const usable = Math.abs(position.x) <= MAX_COORDINATE;
 ```
 
 ### `DEFAULT_PRECISION`
@@ -4044,7 +4071,7 @@ function validateContour(
 ): readonly IValidationIssue[];
 ```
 
-**Description** : valide un contour et renvoie la liste de ses problèmes localisés, affichables dans l'éditeur. Un contour invalide ne lève pas d'erreur : liste vide = contour valide. Contrôles, dans l'ordre : structure (tracé ouvert, trop peu d'ancres, coordonnée non finie, identifiant en double), points nommés et plages de bord, segments (trop courts, origine d'arc incohérente), puis géométrie (aire nulle, sens de parcours, intersections, trous hors de l'extérieur ou imbriqués). Les contrôles géométriques sont sautés si la structure les rend impossibles (coordonnée non finie, tracé ouvert, trop peu d'ancres).
+**Description** : valide un contour et renvoie la liste de ses problèmes localisés, affichables dans l'éditeur. Un contour invalide ne lève pas d'erreur : liste vide = contour valide. Contrôles, dans l'ordre : structure (tracé ouvert, trop peu d'ancres, coordonnée non finie, identifiant en double), points nommés et plages de bord, segments (trop courts, origine d'arc incohérente), puis géométrie (aire nulle, sens de parcours, intersections, trous hors de l'extérieur ou imbriqués). Deux tracés (ou un tracé avec lui-même) donnent au plus 100 intersections. Les contrôles géométriques sont sautés si la structure les rend impossibles (coordonnée non finie, tracé ouvert, trop peu d'ancres).
 
 **Paramètres**
 
@@ -6304,7 +6331,7 @@ const world = transformContour(part.contour, matrices.get(part.id) ?? IDENTITY_M
 const SCHEMA_VERSION = 1;
 ```
 
-**Description** : version du schéma des documents produits par cette version de la bibliothèque. Figée à 1 jusqu'à la première publication (décision D-020) ; `/schema` migre les versions antérieures.
+**Description** : version du schéma des documents produits par cette version de la bibliothèque. `/schema` migre les versions antérieures : un document enregistré reste lisible.
 
 **Paramètres** : aucun.
 
@@ -6532,7 +6559,7 @@ function stableStringify(value: unknown, options: ISerializeOptions = {}): strin
 
 **Retour** : le texte JSON.
 
-**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur contient une fonction, un symbole, un `bigint`, `undefined` dans un tableau, un nombre non fini, un objet non simple (`Date`, `Map`, instance de classe) ou une référence circulaire, ou si une option est hors limites.
+**Erreurs** : `ShapeError` `INVALID_ARGUMENT` si la valeur contient une fonction, un symbole, un `bigint`, `undefined` dans un tableau, un nombre non fini, un objet non simple (`Date`, `Map`, instance de classe) ou une référence circulaire, s'il dépasse 200 niveaux d'imbrication, ou si une option est hors limites.
 
 **Exemple**
 
@@ -10741,7 +10768,7 @@ const svg = exportSvg(document, { margin: 5 });
 function importSvg(svg: string, options: ISvgImportOptions = {}): ISvgImportResult;
 ```
 
-**Description** : lit un fichier SVG en pièces : une par contour. Le texte est traité comme une donnée non fiable : lecteur XML sans DTD ni entité externe, aucune ressource chargée, taille et nombre d'éléments bornés. Sont lus : `path` (toutes les commandes, relatives comprises), `rect` (coins arrondis), `circle`, `ellipse`, `line`, `polyline`, `polygon`, les groupes et leurs transformations (`matrix`, `translate`, `scale`, `rotate`, `skewX`, `skewY`), et les unités de `width`, `height` et `viewBox` (sans unité physique : pixels à `dpi`). Les coordonnées sont converties en millimètres, y vers le haut, coin inférieur gauche de la fenêtre à l'origine. Les sous-tracés fermés sont regroupés en contours par imbrication (pair : extérieur, impair : trou), orientés (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après l'attribut `data-name` ou `id` de son élément et identifiée par cet `id` s'il est libre. Les arcs de cercle gardent leur origine d'arc ; les arcs elliptiques sont approchés par des cubiques. Ce qui est ignoré ou approché est signalé dans `warnings`.
+**Description** : lit un fichier SVG en pièces : une par contour. Le texte est traité comme une donnée non fiable : lecteur XML sans DTD ni entité externe, aucune ressource chargée, taille et nombre d'éléments bornés ; une forme qui sort de `MAX_COORDINATE` (1 km) est ignorée et signalée. Sont lus : `path` (toutes les commandes, relatives comprises), `rect` (coins arrondis), `circle`, `ellipse`, `line`, `polyline`, `polygon`, les groupes et leurs transformations (`matrix`, `translate`, `scale`, `rotate`, `skewX`, `skewY`), et les unités de `width`, `height` et `viewBox` (sans unité physique : pixels à `dpi`). Les coordonnées sont converties en millimètres, y vers le haut, coin inférieur gauche de la fenêtre à l'origine. Les sous-tracés fermés sont regroupés en contours par imbrication (pair : extérieur, impair : trou), orientés (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après l'attribut `data-name` ou `id` de son élément et identifiée par cet `id` s'il est libre. Les arcs de cercle gardent leur origine d'arc ; les arcs elliptiques sont approchés par des cubiques. Ce qui est ignoré ou approché est signalé dans `warnings`.
 
 **Paramètres**
 
@@ -10750,7 +10777,7 @@ function importSvg(svg: string, options: ISvgImportOptions = {}): ISvgImportResu
 
 **Retour** : le document et les avertissements.
 
-**Erreurs** : `ShapeError` `INVALID_SVG` si le texte dépasse `maxBytes` ou `maxElements`, n'est pas du XML bien formé, n'a pas de racine `svg`, ou contient une `viewBox`, une transformation ou des données de tracé mal formées ; `INVALID_ARGUMENT` pour une option invalide.
+**Erreurs** : `ShapeError` `INVALID_SVG` si le texte dépasse `maxBytes` ou `maxElements` (éléments ou tracés fermés), n'est pas du XML bien formé, n'a pas de racine `svg`, ou contient une `viewBox`, une transformation ou des données de tracé mal formées ; `INVALID_ARGUMENT` pour une option invalide.
 
 **Exemple**
 
@@ -10835,7 +10862,7 @@ interface ISvgImportOptions extends IIdOptions {
 - `tolerance` : écart maximal de l'approximation des arcs (mm, défaut : `DEFAULT_ARC_TOLERANCE`).
 - `dpi` : points par pouce des pixels, quand le fichier n'a pas d'unité physique (défaut : 96).
 - `maxBytes` : taille maximale du texte, en octets UTF-8 (défaut : 5 Mo).
-- `maxElements` : nombre maximal d'éléments (défaut : 10 000).
+- `maxElements` : nombre maximal d'éléments, et de tracés fermés (un seul `path` peut en contenir des milliers ; défaut : 10 000).
 
 **Erreurs** : aucune.
 
@@ -10900,6 +10927,7 @@ const ESvgImportWarningCode = {
   ELLIPTIC_ARC_APPROXIMATED: "elliptic-arc-approximated",
   UNKNOWN_UNIT: "unknown-unit",
   STYLE_IGNORED: "style-ignored",
+  OUT_OF_RANGE: "out-of-range",
 } as const;
 ```
 
@@ -10912,6 +10940,7 @@ const ESvgImportWarningCode = {
 - `ELLIPTIC_ARC_APPROXIMATED` (`"elliptic-arc-approximated"`) : arc non circulaire (ellipse, ou cercle déformé), approché par des cubiques.
 - `UNKNOWN_UNIT` (`"unknown-unit"`) : taille sans unité physique : les pixels sont convertis à `dpi` points par pouce.
 - `STYLE_IGNORED` (`"style-ignored"`) : feuille de style (`<style>`) ignorée : seuls les attributs de géométrie sont lus.
+- `OUT_OF_RANGE` (`"out-of-range"`) : forme hors des limites (`MAX_COORDINATE`, 1 km) ou aux dimensions aberrantes, ignorée.
 
 **Erreurs** : aucune.
 
@@ -11102,6 +11131,7 @@ const EDxfImportWarningCode = {
   ELLIPSE_APPROXIMATED: "ellipse-approximated",
   SPLINE_APPROXIMATED: "spline-approximated",
   UNKNOWN_UNIT: "unknown-unit",
+  OUT_OF_RANGE: "out-of-range",
 } as const;
 ```
 
@@ -11115,6 +11145,7 @@ const EDxfImportWarningCode = {
 - `ELLIPSE_APPROXIMATED` (`"ellipse-approximated"`) : ellipse approchée par des courbes de Bézier.
 - `SPLINE_APPROXIMATED` (`"spline-approximated"`) : spline rationnelle ou définie par ses points de passage, approchée.
 - `UNKNOWN_UNIT` (`"unknown-unit"`) : unité absente ou inconnue : coordonnées lues dans l'unité de l'option `unit`.
+- `OUT_OF_RANGE` (`"out-of-range"`) : entité hors des limites (`MAX_COORDINATE`, 1 km) ou aux valeurs aberrantes, ignorée.
 
 **Erreurs** : aucune.
 
@@ -11248,7 +11279,7 @@ const blob = new Blob([dxf], { type: "application/dxf" });
 function importDxf(text: string, options: IDxfImportOptions = {}): IDxfImportResult;
 ```
 
-**Description** : lit un fichier DXF (ASCII, R12 à R2018) en pièces : une par contour fermé. Le texte est traité comme une donnée non fiable : taille et nombre d'entités bornés, aucune ressource chargée. Sont lus : LINE, ARC, CIRCLE, LWPOLYLINE et POLYLINE (renflements), SPLINE (exacte jusqu'au degré 3, approchée si rationnelle) et ELLIPSE (approchée), dans le plan XY, y compris les entités retournées (normale −z). Les coordonnées sont converties en millimètres d'après `$INSUNITS` (à défaut : l'option `unit`). Les entités ouvertes d'un même calque sont chaînées par leurs extrémités (à `joinTolerance` près) ; les boucles fermées sont regroupées en contours par imbrication (pair : extérieur, impair : trou) et orientées (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après son calque (sauf le calque « 0 »). Les blocs, textes, cotes, hachures et suites restées ouvertes sont ignorés et signalés dans `warnings`.
+**Description** : lit un fichier DXF (ASCII, R12 à R2018) en pièces : une par contour fermé. Le texte est traité comme une donnée non fiable : taille et nombre d'entités bornés, aucune ressource chargée ; une entité qui sort de `MAX_COORDINATE` (1 km) est ignorée et signalée. Sont lus : LINE, ARC, CIRCLE, LWPOLYLINE et POLYLINE (renflements), SPLINE (exacte jusqu'au degré 3, approchée si rationnelle) et ELLIPSE (approchée), dans le plan XY, y compris les entités retournées (normale −z). Les coordonnées sont converties en millimètres d'après `$INSUNITS` (à défaut : l'option `unit`). Les entités ouvertes d'un même calque sont chaînées par leurs extrémités (à `joinTolerance` près) ; les boucles fermées sont regroupées en contours par imbrication (pair : extérieur, impair : trou) et orientées (extérieur trigonométrique, trous horaires). Chaque contour donne une pièce placée à l'origine, nommée d'après son calque (sauf le calque « 0 »). Les blocs, textes, cotes, hachures et suites restées ouvertes sont ignorés et signalés dans `warnings`.
 
 **Paramètres**
 
@@ -13259,69 +13290,16 @@ const zones: readonly PatternZone[] = [ESurfaceZone.TOP, ESurfaceZone.SIDE];
 **Signature**
 
 ```ts
-const shapeCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
-  z.discriminatedUnion("type", [
-    command(EShapeCommandType.SET_DISPLAY_UNIT, { unit: z.enum(ELengthUnit) }),
-    command(EShapeCommandType.SET_GRID, { grid: gridSchema }),
-    command(EShapeCommandType.SET_DOCUMENT_METADATA, { metadata: metadataSchema }),
-    command(EShapeCommandType.ADD_PART, { part: partSchema, index: z.int().min(0).optional() }),
-    command(EShapeCommandType.REMOVE_PART, { partId: id }),
-    command(EShapeCommandType.MOVE_PART_IN_ORDER, { partId: id, index: z.int().min(0) }),
-    command(EShapeCommandType.RENAME_PART, { partId: id, name: z.string() }),
-    command(EShapeCommandType.SET_PART_METADATA, { partId: id, metadata: metadataSchema }),
-    command(EShapeCommandType.SET_PLACEMENT, { partId: id, placement: placementSchema }),
-    command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
-    command(EShapeCommandType.SET_PART_VOLUME, { partId: id, volume: partVolumeSchema.optional() }),
-    command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
-    command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
-    command(EShapeCommandType.SET_HANDLE, {
-      partId: id,
-      anchorId: id,
-      side: z.enum(EHandleSide),
-      handle: vec2Schema,
-    }),
-    command(EShapeCommandType.SET_ANCHOR_KIND, {
-      partId: id,
-      anchorId: id,
-      kind: z.enum(EAnchorKind),
-    }),
-    command(EShapeCommandType.SET_ANCHOR_LOCKED, { partId: id, anchorId: id, locked: z.boolean() }),
-    command(EShapeCommandType.INSERT_ANCHOR, {
-      partId: id,
-      location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),
-      anchorId: id,
-    }),
-    command(EShapeCommandType.REMOVE_ANCHOR, { partId: id, anchorId: id }),
-    command(EShapeCommandType.SET_NAMED_POINT, { partId: id, point: namedPointSchema }),
-    command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
-    command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),
-    command(EShapeCommandType.REMOVE_EDGE_RANGE, { partId: id, name: z.string() }),
-    command(EShapeCommandType.SET_DIMENSION, {
-      dimension: dimensionSchema,
-      index: z.int().min(0).optional(),
-    }),
-    command(EShapeCommandType.REMOVE_DIMENSION, { dimensionId: id }),
-    command(EShapeCommandType.SET_REFERENCE, {
-      reference: referenceImageSchema,
-      index: z.int().min(0).optional(),
-    }),
-    command(EShapeCommandType.REMOVE_REFERENCE, { referenceId: id }),
-    command(EShapeCommandType.SET_MATERIAL, {
-      material: materialSchema,
-      index: z.int().min(0).optional(),
-    }),
-    command(EShapeCommandType.REMOVE_MATERIAL, { materialId: id }),
-    command(EShapeCommandType.SET_PART_APPEARANCE, {
-      partId: id,
-      appearance: partAppearanceSchema.optional(),
-    }),
-    command(EShapeCommandType.BATCH, { commands: z.array(shapeCommandSchema) }),
-    command(EShapeCommandType.RESTORE_PART, { part: partSchema }),
-  ]),
-);
+const shapeCommandSchema: z.ZodType<ShapeCommand> = z
+  .unknown()
+  .refine(
+    (value) => isWithinDepth(value, MAX_COMMAND_DEPTH),
+    `Plus de ${String(MAX_COMMAND_DEPTH)} niveaux d'imbrication.`,
+  )
+  .pipe(anyCommandSchema);
 ```
 
-**Description** : schéma d'une commande (`ShapeCommand`), lots compris : pour valider une commande reçue du réseau ou relue d'un journal avant de l'appliquer. Les références (pièce, ancre, repère) ne sont vérifiées qu'à l'application, par `applyCommand`.
+**Description** : schéma d'une commande (`ShapeCommand`), lots compris : pour valider une commande reçue du réseau ou relue d'un journal avant de l'appliquer. Les références (pièce, ancre, repère) ne sont vérifiées qu'à l'application, par `applyCommand`. Une commande trop imbriquée (plus de 150 niveaux de JSON) est refusée.
 
 **Paramètres** : aucun.
 
@@ -13460,7 +13438,10 @@ const result = shapeDocumentSchema.safeParse(JSON.parse(text));
 **Signature**
 
 ```ts
-const vec2Schema: z.ZodType<IVec2> = z.object({ x: z.number(), y: z.number() });
+const vec2Schema: z.ZodType<IVec2> = z.object({
+  x: coordinateSchema,
+  y: coordinateSchema,
+});
 ```
 
 **Description** : schéma d'un point ou d'un vecteur 2D (nombres finis).
@@ -13658,7 +13639,7 @@ const materialSchema: z.ZodType<IMaterial> = z.object({
   metalness: unit,
   tint: z.object({ color: hexColor, intensity: unit }).optional(),
   finish: z.enum(EMaterialFinish),
-  textureSize: z.number().positive(),
+  textureSize: lengthSchema,
   textureRotation: z.number(),
   metadata: z.record(z.string(), z.unknown()),
 });
@@ -13854,7 +13835,7 @@ if (!result.success) console.error(result.error.code);
 function parseShapeDocument(input: unknown): IShapeDocument;
 ```
 
-**Description** : lit un document brut (JSON relu d'un fichier, d'un stockage ou du réseau) : migration à la version courante, puis validation de la structure par `shapeDocumentSchema`, messages en français.
+**Description** : lit un document brut (JSON relu d'un fichier, d'un stockage ou du réseau) : migration à la version courante, puis validation de la structure par `shapeDocumentSchema`, messages en français. Les coordonnées et longueurs sont bornées à `MAX_COORDINATE` (1 km), les métadonnées à 100 niveaux d'imbrication. Les adresses d'images (`references[].source`, cartes des matériaux) ne sont pas vérifiées : filtrer celles d'un document non fiable avant de l'afficher.
 
 **Paramètres**
 
@@ -13971,11 +13952,11 @@ const referenceImageSchema: z.ZodType<IReferenceImage> = z.object({
   id: z.string().min(1),
   name: z.string(),
   source: z.string(),
-  width: z.number().positive(),
-  height: z.number().positive(),
+  width: lengthSchema,
+  height: lengthSchema,
   position: vec2Schema,
   rotation: z.number(),
-  scale: z.number().positive(),
+  scale: lengthSchema,
   opacity: z.number().min(0).max(1),
   visible: z.boolean(),
   locked: z.boolean(),
@@ -14013,29 +13994,29 @@ const reference = referenceImageSchema.parse(saved);
 const edgeProfileSchema: z.ZodType<EdgeProfile> = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal(EEdgeProfileKind.FLAT),
-    width: length,
-    edgeThickness: z.number().min(0),
+    width: lengthSchema,
+    edgeThickness: z.number().min(0).max(MAX_COORDINATE),
     microBevel: microBevelSchema.optional(),
   }),
-  z.object({ kind: z.literal(EEdgeProfileKind.BEVEL), width: length, height: length }),
+  z.object({ kind: z.literal(EEdgeProfileKind.BEVEL), width: lengthSchema, height: lengthSchema }),
   z.object({
     kind: z.literal(EEdgeProfileKind.CONCAVE),
-    width: length,
-    edgeThickness: z.number().min(0),
-    radius: length,
+    width: lengthSchema,
+    edgeThickness: z.number().min(0).max(MAX_COORDINATE),
+    radius: lengthSchema,
     microBevel: microBevelSchema.optional(),
   }),
   z.object({
     kind: z.literal(EEdgeProfileKind.CONVEX),
-    width: length,
-    edgeThickness: z.number().min(0),
+    width: lengthSchema,
+    edgeThickness: z.number().min(0).max(MAX_COORDINATE),
     bulge: z.number().min(0).max(1),
   }),
-  z.object({ kind: z.literal(EEdgeProfileKind.ROUNDED), radius: length }),
+  z.object({ kind: z.literal(EEdgeProfileKind.ROUNDED), radius: lengthSchema }),
   z.object({
     kind: z.literal(EEdgeProfileKind.CUSTOM),
-    width: length,
-    depth: length,
+    width: lengthSchema,
+    depth: lengthSchema,
     curve: pathSchema,
   }),
 ]);
@@ -14072,8 +14053,8 @@ const profile = edgeProfileSchema.parse({ kind: "rounded", radius: 3 });
 const partVolumeSchema: z.ZodType<PartVolume> = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal(EVolumeKind.EXTRUSION),
-    thickness: length,
-    offset: z.number().optional(),
+    thickness: lengthSchema,
+    offset: coordinateSchema.optional(),
     edges: z.array(edgeTreatmentSchema),
   }),
   z.object({
@@ -14081,7 +14062,7 @@ const partVolumeSchema: z.ZodType<PartVolume> = z.discriminatedUnion("kind", [
     axis: z.object({ from: vec2Schema, to: vec2Schema }),
     sections: z.array(z.object({ position: z.number().min(0).max(1), path: pathSchema })).min(2),
     interpolation: z.enum(ESectionInterpolation),
-    offset: z.number().optional(),
+    offset: coordinateSchema.optional(),
   }),
 ]);
 ```
