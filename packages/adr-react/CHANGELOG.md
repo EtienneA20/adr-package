@@ -1,5 +1,30 @@
 # @etiennea20/adr-react
 
+## 0.7.0
+
+### Minor Changes
+
+- [#65](https://github.com/EtienneA20/adr-package/pull/65) [`75481a1`](https://github.com/EtienneA20/adr-package/commit/75481a12070de75a64bf518043175277e8b06ef6) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Nouveaux éléments génériques :
+
+  - catégorie `input` (`/mui`) : `NumberField`, `TextCommitField` et `SliderField`, champs
+    contrôlés hors formulaire qui ne valident qu'à la sortie du champ, sur Entrée ou au
+    relâchement du curseur (Échap rétablit) ;
+  - `TooltipIconButton` (`actions`) : bouton icône avec infobulle, nom accessible et état
+    enfoncé ;
+  - `TitledSection` (`content-display`) : section titrée hors formulaire, avec actions et
+    description ;
+  - `downloadBlob` (point d'entrée principal) : téléchargement d'un `Blob` par lien temporaire ;
+  - sous-chemin `@etiennea20/adr-react/keyboard` : `useKeyboardShortcuts` (adr-misc ≥ 0.8).
+
+  `RowActions`, `downloadFile` (`/fetch`) et l'export CSV de `DataTable` s'appuient désormais sur
+  `TooltipIconButton` et `downloadBlob` : l'URL du fichier n'est révoquée qu'après 40 s, ce qui
+  laisse au navigateur le temps de démarrer le téléchargement.
+
+### Patch Changes
+
+- Updated dependencies [[`c2defa3`](https://github.com/EtienneA20/adr-package/commit/c2defa379c65ffda1b62c7d5e5b1ce9227cd6017)]:
+  - @etiennea20/adr-misc@0.8.0
+
 ## 0.6.0
 
 ### Minor Changes
