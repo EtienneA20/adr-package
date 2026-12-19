@@ -8,7 +8,7 @@ Monorepo des packages npm personnels du scope `@etiennea20`, publiés en public 
 | [`@etiennea20/adr-react`](packages/adr-react)   | Composants et hooks React catégorisés (ESM + CJS, `"use client"`)            |
 | [`@etiennea20/adr-nest`](packages/adr-nest)     | Utilitaires NestJS : droits, filtrage, export Excel et JSON (CJS)            |
 | [`@etiennea20/adr-misc`](packages/adr-misc)     | Utilitaires partagés front et back : parsing, base, énumérations (ESM + CJS) |
-| [`@etiennea20/adr-shape`](packages/adr-shape)   | Conception d'objets à partir de profils 2D (en développement, non publié)    |
+| [`@etiennea20/adr-shape`](packages/adr-shape)   | Conception d'objets à partir de profils 2D                                   |
 | [`@etiennea20/config`](packages/config) (privé) | Configuration ESLint, Vitest et TSDoc partagée                               |
 | [`apps/docs`](apps/docs) (privé)                | Documentation Docusaurus : démos live adr-react, guides et référence API     |
 
@@ -198,11 +198,23 @@ sur un package qui existe déjà).
    pnpm publish -r --filter "./packages/*" --registry https://registry.npmjs.org --no-git-checks
    ```
 
-3. **Trusted publisher** : sur npmjs.com, pour chacun des trois packages, Settings → Trusted
+3. **Trusted publisher** : sur npmjs.com, pour chaque package, Settings → Trusted
    Publisher → GitHub Actions : propriétaire `EtienneA20`, dépôt `adr-package`, workflow
    `release.yml`. Puis, dans Publishing access, choisir « Require two-factor authentication and
    disallow tokens » : seule la CI peut alors publier.
 4. **Packages GitHub** : pour chaque package, Package settings → Change visibility → Public (le
    miroir suit sinon la visibilité par défaut).
-5. Les versions suivantes passent par le flux normal (changeset, PR « chore: version des
+5. **Nouveau package** : avant de fusionner la PR « chore: version des packages » qui contient sa
+   première version, réserver son nom en publiant la `0.0.0` depuis `main`, puis faire les étapes 3
+   et 4 pour lui. La CI publie ensuite la vraie version (provenance, tag, miroir) ; sans cela, elle
+   échoue sur ce package.
+
+   ```sh
+   npm login
+   pnpm install
+   pnpm build
+   pnpm --filter @etiennea20/<package> publish --registry https://registry.npmjs.org
+   ```
+
+6. Les versions suivantes passent par le flux normal (changeset, PR « chore: version des
    packages ») : la CI publie sur npmjs.com puis sur GitHub Packages.
