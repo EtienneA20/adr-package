@@ -81,20 +81,22 @@ convention de la bibliothèque. Un contour donne une pièce, nommée d'après `d
 Ce qui est ignoré ou approché est signalé dans `warnings` (`ESvgImportWarningCode`), sans
 interrompre la lecture :
 
-| Code                        | Cas                                                           |
-| --------------------------- | ------------------------------------------------------------- |
-| `UNSUPPORTED_ELEMENT`       | `text`, `image`, `use`, `clipPath`… : élément sans contour lu |
-| `OPEN_PATH_IGNORED`         | sous-tracé ouvert : une pièce doit être fermée                |
-| `ELLIPTIC_ARC_APPROXIMATED` | arc non circulaire, approché par des cubiques (`tolerance`)   |
-| `UNKNOWN_UNIT`              | dimensions sans unité physique : pixels à `dpi`               |
-| `STYLE_IGNORED`             | feuille de style `<style>` : les classes CSS ne sont pas lues |
+| Code                        | Cas                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `UNSUPPORTED_ELEMENT`       | `text`, `image`, `use`, `clipPath`… : élément sans contour lu                              |
+| `OPEN_PATH_IGNORED`         | sous-tracé ouvert : une pièce doit être fermée                                             |
+| `ELLIPTIC_ARC_APPROXIMATED` | arc non circulaire, approché par des cubiques (`tolerance`)                                |
+| `UNKNOWN_UNIT`              | dimensions sans unité physique : pixels à `dpi`                                            |
+| `STYLE_IGNORED`             | feuille de style `<style>` : les classes CSS ne sont pas lues                              |
+| `OUT_OF_RANGE`              | forme à plus de 1 km de l'origine (`MAX_COORDINATE`) ou aux dimensions aberrantes, ignorée |
 
 ## Un fichier SVG est une donnée non fiable
 
 Un fichier déposé par un utilisateur peut être malveillant. `importSvg` lit le XML avec un
 lecteur dédié : aucune DTD, aucune entité externe, aucune ressource chargée, et des limites
-sur la taille (`maxBytes`, 5 Mo par défaut) et le nombre d'éléments (`maxElements`, 10 000).
-Un texte illisible ou hors limites lève `ShapeError` `INVALID_SVG`.
+sur la taille (`maxBytes`, 5 Mo par défaut) et le nombre d'éléments et de tracés fermés
+(`maxElements`, 10 000). Un texte illisible ou hors limites lève `ShapeError` `INVALID_SVG`.
+Le guide [Fichiers non fiables](./fichiers-non-fiables.mdx) rassemble les précautions à prendre.
 
 ```ts
 import { EShapeErrorCode, importSvg, ShapeError } from "@etiennea20/adr-shape";

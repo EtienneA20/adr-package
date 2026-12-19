@@ -74,21 +74,22 @@ signale.
 Rien n'est ignoré en silence : chaque perte est signalée une fois par code et par entité,
 avec un code stable à traduire.
 
-| Code                   | Cause                                                            |
-| ---------------------- | ---------------------------------------------------------------- |
-| `UNSUPPORTED_ENTITY`   | texte, cote, hachure, solide 3D… ignorés                         |
-| `BLOCK_IGNORED`        | insertion de bloc (`INSERT`) : exploser les blocs avant l'export |
-| `OPEN_CHAIN_IGNORED`   | suite d'entités qui ne se referme pas                            |
-| `ELLIPSE_APPROXIMATED` | ellipse approchée                                                |
-| `SPLINE_APPROXIMATED`  | spline rationnelle ou par points de passage, approchée           |
-| `UNKNOWN_UNIT`         | unité absente : coordonnées lues dans l'unité de `unit`          |
+| Code                   | Cause                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `UNSUPPORTED_ENTITY`   | texte, cote, hachure, solide 3D… ignorés                                                 |
+| `BLOCK_IGNORED`        | insertion de bloc (`INSERT`) : exploser les blocs avant l'export                         |
+| `OPEN_CHAIN_IGNORED`   | suite d'entités qui ne se referme pas                                                    |
+| `ELLIPSE_APPROXIMATED` | ellipse approchée                                                                        |
+| `SPLINE_APPROXIMATED`  | spline rationnelle ou par points de passage, approchée                                   |
+| `UNKNOWN_UNIT`         | unité absente : coordonnées lues dans l'unité de `unit`                                  |
+| `OUT_OF_RANGE`         | entité à plus de 1 km de l'origine (`MAX_COORDINATE`) ou aux valeurs aberrantes, ignorée |
 
 ### Fichier non fiable
 
 Le texte reçu est traité comme une donnée non fiable : rien n'est chargé, la taille
 (`maxBytes`, 5 Mo par défaut) et le nombre d'entités (`maxEntities`, 10 000) sont bornés. Un
 fichier binaire, tronqué, trop gros ou sans section `ENTITIES` lève une `ShapeError` de code
-`INVALID_DXF`.
+`INVALID_DXF`. Voir [Fichiers non fiables](./fichiers-non-fiables.mdx).
 
 ## Aller-retour
 

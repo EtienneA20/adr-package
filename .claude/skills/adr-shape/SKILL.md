@@ -12,8 +12,8 @@ metadata:
 
 Bibliothèque générique pour concevoir des objets à partir de profils 2D : tracés en
 millimètres, mesures, assemblage de pièces, volume, matériaux, aperçu 3D, configurateur par
-étapes et exports de fabrication. **Pas encore publiée sur npm** (fin de la phase 8). Doc :
-section « adr-shape » du monorepo (prise en main, démos couteau, guitare, plaque découpée).
+étapes et exports de fabrication. Doc : section « adr-shape » du monorepo (prise en main, guides,
+démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 
 - Unité : le millimètre ; repère mathématique (y vers le haut). Tracé (`IPath`) : ancres à
   poignées **relatives**, segments cubiques ; position sur un tracé `{ anchorId, t }`.
@@ -66,7 +66,7 @@ parseShapeDocument }, onComplete })` et `ConfiguratorStepper` ; une commande par
 ## Catégories
 
 - [errors](reference.md#errors) : erreurs levées par la bibliothèque et leurs codes stables (`EShapeErrorCode`, `ShapeError`)
-- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`, `DEFAULT_MIN_THICKNESS`)
+- [units](reference.md#units) : unités de longueur, conversions, angles et tolérances (`degreesToRadians`, `radiansToDegrees`, `IUnitOptions`, `convertLength`, `toMillimeters`, `fromMillimeters`, `ELengthUnit`, `DEFAULT_DPI`, `nearlyEqual`, `EPSILON`, `MAX_COORDINATE`, `DEFAULT_PRECISION`, `DEFAULT_FLATTEN_TOLERANCE`, `DEFAULT_MIN_SEGMENT_LENGTH`, `DEFAULT_ARC_TOLERANCE`, `DEFAULT_FIT_TOLERANCE`, `DEFAULT_SYMMETRY_TOLERANCE`, `DEFAULT_MIN_THICKNESS`)
 - [vector](reference.md#vector) : vecteurs et points 2D et leurs opérations (`vec2Add`, `vec2Sub`, `vec2Scale`, `vec2Lerp`, `vec2Length`, `vec2Distance`, `vec2Normalize`, `vec2Angle`, `vec2Dot`, `vec2Cross`, `vec2Perp`, `vec2Rotate`, `IVec2`, `vec2`, `vec2Equals`)
 - [transform](reference.md#transform) : matrices affines 2D (translation, rotation, échelle, symétrie) (`applyToPoint`, `applyToVector`, `ILineSegment`, `IMatrix2D`, `IDENTITY_MATRIX`, `ILine`, `translationMatrix`, `rotationMatrix`, `scalingMatrix`, `mirrorMatrix`, `multiplyMatrices`, `invertMatrix`, `isMirroring`)
 - [bezier](reference.md#bezier) : segment de Bézier cubique isolé : évaluation, découpe, aplatissement (`ICurveSample`, `bezierPoint`, `bezierDerivative`, `bezierSample`, `ICubicBezier`, `IFlattenOptions`, `IFlattenedBezier`, `flattenBezier`, `isBezierLinear`, `splitBezier`, `bezierSlice`)

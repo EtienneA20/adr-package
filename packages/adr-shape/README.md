@@ -1,7 +1,5 @@
 # @etiennea20/adr-shape
 
-> **Pas encore publié** : publication sur npm en fin de phase 8 ([`docs/plan.md`](docs/plan.md)).
-
 Bibliothèque pour **concevoir des objets à partir de profils 2D** dans une application web :
 édition précise de tracés en millimètres, mesures et cotes, assemblage de pièces, volume
 (épaisseur, profils de bord, sections), matériaux, aperçu 3D, configurateur par étapes et
