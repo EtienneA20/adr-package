@@ -1,8 +1,9 @@
+import { TitledSection } from "@etiennea20/adr-react/mui";
 import { FormControlLabel, MenuItem, Stack, Switch, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 
 import { EShapeCommandType } from "../../command";
-import { NumberField, PanelSection, useExecuteSafely } from "../../mui-shared";
+import { NumberField, useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument, useSnapping } from "../../react";
 import { degreesToRadians, ELengthUnit, radiansToDegrees } from "../../units";
@@ -132,11 +133,11 @@ function SnapFields(): ReactElement {
 export function GridPanel(): ReactElement {
   const locale = useShapeUiLocale();
   return (
-    <PanelSection title={locale.grid.title}>
+    <TitledSection size="small" title={locale.grid.title}>
       <Stack spacing={1.5}>
         <DocumentGridFields />
         <SnapFields />
       </Stack>
-    </PanelSection>
+    </TitledSection>
   );
 }

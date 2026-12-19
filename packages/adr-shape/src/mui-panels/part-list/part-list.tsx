@@ -1,4 +1,10 @@
-import { useConfirm } from "@etiennea20/adr-react/mui";
+import { interpolate } from "@etiennea20/adr-misc";
+import {
+  useConfirm,
+  TooltipIconButton,
+  TitledSection,
+  TextCommitField,
+} from "@etiennea20/adr-react/mui";
 import { List, ListItem, Stack, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
@@ -12,13 +18,7 @@ import {
   LockOpenIcon,
   SelectToolIcon,
 } from "../../mui-icons";
-import {
-  fillText,
-  IconAction,
-  PanelSection,
-  TextCommitField,
-  useExecuteSafely,
-} from "../../mui-shared";
+import { useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind, isSelected } from "../../selection";
@@ -46,11 +46,14 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
   const move = (offset: number) => () => {
     run({ type: EShapeCommandType.MOVE_PART_IN_ORDER, partId: part.id, index: index + offset });
   };
+  const rename = (next: string): void => {
+    run({ type: EShapeCommandType.RENAME_PART, partId: part.id, name: next });
+  };
   return (
     <ListItem disableGutters>
       <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", width: "100%" }}>
-        <IconAction
-          label={fillText(locale.select, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.select, { name })}
           icon={<SelectToolIcon fontSize="small" />}
           pressed={isSelected(selection, item)}
           disabled={part.locked}
@@ -58,35 +61,29 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
             setSelection([item]);
           }}
         />
-        <TextCommitField
-          label={locale.name}
-          value={name}
-          onCommit={(next) => {
-            run({ type: EShapeCommandType.RENAME_PART, partId: part.id, name: next });
-          }}
-        />
-        <IconAction
-          label={fillText(part.locked ? locale.unlock : locale.lock, { name })}
+        <TextCommitField size="small" label={locale.name} value={name} onCommit={rename} />
+        <TooltipIconButton
+          label={interpolate(part.locked ? locale.unlock : locale.lock, { name })}
           icon={part.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
           pressed={part.locked}
           onClick={() => {
             run({ type: EShapeCommandType.SET_PART_LOCKED, partId: part.id, locked: !part.locked });
           }}
         />
-        <IconAction
-          label={fillText(locale.up, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.up, { name })}
           icon={<ArrowUpIcon fontSize="small" />}
           disabled={index === 0}
           onClick={move(-1)}
         />
-        <IconAction
-          label={fillText(locale.down, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.down, { name })}
           icon={<ArrowDownIcon fontSize="small" />}
           disabled={index === count - 1}
           onClick={move(1)}
         />
-        <IconAction
-          label={fillText(locale.remove, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.remove, { name })}
           icon={<DeleteIcon fontSize="small" />}
           color="error"
           onClick={() => {
@@ -123,9 +120,9 @@ export function PartList(): ReactElement {
   const parts = document.parts;
   const remove = (part: IPart): void => {
     void confirm({
-      title: fillText(locale.parts.confirmTitle, { name: part.name }),
+      title: interpolate(locale.parts.confirmTitle, { name: part.name }),
       message: locale.parts.confirmMessage,
-      confirmLabel: fillText(locale.parts.remove, { name: part.name }),
+      confirmLabel: interpolate(locale.parts.remove, { name: part.name }),
       cancelLabel: locale.common.cancel,
       destructive: true,
       action: () => {
@@ -137,7 +134,7 @@ export function PartList(): ReactElement {
     });
   };
   return (
-    <PanelSection title={locale.parts.title}>
+    <TitledSection size="small" title={locale.parts.title}>
       {parts.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.parts.empty}
@@ -156,6 +153,6 @@ export function PartList(): ReactElement {
         </List>
       )}
       {dialog}
-    </PanelSection>
+    </TitledSection>
   );
 }

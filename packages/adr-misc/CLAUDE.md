@@ -6,7 +6,8 @@ Complète le `CLAUDE.md` racine (à lire d'abord), puis lire `SKILLS.md` de ce p
 
 Utilitaires partagés front et back : assertions, gardes et types utilitaires, asynchrone,
 tableaux, objets, chaînes, calculs, parsing et formatage français (dates avec dayjs, durées,
-nombres), dates (jours fériés, jours ouvrés), énumérations, validation, URL, fichiers, couleurs. Consommé par des applications React et par `@etiennea20/adr-nest` côté
+nombres), dates (jours fériés, jours ouvrés), énumérations, validation, URL, fichiers, couleurs,
+raccourcis clavier. Consommé par des applications React et par `@etiennea20/adr-nest` côté
 serveur.
 
 ## Contraintes d'environnement
@@ -92,6 +93,7 @@ serveur.
 | `src/url/`         | Query strings et assemblage d'URL (sans `URL`, absent de la lib ES2022)       |
 | `src/file/`        | Noms de fichiers et types MIME (aucune API de système de fichiers)            |
 | `src/color/`       | Couleurs hexadécimales, mélange, contraste WCAG                               |
+| `src/keyboard/`    | Raccourcis clavier : analyse, comparaison aux frappes, affichage              |
 | `src/contract/`    | Contrat de liste (zod) et format d'erreur d'API, sous-chemin `./contract`     |
 | `src/criteria/`    | Critères de liste neutres vis-à-vis de l'ORM, sous-chemin `./criteria`        |
 | `src/server/`      | Routes HTTP à l'API Fetch (`Request` / `Response`), sous-chemin `./server`    |

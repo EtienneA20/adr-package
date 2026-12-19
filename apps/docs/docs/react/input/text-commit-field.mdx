@@ -1,0 +1,57 @@
+---
+title: TextCommitField
+sidebar_position: 2
+---
+
+# TextCommitField
+
+Champ texte **contrôlé, hors formulaire**, validé à la sortie du champ ou sur Entrée : une
+validation par saisie, avec le texte sans espaces autour, seulement s'il a changé. Échap
+rétablit la valeur ; un texte vide est refusé (sauf `allowEmpty`) et la valeur courante revient.
+
+```tsx
+import { TextCommitField } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+Renommer une collection : le nom n'est enregistré qu'à la validation.
+
+```jsx live
+function Demo() {
+  const [name, setName] = useState("Romans de science-fiction");
+  const [saves, setSaves] = useState(0);
+  return (
+    <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
+      <TextCommitField
+        label="Nom de la collection"
+        value={name}
+        onCommit={(next) => {
+          setName(next);
+          setSaves((count) => count + 1);
+        }}
+        helperText="Entrée pour valider, Échap pour annuler."
+      />
+      <Typography variant="body2" color="text.secondary">
+        « {name} », enregistré {saves} fois.
+      </Typography>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop                                               | Type                      | Défaut  | Description                                               |
+| -------------------------------------------------- | ------------------------- | ------- | --------------------------------------------------------- |
+| `label`                                            | `ReactNode`               |         | Libellé (nom accessible).                                 |
+| `value`                                            | `string`                  |         | Valeur courante.                                          |
+| `onCommit`                                         | `(value: string) => void` |         | Appelé à la validation, seulement si le texte a changé.   |
+| `allowEmpty`                                       | `boolean`                 | `false` | Accepte un texte vide (sinon la valeur courante revient). |
+| `placeholder`, `helperText`                        | `string`, `ReactNode`     |         | Exemple dans le champ vide, aide sous le champ.           |
+| `fullWidth`                                        | `boolean`                 | `true`  | Toute la largeur disponible.                              |
+| `disabled`, `required`, `size`, `name`, `id`, `sx` |                           |         | Transmis au champ MUI.                                    |
+
+## Quand ne pas l'utiliser
+
+Dans un formulaire react-hook-form : [`RHFTextField`](../form-text/text-input-field.mdx).

@@ -1,9 +1,10 @@
+import { TitledSection } from "@etiennea20/adr-react/mui";
 import { MenuItem, Stack, TextField, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
 import { EShapeCommandType } from "../../command";
 import type { IPart } from "../../document";
-import { PanelSection, useExecuteSafely, useGuardedAction } from "../../mui-shared";
+import { useExecuteSafely, useGuardedAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import type { Selection } from "../../selection";
@@ -110,7 +111,7 @@ export function VolumePanel(): ReactElement {
   const { selection } = useSelection();
   const part = selectedPart(document.parts, selection);
   return (
-    <PanelSection title={locale.title}>
+    <TitledSection size="small" title={locale.title}>
       {part ? (
         <PartVolumeFields key={part.id} part={part} />
       ) : (
@@ -118,6 +119,6 @@ export function VolumePanel(): ReactElement {
           {locale.empty}
         </Typography>
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }

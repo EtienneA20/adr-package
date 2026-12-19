@@ -1,7 +1,8 @@
+import { interpolate } from "@etiennea20/adr-misc";
 import { FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
-import { fillText, NumberField } from "../../mui-shared";
+import { NumberField } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { degreesToRadians, type ELengthUnit, radiansToDegrees } from "../../units";
 import { type EdgeProfile, type EEdgeFace, EEdgeProfileKind } from "../../volume";
@@ -179,7 +180,7 @@ function previewLabel(
   const edge = edgeThicknessOf(props.value, props.thickness, props.faces);
   const text =
     edge === undefined ? "—" : `${String(Number(edge.toFixed(2)) + 0).replace(".", separator)} mm`;
-  return fillText(template, { profile: kinds[props.value.kind], edge: text });
+  return interpolate(template, { profile: kinds[props.value.kind], edge: text });
 }
 
 /**

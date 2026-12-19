@@ -1,6 +1,7 @@
 import { getContentDispositionFileName } from "@etiennea20/adr-misc";
 import type { AxiosResponse } from "axios";
 
+import { downloadBlob } from "../../ui";
 import { toApiRequestError } from "../to-api-request-error";
 
 /**
@@ -15,21 +16,6 @@ import { toApiRequestError } from "../to-api-request-error";
 export interface IDownloadFileOptions {
   /** Nom utilisé si la réponse n'a pas d'en-tête `Content-Disposition`. Par défaut : « export ». */
   fallbackFileName?: string | undefined;
-}
-
-/**
- * Enregistre un fichier reçu sur le poste de l'utilisateur (lien de téléchargement temporaire).
- *
- * @param blob - Contenu du fichier.
- * @param fileName - Nom proposé.
- */
-function saveBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 /**
@@ -68,6 +54,6 @@ export async function downloadFile(
     getContentDispositionFileName(typeof header === "string" ? header : undefined) ??
     options.fallbackFileName ??
     "export";
-  saveBlob(response.data, fileName);
+  downloadBlob(response.data, fileName);
   return fileName;
 }

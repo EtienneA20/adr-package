@@ -1,10 +1,10 @@
+import { interpolate } from "@etiennea20/adr-misc";
 import { useCallback } from "react";
 
 import type { ShapeCommand } from "../../command";
 import { ShapeError } from "../../errors";
 import type { IExecuteOptions } from "../../history";
 import { useShapeEditorStore } from "../../react";
-import { fillText } from "../fill-text";
 
 /**
  * Lance une action d'édition et annonce son refus au lieu de le lever : un panneau ne doit pas
@@ -30,7 +30,7 @@ export function useGuardedAction(): (action: () => void) => boolean {
         return true;
       } catch (error) {
         if (!(error instanceof ShapeError)) throw error;
-        store.announce(fillText(store.locale.announce.error, { message: error.message }));
+        store.announce(interpolate(store.locale.announce.error, { message: error.message }));
         return false;
       }
     },

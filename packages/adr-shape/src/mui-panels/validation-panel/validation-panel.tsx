@@ -1,3 +1,5 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TitledSection } from "@etiennea20/adr-react/mui";
 import {
   List,
   ListItem,
@@ -10,7 +12,6 @@ import { type ReactElement, useMemo } from "react";
 
 import { validateDocument } from "../../document";
 import { ErrorIcon, WarningIcon } from "../../mui-icons";
-import { fillText, PanelSection } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind } from "../../selection";
@@ -41,7 +42,7 @@ export function ValidationPanel(): ReactElement {
   const issues = useMemo(() => validateDocument(document), [document]);
   const names = new Map(document.parts.map((part) => [part.id, part]));
   return (
-    <PanelSection title={locale.validation.title}>
+    <TitledSection size="small" title={locale.validation.title}>
       {issues.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.validation.empty}
@@ -69,7 +70,7 @@ export function ValidationPanel(): ReactElement {
                   </ListItemIcon>
                   <ListItemText
                     primary={`${severity} : ${issue.message}`}
-                    secondary={fillText(locale.validation.part, {
+                    secondary={interpolate(locale.validation.part, {
                       name: part?.name ?? issue.partId,
                     })}
                   />
@@ -79,6 +80,6 @@ export function ValidationPanel(): ReactElement {
           })}
         </List>
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }

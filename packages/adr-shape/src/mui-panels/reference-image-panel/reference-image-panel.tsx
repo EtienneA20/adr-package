@@ -1,3 +1,5 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TooltipIconButton, TitledSection } from "@etiennea20/adr-react/mui";
 import { Alert, Button, List, ListItem, Slider, Stack, Typography } from "@mui/material";
 import { type ReactElement, useId, useRef, useState } from "react";
 
@@ -11,13 +13,7 @@ import {
   VisibleIcon,
   CalibrateToolIcon,
 } from "../../mui-icons";
-import {
-  fillText,
-  IconAction,
-  NumberField,
-  PanelSection,
-  useGuardedAction,
-} from "../../mui-shared";
+import { NumberField, useGuardedAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import {
   EEditorTool,
@@ -71,26 +67,26 @@ function ReferenceRow({ reference }: { readonly reference: IReferenceImage }): R
         <Typography variant="body2" noWrap sx={{ flex: 1 }}>
           {name}
         </Typography>
-        <IconAction
-          label={fillText(visible ? locale.hide : locale.show, { name })}
+        <TooltipIconButton
+          label={interpolate(visible ? locale.hide : locale.show, { name })}
           icon={visible ? <VisibleIcon fontSize="small" /> : <HiddenIcon fontSize="small" />}
           onClick={change({ visible: !visible })}
         />
-        <IconAction
-          label={fillText(locked ? locale.unlock : locale.lock, { name })}
+        <TooltipIconButton
+          label={interpolate(locked ? locale.unlock : locale.lock, { name })}
           icon={locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
           pressed={locked}
           onClick={change({ locked: !locked })}
         />
-        <IconAction
-          label={fillText(locale.calibrate, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.calibrate, { name })}
           icon={<CalibrateToolIcon fontSize="small" />}
           onClick={() => {
             setTool(EEditorTool.CALIBRATE);
           }}
         />
-        <IconAction
-          label={fillText(locale.remove, { name })}
+        <TooltipIconButton
+          label={interpolate(locale.remove, { name })}
           icon={<DeleteIcon fontSize="small" />}
           color="error"
           onClick={() => {
@@ -102,7 +98,7 @@ function ReferenceRow({ reference }: { readonly reference: IReferenceImage }): R
       </Stack>
       <Slider
         size="small"
-        aria-label={fillText(locale.opacity, { name })}
+        aria-label={interpolate(locale.opacity, { name })}
         value={reference.opacity}
         min={0}
         max={1}
@@ -182,7 +178,7 @@ function AddImageButton({ readImage }: Required<IReferenceImagePanelProps>): Rea
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      store.announce(fillText(store.locale.announce.error, { message }));
+      store.announce(interpolate(store.locale.announce.error, { message }));
     }
   };
   return (
@@ -230,7 +226,8 @@ export function ReferenceImagePanel({
   const locale = useShapeUiLocale();
   const { references, calibration } = useReferenceImages();
   return (
-    <PanelSection
+    <TitledSection
+      size="small"
       title={locale.references.title}
       actions={<AddImageButton readImage={readImage} />}
     >
@@ -257,6 +254,6 @@ export function ReferenceImagePanel({
           request={calibration}
         />
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }

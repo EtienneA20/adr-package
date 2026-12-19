@@ -134,7 +134,8 @@
   "peerDependencies": {
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
-    "@etiennea20/adr-react": ">=0.6.0 <1.0.0",
+    "@etiennea20/adr-misc": ">=0.8.0 <1.0.0",
+    "@etiennea20/adr-react": ">=0.7.0 <1.0.0",
     "@mui/material": "^9.0.0",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
@@ -151,6 +152,9 @@
       "optional": true
     },
     "@emotion/styled": {
+      "optional": true
+    },
+    "@etiennea20/adr-misc": {
       "optional": true
     },
     "@etiennea20/adr-react": {

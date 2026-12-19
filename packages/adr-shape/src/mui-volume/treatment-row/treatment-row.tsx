@@ -1,9 +1,10 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
 import { MenuItem, Stack, TextField, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
 import type { IPart } from "../../document";
 import { DeleteIcon } from "../../mui-icons";
-import { fillText, IconAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import type { ELengthUnit } from "../../units";
 import { EEdgeFace, type IEdgeTreatment } from "../../volume";
@@ -98,11 +99,13 @@ export function TreatmentRow(props: ITreatmentRowProps): ReactElement {
   const { treatment, index, thickness, unit, disabled, onChange, onRemove } = props;
   const rank = index + 1;
   return (
-    <Stack spacing={1.5} role="group" aria-label={fillText(locale.treatment, { index: rank })}>
+    <Stack spacing={1.5} role="group" aria-label={interpolate(locale.treatment, { index: rank })}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
-        <Typography variant="subtitle2">{fillText(locale.treatment, { index: rank })}</Typography>
-        <IconAction
-          label={fillText(locale.removeTreatment, { index: rank })}
+        <Typography variant="subtitle2">
+          {interpolate(locale.treatment, { index: rank })}
+        </Typography>
+        <TooltipIconButton
+          label={interpolate(locale.removeTreatment, { index: rank })}
           icon={<DeleteIcon fontSize="small" />}
           color="error"
           disabled={disabled}

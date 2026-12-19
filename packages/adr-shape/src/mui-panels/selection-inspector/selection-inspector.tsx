@@ -1,9 +1,11 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TitledSection } from "@etiennea20/adr-react/mui";
 import { Button, Stack, Typography } from "@mui/material";
 import { type ReactElement, useState } from "react";
 
 import { EShapeCommandType, type ShapeCommand } from "../../command";
 import { DeleteIcon, DuplicateIcon } from "../../mui-icons";
-import { useExecuteSafely, fillText, NumberField, PanelSection } from "../../mui-shared";
+import { useExecuteSafely, NumberField } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument, useShapeEditorStore } from "../../react";
 import {
@@ -100,7 +102,7 @@ export function SelectionInspector(): ReactElement {
   const [delta, setDelta] = useState(vec2(0, 0));
   const unit = document.displayUnit;
   return (
-    <PanelSection title={locale.selection.title}>
+    <TitledSection size="small" title={locale.selection.title}>
       {selection.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.selection.empty}
@@ -108,7 +110,7 @@ export function SelectionInspector(): ReactElement {
       ) : (
         <Stack spacing={1.5}>
           <Typography variant="body2">
-            {fillText(locale.selection.count, { count: selection.length })}
+            {interpolate(locale.selection.count, { count: selection.length })}
           </Typography>
           <Stack direction="row" spacing={1}>
             <NumberField
@@ -131,6 +133,6 @@ export function SelectionInspector(): ReactElement {
           <SelectionActions delta={delta} />
         </Stack>
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }

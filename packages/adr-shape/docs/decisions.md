@@ -492,3 +492,24 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 
 - La prise en main est un bloc live vérifié par un test e2e ; le guide Next.js n'est pas
   exécuté (pas d'application Next.js dans le dépôt) et s'appuie sur l'API testée du package.
+
+## D-067 : éléments génériques remontés dans adr-react et adr-misc (2026-12-17, validée)
+
+- Phase 7.5, une seule PR pour les trois packages. adr-misc : catégorie `keyboard`
+  (`parseShortcut`, `matchShortcut`, `findShortcut`, `formatShortcut`). adr-react :
+  `NumberField`, `TextCommitField`, `SliderField` (catégorie `input` de `/mui`, sans préfixe
+  RHF : ils ne sont pas liés à un formulaire), `TooltipIconButton` (`actions`), `TitledSection`
+  (`content-display`), `downloadBlob` (`ui`) et `useKeyboardShortcuts` (nouveau sous-chemin
+  `/keyboard`).
+- adr-shape remplace ses copies privées (`mui-shared`, `fillText` par `interpolate`,
+  `match-shortcut`, téléchargement du menu d'export) ; son API publique ne change pas.
+- Écartés : icônes publiques, stepper générique, brouillon commun, annonces `aria-live`,
+  lecteur XML (`docs/api/phase-7-5.md`).
+
+## D-068 : adr-misc, peerDependency optionnelle d'adr-shape (2026-12-17, validée)
+
+- `@etiennea20/adr-misc` (≥ 0.8, < 1) devient peerDependency optionnelle de `/react` et de
+  `/mui` ; `@etiennea20/adr-react` passe à ≥ 0.7. Le cœur, `/schema`, `/mesh` et
+  `/texture` restent sans dépendance (earcut excepté) : utilisables dans un worker et sous Node.
+- `/react-konva` importe `/react` (D-030) : il demande donc lui aussi adr-misc. Le guide
+  « Prise en main » l'indique dans sa table d'installation.

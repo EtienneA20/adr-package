@@ -1,3 +1,4 @@
+import { interpolate } from "@etiennea20/adr-misc";
 import {
   Alert,
   AlertTitle,
@@ -13,7 +14,6 @@ import {
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
 
 import { EStepStatus, type IStepStatus } from "../../configurator";
-import { fillText } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import type { IUseConfiguratorResult } from "../../react";
 
@@ -177,7 +177,7 @@ export function ConfiguratorStepper(props: IConfiguratorStepperProps): ReactElem
       {restored && <Alert severity="info">{locale.restored}</Alert>}
       <StepList configurator={configurator} orientation={orientation} />
       <Typography variant="body2" color="text.secondary" aria-live="polite">
-        {fillText(locale.progress, { index: activeIndex + 1, count: statuses.length })}
+        {interpolate(locale.progress, { index: activeIndex + 1, count: statuses.length })}
       </Typography>
       {active && (
         <Stack spacing={1.5}>

@@ -1,3 +1,5 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
 import { Stack, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
@@ -5,7 +7,7 @@ import { EShapeCommandType } from "../../command";
 import type { IPart } from "../../document";
 import type { ISurfacePattern } from "../../material";
 import { DeleteIcon } from "../../mui-icons";
-import { fillText, IconAction, NumberField, useExecuteSafely } from "../../mui-shared";
+import { NumberField, useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument } from "../../react";
 
@@ -27,14 +29,14 @@ function PatternHeader(props: {
       <div>
         <Typography variant="subtitle2">{pattern.id}</Typography>
         <Typography variant="body2" color="text.secondary">
-          {fillText(locale.patternSummary, {
+          {interpolate(locale.patternSummary, {
             zones: pattern.zones.map((zone) => locale.zones[zone]).join(", "),
             ranges: pattern.edgeRanges?.join(", ") ?? locale.allEdges,
           })}
         </Typography>
       </div>
-      <IconAction
-        label={fillText(locale.removePattern, { name: pattern.id })}
+      <TooltipIconButton
+        label={interpolate(locale.removePattern, { name: pattern.id })}
         icon={<DeleteIcon fontSize="small" />}
         color="error"
         disabled={props.disabled}

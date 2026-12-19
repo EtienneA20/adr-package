@@ -75,6 +75,16 @@ Chaque phase commence par la **conception de l'API publique** (signatures TypeSc
 
 **Validation** : les trois démos n'utilisent que l'API publique, sans contournement ; un développeur peut créer un éditeur minimal en suivant la prise en main.
 
+## Phase 7.5 — Éléments génériques remontés dans adr-react et adr-misc
+
+- Ce qu'adr-shape et ses démos recodaient en privé, et qui sert à toute application, passe dans
+  `adr-misc` (raccourcis clavier) et `adr-react` (champs validés à la sortie, curseur, bouton
+  icône à infobulle, section titrée, téléchargement, hook de raccourcis).
+- adr-shape s'en sert à la place de ses copies privées ; son API publique ne change pas.
+
+**Validation** : plus de copie privée de ces éléments dans adr-shape ; chaque ajout a sa page de
+documentation, son entrée dans le skill de son package et ses tests.
+
 ## Phase 8 — Publication
 
 - Revue de sécurité des imports, tailles finales.

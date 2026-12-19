@@ -20,7 +20,7 @@ section « adr-shape » du monorepo (prise en main, démos couteau, guitare, pla
   `/mui` (`ShapeEditor`, panneaux, `MaterialPicker`, `ConfiguratorStepper`, textes par
   `IShapeUiLocale`). peerDependencies : `zod` (`/schema`), `sharp` (`/texture-node`), `three`
   (`/three`), `konva` + `react-konva`, `@react-three/fiber` + `drei`, `@mui/material` +
-  emotion + `@etiennea20/adr-react` (`/mui`).
+  emotion + `@etiennea20/adr-react` (`/mui`), `@etiennea20/adr-misc` (`/react`, `/mui`).
 - Généricité : aucun vocabulaire métier dans l'API. « Émouture » → profil de bord `FLAT` sur
   une plage de bord ; « manche » → pièce en loft ancrée à une autre ; « gravure le long du
   dos » → motif de surface ; option choisie → métadonnée suivie par `select` d'une étape. Le

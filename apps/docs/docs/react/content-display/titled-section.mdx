@@ -1,0 +1,82 @@
+---
+title: TitledSection
+sidebar_position: 21
+---
+
+# TitledSection
+
+Zone de l'interface **nommée par son titre** : une `<section>` reliée à son titre
+(`aria-labelledby`), donc un repère de navigation pour les lecteurs d'écran, avec une
+description et des actions facultatives, en carte bordée ou sans cadre.
+
+```tsx
+import { TitledSection } from "@etiennea20/adr-react/mui";
+```
+
+## Démo
+
+```jsx live
+function Demo() {
+  const [loans, setLoans] = useState(["Dune", "Fondation", "Hypérion"]);
+  return (
+    <Stack spacing={2}>
+      <TitledSection
+        title="Emprunts en cours"
+        description={`${loans.length} livre${loans.length > 1 ? "s" : ""} à rendre.`}
+        actions={
+          <Button size="small" onClick={() => setLoans([])} disabled={loans.length === 0}>
+            Tout rendre
+          </Button>
+        }
+      >
+        {loans.length === 0 ? (
+          <Typography color="text.secondary">Aucun emprunt.</Typography>
+        ) : (
+          <List dense disablePadding>
+            {loans.map((title) => (
+              <ListItem key={title} disableGutters>
+                {title}
+              </ListItem>
+            ))}
+          </List>
+        )}
+      </TitledSection>
+      <TitledSection title="Réservations" headingLevel={3} size="small" variant="plain">
+        <Typography color="text.secondary">Aucune réservation.</Typography>
+      </TitledSection>
+    </Stack>
+  );
+}
+```
+
+## Props
+
+| Prop           | Type                    | Défaut     | Description                                              |
+| -------------- | ----------------------- | ---------- | -------------------------------------------------------- |
+| `title`        | `ReactNode`             |            | Titre, aussi nom accessible de la région.                |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2`        | Niveau du titre, selon la place dans la page.            |
+| `description`  | `ReactNode`             |            | Explication sous le titre.                               |
+| `actions`      | `ReactNode`             |            | Actions à droite du titre.                               |
+| `variant`      | `"outlined" \| "plain"` | `outlined` | Carte bordée, ou sans cadre ni marge intérieure.         |
+| `size`         | `"small" \| "medium"`   | `medium`   | `small` : titre et marges resserrés (panneaux latéraux). |
+| `children`     | `ReactNode`             |            | Contenu.                                                 |
+| `id`, `sx`     | `string`, `SxProps`     |            | Ancre de lien, styles.                                   |
+
+## TitledSection ou RHFFormSection
+
+|                        | `RHFFormSection`                                    | `TitledSection`                                     |
+| ---------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| Rôle                   | Grouper des **champs liés** d'un formulaire         | Délimiter une **zone de l'écran**                   |
+| Balisage               | `<fieldset>` et `<legend>`                          | `<section>` et titre `h2` à `h6`                    |
+| Lecteur d'écran        | Annonce le titre en entrant dans un champ du groupe | Ajoute un repère « région », atteignable au clavier |
+| Contenu                | Champs, en grille de 1 à 3 colonnes                 | Libre                                               |
+| Actions dans l'en-tête | Non                                                 | Oui                                                 |
+
+Les deux s'emboîtent : une `TitledSection` peut contenir un formulaire découpé en
+[`RHFFormSection`](../form/form-section.mdx).
+
+## Quand ne pas l'utiliser
+
+- Pour grouper des champs : [`RHFFormSection`](../form/form-section.mdx).
+- Pour le titre de la page : [`PageHeader`](./page-header.mdx).
+- Pour chaque petit bloc : trop de régions nommées gênent la navigation au lecteur d'écran.

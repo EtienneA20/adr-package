@@ -1,10 +1,12 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TitledSection } from "@etiennea20/adr-react/mui";
 import { Button, Divider, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { type ReactElement, useState } from "react";
 
 import { EShapeCommandType } from "../../command";
 import type { IPart } from "../../document";
 import type { IMaterialCatalog } from "../../material";
-import { fillText, PanelSection, useExecuteSafely } from "../../mui-shared";
+import { useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import {
@@ -85,7 +87,7 @@ function PartMaterialFields(props: {
       <TargetField value={target} onChange={setTarget} />
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
         <Typography variant="body2">
-          {material ? fillText(locale.current, { name: material.name }) : locale.none}
+          {material ? interpolate(locale.current, { name: material.name }) : locale.none}
         </Typography>
         {materialId !== undefined && (
           <Button
@@ -150,7 +152,7 @@ export function MaterialPanel({ catalog }: IMaterialPanelProps): ReactElement {
   const [item] = selection;
   const part = item && document.parts.find(({ id }) => id === item.partId);
   return (
-    <PanelSection title={locale.title}>
+    <TitledSection size="small" title={locale.title}>
       {part ? (
         <PartMaterialFields key={part.id} part={part} catalog={catalog} />
       ) : (
@@ -158,6 +160,6 @@ export function MaterialPanel({ catalog }: IMaterialPanelProps): ReactElement {
           {locale.empty}
         </Typography>
       )}
-    </PanelSection>
+    </TitledSection>
   );
 }

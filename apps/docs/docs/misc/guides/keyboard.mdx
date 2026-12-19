@@ -1,0 +1,106 @@
+---
+title: Raccourcis clavier
+sidebar_label: Raccourcis clavier
+sidebar_position: 25
+---
+
+# Raccourcis clavier
+
+La catégorie `keyboard` décrit des raccourcis clavier **en texte** (`"mod+shift+z"`), les
+compare aux frappes (`KeyboardEvent`) et les affiche (« Ctrl+Maj+Z », ou « ⇧⌘Z » sur un
+clavier Apple). `mod` vaut Ctrl, ou Cmd sur un Mac : un raccourci écrit une fois fonctionne
+partout.
+
+Le code est pur, sans accès au DOM : il sert aussi côté serveur, par exemple pour générer une
+page d'aide. Dans une application React, le hook
+[`useKeyboardShortcuts`](../../react/keyboard/use-keyboard-shortcuts.mdx) d'adr-react s'appuie
+sur ces fonctions. Les exemples sont tirés de l'application fictive « Bibliothèque ».
+
+## Écrire un raccourci
+
+Les modificateurs viennent d'abord, séparés par `+`, puis la touche, nommée comme
+`KeyboardEvent.key` en minuscules.
+
+| Élément         | Valeurs                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| Modificateurs   | `mod` (Ctrl ou Cmd), `ctrl`, `meta` (ou `cmd`), `shift`, `alt` (ou `option`) |
+| Touches nommées | `escape`, `enter`, `tab`, `delete`, `backspace`, `arrowup`, `home`, `f2`…    |
+| Alias           | `space`, `esc`, `del`, `up`, `down`, `left`, `right`, `plus`                 |
+| Touche `+`      | `+` seul, ou en dernier : `"mod++"`                                          |
+
+```ts
+import { parseShortcut } from "@etiennea20/adr-misc";
+
+parseShortcut("mod+shift+z"); // { key: "z", mod: true, shift: true, … }
+parseShortcut("Esc").key; // "escape"
+parseShortcut("hyper+z"); // RangeError : modificateur inconnu « hyper »
+```
+
+## Une table d'actions et un seul gestionnaire
+
+`findShortcut` cherche, dans une table, l'action qui correspond à une frappe. La table se
+fusionne simplement avec les préférences d'un utilisateur.
+
+```ts title="src/catalog/catalog-shortcuts.ts"
+import { findShortcut, type ShortcutBindings } from "@etiennea20/adr-misc";
+
+type CatalogAction = "search" | "newBook" | "save";
+
+export const CATALOG_SHORTCUTS: ShortcutBindings<CatalogAction> = {
+  search: ["mod+k", "/"],
+  newBook: "alt+n",
+  save: "mod+s",
+};
+
+export function onCatalogKeyDown(event: KeyboardEvent, actions: Record<CatalogAction, () => void>) {
+  const action = findShortcut(CATALOG_SHORTCUTS, event);
+  if (action === undefined) return;
+  event.preventDefault();
+  actions[action]();
+}
+```
+
+Pour un seul raccourci, `matchShortcut("mod+s", event)` suffit.
+
+## Afficher les raccourcis
+
+`formatShortcut` produit le texte d'une infobulle ou d'une page d'aide, à partir de la même
+table : l'aide suit toujours les raccourcis réels. Le package ne détecte pas le système (il
+tourne aussi côté serveur) : l'application passe `apple`.
+
+```ts title="src/catalog/shortcut-help.ts"
+import { formatShortcut } from "@etiennea20/adr-misc";
+
+import { CATALOG_SHORTCUTS } from "./catalog-shortcuts";
+
+const apple = /Mac|iPhone|iPad/.test(navigator.userAgent);
+
+formatShortcut(CATALOG_SHORTCUTS.save); // "Ctrl+S" (Windows, Linux)
+formatShortcut("mod+shift+z", { apple: true }); // "⇧⌘Z"
+formatShortcut("alt+arrowup"); // "Alt+↑"
+```
+
+## Référence
+
+| Élément                  | Rôle                                                       |
+| ------------------------ | ---------------------------------------------------------- |
+| `parseShortcut`          | Analyse un raccourci écrit en texte                        |
+| `matchShortcut`          | Vrai si une frappe correspond à un raccourci               |
+| `findShortcut`           | Action d'une table de liaisons qui correspond à une frappe |
+| `formatShortcut`         | Texte affiché, noms français ou symboles Apple             |
+| `IShortcut`              | Raccourci analysé : touche et modificateurs                |
+| `IKeyStroke`             | Frappe comparée (un `KeyboardEvent` convient)              |
+| `ShortcutBindings`       | Table de liaisons : un raccourci ou plusieurs par action   |
+| `IFormatShortcutOptions` | Options de `formatShortcut` : clavier Apple                |
+
+## Points d'attention
+
+- **Maj** n'est comparée que pour les lettres et les touches nommées : `+` ou `?` demandent Maj
+  sur certains claviers, et `"+"` doit y correspondre quelle que soit la disposition.
+- **Alt sur Mac** change le caractère produit (Option+Z donne « Ω ») : la touche physique
+  (`event.code`) est alors essayée, pour les lettres et les chiffres.
+- **Champs de saisie** : ces fonctions ne savent pas où la frappe a eu lieu. Ignorer les
+  frappes dans un champ (Retour arrière y efface un caractère) ; `useKeyboardShortcuts` le
+  fait.
+- **Raccourcis du navigateur** : `mod+t`, `mod+w` ou `mod+n` ne parviennent pas toujours à la
+  page. Préférer des combinaisons libres.

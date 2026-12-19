@@ -1,8 +1,9 @@
-import { Button, IconButton, Stack, type SxProps, type Theme, Tooltip } from "@mui/material";
+import { Button, Stack, type SxProps, type Theme } from "@mui/material";
 import type { ReactElement, ReactNode } from "react";
 
 import { CopyIcon, DeleteIcon, EditIcon, VisibilityIcon } from "../../icons";
 import { ERowActionKind } from "../row-action-kind";
+import { TooltipIconButton } from "../tooltip-icon-button";
 
 /**
  * Action d'une ligne, affichée par {@link RowActions}.
@@ -88,19 +89,14 @@ function RowActionButton(props: {
     );
   }
   return (
-    <Tooltip title={action.label}>
-      <span>
-        <IconButton
-          size="small"
-          color={color}
-          onClick={action.onClick}
-          disabled={isDisabled}
-          aria-label={name}
-        >
-          {icon}
-        </IconButton>
-      </span>
-    </Tooltip>
+    <TooltipIconButton
+      label={name}
+      tooltip={action.label}
+      icon={icon}
+      color={color}
+      onClick={action.onClick}
+      disabled={isDisabled}
+    />
   );
 }
 

@@ -95,6 +95,7 @@ export default [
       { name: "@etiennea20/adr-react", allowedIn: MUI },
       { name: "@etiennea20/adr-react/mui", allowedIn: MUI },
       { name: "@etiennea20/adr-react/form", allowedIn: MUI },
+      { name: "@etiennea20/adr-misc", allowedIn: ["src/react/**", MUI] },
     ],
   }),
   {

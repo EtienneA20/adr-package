@@ -1,3 +1,4 @@
+import { interpolate } from "@etiennea20/adr-misc";
 import { Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
@@ -5,7 +6,7 @@ import { EShapeCommandType } from "../../command";
 import type { IPart } from "../../document";
 import { EMaterialFinish, type IMaterial } from "../../material";
 import { DuplicateIcon } from "../../mui-icons";
-import { fillText, NumberField, useExecuteSafely } from "../../mui-shared";
+import { NumberField, useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument } from "../../react";
 import { duplicateCommand, type MaterialTarget, partsUsing } from "../appearance-update";
@@ -119,7 +120,7 @@ export function MaterialSettings({ part, target, material }: IMaterialSettingsPr
       {users > 1 && (
         <>
           <Typography variant="body2" color="text.secondary">
-            {fillText(locale.shared, { count: String(users) })}
+            {interpolate(locale.shared, { count: String(users) })}
           </Typography>
           <Button
             size="small"
@@ -127,7 +128,7 @@ export function MaterialSettings({ part, target, material }: IMaterialSettingsPr
             startIcon={<DuplicateIcon />}
             disabled={part.locked}
             onClick={() => {
-              const name = fillText(locale.copyName, { name: material.name });
+              const name = interpolate(locale.copyName, { name: material.name });
               run(duplicateCommand(document, part, target, { material, name }));
             }}
           >

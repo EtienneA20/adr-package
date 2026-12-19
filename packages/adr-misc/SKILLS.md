@@ -5,7 +5,7 @@ description: >-
   front / back : assertions, erreurs, gardes, types utilitaires, async (retry, debounce,
   timeout), tableaux, objets, chaînes, calculs, aléatoire, parsing (nombres, dates dayjs, durées,
   CSV), formatage français, jours fériés et ouvrés, énumérations, validation (email, SIRET,
-  IBAN, NIR), URL, fichiers, couleurs. Sous-chemins : /contract (zod), contrat de liste front /
+  IBAN, NIR), URL, fichiers, couleurs, raccourcis clavier. Sous-chemins : /contract (zod), contrat de liste front /
   back (filtre, tri, pagination, champs) et erreurs d'API RFC 9457 ; /criteria, critères de
   liste neutres et filtre en mémoire ; /server, routes HTTP à l'API Fetch (Next.js, Hono) avec
   erreurs, corps et listes validés ; /drizzle, filtre et tri de liste pour Drizzle ORM (SQLite,
@@ -58,6 +58,7 @@ Utilitaires sans dépendance d'environnement, utilisables dans le navigateur com
 - [url](#url) : URL et query strings (`buildQueryString`, `buildUrl`, `getUrlParts`, `IBuildQueryStringOptions`, `isAbsoluteUrl`, `IUrlParts`, `joinUrl`, `ParsedQueryString`, `parseQueryString`, `QueryParams`, `QueryParamValue`)
 - [file](#file) : noms de fichiers et types MIME (`changeFileExtension`, `getContentDispositionFileName`, `getFileBaseName`, `getFileExtension`, `getFileName`, `getMimeType`, `ISanitizeFileNameOptions`, `isImageFile`, `sanitizeFileName`)
 - [color](#color) : couleurs et contraste (`darkenColor`, `getContrastRatio`, `getLuminance`, `getReadableTextColor`, `hexToRgb`, `IReadableTextColorOptions`, `IRgbColor`, `IStringToColorOptions`, `lightenColor`, `mixColors`, `rgbToHex`, `stringToColor`, `withAlpha`)
+- [keyboard](#keyboard) : raccourcis clavier : analyse, comparaison aux frappes, table d'actions, affichage (`findShortcut`, `formatShortcut`, `IFormatShortcutOptions`, `IKeyStroke`, `IShortcut`, `matchShortcut`, `parseShortcut`, `ShortcutBindings`)
 - [contract](#contract) : contrat de liste et format d'erreur d'API, sous-chemin `/contract` (`API_ERROR_CONTENT_TYPE`, `ApiError`, `ApiErrorIssue`, `apiErrorIssueSchema`, `apiErrorSchema`, `ApiRequestError`, `DEFAULT_LIST_QUERY_LIMITS`, `defineListQuery`, `defineSortOptions`, `EApiErrorCode`, `EFieldType`, `EFilterOperator`, `FIELD_TYPE_OPERATORS`, `FieldDefinitions`, `FilterableField`, `FilterNode`, `FilterScalar`, `FilterValue`, `IApiErrorContext`, `IFieldDefinition`, `IFilterAndGroup`, `IFilterCondition`, `IFilterNotGroup`, `IFilterOrGroup`, `IListQuery`, `IListQueryDefaults`, `IListQueryDefinition`, `IListQueryLimits`, `IListQueryOptions`, `IOptionalTrimmedStringOptions`, `IPage`, `IResolvedField`, `isApiRequestError`, `isFilterCondition`, `ISortItem`, `ISortOption`, `ISortOptions`, `ListQueryInput`, `optionalTrimmedString`, `pageSchema`, `REQUEST_ID_HEADER`, `SelectableField`, `SortableField`, `toApiError`, `toListQuerySearchParams`)
 - [criteria](#criteria) : critères de liste neutres vis-à-vis de l'ORM, sous-chemin `/criteria` (`andCriteria`, `applyCriteriaInMemory`, `CriteriaNode`, `CriteriaValue`, `ICriteriaCondition`, `ICriteriaOrder`, `IListCriteria`, `IListCriteriaOptions`, `ListQueryConfigError`, `resolveColumns`, `toListCriteria`, `toPage`)
 - [server](#server) : routes HTTP à l'API Fetch standard au format d'erreur du contrat, sous-chemin `/server` (`createApiError`, `getRequestId`, `IApiHandlerOptions`, `ICreateApiErrorOptions`, `invalidQueryError`, `IProblemResponseOptions`, `ISchemaIssue`, `IUnexpectedErrorContext`, `ListQueryInputSource`, `notFoundError`, `parseJsonBody`, `parseListQuery`, `toApiErrorIssues`, `toProblemResponse`, `validationError`, `withApiHandler`)
@@ -10344,6 +10345,307 @@ import { withAlpha } from "@etiennea20/adr-misc";
 
 withAlpha("#2563eb", 0.5); // "#2563eb80"
 withAlpha("#2563eb80", 1); // "#2563eb"
+```
+
+## keyboard
+
+Raccourcis clavier écrits en texte (`"mod+shift+z"`) : analyse, comparaison à une frappe
+(`KeyboardEvent`), table d'actions et texte affiché. `mod` vaut Ctrl, ou Cmd sur un clavier
+Apple. Code pur, sans accès au DOM : le hook React `useKeyboardShortcuts` est dans
+`@etiennea20/adr-react/keyboard`.
+
+### `findShortcut`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `keyboard`                                         |
+| Point d'entrée | `@etiennea20/adr-misc`                             |
+| Statut         | stable                                             |
+| Depuis         | 0.8.0                                              |
+| Source         | `src/keyboard/find-shortcut/find-shortcut.ts`      |
+| Tests          | `src/keyboard/find-shortcut/find-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+function findShortcut<TAction extends string>(
+  bindings: ShortcutBindings<TAction>,
+  stroke: IKeyStroke,
+): TAction | undefined;
+```
+
+**Description** : action d'une table de liaisons qui correspond à une touche pressée. À utiliser pour des raccourcis configurables : une table d'actions (fusionnable avec les préférences de l'utilisateur) et un seul gestionnaire `keydown`. Les actions sont essayées dans l'ordre de la table, la première qui correspond l'emporte.
+
+**Paramètres**
+
+- `bindings` : table des liaisons (un raccourci ou plusieurs par action).
+- `stroke` : touche pressée (`KeyboardEvent`).
+
+**Retour** : l'action, ou `undefined` si aucune ne correspond.
+
+**Erreurs** : `RangeError` si un raccourci de la table est invalide (voir `parseShortcut`).
+
+**Exemple**
+
+```ts
+import { findShortcut } from "@etiennea20/adr-misc";
+
+const bindings = { undo: "mod+z", redo: ["mod+shift+z", "mod+y"] } as const;
+element.addEventListener("keydown", (event) => {
+  const action = findShortcut(bindings, event); // "undo" | "redo" | undefined
+  if (action === "undo") history.undo();
+});
+```
+
+### `formatShortcut`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `keyboard`                                             |
+| Point d'entrée | `@etiennea20/adr-misc`                                 |
+| Statut         | stable                                                 |
+| Depuis         | 0.8.0                                                  |
+| Source         | `src/keyboard/format-shortcut/format-shortcut.ts`      |
+| Tests          | `src/keyboard/format-shortcut/format-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+function formatShortcut(shortcut: string | IShortcut, options?: IFormatShortcutOptions): string;
+```
+
+**Description** : texte d'un raccourci pour l'afficher (infobulle, menu, aide des raccourcis), à partir de la même table que `findShortcut` pour que l'aide suive les raccourcis réels. Par défaut, noms français séparés par `+`, dans l'ordre Ctrl, Alt, Maj, Méta (« Ctrl+Maj+Z », `mod` affiché Ctrl) ; avec `apple`, symboles collés dans l'ordre des menus macOS, ⌃ ⌥ ⇧ ⌘ (« ⇧⌘Z », `mod` affiché ⌘). Touches nommées en français (Échap, Entrée, Suppr, Espace, flèches ↑ ↓ ← →).
+
+**Paramètres**
+
+- `shortcut` : raccourci, en texte (`"mod+shift+z"`) ou déjà analysé.
+- `options` : voir `IFormatShortcutOptions`.
+
+**Retour** : le texte affiché.
+
+**Erreurs** : `RangeError` si `shortcut` est un texte invalide (voir `parseShortcut`).
+
+**Exemple**
+
+```ts
+import { formatShortcut } from "@etiennea20/adr-misc";
+
+formatShortcut("mod+shift+z"); // "Ctrl+Maj+Z"
+formatShortcut("mod+shift+z", { apple: true }); // "⇧⌘Z"
+formatShortcut("alt+arrowup"); // "Alt+↑"
+```
+
+### `IFormatShortcutOptions`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `keyboard`                                             |
+| Point d'entrée | `@etiennea20/adr-misc`                                 |
+| Statut         | stable                                                 |
+| Depuis         | 0.8.0                                                  |
+| Source         | `src/keyboard/format-shortcut/format-shortcut.ts`      |
+| Tests          | `src/keyboard/format-shortcut/format-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+interface IFormatShortcutOptions {
+  readonly apple?: boolean;
+}
+```
+
+**Description** : options de `formatShortcut`. `apple` (défaut `false`) affiche les symboles d'un clavier Apple. Le package ne détecte pas le système (il tourne aussi côté serveur) : l'application le passe.
+
+**Exemple**
+
+```ts
+import type { IFormatShortcutOptions } from "@etiennea20/adr-misc";
+
+const options: IFormatShortcutOptions = { apple: navigator.platform.startsWith("Mac") };
+```
+
+### `IKeyStroke`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `keyboard`                                           |
+| Point d'entrée | `@etiennea20/adr-misc`                               |
+| Statut         | stable                                               |
+| Depuis         | 0.8.0                                                |
+| Source         | `src/keyboard/match-shortcut/match-shortcut.ts`      |
+| Tests          | `src/keyboard/match-shortcut/match-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+interface IKeyStroke {
+  readonly key: string;
+  readonly code?: string;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly shiftKey: boolean;
+  readonly altKey: boolean;
+}
+```
+
+**Description** : touche pressée, réduite à ce que comparent `matchShortcut` et `findShortcut` : un `KeyboardEvent` du navigateur convient tel quel. `code` (touche physique, `"KeyZ"`) sert quand Alt change le caractère produit (Option+Z donne « Ω » sur un Mac).
+
+**Exemple**
+
+```ts
+import type { IKeyStroke } from "@etiennea20/adr-misc";
+
+const stroke: IKeyStroke = {
+  key: "z",
+  ctrlKey: true,
+  metaKey: false,
+  shiftKey: false,
+  altKey: false,
+};
+```
+
+### `IShortcut`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `keyboard`                                           |
+| Point d'entrée | `@etiennea20/adr-misc`                               |
+| Statut         | stable                                               |
+| Depuis         | 0.8.0                                                |
+| Source         | `src/keyboard/parse-shortcut/parse-shortcut.ts`      |
+| Tests          | `src/keyboard/parse-shortcut/parse-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+interface IShortcut {
+  readonly key: string;
+  readonly mod: boolean;
+  readonly ctrl: boolean;
+  readonly meta: boolean;
+  readonly shift: boolean;
+  readonly alt: boolean;
+}
+```
+
+**Description** : raccourci analysé par `parseShortcut` : une touche (en minuscules, nommée comme `KeyboardEvent.key`) et les modificateurs exigés. `mod` désigne Ctrl ou Cmd (l'un des deux) : un raccourci écrit avec `mod` fonctionne sur tous les systèmes sans être dupliqué.
+
+**Exemple**
+
+```ts
+import type { IShortcut } from "@etiennea20/adr-misc";
+
+const undo: IShortcut = { key: "z", mod: true, ctrl: false, meta: false, shift: false, alt: false };
+```
+
+### `matchShortcut`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `keyboard`                                           |
+| Point d'entrée | `@etiennea20/adr-misc`                               |
+| Statut         | stable                                               |
+| Depuis         | 0.8.0                                                |
+| Source         | `src/keyboard/match-shortcut/match-shortcut.ts`      |
+| Tests          | `src/keyboard/match-shortcut/match-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+function matchShortcut(shortcut: string | IShortcut, stroke: IKeyStroke): boolean;
+```
+
+**Description** : vrai si une touche pressée correspond à un raccourci. À utiliser dans un gestionnaire `keydown` (voir `findShortcut` pour une table de plusieurs actions). `mod` accepte Ctrl ou Cmd ; un raccourci sans Ctrl ni Cmd refuse une frappe qui en comporte. Maj n'est comparée que pour les lettres et les touches nommées (`+` ou `?` demandent Maj selon le clavier). Quand Alt change le caractère produit (Mac), la touche physique (`code`) est aussi essayée.
+
+**Paramètres**
+
+- `shortcut` : raccourci, en texte (`"mod+z"`) ou déjà analysé par `parseShortcut`.
+- `stroke` : touche pressée (`KeyboardEvent`).
+
+**Retour** : vrai si la frappe correspond.
+
+**Erreurs** : `RangeError` si `shortcut` est un texte invalide (voir `parseShortcut`).
+
+**Exemple**
+
+```ts
+import { matchShortcut } from "@etiennea20/adr-misc";
+
+window.addEventListener("keydown", (event) => {
+  if (matchShortcut("mod+s", event)) {
+    event.preventDefault();
+    save();
+  }
+});
+```
+
+### `parseShortcut`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `keyboard`                                           |
+| Point d'entrée | `@etiennea20/adr-misc`                               |
+| Statut         | stable                                               |
+| Depuis         | 0.8.0                                                |
+| Source         | `src/keyboard/parse-shortcut/parse-shortcut.ts`      |
+| Tests          | `src/keyboard/parse-shortcut/parse-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+function parseShortcut(combo: string): IShortcut;
+```
+
+**Description** : analyse un raccourci écrit en texte. Les modificateurs viennent d'abord, séparés par `+` : `mod` (Ctrl, ou Cmd sur un clavier Apple), `ctrl` (ou `control`), `meta` (ou `cmd`), `shift`, `alt` (ou `option`) ; le dernier élément est la touche, nommée comme `KeyboardEvent.key` (`z`, `arrowup`, `escape`, `delete`, `f2`), avec les alias `space`, `esc`, `del`, `up`, `down`, `left`, `right` et `plus`. La casse est ignorée ; `+` seul ou en dernier (`"mod++"`) désigne la touche `+`.
+
+**Paramètres**
+
+- `combo` : raccourci, par exemple `"mod+z"`, `"shift+arrowup"` ou `"escape"`.
+
+**Retour** : le raccourci analysé (`IShortcut`).
+
+**Erreurs** : `RangeError` si le raccourci est vide, n'a pas de touche ou contient un modificateur inconnu.
+
+**Exemple**
+
+```ts
+import { parseShortcut } from "@etiennea20/adr-misc";
+
+parseShortcut("mod+shift+z"); // { key: "z", mod: true, ctrl: false, meta: false, shift: true, alt: false }
+parseShortcut("Esc").key; // "escape"
+parseShortcut("mod++").key; // "+"
+```
+
+### `ShortcutBindings`
+
+| Champ          | Valeur                                             |
+| -------------- | -------------------------------------------------- |
+| Catégorie      | `keyboard`                                         |
+| Point d'entrée | `@etiennea20/adr-misc`                             |
+| Statut         | stable                                             |
+| Depuis         | 0.8.0                                              |
+| Source         | `src/keyboard/find-shortcut/find-shortcut.ts`      |
+| Tests          | `src/keyboard/find-shortcut/find-shortcut.test.ts` |
+
+**Signature**
+
+```ts
+type ShortcutBindings<TAction extends string> = Readonly<
+  Record<TAction, string | readonly string[]>
+>;
+```
+
+**Description** : table de liaisons clavier lue par `findShortcut` : pour chaque action, un raccourci ou plusieurs.
+
+**Exemple**
+
+```ts
+import type { ShortcutBindings } from "@etiennea20/adr-misc";
+
+const bindings: ShortcutBindings<"undo" | "redo"> = {
+  undo: "mod+z",
+  redo: ["mod+shift+z", "mod+y"],
+};
 ```
 
 ## contract

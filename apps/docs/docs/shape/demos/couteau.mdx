@@ -322,32 +322,8 @@ const STEPS = [
 
 // --- Champs ----------------------------------------------------------------------------------
 
-// Curseur qui n'envoie qu'une commande par geste (au relâchement) : une seule entrée
-// d'historique, et un remaillage 3D par réglage.
-function MmSlider({ label, value, min, max, onCommit }) {
-  const labelId = useId();
-  const [current, setCurrent] = useState(value);
-  useEffect(() => setCurrent(value), [value]);
-  return (
-    <Box>
-      <Typography id={labelId} variant="body2" gutterBottom>
-        {label} : {Math.round(current)} mm
-      </Typography>
-      <Slider
-        aria-labelledby={labelId}
-        value={current}
-        min={min}
-        max={max}
-        step={1}
-        valueLabelDisplay="auto"
-        getAriaValueText={(v) => `${v} mm`}
-        onChange={(_event, next) => setCurrent(next)}
-        onChangeCommitted={(_event, next) => next !== value && onCommit(next)}
-      />
-    </Box>
-  );
-}
-
+// SliderField (adr-react) n'appelle onCommit qu'au relâchement : une seule commande par
+// geste, donc une seule entrée d'historique et un remaillage 3D par réglage.
 function BladeFields() {
   const { document, execute } = useShapeDocument();
   const { setValue } = useDimensions();
@@ -381,7 +357,8 @@ function BladeFields() {
           ))}
         </RadioGroup>
       </FormControl>
-      <MmSlider
+      <SliderField
+        unit="mm"
         label="Longueur de la lame"
         value={Math.round(length)}
         min={50}
@@ -419,21 +396,24 @@ function HandleFields() {
   const { length, height, thickness } = document.metadata.manche;
   return (
     <Stack spacing={1}>
-      <MmSlider
+      <SliderField
+        unit="mm"
         label="Longueur du manche"
         value={length}
         min={60}
         max={160}
         onCommit={(v) => update({ length: v })}
       />
-      <MmSlider
+      <SliderField
+        unit="mm"
         label="Hauteur du manche"
         value={height}
         min={20}
         max={34}
         onCommit={(v) => update({ height: v })}
       />
-      <MmSlider
+      <SliderField
+        unit="mm"
         label="Épaisseur du manche"
         value={thickness}
         min={14}

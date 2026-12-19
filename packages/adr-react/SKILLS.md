@@ -3,7 +3,8 @@ skill: adr-react
 description: >-
   À utiliser pour développer ou utiliser @etiennea20/adr-react : composants React basés sur MUI
   (thème des conventions d'UI adr, bascule clair / sombre, confirmation et actions de ligne,
-  affichage de contenu, formulaires react-hook-form), hooks et
+  affichage de contenu, champs validés à la sortie, formulaires react-hook-form), hooks,
+  raccourcis clavier et
   utilitaires front (interface générique, routing TanStack Router, listes reliées à l'URL avec
   Next.js ou sans routeur, filtres de liste, modèles CRUD, fetch avec Axios et TanStack Query,
   erreurs d'API typées). Donne l'inventaire des éléments publics,
@@ -18,11 +19,14 @@ Bibliothèque de composants et de hooks React (≥ 18) publiée sur npm, constru
 MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
 - Point d'entrée principal : `@etiennea20/adr-react` (aucune dépendance hors React) : hooks
-  génériques (`useDisclosure`, `useLocalStorage`…) et état CRUD (`useCrudDisclosure`…).
+  génériques (`useDisclosure`, `useLocalStorage`…), état CRUD (`useCrudDisclosure`…) et
+  `downloadBlob` (enregistrer un fichier produit dans le navigateur).
 - Les catégories qui dépendent d'une peerDependency optionnelle ont leur propre sous-chemin :
   - `@etiennea20/adr-react/mui` : thème (`AdrThemeProvider`, `ColorModeToggle`), actions
-    (`ConfirmDialog`, `useConfirm`, `RowActions`) et affichage de contenu (`@mui/material`,
-    emotion, `@etiennea20/adr-misc` ≥ 0.6 avec `zod`) ;
+    (`ConfirmDialog`, `useConfirm`, `RowActions`, `TooltipIconButton`), affichage de contenu
+    (`PageHeader`, `TitledSection`…) et champs hors formulaire validés à la sortie
+    (`NumberField`, `TextCommitField`, `SliderField`) (`@mui/material`, emotion,
+    `@etiennea20/adr-misc` ≥ 0.8 avec `zod`) ;
   - `@etiennea20/adr-react/form` : formulaires et champs (en plus : `react-hook-form`) ;
   - `@etiennea20/adr-react/form-date` : champs de date (en plus : `@mui/x-date-pickers`,
     `dayjs`) ;
@@ -35,6 +39,7 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
     routeur, par un adaptateur), `useMemoryUrlAdapter` et `useListState` (barre de filtres sans
     routeur) (`@etiennea20/adr-misc` avec `zod`, `react-hook-form` pour `useListState`) ;
   - `@etiennea20/adr-react/next` : `useNextUrlAdapter` pour l'App Router (`next`) ;
+  - `@etiennea20/adr-react/keyboard` : `useKeyboardShortcuts` (`@etiennea20/adr-misc` ≥ 0.8) ;
   - `@etiennea20/adr-react/permissions` : `PermissionsProvider`, `useCan`, `Can`
     (`@etiennea20/adr-misc`).
 - Les erreurs d'API suivent le format de `@etiennea20/adr-misc/contract` (RFC 9457) : la couche
@@ -46,22 +51,24 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 
 ## Table des matières
 
-- [actions](#actions) (`@etiennea20/adr-react/mui`) : confirmation et actions de ligne (`ConfirmDialog`, `ERowActionKind`, `IConfirmDialogProps`, `IConfirmOptions`, `IRowAction`, `IRowActionsProps`, `IUseConfirm`, `RowActions`, `useConfirm`)
-- [content-display](#content-display) (`@etiennea20/adr-react/mui`) : affichage de contenu (`ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TruncatedText`)
+- [actions](#actions) (`@etiennea20/adr-react/mui) : confirmation et actions de ligne (ConfirmDialog`, `ERowActionKind`, `IConfirmDialogProps`, `IConfirmOptions`, `IRowAction`, `IRowActionsProps`, `ITooltipIconButtonProps`, `IUseConfirm`, `RowActions`, `TooltipIconButton`, `useConfirm`)
+- [content-display](#content-display) (`@etiennea20/adr-react/mui) : affichage de contenu (ApiErrorAlert`, `AsyncContent`, `CardGrid`, `CopyableText`, `DescriptionList`, `DownloadButton`, `EmptyState`, `Highlight`, `IApiErrorAlertProps`, `IAsyncContentProps`, `ICardGridProps`, `ICopyableTextProps`, `IDescriptionItem`, `IDescriptionListProps`, `IDownloadButtonProps`, `IEmptyStateProps`, `IHighlightProps`, `ILoadingStateProps`, `IPageHeaderProps`, `IStatusAppearance`, `IStatusChipProps`, `ITitledSectionProps`, `ITruncatedTextProps`, `LoadingState`, `PageHeader`, `StatusChip`, `TitledSection`, `TruncatedText`)
 - [data-table](#data-table) (`@etiennea20/adr-react/mui`) : tableau de données (`DataTable`, `DataTableDensity`, `DataTableHighlight`, `IDataTableColumn`, `IDataTableDefinition`, `IDataTableProps`, `IDataTableQuery`, `IDataTableToolbarOptions`)
 - [value-display](#value-display) (`@etiennea20/adr-react/mui`) : valeurs formatées (`BooleanText`, `BytesText`, `CurrencyText`, `DateText`, `DateTimeText`, `IBooleanTextProps`, `IBytesTextProps`, `ICurrencyTextProps`, `IDateTextProps`, `IDateTimeTextProps`, `INumberTextProps`, `IPercentTextProps`, `IRelativeTimeTextProps`, `NumberText`, `PercentText`, `RelativeTimeText`)
+- [input](#input) (`@etiennea20/adr-react/mui`) : champs contrôlés hors formulaire, validés à la sortie (`INumberFieldProps`, `ISliderFieldProps`, `ITextCommitFieldProps`, `NumberField`, `SliderField`, `TextCommitField`)
 - [form-core](#form-core) (`@etiennea20/adr-react/form`) : formulaire, provider, brouillon, soumission, erreurs, boutons, sections (`applyApiErrorToForm`, `createRHFFields`, `IApplyApiErrorOptions`, `IFieldBaseProps`, `IFormFieldState`, `IRHFDraftAlertProps`, `IRHFErrorProps`, `IRHFFieldArrayItem`, `IRHFFieldArrayProps`, `IRHFFieldComponents`, `IRHFFieldDefaults`, `IRHFFormActionsProps`, `IRHFFormContext`, `IRHFFormDraftOptions`, `IRHFFormProps`, `IRHFFormProviderProps`, `IRHFFormSectionProps`, `IRHFPendingDraft`, `IRHFResetButtonProps`, `IRHFSubmitButtonProps`, `IStandardSchema`, `IStandardSchemaIssue`, `RHFDraftAlert`, `RHFError`, `RHFFieldArray`, `RHFFieldSelection`, `RHFForm`, `RHFFormActions`, `RHFFormMode`, `RHFFormProvider`, `RHFFormSection`, `RHFResetButton`, `RHFSubmitButton`, `SERVER_ERROR_KEY`, `standardSchemaResolver`, `useFormField`, `useRHFFieldProps`, `useRHFFormContext`, `useUnsavedChangesWarning`)
 - [form-choice](#form-choice) (`@etiennea20/adr-react/form`) : champs de choix (`IFieldOption`, `IRHFAsyncAutocompleteFieldProps`, `IRHFAutocompleteFieldProps`, `IRHFCheckboxFieldProps`, `IRHFCheckboxGroupFieldProps`, `IRHFMultiSelectFieldProps`, `IRHFRadioGroupFieldProps`, `IRHFRangeSliderFieldProps`, `IRHFRatingFieldProps`, `IRHFSelectFieldProps`, `IRHFSliderFieldProps`, `IRHFSwitchFieldProps`, `IRHFTagsFieldProps`, `IRHFToggleButtonFieldProps`, `OptionsLoader`, `RHFAsyncAutocompleteField`, `RHFAutocompleteField`, `RHFCheckboxField`, `RHFCheckboxGroupField`, `RHFMultiSelectField`, `RHFRadioGroupField`, `RHFRangeSliderField`, `RHFRatingField`, `RHFSelectField`, `RHFSliderField`, `RHFSwitchField`, `RHFTagsField`, `RHFToggleButtonField`)
 - [form-date](#form-date) (`@etiennea20/adr-react/form-date`) : champs de date et d'heure (`createRHFDateFields`, `DateLocalizationProvider`, `IDateLocalizationProviderProps`, `IDateRange`, `IRHFDateFieldComponents`, `IRHFDatePickerFieldProps`, `IRHFDateRangePickerFieldProps`, `IRHFDateTimePickerFieldProps`, `IRHFTimePickerFieldProps`, `RHFDatePickerField`, `RHFDateRangePickerField`, `RHFDateTimePickerField`, `RHFTimePickerField`)
 - [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
 - [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `PasswordStrengthLevels`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
-- [ui](#ui) : interface générique (`IVisuallyHiddenProps`, `VisuallyHidden`)
+- [ui](#ui) : interface générique et téléchargement (`downloadBlob`, `IVisuallyHiddenProps`, `VisuallyHidden`)
 - [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI et bascule clair / sombre (`AdrThemeProvider`, `ColorModeToggle`, `createAdrTheme`, `EAdrAccent`, `EColorModeStorage`, `IAdrThemeOptions`, `IAdrThemeProviderProps`, `IColorModeState`, `IColorModeToggleProps`, `IUseColorModeOptions`, `useColorMode`)
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
 - [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiHttpClient`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
 - [list](#list) (`@etiennea20/adr-react/list`) : listes reliées à l'URL quel que soit le routeur et état d'une liste filtrée (`IListState`, `IUrlAdapter`, `IUrlNavigateOptions`, `IUseListStateOptions`, `IUseUrlListQueryOptions`, `useListState`, `useMemoryUrlAdapter`, `useUrlListQuery`)
 - [next](#next) (`@etiennea20/adr-react/next`) : intégration à Next.js (`useNextUrlAdapter`)
+- [keyboard](#keyboard) (`@etiennea20/adr-react/keyboard`) : raccourcis clavier (`IUseKeyboardShortcutsOptions`, `KeyboardShortcuts`, `useKeyboardShortcuts`)
 - [hooks](#hooks) : hooks génériques (ouverture, délai, stockage, presse-papiers) (`CopyStatus`, `ICopyToClipboard`, `IDisclosure`, `IUseLocalStorageOptions`, `LocalStorageSetter`, `useCopyToClipboard`, `useDebouncedValue`, `useDisclosure`, `useLocalStorage`)
 - [crud](#crud) : état des opérations CRUD sans requête (`CrudId`, `ECrudAction`, `ICrudDetail`, `ICrudDisclosure`, `ICrudList`, `IUseCrudListOptions`, `useCrudDetail`, `useCrudDisclosure`, `useCrudList`)
 
@@ -470,6 +477,100 @@ type ERowActionKind = (typeof ERowActionKind)[keyof typeof ERowActionKind];
 import { ERowActionKind } from "@etiennea20/adr-react/mui";
 
 const action: IRowAction = { kind: ERowActionKind.EDIT, label: "Modifier", onClick: edit };
+```
+
+### `TooltipIconButton`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `actions`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                    |
+| Statut         | stable                                                         |
+| Depuis         | 0.7.0                                                          |
+| Source         | `src/actions/tooltip-icon-button/tooltip-icon-button.tsx`      |
+| Tests          | `src/actions/tooltip-icon-button/tooltip-icon-button.test.tsx` |
+
+**Signature**
+
+```ts
+function TooltipIconButton(props: ITooltipIconButtonProps): ReactElement;
+```
+
+**Description** : bouton icône avec infobulle et nom accessible, qui garde son infobulle quand il est désactivé, et peut servir de bouton bascule (`aria-pressed`, couleur principale quand il est enfoncé). À utiliser pour toute action représentée par une icône seule (barre d'outils, en-tête de panneau, ligne de liste ; `RowActions` s'en sert). L'infobulle entoure un `<span>` (MUI n'attache pas d'infobulle à un bouton désactivé) avec `describeChild`, pour que le nom vienne du bouton lui-même. Type `button` par défaut (n'envoie pas de formulaire).
+
+**Paramètres** : `props`, voir [`ITooltipIconButtonProps`](#itooltipiconbuttonprops).
+
+**Retour** : le bouton et son infobulle.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
+
+<TooltipIconButton label="Aimantation" icon={<MagnetIcon />} pressed={snap} onClick={toggleSnap} />;
+```
+
+### `ITooltipIconButtonProps`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `actions`                                                      |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                    |
+| Statut         | stable                                                         |
+| Depuis         | 0.7.0                                                          |
+| Source         | `src/actions/tooltip-icon-button/tooltip-icon-button.tsx`      |
+| Tests          | `src/actions/tooltip-icon-button/tooltip-icon-button.test.tsx` |
+
+**Signature**
+
+```ts
+interface ITooltipIconButtonProps {
+  label: string;
+  icon: ReactNode;
+  onClick?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
+  tooltip?: ReactNode;
+  disabled?: boolean | undefined;
+  pressed?: boolean | undefined;
+  color?: IconButtonProps["color"];
+  size?: "small" | "medium" | "large" | undefined;
+  placement?: TooltipProps["placement"] | undefined;
+  type?: "button" | "submit" | "reset" | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `TooltipIconButton`.
+
+**Paramètres** (props)
+
+- `label` : nom accessible du bouton, et texte de l'infobulle sauf `tooltip`.
+- `icon` : icône décorative (`aria-hidden` conseillé).
+- `onClick` (optionnel) : action du bouton.
+- `tooltip` (optionnel) : infobulle différente du nom (nom « Supprimer « Dune » », infobulle « Supprimer »).
+- `disabled` (optionnel) : bouton désactivé, l'infobulle reste au survol.
+- `pressed` (optionnel) : état d'un bouton bascule (`aria-pressed`) ; absent pour une simple action.
+- `color` (optionnel) : couleur MUI, `default` par défaut (`error` pour une suppression).
+- `size` (optionnel) : taille, `small` par défaut.
+- `placement` (optionnel) : position de l'infobulle.
+- `type` (optionnel) : type du bouton natif, `button` par défaut.
+- `sx` (optionnel) : styles MUI du bouton.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ITooltipIconButtonProps } from "@etiennea20/adr-react/mui";
+
+const props: ITooltipIconButtonProps = {
+  label: "Supprimer",
+  icon: <DeleteIcon />,
+  onClick: remove,
+};
 ```
 
 ## content-display
@@ -1522,6 +1623,93 @@ import type { IDownloadButtonProps } from "@etiennea20/adr-react/mui";
 const props: IDownloadButtonProps = { onDownload: exportBooks, children: "Exporter en CSV" };
 ```
 
+### `TitledSection`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `content-display`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                  |
+| Statut         | stable                                                       |
+| Depuis         | 0.7.0                                                        |
+| Source         | `src/content-display/titled-section/titled-section.tsx`      |
+| Tests          | `src/content-display/titled-section/titled-section.test.tsx` |
+
+**Signature**
+
+```ts
+function TitledSection(props: ITitledSectionProps): ReactElement;
+```
+
+**Description** : zone de l'interface nommée par son titre : une `<section>` reliée à son titre (`aria-labelledby`), donc un repère de navigation pour les lecteurs d'écran, avec description et actions facultatives, en carte bordée (`outlined`) ou sans cadre (`plain`). Niveau du titre réglable (`h2` par défaut, sous le `h1` de `PageHeader`). À utiliser pour découper un écran en zones (panneau d'inspecteur, bloc d'une fiche, encart de tableau de bord), avec parcimonie. Pour grouper des **champs** d'un formulaire : `RHFFormSection` (`<fieldset>`, titre annoncé en entrant dans un champ) ; une `TitledSection` peut contenir un formulaire et ses `RHFFormSection`.
+
+**Paramètres** : `props`, voir [`ITitledSectionProps`](#ititledsectionprops).
+
+**Retour** : la section.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { TitledSection } from "@etiennea20/adr-react/mui";
+
+<TitledSection title="Emprunts en cours" actions={<Button>Tout rendre</Button>}>
+  <LoanList />
+</TitledSection>;
+```
+
+### `ITitledSectionProps`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `content-display`                                            |
+| Point d'entrée | `@etiennea20/adr-react/mui`                                  |
+| Statut         | stable                                                       |
+| Depuis         | 0.7.0                                                        |
+| Source         | `src/content-display/titled-section/titled-section.tsx`      |
+| Tests          | `src/content-display/titled-section/titled-section.test.tsx` |
+
+**Signature**
+
+```ts
+interface ITitledSectionProps {
+  title: ReactNode;
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
+  description?: ReactNode;
+  actions?: ReactNode;
+  variant?: "outlined" | "plain" | undefined;
+  size?: "small" | "medium" | undefined;
+  children?: ReactNode;
+  id?: string | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `TitledSection`.
+
+**Paramètres** (props)
+
+- `title` : titre de la section, aussi nom accessible de la région.
+- `headingLevel` (optionnel) : niveau du titre (`h2` à `h6`), 2 par défaut.
+- `description` (optionnel) : texte d'explication sous le titre.
+- `actions` (optionnel) : actions à droite du titre.
+- `variant` (optionnel) : `outlined` (carte bordée, par défaut) ou `plain` (sans cadre ni marge intérieure).
+- `size` (optionnel) : `small` resserre titre et marges (panneaux latéraux), `medium` par défaut.
+- `children` (optionnel) : contenu.
+- `id`, `sx` (optionnels) : identifiant (ancre), styles MUI.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ITitledSectionProps } from "@etiennea20/adr-react/mui";
+
+const props: ITitledSectionProps = { title: "Emprunts en cours", headingLevel: 2, children: null };
+```
+
 ## data-table
 
 Point d'entrée `@etiennea20/adr-react/mui` : tableau de données relié au contrat de liste (tri, pagination `IPage`, recherche `q`, filtres générés depuis le contrat, colonnes, densité, sélection, export CSV, surlignage de ligne ou de colonne). Mode serveur (`page`, `query`, `onQueryChange`) ou local (`rows`).
@@ -2531,6 +2719,304 @@ interface IRelativeTimeTextProps {
 import type { IRelativeTimeTextProps } from "@etiennea20/adr-react/mui";
 
 const props: IRelativeTimeTextProps = { value: null, fallback: "Non renseigné" };
+```
+
+## input
+
+Champs contrôlés hors formulaire (`value` + `onCommit`), validés à la sortie du champ, sur
+Entrée ou au relâchement : une validation par saisie, pas par frappe. Pour les panneaux et les
+réglages dont chaque validation déclenche une action (commande annulable, requête, recalcul).
+Dans un formulaire react-hook-form, utiliser les champs `RHF*` de `/form`.
+
+### `NumberField`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `input`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.7.0                                          |
+| Source         | `src/input/number-field/number-field.tsx`      |
+| Tests          | `src/input/number-field/number-field.test.tsx` |
+
+**Signature**
+
+```ts
+function NumberField(props: INumberFieldProps): ReactElement;
+```
+
+**Description** : champ numérique contrôlé, hors formulaire : il affiche la valeur courante, garde la saisie en cours, et ne la valide qu'à la sortie du champ ou sur Entrée (un seul appel de `onCommit`, seulement si la valeur a changé). Échap rétablit la valeur. Une saisie illisible reste affichée, marquée invalide avec un message, sans être validée. Saisie à la française (virgule ou point, espaces ignorés), bornes et arrondi appliqués à la validation, unité affichée. N'utilise pas `type="number"` (accepte la virgule, insensible à la molette). À utiliser pour un inspecteur, un réglage ou un filtre ; dans un formulaire, `RHFNumberField`.
+
+**Paramètres** : `props`, voir [`INumberFieldProps`](#inumberfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { NumberField } from "@etiennea20/adr-react/mui";
+
+const [width, setWidth] = useState<number | null>(120);
+<NumberField label="Largeur" value={width} onCommit={setWidth} unit="mm" min={10} decimals={1} />;
+```
+
+### `INumberFieldProps`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `input`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.7.0                                          |
+| Source         | `src/input/number-field/number-field.tsx`      |
+| Tests          | `src/input/number-field/number-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface INumberFieldProps {
+  label: ReactNode;
+  value: number | null;
+  onCommit: (value: number | null) => void;
+  min?: number | undefined;
+  max?: number | undefined;
+  decimals?: number | undefined;
+  unit?: ReactNode;
+  allowEmpty?: boolean | undefined;
+  decimalSeparator?: "," | "." | undefined;
+  invalidMessage?: string | undefined;
+  helperText?: ReactNode;
+  disabled?: boolean | undefined;
+  required?: boolean | undefined;
+  size?: "small" | "medium" | undefined;
+  fullWidth?: boolean | undefined;
+  name?: string | undefined;
+  id?: string | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `NumberField`.
+
+**Paramètres** (props)
+
+- `label` : libellé visible (aussi nom accessible du champ).
+- `value` : valeur courante ; `null` affiche un champ vide.
+- `onCommit` : appelé à la validation (sortie du champ ou Entrée), seulement si la valeur a changé.
+- `min`, `max` (optionnels) : bornes ; une saisie hors bornes y est ramenée à la validation.
+- `decimals` (optionnel) : nombre maximal de décimales, à l'affichage et à la validation.
+- `unit` (optionnel) : unité affichée à la fin du champ.
+- `allowEmpty` (optionnel) : accepte un champ vide, validé comme `null` (par défaut refusé).
+- `decimalSeparator` (optionnel) : séparateur affiché, `","` par défaut (la saisie accepte les deux).
+- `invalidMessage` (optionnel) : message d'une saisie illisible, « Saisissez un nombre. » par défaut.
+- `helperText` (optionnel) : aide sous le champ.
+- `disabled`, `required`, `size`, `name`, `id`, `sx` (optionnels) : transmis au champ MUI.
+- `fullWidth` (optionnel) : toute la largeur, `true` par défaut.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { INumberFieldProps } from "@etiennea20/adr-react/mui";
+
+const props: INumberFieldProps = { label: "Largeur", value: 120, onCommit: setWidth, unit: "mm" };
+```
+
+### `SliderField`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `input`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.7.0                                          |
+| Source         | `src/input/slider-field/slider-field.tsx`      |
+| Tests          | `src/input/slider-field/slider-field.test.tsx` |
+
+**Signature**
+
+```ts
+function SliderField(props: ISliderFieldProps): ReactElement;
+```
+
+**Description** : curseur contrôlé, hors formulaire, avec son libellé et sa valeur affichée (« Longueur : 160 mm ») : la valeur suit le glisser (`onChange` pour un aperçu), mais n'est validée qu'au relâchement ou à chaque touche du clavier (`onCommit`, seulement si elle a changé). Nom accessible et texte de valeur lus par les lecteurs d'écran. À utiliser pour un réglage borné dont l'ordre de grandeur compte plus que la valeur exacte ; pour une valeur exacte, `NumberField` ; dans un formulaire, `RHFSliderField`.
+
+**Paramètres** : `props`, voir [`ISliderFieldProps`](#isliderfieldprops).
+
+**Retour** : le curseur et son libellé.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { SliderField } from "@etiennea20/adr-react/mui";
+
+<SliderField
+  label="Longueur de la lame"
+  value={length}
+  onCommit={setLength}
+  min={70}
+  max={220}
+  unit="mm"
+/>;
+```
+
+### `ISliderFieldProps`
+
+| Champ          | Valeur                                         |
+| -------------- | ---------------------------------------------- |
+| Catégorie      | `input`                                        |
+| Point d'entrée | `@etiennea20/adr-react/mui`                    |
+| Statut         | stable                                         |
+| Depuis         | 0.7.0                                          |
+| Source         | `src/input/slider-field/slider-field.tsx`      |
+| Tests          | `src/input/slider-field/slider-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ISliderFieldProps {
+  label: ReactNode;
+  value: number;
+  onCommit: (value: number) => void;
+  onChange?: ((value: number) => void) | undefined;
+  min: number;
+  max: number;
+  step?: number | undefined;
+  unit?: string | undefined;
+  formatValue?: ((value: number) => string) | undefined;
+  marks?: boolean | readonly { value: number; label?: ReactNode }[] | undefined;
+  disabled?: boolean | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `SliderField`.
+
+**Paramètres** (props)
+
+- `label` : libellé au-dessus du curseur, suivi de la valeur (aussi nom accessible).
+- `value` : valeur courante.
+- `onCommit` : appelé au relâchement ou à chaque touche du clavier, seulement si la valeur a changé.
+- `onChange` (optionnel) : appelé pendant le glisser, pour un aperçu.
+- `min`, `max` : bornes.
+- `step` (optionnel) : pas, 1 par défaut.
+- `unit` (optionnel) : unité affichée après la valeur et lue par les lecteurs d'écran.
+- `formatValue` (optionnel) : texte d'une valeur ; par défaut nombre au format français suivi de l'unité.
+- `marks` (optionnel) : graduations, `true` à chaque pas ou liste de valeurs avec libellé.
+- `disabled`, `sx` (optionnels) : curseur désactivé, styles du conteneur.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ISliderFieldProps } from "@etiennea20/adr-react/mui";
+
+const props: ISliderFieldProps = {
+  label: "Longueur",
+  value: 160,
+  onCommit: setLength,
+  min: 70,
+  max: 220,
+  unit: "mm",
+};
+```
+
+### `TextCommitField`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `input`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.7.0                                                    |
+| Source         | `src/input/text-commit-field/text-commit-field.tsx`      |
+| Tests          | `src/input/text-commit-field/text-commit-field.test.tsx` |
+
+**Signature**
+
+```ts
+function TextCommitField(props: ITextCommitFieldProps): ReactElement;
+```
+
+**Description** : champ texte contrôlé, hors formulaire, validé à la sortie du champ ou sur Entrée (une validation par saisie, avec le texte sans espaces autour, seulement s'il a changé). Échap rétablit la valeur ; un texte vide est refusé (sauf `allowEmpty`) et la valeur courante revient. À utiliser quand la validation déclenche une action (renommage annulable, requête) ; dans un formulaire, `RHFTextField`.
+
+**Paramètres** : `props`, voir [`ITextCommitFieldProps`](#itextcommitfieldprops).
+
+**Retour** : le champ.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { TextCommitField } from "@etiennea20/adr-react/mui";
+
+<TextCommitField label="Nom de la collection" value={collection.name} onCommit={rename} />;
+```
+
+### `ITextCommitFieldProps`
+
+| Champ          | Valeur                                                   |
+| -------------- | -------------------------------------------------------- |
+| Catégorie      | `input`                                                  |
+| Point d'entrée | `@etiennea20/adr-react/mui`                              |
+| Statut         | stable                                                   |
+| Depuis         | 0.7.0                                                    |
+| Source         | `src/input/text-commit-field/text-commit-field.tsx`      |
+| Tests          | `src/input/text-commit-field/text-commit-field.test.tsx` |
+
+**Signature**
+
+```ts
+interface ITextCommitFieldProps {
+  label: ReactNode;
+  value: string;
+  onCommit: (value: string) => void;
+  allowEmpty?: boolean | undefined;
+  placeholder?: string | undefined;
+  helperText?: ReactNode;
+  disabled?: boolean | undefined;
+  required?: boolean | undefined;
+  size?: "small" | "medium" | undefined;
+  fullWidth?: boolean | undefined;
+  name?: string | undefined;
+  id?: string | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+```
+
+**Description** : props de `TextCommitField`.
+
+**Paramètres** (props)
+
+- `label` : libellé visible (aussi nom accessible du champ).
+- `value` : valeur courante.
+- `onCommit` : appelé à la validation, avec le texte sans espaces autour, seulement s'il a changé.
+- `allowEmpty` (optionnel) : accepte un texte vide (par défaut refusé, la valeur revient).
+- `placeholder`, `helperText` (optionnels) : exemple dans le champ vide, aide sous le champ.
+- `disabled`, `required`, `size`, `name`, `id`, `sx` (optionnels) : transmis au champ MUI.
+- `fullWidth` (optionnel) : toute la largeur, `true` par défaut.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { ITextCommitFieldProps } from "@etiennea20/adr-react/mui";
+
+const props: ITextCommitFieldProps = { label: "Nom", value: name, onCommit: rename };
 ```
 
 ## form-core
@@ -7759,6 +8245,47 @@ const props: IRHFUrlFieldProps<IPublisherForm> = { name: "website", label: "Site
 
 ## ui
 
+### `downloadBlob`
+
+| Champ          | Valeur                                       |
+| -------------- | -------------------------------------------- |
+| Catégorie      | `ui`                                         |
+| Point d'entrée | `@etiennea20/adr-react`                      |
+| Statut         | stable                                       |
+| Depuis         | 0.7.0                                        |
+| Source         | `src/ui/download-blob/download-blob.ts`      |
+| Tests          | `src/ui/download-blob/download-blob.test.ts` |
+
+**Signature**
+
+```ts
+function downloadBlob(blob: Blob, fileName: string): void;
+```
+
+**Description** : enregistre un fichier produit dans le navigateur (`Blob`) sur le poste de l'utilisateur, sous le nom donné : un lien de téléchargement temporaire est créé et cliqué, puis son URL est libérée après 40 s (une libération immédiate interrompt le téléchargement dans certains navigateurs). À utiliser pour un export calculé côté client (CSV, JSON, SVG, image) ; pour un fichier servi par l'API, `downloadFile` (`/fetch`). N'appeler qu'en réponse à une action de l'utilisateur.
+
+**Paramètres**
+
+- `blob` : contenu du fichier, avec son type MIME.
+- `fileName` : nom proposé, extension comprise.
+
+**Retour** : rien.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { downloadBlob } from "@etiennea20/adr-react";
+
+<button
+  type="button"
+  onClick={() => downloadBlob(new Blob([json], { type: "application/json" }), "catalogue.json")}
+>
+  Exporter
+</button>;
+```
+
 ### `VisuallyHidden`
 
 | Champ          | Valeur                                            |
@@ -10488,6 +11015,113 @@ export function Books() {
   const [query, setQuery] = useUrlListQuery(bookListQuery, useNextUrlAdapter());
   // …
 }
+```
+
+## keyboard
+
+Point d'entrée `@etiennea20/adr-react/keyboard` (exige `@etiennea20/adr-misc` ≥ 0.8) :
+raccourcis clavier d'un écran ou d'un élément, écrits en texte (`"mod+s"`) et comparés par
+`matchShortcut` d'adr-misc.
+
+### `useKeyboardShortcuts`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `keyboard`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/keyboard`                                      |
+| Statut         | stable                                                                |
+| Depuis         | 0.7.0                                                                 |
+| Source         | `src/keyboard/use-keyboard-shortcuts/use-keyboard-shortcuts.ts`       |
+| Tests          | `src/keyboard/use-keyboard-shortcuts/use-keyboard-shortcuts.test.tsx` |
+
+**Signature**
+
+```ts
+function useKeyboardShortcuts(
+  shortcuts: KeyboardShortcuts,
+  options?: IUseKeyboardShortcutsOptions,
+): void;
+```
+
+**Description** : raccourcis clavier sur un élément ou sur toute la page : la fonction du premier raccourci qui correspond à la touche est appelée, et l'effet par défaut de la touche est annulé. `mod` vaut Ctrl, ou Cmd sur un Mac (syntaxe : `parseShortcut` d'adr-misc). Une frappe dans un champ de saisie est ignorée (sauf `allowInEditable`), comme une frappe déjà traitée (`defaultPrevented`) ou en cours de composition (accents, IME). Les fonctions peuvent changer à chaque rendu sans réabonner l'écouteur. Afficher les raccourcis avec `formatShortcut` d'adr-misc.
+
+**Paramètres**
+
+- `shortcuts` : raccourcis et fonctions, essayés dans l'ordre (voir `KeyboardShortcuts`).
+- `options` : voir `IUseKeyboardShortcutsOptions` (cible, activation, champs de saisie).
+
+**Retour** : rien.
+
+**Erreurs** : `RangeError` à la première frappe si un raccourci est mal écrit (voir `parseShortcut` d'adr-misc).
+
+**Exemple**
+
+```tsx
+import { useKeyboardShortcuts } from "@etiennea20/adr-react/keyboard";
+
+useKeyboardShortcuts({
+  "mod+s": () => save(),
+  "mod+k": () => openSearch(),
+  escape: () => close(),
+});
+```
+
+### `IUseKeyboardShortcutsOptions`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `keyboard`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/keyboard`                                      |
+| Statut         | stable                                                                |
+| Depuis         | 0.7.0                                                                 |
+| Source         | `src/keyboard/use-keyboard-shortcuts/use-keyboard-shortcuts.ts`       |
+| Tests          | `src/keyboard/use-keyboard-shortcuts/use-keyboard-shortcuts.test.tsx` |
+
+**Signature**
+
+```ts
+interface IUseKeyboardShortcutsOptions {
+  target?: RefObject<HTMLElement | null> | undefined;
+  enabled?: boolean | undefined;
+  allowInEditable?: boolean | undefined;
+}
+```
+
+**Description** : options de `useKeyboardShortcuts`. `target` : élément qui reçoit les touches (focalisable, `tabIndex={0}`) ; absent ou non monté, toute la page. `enabled` (défaut `true`) : à couper quand une fenêtre modale est ouverte. `allowInEditable` (défaut `false`) : garde les raccourcis dans un champ de saisie.
+
+**Exemple**
+
+```ts
+import type { IUseKeyboardShortcutsOptions } from "@etiennea20/adr-react/keyboard";
+
+const options: IUseKeyboardShortcutsOptions = { target: panelRef, enabled: open };
+```
+
+### `KeyboardShortcuts`
+
+| Champ          | Valeur                                                                |
+| -------------- | --------------------------------------------------------------------- |
+| Catégorie      | `keyboard`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/keyboard`                                      |
+| Statut         | stable                                                                |
+| Depuis         | 0.7.0                                                                 |
+| Source         | `src/keyboard/use-keyboard-shortcuts/use-keyboard-shortcuts.ts`       |
+| Tests          | `src/keyboard/use-keyboard-shortcuts/use-keyboard-shortcuts.test.tsx` |
+
+**Signature**
+
+```ts
+type KeyboardShortcuts = Readonly<Record<string, (event: KeyboardEvent) => void>>;
+```
+
+**Description** : raccourcis gérés par `useKeyboardShortcuts` : pour chaque raccourci écrit en texte (`"mod+s"`, `"shift+arrowup"`, `"escape"`), la fonction appelée avec l'événement.
+
+**Exemple**
+
+```ts
+import type { KeyboardShortcuts } from "@etiennea20/adr-react/keyboard";
+
+const shortcuts: KeyboardShortcuts = { "mod+s": save, escape: close };
 ```
 
 ## hooks

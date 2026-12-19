@@ -19,19 +19,19 @@ Le point d'entrée principal (géométrie, document, exports SVG, DXF et gabarit
 rien d'autre. Chaque sous-chemin demande ses propres peerDependencies, à installer selon ce
 que l'application utilise :
 
-| Pour…                              | Sous-chemin     | Installer en plus                                                                                                           |
-| ---------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| valider un document reçu           | `/schema`       | `zod`                                                                                                                       |
-| un éditeur prêt à l'emploi         | `/mui`          | `react`, `react-dom`, `konva`, `react-konva`, `@mui/material`, `@emotion/react`, `@emotion/styled`, `@etiennea20/adr-react` |
-| un canevas 2D sans MUI             | `/react-konva`  | `react`, `react-dom`, `konva`, `react-konva`                                                                                |
-| l'aperçu 3D                        | `/react-three`  | `three`, `@react-three/fiber`, `@react-three/drei`                                                                          |
-| le volume et les exports STL / GLB | `/mesh`         | rien                                                                                                                        |
-| préparer des textures côté serveur | `/texture-node` | `sharp`                                                                                                                     |
+| Pour…                              | Sous-chemin     | Installer en plus                                                                                                                                   |
+| ---------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| valider un document reçu           | `/schema`       | `zod`                                                                                                                                               |
+| un éditeur prêt à l'emploi         | `/mui`          | `react`, `react-dom`, `konva`, `react-konva`, `@mui/material`, `@emotion/react`, `@emotion/styled`, `@etiennea20/adr-react`, `@etiennea20/adr-misc` |
+| un canevas 2D sans MUI             | `/react-konva`  | `react`, `react-dom`, `konva`, `react-konva`, `@etiennea20/adr-misc`                                                                                |
+| l'aperçu 3D                        | `/react-three`  | `three`, `@react-three/fiber`, `@react-three/drei`                                                                                                  |
+| le volume et les exports STL / GLB | `/mesh`         | rien                                                                                                                                                |
+| préparer des textures côté serveur | `/texture-node` | `sharp`                                                                                                                                             |
 
 Pour l'éditeur MUI :
 
 ```bash
-pnpm add react react-dom konva react-konva @mui/material @emotion/react @emotion/styled @etiennea20/adr-react
+pnpm add react react-dom konva react-konva @mui/material @emotion/react @emotion/styled @etiennea20/adr-react @etiennea20/adr-misc
 ```
 
 L'éditeur prend ses couleurs dans le thème MUI : le placer sous `AdrThemeProvider`

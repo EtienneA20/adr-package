@@ -32,6 +32,7 @@ const EXTERNAL: NonNullable<Options["external"]> = [
   /^@mui\//,
   /^@emotion\//,
   /^@etiennea20\/adr-react/,
+  /^@etiennea20\/adr-misc/,
 ];
 
 /**

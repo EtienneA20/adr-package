@@ -9,4 +9,5 @@ export * from "./highlight";
 export * from "./loading-state";
 export * from "./page-header";
 export * from "./status-chip";
+export * from "./titled-section";
 export * from "./truncated-text";

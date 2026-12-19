@@ -15,21 +15,22 @@ adr-react).
   `external`.
 - Points d'entrée (`exports` de package.json, `entry` de tsup.config.ts) :
 
-| Spécificateur                       | Source                     | Catégories                                                 |
-| ----------------------------------- | -------------------------- | ---------------------------------------------------------- |
-| `@etiennea20/adr-react`             | `src/index.ts`             | ui, hooks, crud (aucune peerDependency)                    |
-| `@etiennea20/adr-react/mui`         | `src/mui/index.ts`         | theme, actions, content-display, value-display, data-table |
-| `@etiennea20/adr-react/form`        | `src/form/index.ts`        | form-core, form-text, form-choice, form-file               |
-| `@etiennea20/adr-react/form-date`   | `src/form-date/index.ts`   | form-date (@mui/x-date-pickers, dayjs)                     |
-| `@etiennea20/adr-react/fetch`       | `src/fetch/index.ts`       | fetch (axios, @tanstack/react-query)                       |
-| `@etiennea20/adr-react/routing`     | `src/routing/index.ts`     | routing (@tanstack/react-router, contrat)                  |
-| `@etiennea20/adr-react/permissions` | `src/permissions/index.ts` | permissions (@etiennea20/adr-misc/permissions)             |
-| `@etiennea20/adr-react/list`        | `src/list/index.ts`        | list (contrat, react-hook-form pour `useListState`)        |
-| `@etiennea20/adr-react/next`        | `src/next/index.ts`        | next (`next/navigation`, App Router)                       |
+| Spécificateur                       | Source                     | Catégories                                                        |
+| ----------------------------------- | -------------------------- | ----------------------------------------------------------------- |
+| `@etiennea20/adr-react`             | `src/index.ts`             | ui, hooks, crud (aucune peerDependency)                           |
+| `@etiennea20/adr-react/mui`         | `src/mui/index.ts`         | theme, actions, content-display, value-display, data-table, input |
+| `@etiennea20/adr-react/form`        | `src/form/index.ts`        | form-core, form-text, form-choice, form-file                      |
+| `@etiennea20/adr-react/form-date`   | `src/form-date/index.ts`   | form-date (@mui/x-date-pickers, dayjs)                            |
+| `@etiennea20/adr-react/fetch`       | `src/fetch/index.ts`       | fetch (axios, @tanstack/react-query)                              |
+| `@etiennea20/adr-react/routing`     | `src/routing/index.ts`     | routing (@tanstack/react-router, contrat)                         |
+| `@etiennea20/adr-react/permissions` | `src/permissions/index.ts` | permissions (@etiennea20/adr-misc/permissions)                    |
+| `@etiennea20/adr-react/list`        | `src/list/index.ts`        | list (contrat, react-hook-form pour `useListState`)               |
+| `@etiennea20/adr-react/next`        | `src/next/index.ts`        | next (`next/navigation`, App Router)                              |
+| `@etiennea20/adr-react/keyboard`    | `src/keyboard/index.ts`    | keyboard (`@etiennea20/adr-misc` : raccourcis clavier)            |
 
 - `src/mui/` et `src/form/` ne contiennent que l'`index.ts` du sous-chemin, qui réexporte ses
   catégories (comme `src/index.ts`). `fetch`, `routing` et `form-date` sont à la fois catégorie
-  et sous-chemin, comme `list` et `next`.
+  et sous-chemin, comme `list`, `next` et `keyboard`.
 - Catégories **privées** (jamais réexportées par un point d'entrée, éléments `@internal`) :
   `src/icons/` (icônes SVG embarquées, pour éviter `@mui/icons-material`), `src/mui-shared/`
   (helpers MUI communs : `mergeSx`), `src/form-shared/` (logique commune aux champs de
@@ -61,26 +62,28 @@ adr-react).
 
 ## Catégories
 
-| Dossier                | Contenu                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`, `ColorModeToggle`)            |
-| `src/actions/`         | Confirmation (`ConfirmDialog`, `useConfirm`) et actions de ligne (`RowActions`)       |
-| `src/content-display/` | Affichage de contenu (états, listes de description, cartes, en-têtes)                 |
-| `src/value-display/`   | Valeurs formatées par adr-misc (dates, nombres, montants, booléens)                   |
-| `src/data-table/`      | `DataTable` relié au contrat de liste (tri, filtres, pagination…)                     |
-| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections                              |
-| `src/form-text/`       | Champs de saisie de texte et de nombres                                               |
-| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)                              |
-| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                                 |
-| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                                  |
-| `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)                           |
-| `src/hooks/`           | Hooks génériques sans dépendance (ouverture, délai, stockage, presse-papiers)         |
-| `src/crud/`            | État des opérations CRUD sans requête (`useCrudDisclosure`, liste, détail)            |
-| `src/fetch/`           | Hooks `useHttp*` (Axios + TanStack Query), erreurs d'API (sous-chemin)                |
-| `src/routing/`         | Listes reliées à l'URL avec TanStack Router (`useListQuery`) (sous-chemin)            |
-| `src/list/`            | `useUrlListQuery` et ses adaptateurs d'URL, `useListState` (sous-chemin)              |
-| `src/next/`            | Intégration à Next.js : `useNextUrlAdapter` (sous-chemin)                             |
-| `src/permissions/`     | `PermissionsProvider`, `useCan`, `Can` : masquer les actions interdites (sous-chemin) |
+| Dossier                | Contenu                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `src/theme/`           | Thème MUI des conventions d'UI adr (`AdrThemeProvider`, `ColorModeToggle`)             |
+| `src/actions/`         | Confirmation (`ConfirmDialog`, `useConfirm`) et actions de ligne (`RowActions`)        |
+| `src/content-display/` | Affichage de contenu (états, listes de description, cartes, en-têtes)                  |
+| `src/value-display/`   | Valeurs formatées par adr-misc (dates, nombres, montants, booléens)                    |
+| `src/data-table/`      | `DataTable` relié au contrat de liste (tri, filtres, pagination…)                      |
+| `src/input/`           | Champs contrôlés hors formulaire, validés à la sortie (`NumberField`, `SliderField`…)  |
+| `src/form-core/`       | Formulaire, soumission, erreurs d'API, boutons, sections                               |
+| `src/form-text/`       | Champs de saisie de texte et de nombres                                                |
+| `src/form-choice/`     | Champs de choix (liste, cases, boutons radio, curseurs…)                               |
+| `src/form-file/`       | Champs de fichier (sélection, glisser-déposer, image)                                  |
+| `src/form-date/`       | Champs de date et d'heure (sous-chemin `/form-date`)                                   |
+| `src/ui/`              | Interface générique (boutons, accessibilité, mise en page…)                            |
+| `src/hooks/`           | Hooks génériques sans dépendance (ouverture, délai, stockage, presse-papiers)          |
+| `src/crud/`            | État des opérations CRUD sans requête (`useCrudDisclosure`, liste, détail)             |
+| `src/fetch/`           | Hooks `useHttp*` (Axios + TanStack Query), erreurs d'API (sous-chemin)                 |
+| `src/routing/`         | Listes reliées à l'URL avec TanStack Router (`useListQuery`) (sous-chemin)             |
+| `src/list/`            | `useUrlListQuery` et ses adaptateurs d'URL, `useListState` (sous-chemin)               |
+| `src/next/`            | Intégration à Next.js : `useNextUrlAdapter` (sous-chemin)                              |
+| `src/permissions/`     | `PermissionsProvider`, `useCan`, `Can` : masquer les actions interdites (sous-chemin)  |
+| `src/keyboard/`        | `useKeyboardShortcuts` : raccourcis clavier (`matchShortcut` d'adr-misc) (sous-chemin) |
 
 Une catégorie n'est réexportée par son point d'entrée qu'avec son premier élément. Si un élément
 de `crud` ou `hooks` a besoin d'une peerDependency optionnelle, il va dans la catégorie du

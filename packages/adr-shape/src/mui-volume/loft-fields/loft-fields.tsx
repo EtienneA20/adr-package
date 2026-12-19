@@ -1,7 +1,9 @@
+import { interpolate } from "@etiennea20/adr-misc";
+import { TextCommitField } from "@etiennea20/adr-react/mui";
 import { MenuItem, Stack, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 
-import { fillText, NumberField, TextCommitField, useGuardedAction } from "../../mui-shared";
+import { NumberField, useGuardedAction } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import type { ILineSegment } from "../../transform";
 import type { ELengthUnit } from "../../units";
@@ -139,12 +141,13 @@ export function LoftFields(props: ILoftFieldsProps): ReactElement {
         }}
       />
       <TextCommitField
+        size="small"
         label={locale.sections}
         value={sectionsToText(volume.sections)}
         helperText={locale.sectionsHelp}
         disabled={disabled}
         onCommit={(text) => {
-          const message = fillText(locale.sectionsInvalid, { message: locale.sectionsHelp });
+          const message = interpolate(locale.sectionsInvalid, { message: locale.sectionsHelp });
           update(() => ({ sections: parseSections(text, message) }));
         }}
       />
