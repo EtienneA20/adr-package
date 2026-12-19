@@ -1,5 +1,15 @@
 # @etiennea20/adr-misc
 
+## 0.8.0
+
+### Minor Changes
+
+- [#65](https://github.com/EtienneA20/adr-package/pull/65) [`c2defa3`](https://github.com/EtienneA20/adr-package/commit/c2defa379c65ffda1b62c7d5e5b1ce9227cd6017) Thanks [@EtienneA20](https://github.com/EtienneA20)! - Nouvelle catégorie `keyboard` : raccourcis clavier indépendants du DOM. `parseShortcut` analyse
+  une combinaison (`mod+shift+z`, alias `ctrl`, `cmd`, `option`, `esc`, `plus`…),
+  `matchShortcut` la compare à une frappe (`mod` vaut Ctrl ou Cmd, repli sur `code` pour Alt sur
+  Mac), `findShortcut` trouve l'action liée à une frappe et `formatShortcut` l'affiche
+  (« Ctrl+Maj+Z », ou « ⇧⌘Z » sur Apple).
+
 ## 0.7.1
 
 ### Patch Changes
