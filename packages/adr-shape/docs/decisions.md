@@ -590,3 +590,13 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - adr-react : `NumberField` gagne `step` (flèches, rôle `spinbutton`), utilisé par tous les
   champs numériques des panneaux. La dépendance reste `>= 0.7` : sans `step`, les champs
   restent des zones de texte.
+
+## D-077 : budgets de taille relevés (2026-12-20, à valider dans la PR)
+
+- Mesures après les ajouts de l'audit (minifié + gzip) : cœur sans formats 36,7 kB (budget 32),
+  point d'entrée entier 57,1 kB (55), `/mui` 25,4 kB (20), SVG 25,7 kB (25), DXF 24,3 kB (24).
+- Le cœur paie les opérations booléennes exactes, les congés et les commandes d'arrangement ;
+  `/mui` paie `ArrangePanel`, `ShortcutHelp`, `ViewerToolbar` et les champs de coin et de
+  trous. SVG et DXF grossissent par le code commun des contours.
+- Nouveaux budgets : cœur 38 kB, entier 60 kB, `/mui` 27 kB, SVG 26 kB, DXF 25 kB. L'application
+  ne paie toujours que ce qu'elle importe (`sideEffects: false`).
