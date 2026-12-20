@@ -12,6 +12,7 @@ commandes annulables. Chaque panneau est une région nommée par son titre.
 ```tsx
 import {
   AnchorInspector,
+  ArrangePanel,
   DimensionPanel,
   ExportMenu,
   GridPanel,
@@ -23,23 +24,26 @@ import {
 } from "@etiennea20/adr-shape/mui";
 ```
 
-| Panneau               | Rôle                                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `SelectionInspector`  | Nombre d'éléments sélectionnés, déplacement d'une distance saisie, duplication, suppression.               |
-| `AnchorInspector`     | Position X / Y d'une ancre, type (coin, lisse, symétrique, vif), verrou, poignées en polaire.              |
-| `DimensionPanel`      | Valeur de chaque cote (saisissable si elle est pilotante), mode de saisie, suppression.                    |
-| `VolumePanel`         | Volume de la pièce sélectionnée : plaque et profils de bord, ou loft (voir [sa page](./volume-panel.mdx)). |
-| `PartList`            | Nom, sélection, verrou, ordre de dessin et suppression (avec confirmation) des pièces.                     |
-| `ValidationPanel`     | Problèmes du document, gravité en texte ; choisir un problème sélectionne sa pièce.                        |
-| `GridPanel`           | Pas et subdivisions de la grille, unité d'affichage, aimantation (rayon, pas d'angle).                     |
-| `ReferenceImagePanel` | Calques d'images : ajout, opacité, affichage, verrou, calibration à l'échelle réelle.                      |
-| `MaterialPanel`       | Matériau, teinte, finition et motifs de la pièce sélectionnée (voir [sa page](./material-panel.mdx)).      |
-| `ExportMenu`          | Bouton « Exporter » : SVG, JSON, DXF, PNG, gabarit imprimable, STL, GLB, ou formats de l'application.      |
+| Panneau               | Rôle                                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `SelectionInspector`  | Nombre d'éléments sélectionnés, déplacement d'une distance saisie, duplication, copier / couper / coller, suppression.           |
+| `AnchorInspector`     | Position X / Y d'une ancre, type, verrou, poignées en polaire ; congé ou chanfrein d'un coin ; série de trous.                   |
+| `ArrangePanel`        | Aligner, répartir, tourner, retourner, mettre à l'échelle ; réunir, soustraire ou croiser des pièces.                            |
+| `DimensionPanel`      | Valeur de chaque cote (saisissable si elle est pilotante), mode de saisie, suppression ; refus affiché.                          |
+| `VolumePanel`         | Volume de la pièce sélectionnée : plaque et profils de bord, ou loft (voir [sa page](./volume-panel.mdx)).                       |
+| `PartList`            | Nom, sélection, verrou, ordre de dessin et suppression (avec confirmation) ; ajout d'un rectangle, d'un cercle ou d'un polygone. |
+| `ValidationPanel`     | Problèmes du document, gravité en texte ; choisir un problème sélectionne sa pièce.                                              |
+| `GridPanel`           | Pas et subdivisions de la grille, unité d'affichage, aimantation (rayon, pas d'angle), repères des règles.                       |
+| `ReferenceImagePanel` | Calques d'images : ajout, opacité, affichage, verrou, calibration à l'échelle réelle.                                            |
+| `MaterialPanel`       | Matériau, teinte, finition et motifs de la pièce sélectionnée (voir [sa page](./material-panel.mdx)).                            |
+| `ExportMenu`          | Bouton « Exporter » : SVG, JSON, DXF, PNG, gabarit imprimable, STL, GLB, ou formats de l'application.                            |
 
 ## Démo
 
-Une interface composée : canevas à gauche, trois panneaux à droite. Sélectionner une ancre au
-canevas remplit l'inspecteur ; la liste des pièces renomme, verrouille ou réordonne.
+Une interface composée : canevas à gauche, quatre panneaux à droite. Sélectionner une ancre au
+canevas remplit l'inspecteur (un coin s'y arrondit, un trou s'y répète) ; la liste des pièces
+renomme, verrouille, réordonne ou ajoute une pièce ; sélectionner les deux pièces (Maj + clic)
+permet de les aligner ou de les combiner.
 
 ```jsx live noInline
 function createDemoDocument() {
@@ -80,6 +84,7 @@ function Demo() {
           <Canvas />
           <Stack spacing={1.5} sx={{ width: { md: 320 } }}>
             <AnchorInspector />
+            <ArrangePanel />
             <PartList />
             <ValidationPanel />
           </Stack>
@@ -91,6 +96,14 @@ function Demo() {
 
 render(<Demo />);
 ```
+
+## Saisie et refus
+
+Les champs numériques des panneaux valident à la sortie du champ ou sur Entrée ; les flèches
+haut et bas changent la valeur d'un pas (Maj : dix pas), et le champ annonce sa valeur
+(`spinbutton`). Une action refusée (cote nulle, rayon de congé trop grand, combinaison sans
+matière) laisse le document intact : la raison s'affiche sous le champ ou les boutons, et la
+région vocale du canevas l'annonce.
 
 ## Export
 

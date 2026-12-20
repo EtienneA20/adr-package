@@ -171,7 +171,7 @@ function Demo() {
       />
       <Typography>
         {report.triangles} triangles, {report.watertight ? "étanche" : "ouvert"}, volume{" "}
-        {(report.volume / 1000).toFixed(2)} cm³
+        {(report.volume / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} cm³
       </Typography>
     </Stack>
   );

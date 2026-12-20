@@ -95,21 +95,20 @@ function usePlate() {
   return { metadata: document.metadata, update };
 }
 
+// Champ validé à la sortie ou sur Entrée ; les flèches changent la valeur d'1 mm. Les bornes
+// 50 à 400 sont une règle de l'étape (`validate`) : le champ laisse passer une valeur hors
+// bornes pour que l'étape l'explique.
 function MmField({ label, value, onCommit }) {
-  const commit = (event) => {
-    const next = Math.round(Number(event.target.value));
-    if (Number.isFinite(next) && next !== value) onCommit(Math.min(1000, Math.max(40, next)));
-  };
   return (
-    <TextField
-      key={value}
-      size="small"
-      type="number"
+    <NumberField
       label={label}
-      defaultValue={value}
-      onBlur={commit}
-      onKeyDown={(event) => event.key === "Enter" && commit(event)}
-      slotProps={{ htmlInput: { min: 40, step: 1 } }}
+      value={value}
+      unit="mm"
+      decimals={0}
+      step={1}
+      min={1}
+      max={1000}
+      onCommit={(next) => next !== null && onCommit(next)}
     />
   );
 }
@@ -171,7 +170,7 @@ function StepFields({ stepId }) {
   );
 }
 
-function Configurator() {
+function Configurator({ onRestart }) {
   const [storage] = useState(() => createLocalStorageDraft("adr-shape-demo-plaque"));
   const configurator = useConfigurator(STEPS, {
     draft: { storage, parseDocument: parseShapeDocument },
@@ -186,20 +185,30 @@ function Configurator() {
         <ConfiguratorStepper configurator={configurator} orientation="vertical">
           {(step) => <StepFields stepId={step.step.id} />}
         </ConfiguratorStepper>
-        <Button size="small" sx={{ mt: 1 }} onClick={() => configurator.discardDraft()}>
-          Oublier la configuration enregistrée
+        <Button
+          size="small"
+          sx={{ mt: 1 }}
+          onClick={async () => {
+            await configurator.discardDraft();
+            onRestart();
+          }}
+        >
+          Recommencer la configuration
         </Button>
       </Box>
     </Stack>
   );
 }
 
+// Recommencer efface le brouillon puis remonte le configurateur sur une plaque neuve : étapes
+// et document repartent de zéro.
 function Demo() {
-  const [document] = useState(createPlateDocument);
+  const [run, setRun] = useState(0);
+  const document = useMemo(createPlateDocument, [run]);
   return (
     <Box component="section" aria-label="Démo du configurateur">
-      <ShapeEditorProvider document={document}>
-        <Configurator />
+      <ShapeEditorProvider key={run} document={document}>
+        <Configurator onRestart={() => setRun((count) => count + 1)} />
       </ShapeEditorProvider>
     </Box>
   );

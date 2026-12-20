@@ -83,7 +83,8 @@ function bodyOutline() {
     const t = (Math.PI * index) / 60;
     const c = Math.cos(t);
     const halfWidth = 140 - 25 * c - 30 * Math.cos(2 * Math.PI * c);
-    return vec2(230 + 230 * c, 180 + Math.sin(t) * halfWidth);
+    // Puissance < 1 : les bouts du corps s'arrondissent au lieu de finir en pointe.
+    return vec2(230 + 230 * c, 180 + Math.sin(t) ** 0.6 * halfWidth);
   });
   return mirrorComplete(fitPolyline(half, { closed: false, tolerance: 0.2 }), AXIS);
 }
@@ -130,6 +131,8 @@ function createBodyDocument() {
     id: "largeur",
     label: "Largeur",
     axis: EAxis.Y,
+    // Plus loin que la longueur : son texte, vertical, ne recouvre pas les ancres du bord.
+    offset: -45,
     drive: EDimensionDrive.NONE,
   };
   return createDocument({ parts: [body], materials: [WOODS[0]], dimensions: [length, width] });

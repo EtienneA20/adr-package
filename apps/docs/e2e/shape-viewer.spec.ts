@@ -112,7 +112,7 @@ test("rend les pièces avec des proportions conformes à chaque vue", async ({ p
     // Côté : largeur sur épaisseur, proches.
     { name: "Côté", file: "vue-cote.png", check: (s: ISilhouette) => s.width / s.height < 3 },
     {
-      name: "Trois-quarts",
+      name: "Trois quarts",
       file: "vue-trois-quarts.png",
       check: (s: ISilhouette) => s.count > 1000,
     },
@@ -133,7 +133,7 @@ test("capture la vue en PNG à la taille demandée", async ({ page }, testInfo) 
   await openDemo(page);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Capturer (PNG)" }).click(),
+    page.getByRole("button", { name: "Enregistrer une image" }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("couteau.png");
   const path = testInfo.outputPath("capture.png");
@@ -170,7 +170,7 @@ test("tourne la vue à la souris dans le budget d'images", async ({ page }) => {
   });
   await page.mouse.up();
   // Une rotation libre quitte la vue prédéfinie.
-  await expect(page.getByRole("button", { name: "Trois-quarts" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Trois quarts" })).toHaveAttribute(
     "aria-pressed",
     "false",
   );
