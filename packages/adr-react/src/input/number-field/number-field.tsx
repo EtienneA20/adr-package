@@ -28,6 +28,12 @@ export interface INumberFieldProps {
   max?: number | undefined;
   /** Nombre maximal de décimales : la valeur est arrondie à l'affichage et à la validation. */
   decimals?: number | undefined;
+  /**
+   * Pas des flèches haut et bas (Maj : dix pas). Avec lui, le champ est un `spinbutton` ; sans
+   * lui, les flèches n'agissent pas. La valeur atteinte est validée comme une saisie, à la
+   * sortie du champ ou sur Entrée.
+   */
+  step?: number | undefined;
   /** Unité affichée à la fin du champ (« mm », « € », « % »). */
   unit?: ReactNode;
   /** Accepte un champ vide, validé comme `null`. Par défaut `false` : un champ vide est refusé. */
@@ -102,6 +108,28 @@ function display(value: number | null, props: INumberFieldProps): string {
   return String(shown).replace(".", props.decimalSeparator ?? ",");
 }
 
+/** Direction de chaque flèche. */
+const ARROWS: Readonly<Partial<Record<string, 1 | -1>>> = { ArrowUp: 1, ArrowDown: -1 };
+
+/**
+ * Attributs du champ natif : clavier virtuel, et rôle `spinbutton` quand les flèches agissent.
+ *
+ * @param props - Props du champ.
+ * @param current - Valeur lue dans le champ, ou `undefined` s'il n'en contient pas.
+ * @returns Les attributs.
+ */
+function inputAttributes(props: INumberFieldProps, current: number | undefined) {
+  const inputMode = props.decimals === 0 ? ("numeric" as const) : ("decimal" as const);
+  if (props.step === undefined) return { inputMode };
+  return {
+    inputMode,
+    role: "spinbutton",
+    "aria-valuenow": current,
+    "aria-valuemin": props.min,
+    "aria-valuemax": props.max,
+  };
+}
+
 /**
  * Attributs transmis tels quels au `TextField`.
  *
@@ -119,6 +147,17 @@ function passthrough(props: INumberFieldProps) {
     required: props.required,
     sx: props.sx,
   };
+}
+
+/**
+ * Unité affichée à la fin du champ.
+ *
+ * @param unit - Unité.
+ * @returns Les attributs de l'élément d'entrée.
+ */
+function unitAdornment(unit: INumberFieldProps["unit"]) {
+  if (unit === undefined) return {};
+  return { endAdornment: <InputAdornment position="end">{unit}</InputAdornment> };
 }
 
 /**
@@ -145,6 +184,7 @@ export function NumberField(props: INumberFieldProps): ReactElement {
   const [draft, setDraft] = useState<string>();
   const reading = draft === undefined ? undefined : read(draft);
   const invalid = reading === "invalid" || (reading === "empty" && !allowEmpty);
+  const current = typeof reading === "number" ? reading : (value ?? undefined);
 
   const commit = (): void => {
     if (reading === undefined || invalid) return;
@@ -155,6 +195,13 @@ export function NumberField(props: INumberFieldProps): ReactElement {
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "Enter") commit();
     if (event.key === "Escape") setDraft(undefined);
+    const direction = ARROWS[event.key];
+    if (direction === undefined || props.step === undefined) return;
+    event.preventDefault();
+    const delta = direction * props.step * (event.shiftKey ? 10 : 1);
+    // Dix décimales : 0,1 + 0,2 s'affiche « 0,3 ».
+    const next = Number(((current ?? 0) + delta).toFixed(10));
+    setDraft(display(adjust(next, props), props));
   };
 
   return (
@@ -168,11 +215,8 @@ export function NumberField(props: INumberFieldProps): ReactElement {
       }}
       onBlur={commit}
       slotProps={{
-        htmlInput: { inputMode: props.decimals === 0 ? "numeric" : "decimal", onKeyDown },
-        input:
-          props.unit === undefined
-            ? {}
-            : { endAdornment: <InputAdornment position="end">{props.unit}</InputAdornment> },
+        htmlInput: { ...inputAttributes(props, current), onKeyDown },
+        input: unitAdornment(props.unit),
       }}
     />
   );

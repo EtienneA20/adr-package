@@ -180,4 +180,32 @@ describe("NumberField", () => {
     expect(field).toHaveAttribute("id", "largeur");
     expect(field).toHaveValue("");
   });
+
+  it("avance aux flèches avec un pas, Maj pour dix, et valide en une fois", async () => {
+    const onCommit = vi.fn();
+    render(<Controlled label="Largeur" initial={9.5} step={1} max={25} onCommit={onCommit} />);
+    const field = screen.getByRole("spinbutton", { name: "Largeur" });
+    expect(field).toHaveAttribute("aria-valuemax", "25");
+    const user = userEvent.setup();
+    await user.click(field);
+    await user.keyboard("{ArrowUp}{ArrowUp}{ArrowDown}");
+    expect(field).toHaveValue("10,5");
+    expect(field).toHaveAttribute("aria-valuenow", "10.5");
+    expect(onCommit).not.toHaveBeenCalled();
+    await user.keyboard("{Shift>}{ArrowUp}{ArrowUp}{/Shift}{Enter}");
+    expect(onCommit.mock.calls).toEqual([[25]]);
+  });
+
+  it("part de zéro dans un champ vide, et ignore les flèches sans pas", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Controlled label="Largeur" initial={null} allowEmpty step={0.5} />);
+    await user.click(screen.getByRole("spinbutton"));
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("spinbutton")).toHaveValue("-0,5");
+    unmount();
+    render(<Controlled label="Largeur" initial={4} />);
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{ArrowUp}");
+    expect(screen.getByRole("textbox")).toHaveValue("4");
+  });
 });
