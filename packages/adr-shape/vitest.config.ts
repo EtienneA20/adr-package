@@ -4,6 +4,8 @@ import { defineConfig, mergeConfig } from "vitest/config";
 /** Catégories géométriques et de schéma : couverture exigée à 100 % (CLAUDE.md, « Tests »). */
 const STRICT_COVERAGE = [
   "src/errors/**",
+  "src/boolean/**",
+  "src/view-options/**",
   "src/units/**",
   "src/vector/**",
   "src/transform/**",

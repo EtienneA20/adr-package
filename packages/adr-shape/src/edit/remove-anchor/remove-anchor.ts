@@ -121,13 +121,13 @@ function removeInterior(path: IPath, index: number, precision: number | undefine
  * Graphics Gems, 1990). Les positions sur les segments fusionnés sont reportées par
  * projection sur la nouvelle cubique.
  *
- * @param path - Tracé d'au moins 3 ancres.
+ * @param path - Tracé ouvert d'au moins 3 ancres, ou fermé d'au moins 4.
  * @param anchorId - Identifiant de l'ancre à retirer.
  * @param options - Précision du report des positions (voir `closestPoint`).
  * @returns Le nouveau tracé et le report des positions (`undefined` pour une position d'un
  *   segment disparu).
  * @throws {@link ShapeError} `ANCHOR_NOT_FOUND` si l'ancre n'existe pas ; `INVALID_PATH` si le
- * tracé n'a que 2 ancres ou moins.
+ * tracé garderait moins de 2 ancres (3 s'il est fermé : à deux, il n'entourerait plus rien).
  * @example
  * ```ts
  * const { path: next, remapLocation } = removeAnchor(path, selectedId);
@@ -141,10 +141,14 @@ export function removeAnchor(
 ): IEditResult {
   const { index } = locateAnchor(path, anchorId);
   const count = path.anchors.length;
-  if (count <= 2) {
-    throw new ShapeError(EShapeErrorCode.INVALID_PATH, "Un tracé garde au moins deux ancres.", {
-      anchorId,
-    });
+  if (count <= (path.closed ? 3 : 2)) {
+    throw new ShapeError(
+      EShapeErrorCode.INVALID_PATH,
+      path.closed
+        ? "Un contour fermé garde au moins trois ancres."
+        : "Un tracé garde au moins deux ancres.",
+      { anchorId },
+    );
   }
   if (!path.closed && (index === 0 || index === count - 1)) return removeEndpoint(path, index);
   return removeInterior(path, index, options.precision);

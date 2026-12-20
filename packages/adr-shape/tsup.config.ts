@@ -40,6 +40,7 @@ const EXTERNAL: NonNullable<Options["external"]> = [
  * oubliée ici serait recopiée dans les sous-chemins : `scripts/check-dist.mjs` le détecte.
  */
 const MAIN_CATEGORIES = new Set([
+  "boolean",
   "errors",
   "units",
   "vector",
