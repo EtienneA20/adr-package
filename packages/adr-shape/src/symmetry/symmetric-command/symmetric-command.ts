@@ -1,6 +1,8 @@
 import { defined, itemAt } from "../../assert";
 import {
   EShapeCommandType,
+  type IChamferCornerCommand,
+  type IFilletCornerCommand,
   type IMoveAnchorCommand,
   type IRemoveAnchorCommand,
   type ISetAnchorKindCommand,
@@ -18,13 +20,20 @@ import type { ISymmetryAxis } from "../symmetry-axis";
 
 /** Commandes d'ancre reportées sur la partenaire. */
 type AnchorCommand =
-  IMoveAnchorCommand | ISetHandleCommand | ISetAnchorKindCommand | IRemoveAnchorCommand;
+  | IMoveAnchorCommand
+  | ISetHandleCommand
+  | ISetAnchorKindCommand
+  | IRemoveAnchorCommand
+  | IFilletCornerCommand
+  | IChamferCornerCommand;
 
 const MIRRORED_TYPES: ReadonlySet<ShapeCommand["type"]> = new Set([
   EShapeCommandType.MOVE_ANCHOR,
   EShapeCommandType.SET_HANDLE,
   EShapeCommandType.SET_ANCHOR_KIND,
   EShapeCommandType.REMOVE_ANCHOR,
+  EShapeCommandType.FILLET_CORNER,
+  EShapeCommandType.CHAMFER_CORNER,
 ]);
 
 /** Pièce, axe et cibles déjà servies pendant la construction d'une commande symétrique. */
@@ -136,14 +145,14 @@ function mirrorHandle(command: ISetHandleCommand, context: IMirrorContext): Shap
 }
 
 /**
- * Type ou suppression d'une ancre, répété sur sa partenaire.
+ * Type, suppression, congé ou chanfrein d'une ancre, répété sur sa partenaire.
  *
  * @param command - Commande demandée.
  * @param context - Contexte.
  * @returns Les commandes.
  */
 function mirrorSame(
-  command: ISetAnchorKindCommand | IRemoveAnchorCommand,
+  command: Exclude<AnchorCommand, IMoveAnchorCommand | ISetHandleCommand>,
   context: IMirrorContext,
 ): ShapeCommand[] {
   const partner = partnerOf(context, command.anchorId);
@@ -173,8 +182,8 @@ function mirrorOne(command: ShapeCommand, context: IMirrorContext): ShapeCommand
 
 /**
  * Complète une commande pour l'édition symétrique : chaque déplacement d'ancre, poignée,
- * changement de type ou suppression d'ancre de la pièce symétrique est reporté sur l'ancre
- * partenaire ({@link mirrorPartner}), une ancre posée sur l'axe y reste. Dans un lot, la
+ * changement de type, suppression, congé ou chanfrein de la pièce symétrique est reporté sur
+ * l'ancre partenaire ({@link mirrorPartner}), une ancre posée sur l'axe y reste. Dans un lot, la
  * première commande d'une paire l'emporte : sa partenaire suit, sa propre commande est
  * ignorée. Les autres commandes, les ancres sans partenaire et les partenaires verrouillées
  * sont laissées telles quelles ; une insertion d'ancre n'est pas reportée.

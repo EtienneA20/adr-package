@@ -48,6 +48,8 @@ const COMMANDS: readonly ShapeCommand[] = [
     anchorId: "n",
   },
   { type: EShapeCommandType.REMOVE_ANCHOR, partId: "a", anchorId: "o1" },
+  { type: EShapeCommandType.FILLET_CORNER, partId: "a", anchorId: "o1", radius: 2 },
+  { type: EShapeCommandType.CHAMFER_CORNER, partId: "a", anchorId: "o1", distance: 2 },
   {
     type: EShapeCommandType.SET_NAMED_POINT,
     partId: "a",
