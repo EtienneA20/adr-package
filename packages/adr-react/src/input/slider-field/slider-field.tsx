@@ -106,8 +106,8 @@ export function SliderField(props: ISliderFieldProps): ReactElement {
         step={props.step ?? 1}
         marks={marksOf(props.marks)}
         disabled={props.disabled}
-        valueLabelDisplay="auto"
-        valueLabelFormat={format}
+        // La valeur est déjà écrite dans le libellé : une bulle au-dessus du curseur le masquerait.
+        valueLabelDisplay="off"
         getAriaValueText={format}
         onChange={(_event, next) => {
           setDragged(single(next));

@@ -31,7 +31,7 @@ export interface INumberFieldProps {
   /**
    * Pas des flèches haut et bas (Maj : dix pas). Avec lui, le champ est un `spinbutton` ; sans
    * lui, les flèches n'agissent pas. La valeur atteinte est validée comme une saisie, à la
-   * sortie du champ ou sur Entrée.
+   * sortie du champ ou sur Entrée. Depuis 0.8.0.
    */
   step?: number | undefined;
   /** Unité affichée à la fin du champ (« mm », « € », « % »). */
