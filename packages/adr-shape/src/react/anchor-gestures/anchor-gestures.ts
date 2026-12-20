@@ -43,8 +43,8 @@ export function addAnchorGesture(context: IGestureContext): undefined {
 }
 
 /**
- * ancres pour un tracé fermé ou sur une ancre verrouillée, est annoncé).
- * ancres pour un tracé fermé, est annoncé).
+ * Outil Supprimer une ancre : un clic sur une ancre la retire (un refus, sous trois ancres ou
+ * sur une ancre verrouillée, est annoncé).
  *
  * @param context - Contexte du geste.
  * @returns `undefined` : l'action est immédiate.

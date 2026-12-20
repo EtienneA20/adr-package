@@ -1,11 +1,15 @@
 import { ESelectionKind, hitTest, type IHit, selectionKey } from "../../selection";
 import type { IVec2 } from "../../vector";
 import { addAnchorGesture, convertAnchorGesture, deleteAnchorGesture } from "../anchor-gestures";
+import { circleGesture, polygonGesture, rectangleGesture } from "../draw-gestures";
 import { EEditorTool } from "../editor-tool";
 import type { GestureFactory, IGesture, IGestureContext } from "../gesture";
+import { measureGesture } from "../measure-gesture";
 import { panGesture } from "../pan-gesture";
+import { penGesture, penHover } from "../pen-gesture";
 import { type IPinchGesture, pinchGesture } from "../pinch-gesture";
 import type { IPointerInput } from "../pointer-input";
+import { newGuideGesture, rulerGuideAt, moveGuideGesture } from "../ruler-guide-gesture";
 import { selectGesture } from "../select-gesture";
 import type { IShapeEditorStore } from "../shape-editor-store";
 import {
@@ -27,6 +31,11 @@ import {
 export interface IPointerControllerOptions {
   /** Rayon d'atteinte des ancres, poignées et segments (pixels, défaut 8). */
   readonly hitRadius?: number;
+  /**
+   * Épaisseur des règles affichées en haut et à gauche (pixels, défaut 0 : aucune). Un glisser
+   * depuis une règle en tire un repère, l'y ramener le retire.
+   */
+  readonly rulerSize?: number;
   /** Appelé quand l'élément survolé change (survol d'une souris ou d'un stylet). */
   readonly onHover?: (hit: IHit | undefined) => void;
 }
@@ -70,9 +79,14 @@ const TOOL_GESTURES: Readonly<Record<EEditorTool, GestureFactory>> = {
   [EEditorTool.PAN]: panGesture,
   [EEditorTool.DIMENSION]: dimensionGesture,
   [EEditorTool.CALIBRATE]: calibrateGesture,
+  [EEditorTool.RECTANGLE]: rectangleGesture,
+  [EEditorTool.CIRCLE]: circleGesture,
+  [EEditorTool.POLYGON]: polygonGesture,
+  [EEditorTool.PEN]: penGesture,
+  [EEditorTool.MEASURE]: measureGesture,
 };
 
-/** Éléments signalés au survol pour chaque outil (aucun pour la Main et la calibration). */
+/** Éléments signalés au survol pour chaque outil (aucun pour ceux qui n'en visent pas). */
 const HOVER_KINDS: Readonly<Record<EEditorTool, readonly ESelectionKind[]>> = {
   [EEditorTool.SELECT]: Object.values(ESelectionKind),
   [EEditorTool.ADD_ANCHOR]: [ESelectionKind.SEGMENT],
@@ -81,6 +95,11 @@ const HOVER_KINDS: Readonly<Record<EEditorTool, readonly ESelectionKind[]>> = {
   [EEditorTool.PAN]: [],
   [EEditorTool.DIMENSION]: [ESelectionKind.ANCHOR],
   [EEditorTool.CALIBRATE]: [],
+  [EEditorTool.RECTANGLE]: [],
+  [EEditorTool.CIRCLE]: [],
+  [EEditorTool.POLYGON]: [],
+  [EEditorTool.PEN]: [],
+  [EEditorTool.MEASURE]: [],
 };
 
 /** Nombre de gestes démarrés, pour des groupes d'historique uniques. */
@@ -112,23 +131,41 @@ function hoverAt(
   const { tool, editor, selection } = store.getState();
   if (tool === EEditorTool.DIMENSION) dimensionHover(store, input, tolerance);
   if (tool === EEditorTool.CALIBRATE) calibrateHover(store, input);
+  if (tool === EEditorTool.PEN) penHover(store, input);
   const kinds = HOVER_KINDS[tool];
   if (kinds.length === 0) return undefined;
   return hitTest(editor.document, input.point, { tolerance, selection, kinds });
 }
 
 /**
- * Démarre le geste d'un appui : défilement au bouton du milieu, sinon celui de l'outil actif.
+ * Geste de l'outil Sélection : un repère sous le pointeur se déplace si aucun élément n'est
+ * visé au même endroit.
+ *
+ * @param context - Contexte du geste.
+ * @param rulerSize - Épaisseur des règles (pixels).
+ * @returns Le geste.
+ */
+function selectOrGuideGesture(context: IGestureContext, rulerSize: number): IGesture | undefined {
+  const { store, start, tolerance } = context;
+  const { editor, selection } = store.getState();
+  const guide = rulerGuideAt(store, start.point, tolerance);
+  const isFree = guide && !hitTest(editor.document, start.point, { tolerance, selection });
+  return isFree ? moveGuideGesture(context, guide, rulerSize) : selectGesture(context);
+}
+
+/**
+ * Démarre le geste d'un appui : défilement au bouton du milieu, repère tiré d'une règle, sinon
+ * geste de l'outil actif.
  *
  * @param store - Store de l'éditeur.
  * @param input - Appui.
- * @param hitRadius - Rayon d'atteinte (pixels).
+ * @param sizes - Rayon d'atteinte et épaisseur des règles (pixels).
  * @returns Le geste, ou `undefined` pour une action immédiate.
  */
 function startGesture(
   store: IShapeEditorStore,
   input: IPointerInput,
-  hitRadius: number,
+  { hitRadius, rulerSize }: { readonly hitRadius: number; readonly rulerSize: number },
 ): IGesture | undefined {
   const { viewport, tool } = store.getState();
   const context: IGestureContext = {
@@ -137,7 +174,11 @@ function startGesture(
     tolerance: hitRadius / viewport.zoom,
     group: nextGroup(),
   };
-  return input.button === BUTTON.MIDDLE ? panGesture(context) : TOOL_GESTURES[tool](context);
+  if (input.button === BUTTON.MIDDLE) return panGesture(context);
+  const isOnRuler = input.screen.x < rulerSize || input.screen.y < rulerSize;
+  if (rulerSize > 0 && isOnRuler) return newGuideGesture(context, rulerSize);
+  if (tool === EEditorTool.SELECT) return selectOrGuideGesture(context, rulerSize);
+  return TOOL_GESTURES[tool](context);
 }
 
 /**
@@ -170,7 +211,7 @@ export function createPointerController(
   store: IShapeEditorStore,
   options: IPointerControllerOptions = {},
 ): IPointerController {
-  const { hitRadius = DEFAULT_HIT_RADIUS, onHover } = options;
+  const { hitRadius = DEFAULT_HIT_RADIUS, rulerSize = 0, onHover } = options;
   const pointers = new Map<number, IVec2>();
   let gesture: IGesture | undefined;
   let pinch: IPinchGesture | undefined;
@@ -195,7 +236,7 @@ export function createPointerController(
       }
       if (pointers.size > 1 || pinch) return;
       setHover(undefined);
-      gesture = startGesture(store, input, hitRadius);
+      gesture = startGesture(store, input, { hitRadius, rulerSize });
     },
     move: (input) => {
       if (!pointers.has(input.pointerId)) {

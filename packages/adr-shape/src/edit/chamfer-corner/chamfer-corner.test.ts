@@ -23,6 +23,7 @@ describe("chamferCorner", () => {
     expect(signedArea(path)).toBeCloseTo(98, 9);
     expect(path.anchors).toHaveLength(5);
     expect(path.anchors.every(({ handleIn, handleOut }) => !handleIn.x && !handleOut.y)).toBe(true);
+    expect(new Set(path.anchors.map(({ kind }) => kind))).toEqual(new Set(["sharp"]));
     expect(pathLength(path)).toBeCloseTo(36 + 2 * Math.SQRT2, 6);
   });
 

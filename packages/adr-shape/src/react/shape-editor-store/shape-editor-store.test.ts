@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { EShapeCommandType } from "../../command";
+import { EAxis } from "../../edit";
 import { EShapeErrorCode } from "../../errors";
 import { ESelectionKind } from "../../selection";
 import { twoPartDocument } from "../../test-utils";
@@ -116,6 +117,41 @@ describe("createShapeEditorStore", () => {
     store.setSnapping({ enabled: false });
     expect(store.getState().snapping).toEqual({ enabled: false, radius: 8 });
     expect(store.getState().viewport.zoom).toBe(2);
+  });
+
+  it("garde un tracé en cours le temps de faire défiler la vue", () => {
+    const store = createShapeEditorStore(twoPartDocument(), { tool: EEditorTool.PEN });
+    const preview = { kind: EEditorPreviewKind.PEN, from: vec2(0, 0), to: vec2(1, 1) };
+    store.setPreview(preview);
+    store.setTool(EEditorTool.PAN);
+    store.setTool(EEditorTool.PEN);
+    expect(store.getState().preview).toBe(preview);
+    store.setTool(EEditorTool.SELECT);
+    expect(store.getState().preview).toBeUndefined();
+  });
+
+  it("garde les réglages de la session : dessin, repères, presse-papiers, aide", () => {
+    const guide = { id: "g", axis: EAxis.X, position: 4 };
+    const store = createShapeEditorStore(twoPartDocument(), {
+      drawing: { polygonSides: 5 },
+      rulerGuides: [guide],
+    });
+    expect(store.getState()).toMatchObject({
+      drawing: { polygonSides: 5 },
+      rulerGuides: [guide],
+      helpOpen: false,
+    });
+    store.setDrawing({ polygonSides: 8 });
+    store.setRulerGuides([]);
+    store.setHelpOpen(true);
+    const clipboard = { parts: [], materials: [] };
+    store.setClipboard(clipboard);
+    expect(store.getState()).toMatchObject({
+      drawing: { polygonSides: 8 },
+      rulerGuides: [],
+      helpOpen: true,
+      clipboard,
+    });
   });
 
   it("ouvre et ferme une calibration en attente", () => {

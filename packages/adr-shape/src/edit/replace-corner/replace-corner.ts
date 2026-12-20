@@ -3,11 +3,11 @@ import { bezierPoint, isBezierLinear, type ICubicBezier } from "../../bezier";
 import type { IIdOptions } from "../../create";
 import { EShapeErrorCode, ShapeError } from "../../errors";
 import { closestPoint } from "../../measure";
-import { EAnchorKind, pathSegments, samplePath, type IPath } from "../../path";
+import { pathSegments, samplePath, type IPath } from "../../path";
 import { vec2Cross, vec2Distance, vec2Dot, type IVec2 } from "../../vector";
 import type { IEditResult } from "../edit-result";
 import { insertAnchor } from "../insert-anchor";
-import { locateAnchor } from "../update-anchor";
+import { cutKind, locateAnchor } from "../update-anchor";
 
 /** Virage sous lequel une ancre ne forme pas un coin (radians). */
 const MIN_TURN = 1e-3;
@@ -152,19 +152,21 @@ export function replaceCorner(
   const straightOut = cutsOut && isBezierLinear(itemAt(segments, index));
   const [start, end] = [itemAt(bridge.anchors, 0), itemAt(bridge.anchors, -1)];
   const entry = itemAt(anchors, before);
+  const handleIn = straightIn ? RETRACTED : entry.handleIn;
   anchors[before] = {
     ...start,
     id: entry.id,
     position: entry.position,
-    handleIn: straightIn ? RETRACTED : entry.handleIn,
-    kind: EAnchorKind.CORNER,
+    handleIn,
+    kind: cutKind(handleIn, start.handleOut),
   };
   const exit = itemAt(anchors, after);
+  const handleOut = straightOut ? RETRACTED : exit.handleOut;
   anchors[after] = {
     ...exit,
     handleIn: end.handleIn,
-    handleOut: straightOut ? RETRACTED : exit.handleOut,
-    kind: EAnchorKind.CORNER,
+    handleOut,
+    kind: cutKind(end.handleIn, handleOut),
   };
   anchors.splice(corner, 1, ...bridge.anchors.slice(1, -1));
   const next: IPath = { ...path, anchors };

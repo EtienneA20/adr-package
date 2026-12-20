@@ -73,12 +73,11 @@ function jointAnchor(before: IRegionSegment, after: IRegionSegment): IAnchor {
   const follows = before.to === anchor;
   const isSmooth = anchor.kind === EAnchorKind.SMOOTH || anchor.kind === EAnchorKind.SYMMETRIC;
   if (follows && isSmooth) return anchor;
-  return {
-    ...anchor,
-    handleIn: isBezierLinear(before.curve) ? RETRACTED : before.to.handleIn,
-    handleOut: isBezierLinear(after.curve) ? RETRACTED : anchor.handleOut,
-    kind: follows ? anchor.kind : EAnchorKind.CORNER,
-  };
+  const handleIn = isBezierLinear(before.curve) ? RETRACTED : before.to.handleIn;
+  const handleOut = isBezierLinear(after.curve) ? RETRACTED : anchor.handleOut;
+  const cutKind =
+    handleIn === RETRACTED && handleOut === RETRACTED ? EAnchorKind.SHARP : EAnchorKind.CORNER;
+  return { ...anchor, handleIn, handleOut, kind: follows ? anchor.kind : cutKind };
 }
 
 /**

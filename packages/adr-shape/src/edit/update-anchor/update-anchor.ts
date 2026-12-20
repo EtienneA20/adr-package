@@ -1,6 +1,6 @@
 import { itemAt } from "../../assert";
 import { anchorIndex, EAnchorKind, type IAnchor, type IPath } from "../../path";
-import type { IVec2 } from "../../vector";
+import { type IVec2, vec2Length } from "../../vector";
 
 /**
  * Copie d'une ancre sans origine d'arc.
@@ -66,6 +66,20 @@ export function updateAnchor(path: IPath, index: number, next: IAnchor): IPath {
 export function locateAnchor(path: IPath, anchorId: string): { index: number; anchor: IAnchor } {
   const index = anchorIndex(path, anchorId);
   return { index, anchor: itemAt(path.anchors, index) };
+}
+
+/**
+ * Type d'un coin créé par une coupe : `SHARP` entre deux droites, `CORNER` si une courbe y
+ * arrive.
+ *
+ * @param handleIn - Poignée entrante.
+ * @param handleOut - Poignée sortante.
+ * @returns Le type.
+ * @internal
+ */
+export function cutKind(handleIn: IVec2, handleOut: IVec2): EAnchorKind {
+  const isStraight = vec2Length(handleIn) === 0 && vec2Length(handleOut) === 0;
+  return isStraight ? EAnchorKind.SHARP : EAnchorKind.CORNER;
 }
 
 /**

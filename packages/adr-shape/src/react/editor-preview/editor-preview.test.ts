@@ -9,7 +9,14 @@ import {
 
 describe("EEditorPreviewKind", () => {
   it("expose des valeurs stables", () => {
-    expect(Object.values(EEditorPreviewKind)).toEqual(["marquee", "dimension", "calibrate"]);
+    expect(Object.values(EEditorPreviewKind)).toEqual([
+      "marquee",
+      "dimension",
+      "calibrate",
+      "shape",
+      "pen",
+      "measure",
+    ]);
     expectTypeOf<IEditorPreview["from"]>().toEqualTypeOf<IVec2>();
     expectTypeOf<ICalibrationRequest["referenceId"]>().toEqualTypeOf<string>();
   });
