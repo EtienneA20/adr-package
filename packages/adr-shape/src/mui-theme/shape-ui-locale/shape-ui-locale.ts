@@ -210,6 +210,8 @@ export interface IShapeUiLocale {
     readonly error: string;
     readonly warning: string;
     readonly part: string;
+    /** Même problème à plusieurs endroits de la pièce (`{count}`). */
+    readonly places: string;
   };
   /** `ExportMenu`. */
   readonly export: {

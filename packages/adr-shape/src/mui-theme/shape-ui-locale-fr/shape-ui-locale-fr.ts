@@ -124,6 +124,7 @@ export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     error: "Erreur",
     warning: "Avertissement",
     part: "Pièce « {name} »",
+    places: "{count} endroits",
   },
   export: {
     button: "Exporter",

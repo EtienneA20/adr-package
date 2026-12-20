@@ -65,6 +65,8 @@ function ViewButtons({
       exclusive
       size="small"
       value={view ?? null}
+      // Gris par défaut de MUI trop pâle sur le fond d'une page (contraste AA).
+      sx={{ "& .MuiToggleButton-root:not(.Mui-selected)": { color: "text.secondary" } }}
       onChange={(_event, next: EViewPreset | null) => {
         // Un clic sur la vue déjà choisie y revient : la caméra a pu bouger depuis.
         const chosen = next ?? view;

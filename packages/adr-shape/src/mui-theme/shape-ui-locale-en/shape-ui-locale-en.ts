@@ -124,6 +124,7 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     error: "Error",
     warning: "Warning",
     part: "Part “{name}”",
+    places: "{count} places",
   },
   export: {
     button: "Export",

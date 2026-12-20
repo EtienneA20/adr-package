@@ -539,3 +539,54 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
 - npm n'accepte le trusted publishing que sur un package existant : une `0.0.0` est publiée à la
   main depuis `main` pour réserver le nom, puis la CI publie la `0.1.0` avec provenance (README
   racine).
+
+## D-071 : outils de dessin et de mesure dans l'éditeur (2026-12-20, à valider dans la PR)
+
+- Contexte : l'audit visuel de la 0.1.0 a relevé qu'on ne pouvait qu'éditer un document donné.
+- Choix : outils `RECTANGLE`, `CIRCLE`, `POLYGON` (nombre de côtés dans `state.drawing`),
+  `PEN` et `MEASURE` dans `EEditorTool`, raccourcis `R`, `O`, `G`, `P`, `L`. Une forme dessinée
+  devient une pièce sélectionnée ; la mesure ne touche pas au document. `PartList` ajoute une
+  pièce simple au clavier. Fonctions du cœur : `createRegularPolygonPath`.
+- Écartés : un outil d'ellipse (un cercle mis à l'échelle suffit) ; une mesure persistante
+  (c'est le rôle des cotes).
+
+## D-072 : opérations booléennes exactes, congés et chanfreins (2026-12-20, à valider)
+
+- Nouvelle catégorie publique `src/boolean/` (`combineContours`, `EBooleanOperation`) sans
+  dépendance : les tracés sont coupés exactement à leurs points communs (de Casteljau) et
+  rechaînés, les arcs gardent leur origine. Commandes `FILLET_CORNER` et `CHAMFER_CORNER`
+  (`filletCorner`, `chamferCorner`), qui font suivre repères et cotes.
+- Écartés : une bibliothèque de polygones (Clipper) : conversion des courbes en segments,
+  perte des arcs à l'export DXF, et une dépendance de plus.
+
+## D-073 : commandes d'arrangement de la sélection (2026-12-20, à valider)
+
+- `transformSelectionCommand`, `alignSelectionCommand` (`EAlignment`),
+  `distributeSelectionCommand` (`EDistribution`), `combineSelectionCommand`,
+  `repeatHoleCommand` (`EHoleRepeatKind`, `HoleRepeat`), `copySelection` / `pasteCommand`.
+  Une pièce ancrée ou verrouillée ne bouge pas ; une rotation change le placement, une échelle
+  le contour. `ArrangePanel` les propose dans `/mui`.
+- Presse-papiers : dans l'état de l'éditeur (`state.clipboard`), sérialisable ; le passage par
+  le presse-papiers du système reste à l'application.
+
+## D-074 : canevas actifs après un clic (2026-12-20, validée)
+
+- Molette et doigts n'agissent sur un canevas 2D ou 3D qu'après un clic ou un appui : la page
+  défile normalement au-dessus, une indication l'explique. Prop `activation` (`"click"` par
+  défaut, `"always"`). Choix de l'utilisateur (alternatives : toujours actif, Ctrl + molette).
+
+## D-075 : repères des règles dans la session (2026-12-20, validée)
+
+- Les repères tirés des règles vivent dans l'état de l'éditeur (`state.rulerGuides`), pas dans
+  le document : aucun changement de schéma. Choix de l'utilisateur.
+
+## D-076 : aide, barre de la visionneuse et réglages 3D (2026-12-20, à valider)
+
+- `ShortcutHelp` (bouton et touche `?`, `state.helpOpen`) et `ViewerToolbar` (sans three :
+  chaque bouton n'apparaît que si son action est donnée) dans `/mui`. `ShapeViewer` gagne
+  `projection` (`EViewProjection`), `edges`, `activation`, `ref.recenter()` et
+  `ref.toggleFullscreen()`. Vues et projections dans la catégorie `src/view-options/`, que
+  `/mui` peut importer sans charger three.
+- adr-react : `NumberField` gagne `step` (flèches, rôle `spinbutton`), utilisé par tous les
+  champs numériques des panneaux. La dépendance reste `>= 0.7` : sans `step`, les champs
+  restent des zones de texte.
