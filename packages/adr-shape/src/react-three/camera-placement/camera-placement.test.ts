@@ -38,10 +38,11 @@ describe("cameraPlacement", () => {
     expect(quarter.z).toBeGreaterThan(0);
   });
 
-  it("cadre au plus juste : tous les coins dans l'image, l'un d'eux à la marge", () => {
+  it("cadre au plus juste : tous les coins dans l'image, l'un d'eux à la marge sauf recul", () => {
     for (const view of Object.values(EViewPreset)) {
       for (const aspect of [0.5, 1, 2]) {
-        const { position, target } = cameraPlacement(BOX, viewDirection(view), 40, aspect);
+        const direction = viewDirection(view);
+        const { position, target } = cameraPlacement(BOX, direction, 40, aspect);
         const camera = new PerspectiveCamera(40, aspect, 0.01, 1000);
         camera.position.copy(position);
         camera.lookAt(target);
@@ -50,9 +51,19 @@ describe("cameraPlacement", () => {
           const { x, y } = corner.project(camera);
           return Math.max(Math.abs(x), Math.abs(y));
         });
-        expect(Math.max(...extents)).toBeCloseTo(1 / 1.15, 6);
+        const depth = Math.max(...corners(BOX).map((corner) => corner.sub(target).dot(direction)));
+        const extent = Math.max(...extents);
+        // Recul imposé par la profondeur : la boîte tient alors avec plus de marge.
+        const pushedBack = position.distanceTo(target) <= 2 * depth + 1e-9;
+        expect(pushedBack ? extent < 1 / 1.15 : Math.abs(extent - 1 / 1.15) < 1e-6).toBe(true);
       }
     }
+  });
+
+  it("recule devant un objet long vu par le bout, pour limiter la perspective", () => {
+    const blade = new Box3(new Vector3(-130, 0, -15), new Vector3(130, 10, 15));
+    const { position, target } = cameraPlacement(blade, viewDirection(EViewPreset.SIDE), 35, 1.6);
+    expect(position.distanceTo(target)).toBeCloseTo(2 * 130, 6);
   });
 
   it("cadre une boîte réduite à un point", () => {

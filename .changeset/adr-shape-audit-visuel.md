@@ -14,8 +14,10 @@ Corrections et ajouts issus de l'audit visuel de la 0.1.0.
   déplacement au clavier.
 - `/react-konva` et `/react-three` : molette et doigts actifs après un clic (prop
   `activation`) ; zoom 3D borné, ombre sous l'objet, dessous éclairé, pièce qui ne se coupe plus
-  quand on la tourne vers soi ; projection orthographique, arêtes, recadrage et plein écran.
+  quand on la tourne vers soi, vue de côté sans déformation de perspective ; projection
+  orthographique, arêtes, recadrage et plein écran.
 - `/mui` : `ArrangePanel`, `ShortcutHelp`, `ViewerToolbar` ; congé, chanfrein et série de trous
-  dans l'inspecteur d'ancre ; copier / coller, ajout de pièce, repères ; refus affichés sous
+  dans l'inspecteur d'ancre ; copier / coller, ajout de pièce, Maj + clic dans la liste des pièces pour
+  sélectionner plusieurs pièces, repères ; refus affichés sous
   les champs ; champs numériques au pas des flèches ; cibles tactiles de 44 px ; problèmes
   identiques regroupés.

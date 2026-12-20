@@ -21,6 +21,13 @@ const MARGIN = 1.15;
 const MIN_DISTANCE = 1e-4;
 
 /**
+ * Distance minimale de la caméra, en multiple de la profondeur de la boîte devant le centre :
+ * plus près, la perspective grossit trop l'avant d'un objet long vu par le bout (un couteau vu
+ * de côté paraît alors aussi large que long).
+ */
+const DEPTH_RATIO = 2;
+
+/**
  * Placement de la caméra.
  *
  * @internal
@@ -70,7 +77,8 @@ function imageAxes(direction: Vector3): { readonly right: Vector3; readonly up: 
 /**
  * Cadre une boîte depuis une vue : la caméra vise le centre de la boîte, à la plus courte
  * distance où ses huit coins tiennent dans le champ, marge comprise. Une sphère englobante
- * serait plus simple, mais un objet long et plat y paraît minuscule vu de côté.
+ * serait plus simple, mais un objet long et plat y paraît minuscule vu de côté. La caméra
+ * reste toutefois à deux fois la profondeur de la boîte, pour limiter la déformation.
  *
  * @param box - Boîte englobante de la scène (non vide).
  * @param direction - Direction unitaire de la scène vers la caméra (voir `viewDirection`).
@@ -89,9 +97,12 @@ export function cameraPlacement(
   const { right, up } = imageAxes(direction);
   const tanVertical = Math.tan((fov * Math.PI) / 360) / MARGIN;
   const tanHorizontal = tanVertical * aspect;
+  const corners = cornerOffsets(box);
+  const depth = Math.max(...corners.map((corner) => corner.dot(direction)));
   const distance = Math.max(
     MIN_DISTANCE,
-    ...cornerOffsets(box).map(
+    DEPTH_RATIO * depth,
+    ...corners.map(
       (corner) =>
         corner.dot(direction) +
         Math.max(

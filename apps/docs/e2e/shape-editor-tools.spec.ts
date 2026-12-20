@@ -68,9 +68,13 @@ test("dessine un rectangle, l'annonce et l'ajoute à la liste des pièces", asyn
   const { demo, canvas } = await openDemo(page);
   await demo.getByRole("button", { name: "Rectangle", exact: true }).click();
   await expect(demo.getByText(/Glissez d'un coin à l'autre/)).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
-  if (!box) throw new Error("canevas absent");
-  const start = { x: box.x + box.width * 0.15, y: box.y + box.height * 0.75 };
+  const viewport = page.viewportSize();
+  if (!box || !viewport) throw new Error("canevas absent");
+  // Coin bas gauche, hors des pièces et dans la partie visible du canevas.
+  const bottom = Math.min(box.y + box.height, viewport.height);
+  const start = { x: box.x + box.width * 0.15, y: bottom - 30 };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + 60, start.y - 40, { steps: 6 });

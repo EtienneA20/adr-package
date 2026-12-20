@@ -23090,7 +23090,7 @@ function GridPanel(): ReactElement;
 function PartList(): ReactElement;
 ```
 
-**Description** : panneau des pièces du document, dans l'ordre de dessin : renommer, sélectionner, verrouiller (une pièce verrouillée ne se sélectionne ni ne se modifie au canevas), monter / descendre, et supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). À placer sous un `ShapeEditorProvider`.
+**Description** : panneau des pièces du document, dans l'ordre de dessin : renommer, sélectionner (Maj, Ctrl ou Cmd + clic : ajoute ou retire de la sélection), verrouiller (une pièce verrouillée ne se sélectionne ni ne se modifie au canevas), monter / descendre, et supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). À placer sous un `ShapeEditorProvider`.
 
 **Paramètres** : aucun.
 

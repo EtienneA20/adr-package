@@ -38,6 +38,17 @@ describe("PartList", () => {
     expect(select).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("ajoute une pièce à la sélection avec Maj + clic, puis l'en retire", async () => {
+    const { store, user } = renderInEditor(<PartList />, { document: twoPartDocument() });
+    await user.click(screen.getByRole("button", { name: "Sélectionner Socle" }));
+    await user.keyboard("{Shift>}");
+    await user.click(screen.getByRole("button", { name: "Sélectionner Bras" }));
+    expect(store.getState().selection).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Sélectionner Socle" }));
+    await user.keyboard("{/Shift}");
+    expect(store.getState().selection).toEqual([{ kind: ESelectionKind.PART, partId: "b" }]);
+  });
+
   it("verrouille et réordonne les pièces", async () => {
     const { store, user } = renderInEditor(<PartList />, { document: twoPartDocument() });
     expect(screen.getByRole("button", { name: "Monter Socle" })).toBeDisabled();

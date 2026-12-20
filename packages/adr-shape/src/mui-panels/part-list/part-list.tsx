@@ -64,14 +64,15 @@ function OrderButtons({ part, index, count }: Omit<IPartRowProps, "onRemove">): 
 }
 
 /**
- * Ligne d'une pièce : nom, sélection, verrou, ordre et suppression.
+ * Ligne d'une pièce : nom, sélection (Maj, Ctrl ou Cmd + clic : ajoutée ou retirée), verrou,
+ * ordre et suppression.
  *
  * @param props - Pièce, rang et suppression confirmée.
  * @returns La ligne.
  */
 function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement {
   const locale = useShapeUiLocale().parts;
-  const { selection, setSelection } = useSelection();
+  const { selection, select } = useSelection();
   const run = useExecuteSafely();
   const item = { kind: ESelectionKind.PART, partId: part.id } as const;
   const name = part.name;
@@ -89,8 +90,8 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
           icon={<SelectToolIcon fontSize="small" />}
           pressed={isSelected(selection, item)}
           disabled={part.locked}
-          onClick={() => {
-            setSelection([item]);
+          onClick={(event) => {
+            select(item, { additive: event.shiftKey || event.ctrlKey || event.metaKey });
           }}
         />
         <TextCommitField
