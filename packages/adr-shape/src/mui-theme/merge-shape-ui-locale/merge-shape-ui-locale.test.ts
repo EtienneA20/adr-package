@@ -23,4 +23,11 @@ describe("mergeShapeUiLocale", () => {
     expect(locale.parts.title).toBe("Pièces");
     expect(SHAPE_UI_LOCALE_FR.export.button).toBe("Exporter");
   });
+
+  it("remplace une liste en entier", () => {
+    const gestures = [["Deux doigts", "Zoomer"]] as const;
+    expect(mergeShapeUiLocale(SHAPE_UI_LOCALE_FR, { help: { gestures } }).help.gestures).toBe(
+      gestures,
+    );
+  });
 });

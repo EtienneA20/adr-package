@@ -1,5 +1,6 @@
 import { EDITOR_LOCALE_FR } from "../../react";
 import type { IShapeUiLocale } from "../shape-ui-locale";
+import { TOOL_TEXTS_FR } from "../tool-texts-fr";
 
 /**
  * Textes français de l'interface (par défaut).
@@ -11,6 +12,7 @@ import type { IShapeUiLocale } from "../shape-ui-locale";
  * @since 0.1.0
  */
 export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
+  ...TOOL_TEXTS_FR,
   editor: EDITOR_LOCALE_FR,
   common: { invalidNumber: "Saisissez un nombre.", cancel: "Annuler" },
   toolbar: {
@@ -22,6 +24,7 @@ export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     fit: "Ajuster la vue au document",
     snapping: "Aimantation",
     symmetry: "Édition symétrique",
+    polygonSides: "Côtés",
   },
   anchor: {
     title: "Ancre",
@@ -35,15 +38,23 @@ export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     length: "Longueur",
     angle: "Angle (°)",
     locked: "Verrouillée",
+    corner: "Casser le coin",
+    cornerSize: "Dimension",
+    fillet: "Arrondir",
+    chamfer: "Chanfreiner",
   },
   selection: {
     title: "Sélection",
     empty: "Rien n'est sélectionné.",
-    count: "{count} élément(s) sélectionné(s)",
+    countOne: "1 élément sélectionné",
+    count: "{count} éléments sélectionnés",
     dx: "Déplacement X",
     dy: "Déplacement Y",
     move: "Déplacer",
     duplicate: "Dupliquer",
+    copy: "Copier",
+    cut: "Couper",
+    paste: "Coller",
     remove: "Supprimer",
   },
   dimensions: {
@@ -52,6 +63,8 @@ export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     drive: "Saisie",
     drives: { none: "Lecture seule", scale: "Mise à l'échelle", move: "Déplacement" },
     remove: "Supprimer la cote {name}",
+    defaultName: "Cote {index}",
+    positive: "Valeur refusée : elle doit être supérieure à 0.",
   },
   parts: {
     title: "Pièces",
@@ -65,6 +78,7 @@ export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     remove: "Supprimer {name}",
     confirmTitle: "Supprimer la pièce « {name} » ?",
     confirmMessage: "Ses cotes sont supprimées avec elle. Vous pourrez annuler.",
+    add: "Ajouter une pièce",
   },
   grid: {
     title: "Grille et aimantation",
@@ -82,6 +96,12 @@ export const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
     snapping: "Aimantation",
     radius: "Rayon d'aimantation (px)",
     angleStep: "Pas d'angle (°)",
+    guides: "Repères",
+    addVertical: "Repère vertical",
+    addHorizontal: "Repère horizontal",
+    guideX: "Repère {index}, X",
+    guideY: "Repère {index}, Y",
+    removeGuide: "Supprimer le repère {index}",
   },
   references: {
     title: "Calques de référence",

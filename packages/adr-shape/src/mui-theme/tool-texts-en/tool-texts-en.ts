@@ -1,0 +1,95 @@
+import type { IShapeUiLocale } from "../shape-ui-locale";
+
+/**
+ * Textes anglais de l'arrangement, des séries de trous, de l'aide et de la barre 3D, à part pour
+ * garder un fichier lisible.
+ *
+ * @internal
+ */
+export const TOOL_TEXTS_EN: Pick<IShapeUiLocale, "holes" | "arrange" | "help" | "viewer"> = {
+  holes: {
+    title: "Hole pattern",
+    kind: "Layout",
+    kinds: { grid: "Rows and columns", circle: "On a circle" },
+    columns: "Columns",
+    rows: "Rows",
+    stepX: "X step",
+    stepY: "Y step",
+    count: "Number of holes",
+    centerX: "Center X",
+    centerY: "Center Y",
+    apply: "Repeat the hole",
+  },
+  arrange: {
+    title: "Arrange",
+    empty: "Select parts or anchors to arrange them.",
+    align: "Align and distribute",
+    alignments: {
+      left: "Align left",
+      "center-x": "Center on a vertical",
+      right: "Align right",
+      top: "Align top",
+      "center-y": "Center on a horizontal",
+      bottom: "Align bottom",
+    },
+    distributions: { horizontal: "Distribute horizontally", vertical: "Distribute vertically" },
+    transform: "Transform",
+    rotateLeft: "Rotate 90° left",
+    rotateRight: "Rotate 90° right",
+    mirrorX: "Flip left and right",
+    mirrorY: "Flip top and bottom",
+    angle: "Angle",
+    rotate: "Rotate",
+    scale: "Scale",
+    resize: "Resize",
+    combine: "Combine",
+    operations: { union: "Unite", subtract: "Subtract", intersect: "Common part" },
+    combineHelp:
+      "Select at least two parts (Shift + click). Subtracting removes from the bottom one those on top of it.",
+  },
+  help: {
+    button: "Help and shortcuts",
+    title: "Shortcuts and gestures",
+    close: "Close",
+    groups: { edit: "Editing", tools: "Tools", view: "View and gestures" },
+    actions: {
+      undo: "Undo (pen: remove the last anchor)",
+      redo: "Redo",
+      delete: "Delete the selection",
+      duplicate: "Duplicate",
+      copy: "Copy parts",
+      cut: "Cut parts",
+      paste: "Paste",
+      "select-all": "Select all",
+      cancel: "Cancel the gesture, clear the selection",
+      confirm: "Close the pen path",
+      help: "Open this help",
+      "zoom-in": "Zoom in",
+      "zoom-out": "Zoom out",
+      "zoom-fit": "Fit view to document",
+      "nudge-up": "Move up (0.1 mm; Shift: 1 mm; Alt: 10 mm)",
+      "nudge-down": "Move down",
+      "nudge-left": "Move left",
+      "nudge-right": "Move right",
+      "next-anchor": "Next anchor",
+      "previous-anchor": "Previous anchor",
+    },
+    gestures: [
+      ["Wheel (after a click)", "Zoom under the pointer"],
+      ["Space or middle button", "Pan the view"],
+      ["Shift + click", "Add to the selection"],
+      ["Ctrl + drag on the background", "Select anchors"],
+      ["Alt", "Suspend snapping"],
+      ["Drag from a ruler", "Place a guide; drag it back to remove it"],
+    ],
+  },
+  viewer: {
+    label: "3D view",
+    views: { front: "Front", top: "Top", side: "Side", "three-quarter": "Three-quarter" },
+    recenter: "Recenter the part",
+    fullscreen: "Full screen",
+    orthographic: "No perspective",
+    edges: "Edges",
+    capture: "Save an image",
+  },
+};

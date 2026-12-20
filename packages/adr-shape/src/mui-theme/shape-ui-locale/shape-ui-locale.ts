@@ -1,14 +1,20 @@
+import type { EBooleanOperation } from "../../boolean";
 import type { EStepStatus } from "../../configurator";
 import type { EDimensionDrive } from "../../document";
 import type { IPrintTemplateTexts } from "../../io-print";
 import type { EMaterialFinish, ESurfaceZone } from "../../material";
 import type { EAnchorKind } from "../../path";
-import type { IEditorLocale } from "../../react";
+import type { EEditorTool, EShortcutAction, IEditorLocale } from "../../react";
+import type { EAlignment, EDistribution, EHoleRepeatKind } from "../../selection";
 import type { ELengthUnit } from "../../units";
+import type { EViewPreset } from "../../view-options";
 import type { EEdgeFace, EEdgeProfileKind, ESectionInterpolation } from "../../volume";
 
 /** Zones auxquelles un matériau s'attribue dans `MaterialPanel` (les motifs ont le leur). */
 type MaterialZone = Exclude<ESurfaceZone, typeof ESurfaceZone.PATTERN>;
+
+/** Actions du clavier qui choisissent un outil : `IEditorLocale.tools` les nomme. */
+type ToolAction = `tool-${EEditorTool}`;
 
 /**
  * Textes de l'interface MUI de l'éditeur, par composant. Les gabarits contiennent des
@@ -40,6 +46,8 @@ export interface IShapeUiLocale {
     readonly fit: string;
     readonly snapping: string;
     readonly symmetry: string;
+    /** Nombre de côtés de l'outil Polygone. */
+    readonly polygonSides: string;
   };
   /** `AnchorInspector`. */
   readonly anchor: {
@@ -54,16 +62,62 @@ export interface IShapeUiLocale {
     readonly length: string;
     readonly angle: string;
     readonly locked: string;
+    /** Coin : congé et chanfrein. */
+    readonly corner: string;
+    readonly cornerSize: string;
+    readonly fillet: string;
+    readonly chamfer: string;
+  };
+  /** Série de trous, dans `AnchorInspector` quand l'ancre est celle d'un trou. */
+  readonly holes: {
+    readonly title: string;
+    readonly kind: string;
+    readonly kinds: Readonly<Record<EHoleRepeatKind, string>>;
+    readonly columns: string;
+    readonly rows: string;
+    readonly stepX: string;
+    readonly stepY: string;
+    readonly count: string;
+    readonly centerX: string;
+    readonly centerY: string;
+    readonly apply: string;
+  };
+  /** `ArrangePanel`. */
+  readonly arrange: {
+    readonly title: string;
+    readonly empty: string;
+    readonly align: string;
+    readonly alignments: Readonly<Record<EAlignment, string>>;
+    readonly distributions: Readonly<Record<EDistribution, string>>;
+    readonly transform: string;
+    readonly rotateLeft: string;
+    readonly rotateRight: string;
+    readonly mirrorX: string;
+    readonly mirrorY: string;
+    readonly angle: string;
+    readonly rotate: string;
+    readonly scale: string;
+    readonly resize: string;
+    readonly combine: string;
+    readonly operations: Readonly<Record<EBooleanOperation, string>>;
+    /** Explication affichée tant que deux pièces ne sont pas sélectionnées. */
+    readonly combineHelp: string;
   };
   /** `SelectionInspector`. */
   readonly selection: {
     readonly title: string;
     readonly empty: string;
+    /** Un seul élément sélectionné. */
+    readonly countOne: string;
+    /** Plusieurs éléments (`{count}`). */
     readonly count: string;
     readonly dx: string;
     readonly dy: string;
     readonly move: string;
     readonly duplicate: string;
+    readonly copy: string;
+    readonly cut: string;
+    readonly paste: string;
     readonly remove: string;
   };
   /** `DimensionPanel`. */
@@ -73,6 +127,10 @@ export interface IShapeUiLocale {
     readonly drive: string;
     readonly drives: Readonly<Record<EDimensionDrive, string>>;
     readonly remove: string;
+    /** Nom d'une cote sans libellé (`{index}`, à partir de 1). */
+    readonly defaultName: string;
+    /** Refus d'une valeur nulle ou négative. */
+    readonly positive: string;
   };
   /** `PartList`. */
   readonly parts: {
@@ -87,6 +145,8 @@ export interface IShapeUiLocale {
     readonly remove: string;
     readonly confirmTitle: string;
     readonly confirmMessage: string;
+    /** Menu d'ajout d'une pièce (formes : `IEditorLocale.shapes`). */
+    readonly add: string;
   };
   /** `GridPanel`. */
   readonly grid: {
@@ -98,6 +158,34 @@ export interface IShapeUiLocale {
     readonly snapping: string;
     readonly radius: string;
     readonly angleStep: string;
+    /** Repères tirés des règles. */
+    readonly guides: string;
+    readonly addVertical: string;
+    readonly addHorizontal: string;
+    /** Position d'un repère vertical, puis horizontal (`{index}`). */
+    readonly guideX: string;
+    readonly guideY: string;
+    readonly removeGuide: string;
+  };
+  /** `ShortcutHelp`. */
+  readonly help: {
+    readonly button: string;
+    readonly title: string;
+    readonly close: string;
+    readonly groups: { readonly edit: string; readonly tools: string; readonly view: string };
+    readonly actions: Readonly<Record<Exclude<EShortcutAction, ToolAction>, string>>;
+    /** Gestes sans touche : nom du geste, puis ce qu'il fait. */
+    readonly gestures: readonly (readonly [string, string])[];
+  };
+  /** `ViewerToolbar`. */
+  readonly viewer: {
+    readonly label: string;
+    readonly views: Readonly<Record<EViewPreset, string>>;
+    readonly recenter: string;
+    readonly fullscreen: string;
+    readonly orthographic: string;
+    readonly edges: string;
+    readonly capture: string;
   };
   /** `ReferenceImagePanel`. */
   readonly references: {

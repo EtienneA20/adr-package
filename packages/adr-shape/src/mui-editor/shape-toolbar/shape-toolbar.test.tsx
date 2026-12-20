@@ -80,4 +80,17 @@ describe("ShapeToolbar", () => {
     await user.click(symmetry);
     expect(store.getState().symmetry).toBeUndefined();
   });
+
+  it("propose les outils de dessin, et le nombre de côtés du polygone", async () => {
+    const { store, user } = renderInEditor(<ShapeToolbar />);
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    for (const name of ["Rectangle", "Cercle", "Plume", "Mesurer", "Polygone"]) {
+      await user.click(screen.getByRole("button", { name }));
+      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+    }
+    const sides = screen.getByRole("spinbutton", { name: "Côtés" });
+    await user.click(sides);
+    await user.keyboard("{ArrowUp}{ArrowUp}{Enter}");
+    expect(store.getState().drawing.polygonSides).toBe(8);
+  });
 });

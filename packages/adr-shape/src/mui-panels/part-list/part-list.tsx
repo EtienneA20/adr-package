@@ -22,6 +22,7 @@ import { useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind, isSelected } from "../../selection";
+import { AddPartMenu } from "../add-part-menu";
 
 /** Props d'une ligne de la liste. */
 interface IPartRowProps {
@@ -29,6 +30,37 @@ interface IPartRowProps {
   readonly index: number;
   readonly count: number;
   readonly onRemove: (part: IPart) => void;
+}
+
+/**
+ * Boutons qui montent ou descendent une pièce dans l'ordre de dessin.
+ *
+ * @param props - Pièce, rang et nombre de pièces.
+ * @returns Les deux boutons.
+ */
+function OrderButtons({ part, index, count }: Omit<IPartRowProps, "onRemove">): ReactElement {
+  const locale = useShapeUiLocale().parts;
+  const run = useExecuteSafely();
+  const { name } = part;
+  const move = (offset: number) => () => {
+    run({ type: EShapeCommandType.MOVE_PART_IN_ORDER, partId: part.id, index: index + offset });
+  };
+  return (
+    <Stack direction="row">
+      <TooltipIconButton
+        label={interpolate(locale.up, { name })}
+        icon={<ArrowUpIcon fontSize="small" />}
+        disabled={index === 0}
+        onClick={move(-1)}
+      />
+      <TooltipIconButton
+        label={interpolate(locale.down, { name })}
+        icon={<ArrowDownIcon fontSize="small" />}
+        disabled={index === count - 1}
+        onClick={move(1)}
+      />
+    </Stack>
+  );
 }
 
 /**
@@ -43,15 +75,15 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
   const run = useExecuteSafely();
   const item = { kind: ESelectionKind.PART, partId: part.id } as const;
   const name = part.name;
-  const move = (offset: number) => () => {
-    run({ type: EShapeCommandType.MOVE_PART_IN_ORDER, partId: part.id, index: index + offset });
-  };
   const rename = (next: string): void => {
     run({ type: EShapeCommandType.RENAME_PART, partId: part.id, name: next });
   };
   return (
     <ListItem disableGutters>
-      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", width: "100%" }}>
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", width: "100%", flexWrap: "wrap", gap: 0.5 }}
+      >
         <TooltipIconButton
           label={interpolate(locale.select, { name })}
           icon={<SelectToolIcon fontSize="small" />}
@@ -61,7 +93,13 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
             setSelection([item]);
           }}
         />
-        <TextCommitField size="small" label={locale.name} value={name} onCommit={rename} />
+        <TextCommitField
+          size="small"
+          label={locale.name}
+          value={name}
+          onCommit={rename}
+          sx={{ flex: "1 1 120px" }}
+        />
         <TooltipIconButton
           label={interpolate(part.locked ? locale.unlock : locale.lock, { name })}
           icon={part.locked ? <LockIcon fontSize="small" /> : <LockOpenIcon fontSize="small" />}
@@ -70,18 +108,7 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
             run({ type: EShapeCommandType.SET_PART_LOCKED, partId: part.id, locked: !part.locked });
           }}
         />
-        <TooltipIconButton
-          label={interpolate(locale.up, { name })}
-          icon={<ArrowUpIcon fontSize="small" />}
-          disabled={index === 0}
-          onClick={move(-1)}
-        />
-        <TooltipIconButton
-          label={interpolate(locale.down, { name })}
-          icon={<ArrowDownIcon fontSize="small" />}
-          disabled={index === count - 1}
-          onClick={move(1)}
-        />
+        <OrderButtons part={part} index={index} count={count} />
         <TooltipIconButton
           label={interpolate(locale.remove, { name })}
           icon={<DeleteIcon fontSize="small" />}
@@ -98,8 +125,8 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
 /**
  * Panneau des pièces du document, dans l'ordre de dessin : renommer, sélectionner, verrouiller
  * (une pièce verrouillée ne se sélectionne ni ne se modifie au canevas), monter / descendre, et
- * supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). À placer sous
- * un `ShapeEditorProvider`.
+ * supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). Un menu ajoute
+ * une pièce simple (rectangle, cercle, polygone). À placer sous un `ShapeEditorProvider`.
  *
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
@@ -152,6 +179,7 @@ export function PartList(): ReactElement {
           ))}
         </List>
       )}
+      <AddPartMenu />
       {dialog}
     </TitledSection>
   );
