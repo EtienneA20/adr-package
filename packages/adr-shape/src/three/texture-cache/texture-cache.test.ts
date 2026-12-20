@@ -87,4 +87,18 @@ describe("createTextureCache", () => {
       createTextureCache().dispose();
     }).not.toThrow();
   });
+
+  it("prévient ses abonnés à chaque image arrivée, une fois les textures prêtes", () => {
+    const { loader, arrive } = fakeLoader();
+    const cache = createTextureCache(loader);
+    const texture = cache.load("bois.webp");
+    const versions: number[] = [];
+    const stop = cache.subscribe?.(() => versions.push(texture.version));
+    arrive("bois.webp");
+    expect(versions).toEqual([1]);
+    stop?.();
+    cache.load("pierre.webp");
+    arrive("pierre.webp");
+    expect(versions).toEqual([1]);
+  });
 });

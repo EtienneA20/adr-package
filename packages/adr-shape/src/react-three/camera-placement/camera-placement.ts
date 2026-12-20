@@ -1,6 +1,6 @@
-import { Sphere, Vector3, type Box3 } from "three";
+import { Vector3, type Box3 } from "three";
 
-import { EViewPreset } from "../view-preset";
+import { EViewPreset } from "../../view-options";
 
 /**
  * Direction de la caméra vers la scène pour chaque vue, dans le repère de three.js (y vers le
@@ -17,6 +17,9 @@ const DIRECTIONS: Readonly<Record<EViewPreset, readonly [number, number, number]
 /** Marge autour de la scène cadrée. */
 const MARGIN = 1.15;
 
+/** Distance minimale (m), pour une scène réduite à un point. */
+const MIN_DISTANCE = 1e-4;
+
 /**
  * Placement de la caméra.
  *
@@ -27,18 +30,50 @@ export interface ICameraPlacement {
   readonly position: Vector3;
   /** Point visé (centre de la scène). */
   readonly target: Vector3;
-  /** Plan proche. */
-  readonly near: number;
-  /** Plan lointain. */
-  readonly far: number;
 }
 
 /**
- * Cadre une boîte depuis une vue : la caméra vise le centre de la sphère englobante, à la
- * distance où cette sphère tient dans le champ vertical (et horizontal, selon le format).
+ * Direction de la caméra d'une vue prédéfinie.
+ *
+ * @param view - Vue.
+ * @returns La direction unitaire, de la scène vers la caméra.
+ * @internal
+ */
+export function viewDirection(view: EViewPreset): Vector3 {
+  return new Vector3(...DIRECTIONS[view]).normalize();
+}
+
+/**
+ * Coins d'une boîte, par rapport à son centre.
+ *
+ * @param box - Boîte.
+ * @returns Les huit coins.
+ */
+function cornerOffsets(box: Box3): Vector3[] {
+  const half = box.getSize(new Vector3()).multiplyScalar(0.5);
+  return [-1, 1].flatMap((x) =>
+    [-1, 1].flatMap((y) => [-1, 1].map((z) => new Vector3(x * half.x, y * half.y, z * half.z))),
+  );
+}
+
+/**
+ * Axes de l'image pour une caméra placée dans une direction (y de la scène vers le haut).
+ *
+ * @param direction - Direction unitaire de la scène vers la caméra.
+ * @returns Les axes horizontal et vertical de l'image.
+ */
+function imageAxes(direction: Vector3): { readonly right: Vector3; readonly up: Vector3 } {
+  const right = new Vector3(0, 1, 0).cross(direction).normalize();
+  return { right, up: direction.clone().cross(right) };
+}
+
+/**
+ * Cadre une boîte depuis une vue : la caméra vise le centre de la boîte, à la plus courte
+ * distance où ses huit coins tiennent dans le champ, marge comprise. Une sphère englobante
+ * serait plus simple, mais un objet long et plat y paraît minuscule vu de côté.
  *
  * @param box - Boîte englobante de la scène (non vide).
- * @param view - Vue.
+ * @param direction - Direction unitaire de la scène vers la caméra (voir `viewDirection`).
  * @param fov - Champ vertical de la caméra (degrés).
  * @param aspect - Rapport largeur / hauteur de l'image.
  * @returns Le placement.
@@ -46,20 +81,44 @@ export interface ICameraPlacement {
  */
 export function cameraPlacement(
   box: Box3,
-  view: EViewPreset,
+  direction: Vector3,
   fov: number,
   aspect: number,
 ): ICameraPlacement {
-  const sphere = box.getBoundingSphere(new Sphere());
-  const halfVertical = (fov * Math.PI) / 360;
-  const halfHorizontal = Math.atan(Math.tan(halfVertical) * aspect);
-  const radius = Math.max(sphere.radius, 1e-6);
-  const distance = (MARGIN * radius) / Math.sin(Math.min(halfVertical, halfHorizontal));
-  const direction = new Vector3(...DIRECTIONS[view]).normalize();
-  return {
-    position: sphere.center.clone().addScaledVector(direction, distance),
-    target: sphere.center.clone(),
-    near: Math.max(distance - 2 * radius, distance / 1000),
-    far: distance + 4 * radius,
-  };
+  const center = box.getCenter(new Vector3());
+  const { right, up } = imageAxes(direction);
+  const tanVertical = Math.tan((fov * Math.PI) / 360) / MARGIN;
+  const tanHorizontal = tanVertical * aspect;
+  const distance = Math.max(
+    MIN_DISTANCE,
+    ...cornerOffsets(box).map(
+      (corner) =>
+        corner.dot(direction) +
+        Math.max(
+          Math.abs(corner.dot(right)) / tanHorizontal,
+          Math.abs(corner.dot(up)) / tanVertical,
+        ),
+    ),
+  );
+  return { position: center.clone().addScaledVector(direction, distance), target: center };
+}
+
+/**
+ * Zoom d'une caméra orthographique qui cadre une boîte, marge comprise.
+ *
+ * @param box - Boîte englobante de la scène (non vide).
+ * @param direction - Direction unitaire de la scène vers la caméra.
+ * @param size - Taille de l'image (pixels) : à zoom 1, un pixel vaut une unité de la scène.
+ * @returns Le zoom.
+ * @internal
+ */
+export function orthographicZoom(
+  box: Box3,
+  direction: Vector3,
+  size: { readonly width: number; readonly height: number },
+): number {
+  const { right, up } = imageAxes(direction);
+  const extent = (axis: Vector3): number =>
+    Math.max(MIN_DISTANCE, ...cornerOffsets(box).map((corner) => 2 * Math.abs(corner.dot(axis))));
+  return Math.min(size.width / extent(right), size.height / extent(up)) / MARGIN;
 }

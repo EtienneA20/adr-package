@@ -9,5 +9,5 @@
 
 export * from "./shape-viewer";
 export * from "./use-document-mesh";
-export * from "./view-preset";
+export * from "../view-options";
 export type { IShapeViewerCaptureOptions } from "./viewer-capture";

@@ -1,21 +1,22 @@
 import { Canvas } from "@react-three/fiber";
 import {
-  useCallback,
   useImperativeHandle,
   useRef,
-  useState,
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import type { Material } from "three";
 
 import type { IShapeDocument } from "../../document";
 import type { IMeshGroup, IMeshOptions, IMeshWorkerClient } from "../../mesh";
 import type { ITextureCache } from "../../three";
+import type { EViewPreset, EViewProjection } from "../../view-options";
 import { useDocumentMesh } from "../use-document-mesh";
-import { EViewPreset } from "../view-preset";
+import { useViewRequest } from "../use-view-request";
 import type { IShapeViewerCaptureOptions } from "../viewer-capture";
+import { useViewerFrame } from "../viewer-frame";
 import { useViewerMaterials } from "../viewer-materials";
 import { ViewerScene, type IViewerApi } from "../viewer-scene";
 
@@ -32,6 +33,13 @@ import { ViewerScene, type IViewerApi } from "../viewer-scene";
 export interface IShapeViewerHandle {
   /** Cadre la scène depuis une vue prédéfinie (et l'annonce par `onViewChange`). */
   setView(view: EViewPreset): void;
+  /** Recadre la scène sans changer l'angle de vue (objet perdu de vue après un déplacement). */
+  recenter(): void;
+  /**
+   * Affiche la visionneuse en plein écran, ou en sort (Échap aussi). À appeler dans un clic ;
+   * sans effet si le navigateur le refuse.
+   */
+  toggleFullscreen(): Promise<void>;
   /** Capture la vue en image (PNG par défaut) ; rejetée si la scène n'est pas encore prête. */
   capture(options?: IShapeViewerCaptureOptions): Promise<Blob>;
 }
@@ -60,6 +68,20 @@ export interface IShapeViewerProps {
   readonly defaultView?: EViewPreset;
   /** Appelée quand la vue change : vue choisie, ou `undefined` après une rotation libre. */
   readonly onViewChange?: (view: EViewPreset | undefined) => void;
+  /** Projection (défaut `PERSPECTIVE`) ; la changer garde l'angle de vue. */
+  readonly projection?: EViewProjection;
+  /** Dessine les arêtes vives des pièces (défaut `false`). */
+  readonly edges?: boolean;
+  /**
+   * Quand la molette zoome et qu'un doigt fait tourner la vue : après un clic ou un appui dans
+   * la visionneuse (`"click"`, défaut : la page défile normalement au-dessus d'elle), ou
+   * toujours (`"always"`, pour une visionneuse qui occupe la page).
+   */
+  readonly activation?: "click" | "always";
+  /** Indication affichée quand la page défile au-dessus de la visionneuse inactive. */
+  readonly activationHint?: string;
+  /** Appelée à l'entrée et à la sortie du plein écran. */
+  readonly onFullscreenChange?: (fullscreen: boolean) => void;
   /**
    * Matériaux : ceux du document (`"document"`, défaut : apparence des pièces, motifs compris,
    * aperçu pour les zones sans matériau) ou les matériaux d'aperçu neutres (`"preview"`).
@@ -88,54 +110,43 @@ export interface IShapeViewerProps {
   readonly ref?: Ref<IShapeViewerHandle>;
 }
 
-/** Vue demandée et numéro de la demande (une même vue peut être redemandée). */
-interface IViewRequest {
-  /** Vue, absente après une rotation libre. */
-  readonly view: EViewPreset | undefined;
-  /** Numéro de la demande. */
-  readonly version: number;
-}
-
 /**
- * Suit la vue demandée : vue contrôlée, vue choisie par `setView`, rotation libre.
+ * Expose les actions de la visionneuse par sa `ref`.
  *
- * @param view - Vue contrôlée.
- * @param defaultView - Vue initiale.
- * @param onViewChange - Annonce d'un changement.
- * @returns La demande en cours, le choix d'une vue et la rotation libre.
+ * @param ref - Référence de l'appelant.
+ * @param setView - Choix d'une vue.
+ * @param toggleFullscreen - Bascule du plein écran.
+ * @returns La référence à donner à la scène, qui fournit la capture et le recadrage.
  */
-function useViewRequest(
-  view: EViewPreset | undefined,
-  defaultView: EViewPreset,
-  onViewChange: ((view: EViewPreset | undefined) => void) | undefined,
-): { request: IViewRequest; choose: (view: EViewPreset) => void; release: () => void } {
-  const [request, setRequest] = useState<IViewRequest>({ view: view ?? defaultView, version: 0 });
-  const [controlled, setControlled] = useState(view);
-  // Nouvelle vue contrôlée : la demande suit (ajustement d'état pendant le rendu).
-  if (view !== controlled) {
-    setControlled(view);
-    if (view !== undefined) setRequest({ view, version: request.version + 1 });
-  }
-  const choose = useCallback(
-    (next: EViewPreset) => {
-      setRequest((previous) => ({ view: next, version: previous.version + 1 }));
-      onViewChange?.(next);
-    },
-    [onViewChange],
+function useViewerHandle(
+  ref: Ref<IShapeViewerHandle> | undefined,
+  setView: (view: EViewPreset) => void,
+  toggleFullscreen: () => Promise<void>,
+): RefObject<IViewerApi | null> {
+  const api = useRef<IViewerApi>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      setView,
+      toggleFullscreen,
+      recenter: () => api.current?.recenter(),
+      capture: (options) =>
+        api.current
+          ? api.current.capture(options)
+          : Promise.reject(new Error("La vue 3D n'est pas encore prête.")),
+    }),
+    [setView, toggleFullscreen],
   );
-  const release = useCallback(() => {
-    if (request.view === undefined) return;
-    setRequest((previous) => ({ view: undefined, version: previous.version }));
-    onViewChange?.(undefined);
-  }, [request.view, onViewChange]);
-  return { request, choose, release };
+  return api;
 }
 
 /**
  * Visionneuse 3D d'un document : maillage (fil principal ou Web Worker, différé pendant
- * l'édition), matériaux du document (textures à l'échelle réelle, motifs), d'aperçu ou fournis, contrôles orbitaux, cadrage sur les pièces, vues
- * prédéfinies, éclairage de studio sans réseau, ombre de contact et capture en image. La scène
- * est à l'échelle du mètre, z du document vers le haut.
+ * l'édition), matériaux du document (textures à l'échelle réelle, motifs), d'aperçu ou fournis,
+ * contrôles orbitaux, cadrage sur les pièces, vues prédéfinies, projection perspective ou orthographique, arêtes vives, plein écran, éclairage de
+ * studio sans réseau, ombre de contact et capture en image. La scène est à l'échelle du mètre, z
+ * du document vers le haut. La caméra reste hors des pièces ; la molette et le doigt n'agissent
+ * qu'après un clic (voir `activation`).
  *
  * Le canevas porte le rôle `img` et son nom accessible (`label`) ; les vues se choisissent par
  * des boutons de l'application (`view` ou `ref.setView`). Charger ce sous-chemin à la demande
@@ -159,31 +170,22 @@ export function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement 
   });
   const { request, choose, release } = useViewRequest(
     props.view,
-    props.defaultView ?? EViewPreset.THREE_QUARTER,
+    props.defaultView,
     props.onViewChange,
   );
-  const documentMaterial = useViewerMaterials(
+  const { materialFor, textures } = useViewerMaterials(
     props.document,
     props.materialFor === undefined && props.materials !== "preview",
     props.textures,
   );
-  const api = useRef<IViewerApi>(null);
-  useImperativeHandle(
-    ref,
-    () => ({
-      setView: choose,
-      capture: (options) =>
-        api.current
-          ? api.current.capture(options)
-          : Promise.reject(new Error("La vue 3D n'est pas encore prête.")),
-    }),
-    [choose],
-  );
+  const { container, style, active, hint, toggleFullscreen } = useViewerFrame(props);
+  const api = useViewerHandle(ref, choose, toggleFullscreen);
   return (
     <div
+      ref={container}
       role="img"
       aria-label={props.label ?? "Aperçu 3D du document"}
-      style={{ position: "relative", width: "100%", height: props.height ?? 400 }}
+      style={style}
     >
       <Canvas
         frameloop="demand"
@@ -193,17 +195,22 @@ export function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement 
       >
         <ViewerScene
           mesh={mesh}
-          materialFor={props.materialFor ?? documentMaterial}
+          materialFor={props.materialFor ?? materialFor}
+          textures={textures}
           view={request.view}
           viewVersion={request.version}
+          projection={props.projection}
+          edges={props.edges === true}
+          active={active}
           environment={props.environment}
           background={props.background}
-          shadows={props.shadows ?? true}
+          shadows={props.shadows !== false}
           onUserRotate={release}
           apiRef={api}
         />
         {props.children}
       </Canvas>
+      {hint}
     </div>
   );
 }
