@@ -10,6 +10,7 @@ import {
 } from "../../document";
 import { type IViewport, worldToScreen } from "../../react";
 import type { ISymmetryAxis } from "../../symmetry";
+import { vec2Distance } from "../../vector";
 import type { ICanvasRenderers } from "../canvas-renderers";
 import type { ICanvasTheme } from "../canvas-theme";
 import { issuePosition } from "../issue-position";
@@ -45,6 +46,9 @@ export interface IAnnotationLayerProps {
   readonly size: IElementSize;
 }
 
+/** Longueur à l'écran (pixels) sous laquelle une cote est illisible : elle est masquée. */
+const MIN_DIMENSION_LENGTH = 6;
+
 /**
  * Géométrie d'une cote, ou `undefined` si sa cible a disparu (la validation le signale).
  *
@@ -74,13 +78,15 @@ function dimensionNodes(props: IAnnotationLayerProps): ReactNode[] {
   return document.dimensions.flatMap((dimension) => {
     const geometry = safeGeometry(document, dimension);
     if (!geometry) return [];
+    const onScreen = dimensionToScreen(geometry, viewport);
+    if (vec2Distance(...onScreen.line) < MIN_DIMENSION_LENGTH) return [];
     const text = dimensionText(dimension, geometry.value, document.displayUnit, {
       decimalSeparator,
     });
     return [
       renderers.dimension({
         dimension,
-        geometry: dimensionToScreen(geometry, viewport),
+        geometry: onScreen,
         text,
         theme,
       }),

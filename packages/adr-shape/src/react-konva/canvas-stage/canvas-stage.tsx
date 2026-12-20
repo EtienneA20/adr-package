@@ -57,19 +57,15 @@ export interface ICanvasStageProps {
  * @returns La scène.
  * @internal
  */
-export function CanvasStage({
-  size,
-  theme,
-  renderers,
-  show,
-  hover,
-}: ICanvasStageProps): ReactElement {
+export function CanvasStage(props: ICanvasStageProps): ReactElement {
+  const { size, theme, renderers, show, hover } = props;
   const store = useShapeEditorStore();
   const document = useShapeEditor((state) => state.editor.document);
   const selection = useShapeEditor((state) => state.selection);
   const viewport = useShapeEditor((state) => state.viewport);
   const guides = useShapeEditor((state) => state.guides);
   const preview = useShapeEditor((state) => state.preview);
+  const rulerGuides = useShapeEditor((state) => state.rulerGuides);
   const symmetry = useShapeEditor((state) => state.symmetry);
   const validated = useDeferredValue(document);
   const { decimalSeparator } = store.locale;
@@ -102,6 +98,8 @@ export function CanvasStage({
         hover={hover}
         guides={guides}
         preview={preview}
+        rulerGuides={rulerGuides}
+        size={size}
         renderers={renderers}
       />
       {show.rulers ? (

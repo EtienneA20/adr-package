@@ -112,8 +112,22 @@ describe("ShapeCanvas", () => {
     expect(stage.find(".measure-preview")).toHaveLength(1);
   });
 
-  it("zoome à la molette autour du pointeur, en pixels ou en lignes", () => {
+  it("laisse défiler la page jusqu'à un clic, puis prend la molette et le doigt", () => {
     const { store, canvas } = setup();
+    const before = store.getState().viewport;
+    expect(canvas.style.touchAction).toBe("pan-x pan-y");
+    expect(fireEvent.wheel(canvas, { deltaY: -100, clientX: 200, clientY: 100 })).toBe(true);
+    expect(store.getState().viewport).toBe(before);
+    expect(canvas).toHaveTextContent("Cliquez dans l'éditeur pour zoomer");
+    fireEvent.pointerDown(canvas, { clientX: 300, clientY: 20, pointerId: 1, button: 0 });
+    fireEvent.pointerUp(canvas, { clientX: 300, clientY: 20, pointerId: 1, button: 0 });
+    expect(canvas.style.touchAction).toBe("none");
+    expect(fireEvent.wheel(canvas, { deltaY: -100, clientX: 200, clientY: 100 })).toBe(false);
+    expect(store.getState().viewport).not.toBe(before);
+  });
+
+  it("zoome à la molette autour du pointeur, en pixels ou en lignes", () => {
+    const { store, canvas } = setup({ activation: "always" });
     fireEvent.wheel(canvas, { deltaY: -100, clientX: 200, clientY: 100 });
     const { zoom } = store.getState().viewport;
     expect(zoom).toBeCloseTo(10 * Math.exp(0.15), 9);

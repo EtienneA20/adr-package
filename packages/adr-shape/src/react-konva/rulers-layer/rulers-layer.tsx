@@ -26,6 +26,28 @@ export interface IRulersLayerProps {
   readonly theme: ICanvasTheme;
 }
 
+/** Largeur moyenne d'un chiffre, en part de la taille du texte. */
+const DIGIT_WIDTH = 0.6;
+
+/**
+ * Graduations d'une règle, sans les étiquettes qui seraient coupées par un bord.
+ *
+ * @param ticks - Graduations.
+ * @param fontSize - Taille du texte (pixels).
+ * @param fits - Vrai si un texte de cette largeur tient depuis cette position.
+ * @returns Les graduations.
+ */
+function wholeLabels(
+  ticks: readonly IRulerTick[],
+  fontSize: number,
+  fits: (position: number, width: number) => boolean,
+): IRulerTick[] {
+  return ticks.map((tick) => {
+    const width = (tick.label?.length ?? 0) * fontSize * DIGIT_WIDTH + 4;
+    return fits(tick.position, width) ? tick : { position: tick.position };
+  });
+}
+
 /**
  * Traits des graduations des deux règles, dessinés en un passage.
  *
@@ -59,26 +81,30 @@ function drawTicks(top: readonly IRulerTick[], left: readonly IRulerTick[], rule
 export function RulersLayer(props: IRulersLayerProps): ReactElement {
   const { viewport, size, unit, decimalSeparator, theme } = props;
   const ruler = theme.sizes.rulerSize;
+  const fontSize = theme.sizes.fontSize * 0.85;
   const ticks = useMemo(() => {
     const common = { unit, decimalSeparator };
     const visible = ({ position }: IRulerTick) => position >= ruler;
+    const top = rulerTicks({
+      ...common,
+      origin: viewport.offset.x,
+      scale: viewport.zoom,
+      length: size.width,
+    }).filter(visible);
+    const left = rulerTicks({
+      ...common,
+      origin: viewport.offset.y,
+      scale: -viewport.zoom,
+      length: size.height,
+    }).filter(visible);
     return {
-      top: rulerTicks({
-        ...common,
-        origin: viewport.offset.x,
-        scale: viewport.zoom,
-        length: size.width,
-      }).filter(visible),
-      left: rulerTicks({
-        ...common,
-        origin: viewport.offset.y,
-        scale: -viewport.zoom,
-        length: size.height,
-      }).filter(visible),
+      top: wholeLabels(top, fontSize, (position, width) => position + width <= size.width),
+      // Les étiquettes de gauche montent depuis leur graduation.
+      left: wholeLabels(left, fontSize, (position, width) => position - width >= ruler),
     };
-  }, [viewport, size, unit, decimalSeparator, ruler]);
+  }, [viewport, size, unit, decimalSeparator, ruler, fontSize]);
   const font = {
-    fontSize: theme.sizes.fontSize * 0.85,
+    fontSize,
     fontFamily: theme.fontFamily,
     fill: theme.colors.rulerText,
   };
