@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { splitBezier, type ICubicBezier } from "../../bezier";
@@ -59,8 +59,8 @@ describe("bezierLength", () => {
     expect(length).toBeCloseTo(bezierLength(QUARTER, { precision: 1e-8 }), 7);
   });
 
-  it("est encadrée par la corde et le polygone de contrôle", () => {
-    fc.assert(
+  it("est encadrée par la corde et le polygone de contrôle", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(), (curve) => {
         const length = bezierLength(curve);
         const polygon =
@@ -73,8 +73,8 @@ describe("bezierLength", () => {
     );
   });
 
-  it("est additive par découpe", () => {
-    fc.assert(
+  it("est additive par découpe", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(), parameterArbitrary(), (curve, t) => {
         const [left, right] = splitBezier(curve, t);
         const options = { precision: 1e-6 };

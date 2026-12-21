@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createAnchor, createPath } from "../../create";
@@ -65,8 +65,8 @@ describe("setHandle", () => {
     ).toBe(EAnchorKind.SHARP);
   });
 
-  it("garde des origines d'arc valides", () => {
-    fc.assert(
+  it("garde des origines d'arc valides", async () => {
+    await fc.assert(
       fc.property(
         arcPathArbitrary(),
         fc.nat(),

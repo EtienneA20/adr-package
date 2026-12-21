@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { ELengthUnit } from "../../units";
@@ -42,8 +42,8 @@ describe("rulerTicks", () => {
     ]);
   });
 
-  it("garde des graduations principales espacées d'au moins 60 px, dans la règle", () => {
-    fc.assert(
+  it("garde des graduations principales espacées d'au moins 60 px, dans la règle", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.01, max: 1000, noNaN: true }),
         fc.double({ min: -1e4, max: 1e4, noNaN: true }),

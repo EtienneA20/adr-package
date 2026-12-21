@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { EAnchorKind, type IAnchor, type IPath } from "../../path";
 

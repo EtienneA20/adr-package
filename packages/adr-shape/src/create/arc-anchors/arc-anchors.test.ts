@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -26,8 +26,8 @@ describe("arcAnchors", () => {
     expect(fine).toBeGreaterThan(coarse);
   });
 
-  it("respecte la tolérance et porte une origine d'arc fidèle (D-012)", () => {
-    fc.assert(
+  it("respecte la tolérance et porte une origine d'arc fidèle (D-012)", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.5, max: 1000, noNaN: true }),
         fc.double({ min: -7, max: 7, noNaN: true }),

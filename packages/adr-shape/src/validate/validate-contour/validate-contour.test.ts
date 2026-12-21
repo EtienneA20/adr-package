@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createContour } from "../../create";
@@ -158,8 +158,8 @@ describe("validateContour", () => {
     ]);
   });
 
-  it("ne trouve aucun problème sur un tracé simple généré", () => {
-    fc.assert(
+  it("ne trouve aucun problème sur un tracé simple généré", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), (path) => {
         expect(validateContour(createContour(path))).toEqual([]);
       }),

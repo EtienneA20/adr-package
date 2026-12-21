@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -29,8 +29,8 @@ describe("signedArea", () => {
     expect(signedArea(createPath([], true))).toBe(0);
   });
 
-  it("ne dépend pas de l'ancre de départ", () => {
-    fc.assert(
+  it("ne dépend pas de l'ancre de départ", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), fc.nat(), (path, shift) => {
         const offset = shift % path.anchors.length;
         const rotated = {

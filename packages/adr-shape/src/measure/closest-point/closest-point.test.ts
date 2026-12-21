@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -70,8 +70,8 @@ describe("closestPoint", () => {
     expect(closestPoint(circle, vec2(0, 0)).distance).toBeCloseTo(10, 2);
   });
 
-  it("n'est jamais plus loin qu'un point échantillonné du tracé", () => {
-    fc.assert(
+  it("n'est jamais plus loin qu'un point échantillonné du tracé", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), pointArbitrary(600), (path, target) => {
         const hit = closestPoint(path, target);
         expect(vec2Distance(samplePath(path, hit.location).point, hit.point)).toBeLessThan(1e-9);

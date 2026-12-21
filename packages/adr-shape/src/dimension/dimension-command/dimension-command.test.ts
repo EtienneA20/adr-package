@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { applyCommand } from "../../command";
@@ -43,9 +43,9 @@ describe("dimensionCommand", () => {
     });
   });
 
-  it("atteint toute valeur positive (propriété)", () => {
+  it("atteint toute valeur positive (propriété)", async () => {
     const document = dimensionDocument();
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom("longueur", "largeur", "écart", "jeu"),
         fc.double({ min: 1, max: 500, noNaN: true }),

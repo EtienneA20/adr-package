@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -35,8 +35,8 @@ describe("bezierDerivative", () => {
     expect(bezierDerivative(LINE, 1)).toEqual({ x: 3, y: 0 });
   });
 
-  it("approche la différence finie de bezierPoint", () => {
-    fc.assert(
+  it("approche la différence finie de bezierPoint", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(100), fc.double({ min: 0.01, max: 0.99, noNaN: true }), (c, t) => {
         const h = 1e-6;
         const a = bezierPoint(c, t - h);
@@ -68,8 +68,8 @@ describe("bezierSample", () => {
     expect(vec2Equals(sample.normal, vec2(0, 1))).toBe(true);
   });
 
-  it("fournit une tangente et une normale unitaires et orthogonales", () => {
-    fc.assert(
+  it("fournit une tangente et une normale unitaires et orthogonales", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(100), parameterArbitrary(), (c, t) => {
         fc.pre(vec2Length(vec2(c.p3.x - c.p0.x, c.p3.y - c.p0.y)) > 1e-3);
         const { tangent, normal } = bezierSample(c, t);

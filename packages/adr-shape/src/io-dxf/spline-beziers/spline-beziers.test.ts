@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { bezierPoint } from "../../bezier";
@@ -59,8 +59,8 @@ describe("splineBeziers", () => {
     close(segments[0]?.p3 ?? vec2(0, 0), vec2(3, 0));
   });
 
-  it("suit exactement la courbe de de Boor, pour des splines uniformes de degré 2 et 3", () => {
-    fc.assert(
+  it("suit exactement la courbe de de Boor, pour des splines uniformes de degré 2 et 3", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 2, max: 3 }),
         fc.array(fc.tuple(fc.integer({ min: -20, max: 20 }), fc.integer({ min: -20, max: 20 })), {

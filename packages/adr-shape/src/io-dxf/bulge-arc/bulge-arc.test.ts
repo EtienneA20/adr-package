@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { vec2 } from "../../vector";
@@ -14,8 +14,8 @@ describe("bulgeArc", () => {
     expect(arc.sweepAngle).toBeCloseTo(Math.PI, 12);
   });
 
-  it("relie exactement les deux extrémités, dans les deux sens et pour de grands arcs", () => {
-    fc.assert(
+  it("relie exactement les deux extrémités, dans les deux sens et pour de grands arcs", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: -50, max: 50, noNaN: true }),
         fc.double({ min: -50, max: 50, noNaN: true }),

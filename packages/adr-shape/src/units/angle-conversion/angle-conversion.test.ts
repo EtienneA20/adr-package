@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { degreesToRadians, radiansToDegrees } from "./angle-conversion";
@@ -19,8 +19,8 @@ describe("radiansToDegrees", () => {
     expect(radiansToDegrees(Math.PI / 4)).toBeCloseTo(45, 12);
   });
 
-  it("est la réciproque de degreesToRadians", () => {
-    fc.assert(
+  it("est la réciproque de degreesToRadians", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: -1e4, max: 1e4, noNaN: true }), (degrees) => {
         expect(radiansToDegrees(degreesToRadians(degrees))).toBeCloseTo(degrees, 9);
       }),

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -154,9 +154,9 @@ describe("snapPoint", () => {
     expect(aligned.kinds).toEqual([ESnapKind.ALIGNMENT]);
   });
 
-  it("ne déplace jamais un point de plus que le rayon par axe", () => {
+  it("ne déplace jamais un point de plus que le rayon par axe", async () => {
     const coordinate = fc.double({ min: -50, max: 50, noNaN: true });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.tuple(coordinate, coordinate), { maxLength: 20 }),
         fc.tuple(coordinate, coordinate),

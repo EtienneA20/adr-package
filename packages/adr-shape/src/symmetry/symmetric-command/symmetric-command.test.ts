@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { applyCommand, EShapeCommandType, type ShapeCommand } from "../../command";
@@ -242,7 +242,7 @@ describe("symmetricCommand", () => {
     );
   });
 
-  it("garde la pièce symétrique après des déplacements quelconques (propriété)", () => {
+  it("garde la pièce symétrique après des déplacements quelconques (propriété)", async () => {
     // Configurations non dégénérées : une ancre hors de l'axe n'y est jamais amenée (elle
     // deviendrait sa propre partenaire) et les deux ancres de l'axe ne se confondent pas.
     const span = (min: number, max: number) => fc.double({ min, max, noNaN: true });
@@ -252,7 +252,7 @@ describe("symmetricCommand", () => {
       fc.tuple(span(-50, 50), span(-50, -1)).map(([x, y]) => move("h0", x, y)),
       fc.tuple(span(-50, 50), span(1, 50)).map(([x, y]) => move("h2", x, y)),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(step, { maxLength: 8 }), (moves) => {
         let current = document;
         for (const command of moves) {

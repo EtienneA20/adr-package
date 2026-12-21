@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createAnchor, createCirclePath, createPath, createPolylinePath } from "../../create";
@@ -32,8 +32,8 @@ describe("insertAnchor", () => {
     expect(result.path.anchors[2]).toBe(square.anchors[1] && result.path.anchors[2]);
   });
 
-  it("ne déplace aucun point et reporte les positions sur le même point", () => {
-    fc.assert(
+  it("ne déplace aucun point et reporte les positions sur le même point", async () => {
+    await fc.assert(
       fc.property(
         starPathArbitrary({ curved: true }),
         location,
@@ -63,8 +63,8 @@ describe("insertAnchor", () => {
     );
   });
 
-  it("découpe les origines d'arc, qui restent valides", () => {
-    fc.assert(
+  it("découpe les origines d'arc, qui restent valides", async () => {
+    await fc.assert(
       fc.property(arcPathArbitrary(), location, (path, [rank, t]) => {
         const segments = path.closed ? path.anchors.length : path.anchors.length - 1;
         const from = path.anchors[rank % segments]!;

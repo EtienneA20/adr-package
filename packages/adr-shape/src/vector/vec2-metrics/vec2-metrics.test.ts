@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { vec2 } from "../vec2";
@@ -21,8 +21,8 @@ describe("vec2Distance", () => {
     expect(vec2Distance(vec2(1, 1), vec2(4, 5))).toBe(5);
   });
 
-  it("est symétrique", () => {
-    fc.assert(
+  it("est symétrique", async () => {
+    await fc.assert(
       fc.property(coordinate, coordinate, coordinate, coordinate, (ax, ay, bx, by) => {
         expect(vec2Distance(vec2(ax, ay), vec2(bx, by))).toBe(
           vec2Distance(vec2(bx, by), vec2(ax, ay)),
@@ -33,8 +33,8 @@ describe("vec2Distance", () => {
 });
 
 describe("vec2Normalize", () => {
-  it("renvoie un vecteur de longueur 1", () => {
-    fc.assert(
+  it("renvoie un vecteur de longueur 1", async () => {
+    await fc.assert(
       fc.property(coordinate, coordinate, (x, y) => {
         fc.pre(Math.hypot(x, y) > 1e-6);
         expect(vec2Length(vec2Normalize(vec2(x, y)))).toBeCloseTo(1, 12);

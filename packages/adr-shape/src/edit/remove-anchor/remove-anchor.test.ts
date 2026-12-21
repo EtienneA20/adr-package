@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createArcPath, createCirclePath, createPolylinePath } from "../../create";
@@ -62,8 +62,8 @@ describe("removeAnchor", () => {
     expect(maxArcDeviation(path)).toBeLessThanOrEqual(DEFAULT_ARC_TOLERANCE);
   });
 
-  it("garde des origines d'arc valides", () => {
-    fc.assert(
+  it("garde des origines d'arc valides", async () => {
+    await fc.assert(
       fc.property(arcPathArbitrary(), fc.nat(), (path, rank) => {
         fc.pre(path.anchors.length > 3);
         const { path: next } = removeAnchor(path, path.anchors[rank % path.anchors.length]!.id);

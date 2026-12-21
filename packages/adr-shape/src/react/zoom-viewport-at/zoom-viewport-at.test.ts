@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -9,8 +9,8 @@ import { zoomViewportAt } from "./zoom-viewport-at";
 const viewport = { zoom: 2, offset: vec2(10, 100) };
 
 describe("zoomViewportAt", () => {
-  it("garde fixe le point visé (propriété)", () => {
-    fc.assert(
+  it("garde fixe le point visé (propriété)", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.1, max: 10, noNaN: true }),
         fc.double({ min: -500, max: 500, noNaN: true }),

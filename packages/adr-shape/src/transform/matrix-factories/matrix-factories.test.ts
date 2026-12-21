@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -24,8 +24,8 @@ describe("rotationMatrix", () => {
     );
   });
 
-  it("laisse le centre de rotation fixe", () => {
-    fc.assert(
+  it("laisse le centre de rotation fixe", async () => {
+    await fc.assert(
       fc.property(point, fc.double({ min: -7, max: 7, noNaN: true }), (center, angle) => {
         expect(vec2Equals(applyToPoint(rotationMatrix(angle, center), center), center, 1e-9)).toBe(
           true,
@@ -51,8 +51,8 @@ describe("mirrorMatrix", () => {
     expect(vec2Equals(applyToPoint(mirrorMatrix(axis), vec2(12, 3)), vec2(8, 3))).toBe(true);
   });
 
-  it("est une involution qui conserve les distances et inverse l'orientation", () => {
-    fc.assert(
+  it("est une involution qui conserve les distances et inverse l'orientation", async () => {
+    await fc.assert(
       fc.property(point, direction, point, point, (origin, dir, p, q) => {
         const mirror = mirrorMatrix({ point: origin, direction: dir });
         const twice = multiplyMatrices(mirror, mirror);

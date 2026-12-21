@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createContour, createPolylinePath, createRectanglePath } from "../../create";
@@ -260,8 +260,8 @@ describe("motifs de surface d'une plaque", () => {
     expect(patternGroups(meshPart(loft))).toEqual([]);
   });
 
-  it("reste étanche quelle que soit la bande demandée", () => {
-    fc.assert(
+  it("reste étanche quelle que soit la bande demandée", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.3, max: 15, noNaN: true }),
         fc.subarray([ESurfaceZone.TOP, ESurfaceZone.BOTTOM, ESurfaceZone.SIDE], { minLength: 1 }),

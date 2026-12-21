@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { itemAt } from "../../assert";
@@ -68,8 +68,8 @@ describe("chainPaths", () => {
     expect(openCount).toBe(1);
   });
 
-  it("referme tout polygone découpé en côtés mélangés", () => {
-    fc.assert(
+  it("referme tout polygone découpé en côtés mélangés", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 3, max: 12 }),
         fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),

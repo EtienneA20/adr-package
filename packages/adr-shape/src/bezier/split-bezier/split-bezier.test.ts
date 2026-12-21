@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -18,8 +18,8 @@ describe("splitBezier", () => {
     expect(after.p3).toEqual(CURVE.p3);
   });
 
-  it("conserve la forme : chaque moitié reparcourt la courbe d'origine", () => {
-    fc.assert(
+  it("conserve la forme : chaque moitié reparcourt la courbe d'origine", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(), parameterArbitrary(), parameterArbitrary(), (c, t, u) => {
         const [before, after] = splitBezier(c, t);
         expect(vec2Equals(bezierPoint(before, u), bezierPoint(c, t * u), 1e-7)).toBe(true);
@@ -36,8 +36,8 @@ describe("splitBezier", () => {
 });
 
 describe("bezierSlice", () => {
-  it("reparcourt la courbe entre t0 et t1", () => {
-    fc.assert(
+  it("reparcourt la courbe entre t0 et t1", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(), parameterArbitrary(), parameterArbitrary(), (c, a, b) => {
         const [t0, t1] = a <= b ? [a, b] : [b, a];
         const slice = bezierSlice(c, t0, t1);

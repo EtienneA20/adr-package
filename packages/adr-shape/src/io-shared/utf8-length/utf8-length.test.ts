@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { utf8Length } from "./utf8-length";
@@ -26,8 +26,8 @@ describe("utf8Length", () => {
     expect(utf8Length(low + high)).toBe(6);
   });
 
-  it("donne la taille de TextEncoder pour toute suite d'unités UTF-16", () => {
-    fc.assert(
+  it("donne la taille de TextEncoder pour toute suite d'unités UTF-16", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.integer({ min: 0, max: 0xff_ff }), { maxLength: 40 }), (units) => {
         const text = String.fromCharCode(...units);
         expect(utf8Length(text)).toBe(new TextEncoder().encode(text).length);

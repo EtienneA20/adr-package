@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -31,8 +31,8 @@ describe("pathLength", () => {
     expect(pathLength(createPath([], false))).toBe(0);
   });
 
-  it("est conservée par une translation et une rotation", () => {
-    fc.assert(
+  it("est conservée par une translation et une rotation", async () => {
+    await fc.assert(
       fc.property(
         starPathArbitrary({ curved: true }),
         fc.double({ min: -Math.PI, max: Math.PI, noNaN: true }),

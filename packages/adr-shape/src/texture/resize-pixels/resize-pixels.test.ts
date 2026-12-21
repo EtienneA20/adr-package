@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -30,8 +30,8 @@ describe("resizePixels", () => {
     ]);
   });
 
-  it("garde la moyenne d'une image réduite", () => {
-    fc.assert(
+  it("garde la moyenne d'une image réduite", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 2, max: 24 }),
         fc.integer({ min: 2, max: 24 }),

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createContour } from "../../create";
@@ -84,8 +84,8 @@ describe("offsetContour", () => {
   });
 
   // Délai étendu : propriété coûteuse, lente sous la couverture et la charge de la suite complète.
-  it("place chaque sommet à |distance| du contour d'origine", () => {
-    fc.assert(
+  it("place chaque sommet à |distance| du contour d'origine", async () => {
+    await fc.assert(
       fc.property(
         starPathArbitrary({ curved: true }),
         fc.double({ min: -8, max: 8, noNaN: true }),

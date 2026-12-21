@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -34,8 +34,8 @@ describe("contourCentroid", () => {
     expect(centroid.y).toBeCloseTo(1, 12);
   });
 
-  it("ne dépend pas du sens de parcours de l'extérieur", () => {
-    fc.assert(
+  it("ne dépend pas du sens de parcours de l'extérieur", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), (path) => {
         const reversed = createPath(
           [...path.anchors].reverse().map((anchor) => ({

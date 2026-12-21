@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createAnchor, createPath } from "../../create";
@@ -77,9 +77,9 @@ describe("setAnchorKind", () => {
     });
   });
 
-  it("garde des origines d'arc valides", () => {
+  it("garde des origines d'arc valides", async () => {
     const kinds = fc.constantFrom(...Object.values(EAnchorKind));
-    fc.assert(
+    await fc.assert(
       fc.property(arcPathArbitrary(), fc.nat(), kinds, (path, rank, kind) => {
         const next = setAnchorKind(path, path.anchors[rank % path.anchors.length]!.id, kind);
         expect(maxArcDeviation(next)).toBeLessThanOrEqual(DEFAULT_ARC_TOLERANCE * 1.01);

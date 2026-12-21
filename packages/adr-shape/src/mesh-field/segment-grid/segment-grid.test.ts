@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { gridSegment, segmentParameter, SegmentGrid, type IGridSegment } from "./segment-grid";
@@ -40,12 +40,12 @@ describe("SegmentGrid", () => {
     expect(grid.nearest(-500, -500)).toBeUndefined();
   });
 
-  it("donne le même résultat qu'une recherche exhaustive", () => {
+  it("donne le même résultat qu'une recherche exhaustive", async () => {
     const point = fc.record({
       x: fc.double({ min: -50, max: 50, noNaN: true }),
       y: fc.double({ min: -50, max: 50, noNaN: true }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.tuple(point, point), { minLength: 1, maxLength: 12 }),
         point,

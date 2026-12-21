@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -33,8 +33,8 @@ describe("multiplyMatrices", () => {
 });
 
 describe("invertMatrix", () => {
-  it("annule la transformation", () => {
-    fc.assert(
+  it("annule la transformation", async () => {
+    await fc.assert(
       fc.property(matrix, point, (m, p) => {
         fc.pre(Math.abs(m.a * m.d - m.b * m.c) > 1e-3);
         const back = applyToPoint(invertMatrix(m), applyToPoint(m, p));

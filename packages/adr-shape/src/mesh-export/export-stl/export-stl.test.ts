@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import type { IMeshData } from "../../mesh-data";
@@ -50,8 +50,8 @@ describe("exportStl", () => {
     expect(facets[0]?.slice(0, 3)).toEqual([0, 0, 1]);
   });
 
-  it("relit à l'identique des pavés quelconques", () => {
-    fc.assert(
+  it("relit à l'identique des pavés quelconques", async () => {
+    await fc.assert(
       fc.property(
         fc.tuple(
           fc.double({ min: 0.01, max: 1000, noNaN: true }),

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createContour, createRectanglePath } from "../../create";
@@ -95,8 +95,8 @@ describe("meshPart", () => {
     expect(analyzeMesh(mesh, 1e-6).volume).toBeCloseTo(20 * 8 * 90, 3);
   });
 
-  it("donne un maillage étanche, orienté vers l'extérieur, dans l'épaisseur demandée", () => {
-    fc.assert(
+  it("donne un maillage étanche, orienté vers l'extérieur, dans l'épaisseur demandée", async () => {
+    await fc.assert(
       fc.property(
         starPathArbitrary({ curved: true }),
         fc.double({ min: 1, max: 10, noNaN: true }),

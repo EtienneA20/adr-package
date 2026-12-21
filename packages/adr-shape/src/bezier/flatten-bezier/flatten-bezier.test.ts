@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -46,8 +46,8 @@ describe("flattenBezier", () => {
     expect(fine).toBeGreaterThan(coarse);
   });
 
-  it("reste à moins de la tolérance de la courbe en tout point", () => {
-    fc.assert(
+  it("reste à moins de la tolérance de la courbe en tout point", async () => {
+    await fc.assert(
       fc.property(
         cubicArbitrary(500),
         fc.constantFrom(0.001, 0.01, 0.5),
