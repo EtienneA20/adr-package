@@ -17,7 +17,7 @@ démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 - Purs et sans `"use client"` : cœur, `/schema`, `/mesh`, `/texture`, `/texture-node`,
   `/three` (Node, Web Worker, serveur). Avec `"use client"` : `/react` (store et hooks
   headless), `/react-konva` (`ShapeCanvas`, `SectionView`), `/react-three` (`ShapeViewer`),
-  `/mui` (`ShapeEditor`, panneaux, `MaterialPicker`, `ConfiguratorStepper`, textes par
+  `/mui` (`ShapeEditor`, panneaux, `ViewerControls`, `MaterialPicker`, `ConfiguratorStepper`, textes par
   `IShapeUiLocale`). peerDependencies : `zod` (`/schema`), `sharp` (`/texture-node`), `three`
   (`/three`), `konva` + `react-konva`, `@react-three/fiber` + `drei`, `@mui/material` +
   emotion + `@etiennea20/adr-react` (`/mui`), `@etiennea20/adr-misc` (`/react`, `/mui`).
@@ -30,7 +30,8 @@ démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 
 1. **Éditeur** : `<ShapeEditor document={createDocument({ parts })} />` sous le thème MUI ;
    enregistrer par `createShapeEditorStore(document, { onDocumentChange })` passé en `store`
-   et `serializeDocument`. Interface composée : `ShapeEditorProvider` + `ShapeCanvas`
+   et `serializeDocument`. Aperçu 3D dans l'éditeur : `preview={<Preview />}`, qui lit
+   `useShapeDocument`. Styles : `sx` et `slotProps`. Interface composée : `ShapeEditorProvider` + `ShapeCanvas`
    (`theme={useMuiCanvasTheme()}`) + panneaux (`GridPanel`, `VolumePanel`, `ExportMenu`…) ;
    hooks `useShapeDocument` (`execute`), `useDimensions` (`setValue`), `useShapeEditorStore`.
 2. **Pièce paramétrique** : document recalculé (`createRectanglePath` avec `cornerRadius`,
@@ -40,8 +41,10 @@ démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 targetPoint, point, rotation, mirrored }` ; garder des identifiants d'ancres stables pour
    que plages et points survivent à un `SET_CONTOUR`. Symétrie : `mirrorComplete`.
 4. **Volume et 3D** : `createExtrusion(épaisseur, traitements)` (profil sur des `edgeRanges`,
-   `faces`) ou `createLoft(axe, sections)` ; `<ShapeViewer document meshOptions />`, document
-   lu par `useSyncExternalStore(store.subscribe, () => store.getState().editor.document)` ;
+   `faces`) ou `createLoft(axe, sections)`. Affichage : `const { controls, viewerProps } =
+useViewerControls()`, puis `<ViewerControls controls={controls}><ShapeViewer document
+{...viewerProps} /></ViewerControls>` (cube de vue, vignettes au doigt, barre) ; `ShapeViewer`
+   seul pour un aperçu figé. Hors de l'éditeur, lire le document par `useSyncExternalStore` ;
    gros document : `createMeshWorkerClient` + `exposeMeshWorker` (prop `worker`).
 5. **Matériaux** : `createMaterial` (cartes, `textureSize` en mm, finition, teinte),
    `createMemoryCatalog` ; `ShapeEditor catalog` ajoute `MaterialPanel` ; sinon
@@ -97,9 +100,9 @@ parseShapeDocument }, onComplete })` et `ConfiguratorStepper` ; une commande par
 - [three](#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu et du document, cache de textures, libération (sous-chemin `/three`) (`disposeObject`, `IDocumentMaterials`, `ICreateDocumentMaterialsOptions`, `createDocumentMaterials`, `ICreateDocumentObjectOptions`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `ITextureCache`, `ITextureLoader`, `createTextureCache`, `toBufferGeometry`, `toThreeMaterial`)
 - [react](#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUseMaterialCatalogOptions`, `IUseMaterialCatalogResult`, `useMaterialCatalog`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`, `IDrawSettings`, `DEFAULT_DRAW_SETTINGS`, `IRulerGuide`)
 - [react-konva](#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartFill`, `IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `ISectionViewProps`, `SectionView`, `IShapeCanvasProps`, `ShapeCanvas`)
-- [react-three](#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`, `EViewProjection`)
-- [mui-theme](#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
-- [mui-editor](#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor`, `ShapeToolbar`, aide des raccourcis et barre de la visionneuse (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`, `ShortcutHelp`, `IShortcutHelpProps`, `ViewerToolbar`, `IViewerToolbarProps`)
+- [react-three](#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`, `EViewProjection`, `IViewOrientation`)
+- [mui-theme](#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`, `EEditorWorkspace`, `IShapePanelProps`)
+- [mui-editor](#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor`, `ShapeToolbar`, aide des raccourcis, commandes de la visionneuse 3D (`ViewerControls`, cube de vue, barre) (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`, `ShortcutHelp`, `IShortcutHelpProps`, `ViewerToolbar`, `IViewerToolbarProps`, `IShapeEditorSlots`, `IShapeEditorSlotProps`, `IViewerDisplayProps`, `useViewerControls`, `IUseViewerControlsOptions`, `IUseViewerControlsResult`, `IViewerControlsState`, `IControlledViewerProps`, `IViewerActions`, `IOrientationSource`, `ViewerControls`, `IViewerControlsProps`, `ViewCube`, `IViewCubeProps`)
 - [mui-panels](#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export et ses formats (`AnchorInspector`, `IDefaultExportFormatsOptions`, `defaultExportFormats`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `IExportMenuProps`, `ExportMenu`, `GridPanel`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `IPngExportOptions`, `ValidationPanel`, `ArrangePanel`)
 - [mui-volume](#mui-volume) : volume dans l'interface MUI (sous-chemin `/mui`) : `VolumePanel` et `EdgeProfileEditor` (`IEdgeProfileEditorProps`, `EdgeProfileEditor`, `VolumePanel`)
 - [mui-material](#mui-material) : matériaux dans l'interface MUI (sous-chemin `/mui`) : `MaterialPicker` et `MaterialPanel` (`IMaterialPanelProps`, `MaterialPanel`, `IMaterialPickerProps`, `MaterialPicker`)
@@ -21069,6 +21072,7 @@ interface IShapeViewerProps {
   readonly view?: EViewPreset;
   readonly defaultView?: EViewPreset;
   readonly onViewChange?: (view: EViewPreset | undefined) => void;
+  readonly onOrientationChange?: (orientation: IViewOrientation) => void;
   readonly projection?: EViewProjection;
   readonly edges?: boolean;
   readonly activation?: "click" | "always";
@@ -21082,6 +21086,8 @@ interface IShapeViewerProps {
   readonly shadows?: boolean;
   readonly height?: number | string;
   readonly label?: string;
+  readonly className?: string;
+  readonly style?: CSSProperties;
   readonly children?: ReactNode;
   readonly ref?: Ref<IShapeViewerHandle>;
 }
@@ -21098,6 +21104,7 @@ interface IShapeViewerProps {
 - `view` : vue imposée (contrôlée) ; une nouvelle valeur recadre la scène.
 - `defaultView` : vue initiale (non contrôlée, défaut `THREE_QUARTER`).
 - `onViewChange` : appelée quand la vue change : vue choisie, ou `undefined` après une rotation libre.
+- `onOrientationChange` : appelée à chaque mouvement de la caméra, avec son orientation (cube de vue, boussole). Les appels se suivent à chaque image : éviter d'y changer l'état d'un gros composant.
 - `projection` : projection (défaut `PERSPECTIVE`) ; la changer garde l'angle de vue.
 - `edges` : dessine les arêtes vives des pièces (défaut `false`).
 - `activation` : quand la molette zoome et qu'un doigt fait tourner la vue : après un clic ou un appui dans la visionneuse (`"click"`, défaut : la page défile normalement au-dessus d'elle), ou toujours (`"always"`, pour une visionneuse qui occupe la page).
@@ -21111,6 +21118,8 @@ interface IShapeViewerProps {
 - `shadows` : ombre de contact sous les pièces (défaut `true`).
 - `height` : hauteur de la visionneuse (px ou valeur CSS, défaut 400) ; la largeur suit le conteneur.
 - `label` : nom accessible du canevas (rôle `img`, défaut « Aperçu 3D du document »).
+- `className` : classe CSS du cadre.
+- `style` : style du cadre (il l'emporte sur `height`).
 - `children` : éléments react-three-fiber ajoutés à la scène.
 - `ref` : actions de la visionneuse (`setView`, `capture`).
 
@@ -21287,6 +21296,9 @@ const EViewPreset = {
   FRONT: "front",
   TOP: "top",
   SIDE: "side",
+  BACK: "back",
+  LEFT: "left",
+  BOTTOM: "bottom",
   THREE_QUARTER: "three-quarter",
 } as const;
 ```
@@ -21297,7 +21309,10 @@ const EViewPreset = {
 
 - `FRONT` (`"front"`) : de face : depuis les y négatifs.
 - `TOP` (`"top"`) : de dessus : depuis les z positifs (vue en plan).
-- `SIDE` (`"side"`) : de côté : depuis les x positifs.
+- `SIDE` (`"side"`) : de côté : depuis les x positifs (à droite).
+- `BACK` (`"back"`) : de derrière : depuis les y positifs.
+- `LEFT` (`"left"`) : de gauche : depuis les x négatifs.
+- `BOTTOM` (`"bottom"`) : de dessous : depuis les z négatifs.
 - `THREE_QUARTER` (`"three-quarter"`) : trois quarts : de face, de droite et de dessus.
 
 **Erreurs** : aucune.
@@ -21327,6 +21342,7 @@ interface IShapeViewerCaptureOptions {
   readonly height?: number;
   readonly background?: string;
   readonly type?: string;
+  readonly view?: EViewPreset;
 }
 ```
 
@@ -21338,6 +21354,7 @@ interface IShapeViewerCaptureOptions {
 - `height` : hauteur de l'image (px, défaut : celle du canevas).
 - `background` : fond (couleur CSS, défaut : celui de la scène).
 - `type` : type MIME (défaut `image/png`).
+- `view` : vue prédéfinie à capturer, sans changer celle de l'écran (défaut : la vue courante).
 
 **Erreurs** : aucune.
 
@@ -21380,6 +21397,42 @@ const EViewProjection = {
 
 ```tsx
 <ShapeViewer document={document} projection={EViewProjection.ORTHOGRAPHIC} />
+```
+
+### `IViewOrientation`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `react-three`                                             |
+| Point d'entrée | `@etiennea20/adr-shape/react-three`                       |
+| Statut         | stable                                                    |
+| Depuis         | 0.3.0                                                     |
+| Source         | `src/view-options/view-orientation/view-orientation.ts`   |
+| Tests          | `src/react-three/view-transition/view-transition.test.ts` |
+
+**Signature**
+
+```ts
+interface IViewOrientation {
+  readonly azimuth: number;
+  readonly elevation: number;
+}
+```
+
+**Description** : orientation d'une vue 3D : d'où la caméra regarde la scène.
+
+**Membres**
+
+- `azimuth` : angle autour de la verticale (degrés) : 0 de face, 90 à droite, -90 à gauche.
+- `elevation` : hauteur (degrés) : 0 à l'horizontale, 90 au-dessus, -90 au-dessous.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const front: IViewOrientation = { azimuth: 0, elevation: 0 };
+const above: IViewOrientation = { azimuth: 0, elevation: 90 };
 ```
 
 ## mui-theme
@@ -21544,231 +21597,10 @@ const locale = mergeShapeUiLocale(SHAPE_UI_LOCALE_FR, { export: { button: "Tél�
 **Signature**
 
 ```ts
-const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
-  editor: EDITOR_LOCALE_EN,
-  common: { invalidNumber: "Enter a number.", cancel: "Cancel" },
-  toolbar: {
-    label: "Editor tools",
-    undo: "Undo",
-    redo: "Redo",
-    zoomIn: "Zoom in",
-    zoomOut: "Zoom out",
-    fit: "Fit view to document",
-    snapping: "Snapping",
-    symmetry: "Symmetric editing",
-  },
-  anchor: {
-    title: "Anchor",
-    empty: "Select an anchor to enter its position.",
-    x: "X",
-    y: "Y",
-    kind: "Type",
-    kinds: { corner: "Corner", smooth: "Smooth", symmetric: "Symmetric", sharp: "Sharp" },
-    handleIn: "Incoming handle",
-    handleOut: "Outgoing handle",
-    length: "Length",
-    angle: "Angle (°)",
-    locked: "Locked",
-  },
-  selection: {
-    title: "Selection",
-    empty: "Nothing is selected.",
-    count: "{count} item(s) selected",
-    dx: "Move X",
-    dy: "Move Y",
-    move: "Move",
-    duplicate: "Duplicate",
-    remove: "Delete",
-  },
-  dimensions: {
-    title: "Dimensions",
-    empty: "No dimensions.",
-    drive: "Input",
-    drives: { none: "Read only", scale: "Scale", move: "Move" },
-    remove: "Delete dimension {name}",
-  },
-  parts: {
-    title: "Parts",
-    empty: "No parts.",
-    name: "Part name",
-    select: "Select {name}",
-    lock: "Lock {name}",
-    unlock: "Unlock {name}",
-    up: "Move {name} up",
-    down: "Move {name} down",
-    remove: "Delete {name}",
-    confirmTitle: "Delete part “{name}”?",
-    confirmMessage: "Its dimensions are deleted with it. You can undo.",
-  },
-  grid: {
-    title: "Grid and snapping",
-    spacing: "Grid spacing",
-    subdivisions: "Subdivisions",
-    unit: "Display unit",
-    units: {
-      mm: "Millimeters",
-      cm: "Centimeters",
-      m: "Meters",
-      in: "Inches",
-      pt: "Points",
-      px: "Pixels",
-    },
-    snapping: "Snapping",
-    radius: "Snap radius (px)",
-    angleStep: "Angle step (°)",
-  },
-  references: {
-    title: "Reference layers",
-    empty: "No layers.",
-    add: "Add an image",
-    opacity: "Opacity of {name}",
-    show: "Show {name}",
-    hide: "Hide {name}",
-    lock: "Lock {name}",
-    unlock: "Unlock {name}",
-    calibrate: "Calibrate {name}",
-    remove: "Delete {name}",
-    distanceTitle: "Real distance",
-    distance: "Distance between the two points",
-    apply: "Apply",
-  },
-  validation: {
-    title: "Issues",
-    empty: "No issues.",
-    error: "Error",
-    warning: "Warning",
-    part: "Part “{name}”",
-  },
-  export: {
-    button: "Export",
-    svg: "SVG at 1:1 scale",
-    json: "Document (JSON)",
-    dxf: "DXF (cutting)",
-    png: "PNG image",
-    print: "Printable template (HTML)",
-    stl: "STL 3D model",
-    glb: "GLB 3D model",
-    busy: "Exporting {format}…",
-    done: "File {name} is ready.",
-    error: "Export failed: {message}",
-    printTexts: {
-      calibration:
-        "This square must measure {size} mm. Print at 100%, without fitting to the page.",
-      page: "Page {label} ({index} / {count})",
-      assembly: "Assemble the pages by overlapping the marks.",
-    },
-  },
-  material: {
-    title: "Material",
-    empty: "Select a part to choose its material.",
-    catalog: "Material catalog",
-    search: "Search materials",
-    tags: "Tags",
-    loading: "Loading catalog…",
-    error: "The catalog could not be loaded: {message}",
-    retry: "Retry",
-    noResult: "No matching material.",
-    pages: "Catalog pages",
-    page: "Page {page}",
-    previousPage: "Previous page",
-    nextPage: "Next page",
-    zone: "Zone",
-    wholePart: "Whole part",
-    zones: {
-      top: "Top face",
-      bottom: "Bottom face",
-      side: "Sides",
-      profile: "Edge profiles",
-      cap: "Ends",
-    },
-    current: "Material: {name}",
-    none: "No material (neutral preview)",
-    remove: "Remove material",
-    tint: "Tint",
-    tintIntensity: "Tint strength",
-    finish: "Finish",
-    finishes: { matte: "Matte", satin: "Satin", gloss: "Gloss" },
-    shared: "Material used by {count} parts: changing it changes them all.",
-    duplicate: "Duplicate for this part",
-    copyName: "{name} (copy)",
-    patterns: "Surface patterns",
-    noPatterns: "No pattern.",
-    patternSummary: "{zones}, {ranges}",
-    allEdges: "whole outline",
-    patternWidth: "Width",
-    patternStep: "Period",
-    patternStrength: "Relief",
-    removePattern: "Remove pattern {name}",
-  },
-  configurator: {
-    label: "Configuration steps",
-    previous: "Back",
-    next: "Next",
-    finish: "Finish",
-    progress: "Step {index} of {count}",
-    statuses: {
-      untouched: "To do",
-      modified: "Modified",
-      valid: "Done",
-      error: "Needs fixing",
-    },
-    issues: "Fix before continuing",
-    complete: "Configuration complete.",
-    restored: "Your previous configuration was restored.",
-  },
-  volume: {
-    title: "Volume",
-    empty: "Select a part to set its volume.",
-    kind: "Part volume",
-    kinds: { none: "None (default volume)", extrusion: "Plate", loft: "Loft" },
-    thickness: "Thickness",
-    offset: "Height offset",
-    treatments: "Edge profiles",
-    treatment: "Profile {index}",
-    addTreatment: "Add an edge profile",
-    removeTreatment: "Remove profile {index}",
-    ranges: "Edge ranges",
-    wholeContour: "Whole contour",
-    faces: "Faces",
-    faceKinds: { top: "Top", bottom: "Bottom", both: "Both" },
-    profile: "Profile",
-    profileKinds: {
-      flat: "Flat",
-      bevel: "Chamfer",
-      concave: "Concave",
-      convex: "Convex",
-      rounded: "Rounded",
-      custom: "Custom curve",
-    },
-    width: "Width",
-    edgeThickness: "Edge thickness",
-    height: "Height",
-    radius: "Radius",
-    bulge: "Bulge (0 to 1)",
-    depth: "Depth",
-    microBevel: "Micro-bevel",
-    microBevelWidth: "Micro-bevel width",
-    microBevelAngle: "Micro-bevel angle (°)",
-    customCurve: "Curve set by the application",
-    preview: "Profile half-section: {profile}, edge thickness {edge}",
-    axisFromX: "Axis start, x",
-    axisFromY: "Axis start, y",
-    axisToX: "Axis end, x",
-    axisToY: "Axis end, y",
-    interpolation: "Interpolation",
-    interpolations: { linear: "Linear", smooth: "Smooth" },
-    sections: "Sections (JSON)",
-    sectionsHelp: '[{ "position": 0, "points": [[x, y], …] }, …] in mm, at least two',
-    sectionsInvalid: "Invalid sections: {message}",
-  },
-};
+const SHAPE_UI_LOCALE_EN: IShapeUiLocale;
 ```
 
 **Description** : textes anglais de l'interface.
-
-**Paramètres** : aucun.
-
-**Retour** : sans objet.
 
 **Erreurs** : aucune.
 
@@ -21792,230 +21624,10 @@ const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
 **Signature**
 
 ```ts
-const SHAPE_UI_LOCALE_FR: IShapeUiLocale = {
-  editor: EDITOR_LOCALE_FR,
-  common: { invalidNumber: "Saisissez un nombre.", cancel: "Annuler" },
-  toolbar: {
-    label: "Outils de l'éditeur",
-    undo: "Annuler",
-    redo: "Rétablir",
-    zoomIn: "Zoom avant",
-    zoomOut: "Zoom arrière",
-    fit: "Ajuster la vue au document",
-    snapping: "Aimantation",
-    symmetry: "Édition symétrique",
-  },
-  anchor: {
-    title: "Ancre",
-    empty: "Sélectionnez une ancre pour saisir sa position.",
-    x: "X",
-    y: "Y",
-    kind: "Type",
-    kinds: { corner: "Coin", smooth: "Lisse", symmetric: "Symétrique", sharp: "Vif" },
-    handleIn: "Poignée entrante",
-    handleOut: "Poignée sortante",
-    length: "Longueur",
-    angle: "Angle (°)",
-    locked: "Verrouillée",
-  },
-  selection: {
-    title: "Sélection",
-    empty: "Rien n'est sélectionné.",
-    count: "{count} élément(s) sélectionné(s)",
-    dx: "Déplacement X",
-    dy: "Déplacement Y",
-    move: "Déplacer",
-    duplicate: "Dupliquer",
-    remove: "Supprimer",
-  },
-  dimensions: {
-    title: "Cotes",
-    empty: "Aucune cote.",
-    drive: "Saisie",
-    drives: { none: "Lecture seule", scale: "Mise à l'échelle", move: "Déplacement" },
-    remove: "Supprimer la cote {name}",
-  },
-  parts: {
-    title: "Pièces",
-    empty: "Aucune pièce.",
-    name: "Nom de la pièce",
-    select: "Sélectionner {name}",
-    lock: "Verrouiller {name}",
-    unlock: "Déverrouiller {name}",
-    up: "Monter {name}",
-    down: "Descendre {name}",
-    remove: "Supprimer {name}",
-    confirmTitle: "Supprimer la pièce « {name} » ?",
-    confirmMessage: "Ses cotes sont supprimées avec elle. Vous pourrez annuler.",
-  },
-  grid: {
-    title: "Grille et aimantation",
-    spacing: "Pas de la grille",
-    subdivisions: "Subdivisions",
-    unit: "Unité d'affichage",
-    units: {
-      mm: "Millimètres",
-      cm: "Centimètres",
-      m: "Mètres",
-      in: "Pouces",
-      pt: "Points",
-      px: "Pixels",
-    },
-    snapping: "Aimantation",
-    radius: "Rayon d'aimantation (px)",
-    angleStep: "Pas d'angle (°)",
-  },
-  references: {
-    title: "Calques de référence",
-    empty: "Aucun calque.",
-    add: "Ajouter une image",
-    opacity: "Opacité de {name}",
-    show: "Afficher {name}",
-    hide: "Masquer {name}",
-    lock: "Verrouiller {name}",
-    unlock: "Déverrouiller {name}",
-    calibrate: "Calibrer {name}",
-    remove: "Supprimer {name}",
-    distanceTitle: "Distance réelle",
-    distance: "Distance entre les deux points",
-    apply: "Appliquer",
-  },
-  validation: {
-    title: "Problèmes",
-    empty: "Aucun problème.",
-    error: "Erreur",
-    warning: "Avertissement",
-    part: "Pièce « {name} »",
-  },
-  export: {
-    button: "Exporter",
-    svg: "SVG à l'échelle 1:1",
-    json: "Document (JSON)",
-    dxf: "DXF (découpe)",
-    png: "Image PNG",
-    print: "Gabarit imprimable (HTML)",
-    stl: "Modèle 3D STL",
-    glb: "Modèle 3D GLB",
-    busy: "Export {format} en cours…",
-    done: "Fichier {name} prêt.",
-    error: "Export impossible : {message}",
-    printTexts: {
-      calibration: "Ce carré doit mesurer {size} mm. Imprimez à 100 %, sans ajustement à la page.",
-      page: "Page {label} ({index} / {count})",
-      assembly: "Assemblez les pages en superposant les repères.",
-    },
-  },
-  material: {
-    title: "Matériau",
-    empty: "Sélectionnez une pièce pour choisir son matériau.",
-    catalog: "Catalogue de matériaux",
-    search: "Rechercher un matériau",
-    tags: "Étiquettes",
-    loading: "Chargement du catalogue…",
-    error: "Le catalogue n'a pas pu être chargé : {message}",
-    retry: "Réessayer",
-    noResult: "Aucun matériau ne correspond.",
-    pages: "Pages du catalogue",
-    page: "Page {page}",
-    previousPage: "Page précédente",
-    nextPage: "Page suivante",
-    zone: "Zone",
-    wholePart: "Toute la pièce",
-    zones: {
-      top: "Face haute",
-      bottom: "Face basse",
-      side: "Flancs",
-      profile: "Profils de bord",
-      cap: "Extrémités",
-    },
-    current: "Matériau : {name}",
-    none: "Aucun matériau (aperçu neutre)",
-    remove: "Retirer le matériau",
-    tint: "Teinte",
-    tintIntensity: "Intensité de la teinte",
-    finish: "Finition",
-    finishes: { matte: "Mate", satin: "Satinée", gloss: "Brillante" },
-    shared: "Matériau utilisé par {count} pièces : le modifier les change toutes.",
-    duplicate: "Dupliquer pour cette pièce",
-    copyName: "{name} (copie)",
-    patterns: "Motifs de surface",
-    noPatterns: "Aucun motif.",
-    patternSummary: "{zones}, {ranges}",
-    allEdges: "tout le pourtour",
-    patternWidth: "Largeur",
-    patternStep: "Période",
-    patternStrength: "Relief",
-    removePattern: "Retirer le motif {name}",
-  },
-  configurator: {
-    label: "Étapes de la configuration",
-    previous: "Précédent",
-    next: "Suivant",
-    finish: "Terminer",
-    progress: "Étape {index} sur {count}",
-    statuses: {
-      untouched: "À faire",
-      modified: "Modifiée",
-      valid: "Validée",
-      error: "À corriger",
-    },
-    issues: "À corriger avant de continuer",
-    complete: "Configuration terminée.",
-    restored: "Votre configuration précédente a été reprise.",
-  },
-  volume: {
-    title: "Volume",
-    empty: "Sélectionnez une pièce pour régler son volume.",
-    kind: "Volume de la pièce",
-    kinds: { none: "Aucun (volume par défaut)", extrusion: "Plaque", loft: "Loft" },
-    thickness: "Épaisseur",
-    offset: "Décalage en hauteur",
-    treatments: "Profils de bord",
-    treatment: "Profil {index}",
-    addTreatment: "Ajouter un profil de bord",
-    removeTreatment: "Supprimer le profil {index}",
-    ranges: "Plages de bord",
-    wholeContour: "Tout le contour",
-    faces: "Faces",
-    faceKinds: { top: "Dessus", bottom: "Dessous", both: "Les deux" },
-    profile: "Profil",
-    profileKinds: {
-      flat: "Plat",
-      bevel: "Chanfrein",
-      concave: "Creux",
-      convex: "Bombé",
-      rounded: "Arrondi",
-      custom: "Courbe libre",
-    },
-    width: "Largeur",
-    edgeThickness: "Épaisseur au bord",
-    height: "Hauteur",
-    radius: "Rayon",
-    bulge: "Bombé (0 à 1)",
-    depth: "Profondeur",
-    microBevel: "Micro-biseau",
-    microBevelWidth: "Largeur du micro-biseau",
-    microBevelAngle: "Angle du micro-biseau (°)",
-    customCurve: "Courbe définie par l'application",
-    preview: "Demi-coupe du profil : {profile}, épaisseur au bord {edge}",
-    axisFromX: "Début de l'axe, x",
-    axisFromY: "Début de l'axe, y",
-    axisToX: "Fin de l'axe, x",
-    axisToY: "Fin de l'axe, y",
-    interpolation: "Interpolation",
-    interpolations: { linear: "Linéaire", smooth: "Lissée" },
-    sections: "Sections (JSON)",
-    sectionsHelp: '[{ "position": 0, "points": [[x, y], …] }, …] en mm, au moins deux',
-    sectionsInvalid: "Sections invalides : {message}",
-  },
-};
+const SHAPE_UI_LOCALE_FR: IShapeUiLocale;
 ```
 
 **Description** : textes français de l'interface (par défaut).
-
-**Paramètres** : aucun.
-
-**Retour** : sans objet.
 
 **Erreurs** : aucune.
 
@@ -22156,6 +21768,22 @@ interface IShapeUiLocale {
     readonly fit: string;
     readonly snapping: string;
     readonly symmetry: string;
+    readonly symmetryShort: string;
+    readonly polygonSides: string;
+    readonly groups: {
+      readonly shapes: string;
+      readonly points: string;
+      readonly measures: string;
+    };
+  };
+  readonly layout: {
+    readonly workspace: string;
+    readonly workspaces: Readonly<Record<EEditorWorkspace, string>>;
+    readonly settings: string;
+    readonly selectionTab: string;
+    readonly documentTab: string;
+    readonly issues: string;
+    readonly pick: string;
   };
   readonly anchor: {
     readonly title: string;
@@ -22169,15 +21797,55 @@ interface IShapeUiLocale {
     readonly length: string;
     readonly angle: string;
     readonly locked: string;
+    readonly corner: string;
+    readonly cornerSize: string;
+    readonly fillet: string;
+    readonly chamfer: string;
+  };
+  readonly holes: {
+    readonly title: string;
+    readonly kind: string;
+    readonly kinds: Readonly<Record<EHoleRepeatKind, string>>;
+    readonly columns: string;
+    readonly rows: string;
+    readonly stepX: string;
+    readonly stepY: string;
+    readonly count: string;
+    readonly centerX: string;
+    readonly centerY: string;
+    readonly apply: string;
+  };
+  readonly arrange: {
+    readonly title: string;
+    readonly empty: string;
+    readonly align: string;
+    readonly alignments: Readonly<Record<EAlignment, string>>;
+    readonly distributions: Readonly<Record<EDistribution, string>>;
+    readonly transform: string;
+    readonly rotateLeft: string;
+    readonly rotateRight: string;
+    readonly mirrorX: string;
+    readonly mirrorY: string;
+    readonly angle: string;
+    readonly rotate: string;
+    readonly scale: string;
+    readonly resize: string;
+    readonly combine: string;
+    readonly operations: Readonly<Record<EBooleanOperation, string>>;
+    readonly combineHelp: string;
   };
   readonly selection: {
     readonly title: string;
     readonly empty: string;
+    readonly countOne: string;
     readonly count: string;
     readonly dx: string;
     readonly dy: string;
     readonly move: string;
     readonly duplicate: string;
+    readonly copy: string;
+    readonly cut: string;
+    readonly paste: string;
     readonly remove: string;
   };
   readonly dimensions: {
@@ -22186,6 +21854,8 @@ interface IShapeUiLocale {
     readonly drive: string;
     readonly drives: Readonly<Record<EDimensionDrive, string>>;
     readonly remove: string;
+    readonly defaultName: string;
+    readonly positive: string;
   };
   readonly parts: {
     readonly title: string;
@@ -22199,6 +21869,7 @@ interface IShapeUiLocale {
     readonly remove: string;
     readonly confirmTitle: string;
     readonly confirmMessage: string;
+    readonly add: string;
   };
   readonly grid: {
     readonly title: string;
@@ -22209,6 +21880,36 @@ interface IShapeUiLocale {
     readonly snapping: string;
     readonly radius: string;
     readonly angleStep: string;
+    readonly guides: string;
+    readonly addVertical: string;
+    readonly addHorizontal: string;
+    readonly guideX: string;
+    readonly guideY: string;
+    readonly removeGuide: string;
+  };
+  readonly help: {
+    readonly button: string;
+    readonly title: string;
+    readonly close: string;
+    readonly groups: { readonly edit: string; readonly tools: string; readonly view: string };
+    readonly actions: Readonly<Record<Exclude<EShortcutAction, ToolAction>, string>>;
+    readonly gestures: readonly (readonly [string, string])[];
+  };
+  readonly viewer: {
+    readonly label: string;
+    readonly views: Readonly<Record<EViewPreset, string>>;
+    readonly recenter: string;
+    readonly fullscreen: string;
+    readonly display: string;
+    readonly projections: Readonly<Record<EViewProjection, string>>;
+    readonly projection: string;
+    readonly edges: string;
+    readonly shadows: string;
+    readonly capture: string;
+    readonly chooseView: string;
+    readonly viewButton: string;
+    readonly cube: string;
+    readonly hint: string;
   };
   readonly references: {
     readonly title: string;
@@ -22231,6 +21932,7 @@ interface IShapeUiLocale {
     readonly error: string;
     readonly warning: string;
     readonly part: string;
+    readonly places: string;
   };
   readonly export: {
     readonly button: string;
@@ -22297,11 +21999,7 @@ interface IShapeUiLocale {
     readonly title: string;
     readonly empty: string;
     readonly kind: string;
-    readonly kinds: {
-      readonly none: string;
-      readonly extrusion: string;
-      readonly loft: string;
-    };
+    readonly kinds: { readonly none: string; readonly extrusion: string; readonly loft: string };
     readonly thickness: string;
     readonly offset: string;
     readonly treatments: string;
@@ -22345,11 +22043,16 @@ interface IShapeUiLocale {
 - `editor` : éditeur headless : outils, annonces de la région `aria-live`, séparateur décimal.
 - `common` : textes communs.
 - `toolbar` : `ShapeToolbar`.
+- `layout` : disposition de `ShapeEditor`.
 - `anchor` : `AnchorInspector`.
+- `holes` : série de trous, dans `AnchorInspector` quand l'ancre est celle d'un trou.
+- `arrange` : `ArrangePanel`.
 - `selection` : `SelectionInspector`.
 - `dimensions` : `DimensionPanel`.
 - `parts` : `PartList`.
 - `grid` : `GridPanel`.
+- `help` : `ShortcutHelp`.
+- `viewer` : `ViewerToolbar`, `ViewerControls` et `ViewCube`.
 - `references` : `ReferenceImagePanel`.
 - `validation` : `ValidationPanel`.
 - `export` : `ExportMenu`.
@@ -22397,6 +22100,81 @@ const theme = useMuiCanvasTheme();
 return <ShapeCanvas theme={theme} />;
 ```
 
+### `EEditorWorkspace`
+
+| Champ          | Valeur                                               |
+| -------------- | ---------------------------------------------------- |
+| Catégorie      | `mui-theme`                                          |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                          |
+| Statut         | stable                                               |
+| Depuis         | 0.3.0                                                |
+| Source         | `src/mui-theme/editor-workspace/editor-workspace.ts` |
+| Tests          | `src/mui-editor/shape-editor/shape-editor.test.tsx`  |
+
+**Signature**
+
+```ts
+const EEditorWorkspace = {
+  DRAWING: "drawing",
+  SPLIT: "split",
+  PREVIEW: "preview",
+} as const;
+```
+
+**Description** : espaces de travail de `ShapeEditor` quand un aperçu 3D lui est donné.
+
+**Valeurs**
+
+- `DRAWING` (`"drawing"`) : dessin seul.
+- `SPLIT` (`"split"`) : dessin et aperçu côte à côte.
+- `PREVIEW` (`"preview"`) : aperçu 3D seul.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+<ShapeEditor
+  document={document}
+  preview={<Preview />}
+  defaultWorkspace={EEditorWorkspace.DRAWING}
+/>
+```
+
+### `IShapePanelProps`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `mui-theme`                                            |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                            |
+| Statut         | stable                                                 |
+| Depuis         | 0.3.0                                                  |
+| Source         | `src/mui-theme/shape-panel-props/shape-panel-props.ts` |
+| Tests          | `src/mui-shared/panel-section/panel-section.test.tsx`  |
+
+**Signature**
+
+```ts
+interface IShapePanelProps {
+  readonly sx?: SxProps<Theme>;
+}
+```
+
+**Description** : props communes aux panneaux de `/mui`.
+
+**Membres**
+
+- `sx` : styles MUI ajoutés au cadre du panneau (ils l'emportent sur les styles par défaut).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const props: IShapePanelProps = { sx: { border: 0, p: 0 } };
+<PartList {...props} />;
+```
+
 ## mui-editor
 
 ### `IShapeEditorProps`
@@ -22419,13 +22197,18 @@ interface IShapeEditorProps {
   readonly options?: ICreateShapeEditorStoreOptions;
   readonly locale?: IShapeUiLocale;
   readonly canvasTheme?: ICanvasTheme;
+  readonly title?: ReactNode;
   readonly height?: number | string;
   readonly tools?: readonly EEditorTool[];
   readonly symmetryAxis?: ISymmetryAxis;
   readonly catalog?: IMaterialCatalog;
+  readonly preview?: ReactNode;
+  readonly defaultWorkspace?: EEditorWorkspace;
   readonly panels?: ReactNode;
   readonly toolbarActions?: ReactNode;
   readonly canvasProps?: Omit<IShapeCanvasProps, "theme" | "width" | "height">;
+  readonly slotProps?: IShapeEditorSlots;
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -22438,13 +22221,18 @@ interface IShapeEditorProps {
 - `options` : options du store créé par l'éditeur (`onDocumentChange`, historique, aimantation…).
 - `locale` : textes de l'interface (`SHAPE_UI_LOCALE_FR` par défaut).
 - `canvasTheme` : thème du canevas (dérivé du thème MUI par défaut, voir `useMuiCanvasTheme`).
-- `height` : hauteur de la zone d'édition (560 pixels par défaut).
-- `tools` : outils proposés par la barre d'outils (tous par défaut).
-- `symmetryAxis` : axe de l'édition symétrique proposée par la barre d'outils.
-- `catalog` : catalogue de matériaux : avec lui, le panneau `MaterialPanel` s'ajoute aux panneaux par défaut (mémoïser le catalogue).
-- `panels` : panneaux latéraux (tous les panneaux de `/mui` par défaut ; `null` pour aucun).
-- `toolbarActions` : actions de la barre d'outils (par défaut, `ShortcutHelp` et `ExportMenu`).
+- `title` : titre affiché dans le bandeau.
+- `height` : hauteur de la zone de travail, sans le bandeau (560 pixels par défaut).
+- `tools` : outils proposés (tous par défaut).
+- `symmetryAxis` : axe de l'édition symétrique, proposée avec les outils.
+- `catalog` : catalogue de matériaux : avec lui, `MaterialPanel` s'ajoute aux réglages de la pièce (mémoïser le catalogue).
+- `preview` : aperçu 3D rendu par l'application, le plus souvent `ViewerControls` et `ShapeViewer` (hauteur `100%`) : il lit le document courant avec `useShapeDocument`. Donné, le bandeau propose le dessin, la 3D ou les deux.
+- `defaultWorkspace` : espace de travail de départ avec un aperçu (dessin et 3D par défaut).
+- `panels` : colonne de droite, à la place des réglages par défaut (onglets « Pièce » et « Document ») ; `null` pour aucune.
+- `toolbarActions` : actions du bandeau (par défaut, `ShortcutHelp` et `ExportMenu`).
 - `canvasProps` : props passées au canevas (affichage de la grille, des règles, rendus…).
+- `slotProps` : styles de chaque zone : bandeau, outils, canevas, aperçu, réglages.
+- `sx` : styles MUI ajoutés au cadre de l'éditeur.
 
 **Erreurs** : aucune.
 
@@ -22471,7 +22259,7 @@ const props: IShapeEditorProps = { document, height: 640 };
 function ShapeEditor(props: IShapeEditorProps): ReactElement;
 ```
 
-**Description** : éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume, matériau si un catalogue est fourni, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
+**Description** : éditeur de formes prêt à l'emploi, en un seul cadre : un bandeau (titre, annuler / rétablir, actions), les outils nommés et groupés à gauche, le canevas (`ShapeCanvas`, thème dérivé du thème MUI, clair ou sombre), et les réglages à droite. L'onglet « Pièce » ne montre que ce qui concerne la sélection, « Document » le reste (pièces, problèmes, grille, calques), en panneaux repliables. Avec `preview`, le dessin et la 3D se voient ensemble ou séparément. L'éditeur s'adapte à sa propre largeur : étroit, ses zones s'empilent. Chaque panneau et `ShapeToolbar` s'utilisent aussi seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application (`AdrThemeProvider` d'`adr-react`).
 
 **Paramètres**
 
@@ -22486,8 +22274,10 @@ function ShapeEditor(props: IShapeEditorProps): ReactElement;
 ```tsx
 <ShapeEditor
   document={document}
+  title="Plaque percée"
   options={{ onDocumentChange: save }}
   toolbarActions={<ExportMenu fileName="plaque" />}
+  slotProps={{ panels: { sx: { width: 360 } } }}
 />
 ```
 
@@ -22510,6 +22300,7 @@ interface IShapeToolbarProps {
   readonly getViewSize?: () => { readonly width: number; readonly height: number };
   readonly symmetryAxis?: ISymmetryAxis;
   readonly children?: ReactNode;
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -22517,10 +22308,11 @@ interface IShapeToolbarProps {
 
 **Membres**
 
-- `tools` : outils proposés, dans l'ordre (tous par défaut).
+- `tools` : outils proposés (tous par défaut).
 - `getViewSize` : taille du canevas en pixels, lue au clic : sans elle, les boutons de zoom et d'ajustement ne sont pas affichés (le zoom se centre sur le canevas).
 - `symmetryAxis` : axe de l'édition symétrique : s'il est donné, un bouton bascule l'active.
 - `children` : actions ajoutées à la fin (menu d'export, bouton de l'application).
+- `sx` : styles MUI ajoutés à la barre.
 
 **Erreurs** : aucune.
 
@@ -22547,7 +22339,7 @@ const props: IShapeToolbarProps = { tools: [EEditorTool.SELECT, EEditorTool.PAN]
 function ShapeToolbar(props: IShapeToolbarProps): ReactElement;
 ```
 
-**Description** : barre d'outils de l'éditeur (`role="toolbar"`) : choix de l'outil (bascules exclusives, nommées et avec infobulle), annuler / rétablir (le libellé dit quelle action), zoom et ajustement de la vue, aimantation, édition symétrique, puis les actions passées en enfants. Chaque outil garde aussi son raccourci clavier sur le canevas. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
+**Description** : barre d'outils horizontale de l'éditeur (`role="toolbar"`) : « Sélection » et « Main », puis les autres outils réunis en trois menus nommés (Formes, Points, Mesures) ; annuler / rétablir (le libellé dit quelle action), zoom et ajustement de la vue, aimantation, édition symétrique, puis les actions passées en enfants. L'outil Polygone montre son nombre de côtés. Chaque outil garde aussi son raccourci clavier sur le canevas. À placer sous un `ShapeEditorProvider`, dans une interface recomposée ; `ShapeEditor` a sa propre colonne d'outils.
 
 **Paramètres**
 
@@ -22619,6 +22411,7 @@ function ShortcutHelp({ bindings }: IShortcutHelpProps): ReactElement;
 ```ts
 interface IShortcutHelpProps {
   readonly bindings?: Partial<IShortcutBindings>;
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -22627,6 +22420,7 @@ interface IShortcutHelpProps {
 **Membres**
 
 - `bindings` : liaisons propres à l'application, celles données à `useShortcuts`.
+- `sx` : styles MUI ajoutés au bouton.
 
 **Erreurs** : aucune.
 
@@ -22653,7 +22447,7 @@ const props: IShortcutHelpProps = { bindings: { [EShortcutAction.TOOL_CALIBRATE]
 function ViewerToolbar(props: IViewerToolbarProps): ReactElement;
 ```
 
-**Description** : barre de commandes d'une visionneuse 3D (`role="toolbar"`) : vues prédéfinies, recadrage, vue sans perspective, arêtes, plein écran et capture. Elle ne dépend pas de three : ses actions se relient aux props et à la `ref` de `ShapeViewer` (`/react-three`).
+**Description** : barre de commandes d'une visionneuse 3D (`role="toolbar"`) : vues prédéfinies, « Recadrer », « Affichage » (projection, contours, ombre, image) et « Plein écran », tous avec leur texte. Elle ne dépend pas de three : ses actions se relient aux props et à la `ref` de `ShapeViewer` (`/react-three`). `ViewerControls` la relie toute seule, avec le cube de vue.
 
 **Paramètres**
 
@@ -22690,17 +22484,15 @@ const [view, setView] = useState<EViewPreset | undefined>(EViewPreset.THREE_QUAR
 **Signature**
 
 ```ts
-interface IViewerToolbarProps {
-  readonly view?: EViewPreset;
+interface IViewerToolbarProps extends IViewerDisplayProps {
+  readonly view?: EViewPreset | undefined;
   readonly onViewChange?: (view: EViewPreset) => void;
   readonly onRecenter?: () => void;
   readonly onFullscreen?: () => void;
-  readonly projection?: EViewProjection;
-  readonly onProjectionChange?: (projection: EViewProjection) => void;
-  readonly edges?: boolean;
-  readonly onEdgesChange?: (edges: boolean) => void;
-  readonly onCapture?: () => void;
+  readonly stacked?: boolean;
+  readonly startActions?: ReactNode;
   readonly children?: ReactNode;
+  readonly sx?: SxProps<Theme> | undefined;
 }
 ```
 
@@ -22712,12 +22504,10 @@ interface IViewerToolbarProps {
 - `onViewChange` : choix d'une vue prédéfinie.
 - `onRecenter` : recadre la pièce (`ref.recenter()`).
 - `onFullscreen` : bascule le plein écran (`ref.toggleFullscreen()`).
-- `projection` : projection de la visionneuse.
-- `onProjectionChange` : choix de la projection.
-- `edges` : arêtes vives affichées.
-- `onEdgesChange` : affiche ou masque les arêtes.
-- `onCapture` : enregistre une image (`ref.capture()`).
+- `stacked` : icônes au-dessus des textes, boutons de même largeur : barre d'un petit écran.
+- `startActions` : actions ajoutées au début.
 - `children` : actions ajoutées à la fin.
+- `sx` : styles MUI ajoutés à la barre.
 
 **Erreurs** : aucune.
 
@@ -22725,6 +22515,589 @@ interface IViewerToolbarProps {
 
 ```tsx
 const props: IViewerToolbarProps = { view, onViewChange: setView };
+```
+
+### `IShapeEditorSlots`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `mui-editor`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                         |
+| Statut         | stable                                              |
+| Depuis         | 0.3.0                                               |
+| Source         | `src/mui-editor/editor-layout/editor-layout.tsx`    |
+| Tests          | `src/mui-editor/shape-editor/shape-editor.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeEditorSlots {
+  readonly header?: IShapeEditorSlotProps;
+  readonly tools?: IShapeEditorSlotProps;
+  readonly canvas?: IShapeEditorSlotProps;
+  readonly preview?: IShapeEditorSlotProps;
+  readonly panels?: IShapeEditorSlotProps;
+}
+```
+
+**Description** : zones de `ShapeEditor` dont les styles se complètent.
+
+**Membres**
+
+- `header` : bandeau : titre, annuler / rétablir, espace de travail, actions.
+- `tools` : colonne d'outils (ligne sur un éditeur étroit).
+- `canvas` : zone de dessin.
+- `preview` : aperçu 3D.
+- `panels` : colonne des réglages.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+<ShapeEditor document={document} slotProps={{ panels: { sx: { width: 380 } } }} />
+```
+
+### `IShapeEditorSlotProps`
+
+| Champ          | Valeur                                              |
+| -------------- | --------------------------------------------------- |
+| Catégorie      | `mui-editor`                                        |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                         |
+| Statut         | stable                                              |
+| Depuis         | 0.3.0                                               |
+| Source         | `src/mui-editor/editor-layout/editor-layout.tsx`    |
+| Tests          | `src/mui-editor/shape-editor/shape-editor.test.tsx` |
+
+**Signature**
+
+```ts
+interface IShapeEditorSlotProps {
+  readonly sx?: SxProps<Theme>;
+}
+```
+
+**Description** : styles d'une zone de `ShapeEditor`.
+
+**Membres**
+
+- `sx` : styles MUI ajoutés à la zone (ils l'emportent sur les styles par défaut).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const header: IShapeEditorSlotProps = { sx: { px: 3 } };
+```
+
+### `IViewerDisplayProps`
+
+| Champ          | Valeur                                                       |
+| -------------- | ------------------------------------------------------------ |
+| Catégorie      | `mui-editor`                                                 |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                  |
+| Statut         | stable                                                       |
+| Depuis         | 0.3.0                                                        |
+| Source         | `src/mui-editor/viewer-display-menu/viewer-display-menu.tsx` |
+| Tests          | `src/mui-editor/viewer-toolbar/viewer-toolbar.test.tsx`      |
+
+**Signature**
+
+```ts
+interface IViewerDisplayProps {
+  readonly projection?: EViewProjection | undefined;
+  readonly onProjectionChange?: ((projection: EViewProjection) => void) | undefined;
+  readonly edges?: boolean | undefined;
+  readonly onEdgesChange?: ((edges: boolean) => void) | undefined;
+  readonly shadows?: boolean | undefined;
+  readonly onShadowsChange?: ((shadows: boolean) => void) | undefined;
+  readonly onCapture?: (() => void) | undefined;
+}
+```
+
+**Description** : réglages de la vue, réunis dans le menu « Affichage » de `ViewerToolbar`. Un réglage n'est proposé que si son action est donnée ; sans aucun, le menu n'est pas affiché.
+
+**Membres**
+
+- `projection` : projection de la visionneuse.
+- `onProjectionChange` : choix de la projection.
+- `edges` : contours (arêtes vives) affichés.
+- `onEdgesChange` : affiche ou masque les contours.
+- `shadows` : ombre au sol affichée (défaut `true`, comme dans `ShapeViewer`).
+- `onShadowsChange` : affiche ou masque l'ombre au sol.
+- `onCapture` : enregistre une image (`ref.capture()`).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const display: IViewerDisplayProps = { edges, onEdgesChange: setEdges };
+```
+
+### `useViewerControls`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/mui-editor/use-viewer-controls/use-viewer-controls.ts`      |
+| Tests          | `src/mui-editor/use-viewer-controls/use-viewer-controls.test.ts` |
+
+**Signature**
+
+```ts
+function useViewerControls(options: IUseViewerControlsOptions = {}): IUseViewerControlsResult;
+```
+
+**Description** : relie une visionneuse 3D à ses commandes : `viewerProps` s'étale sur `ShapeViewer` (`/react-three`), `controls` se donne à `ViewerControls`. À utiliser dès qu'un aperçu 3D est manipulé par un utilisateur ; pour un aperçu figé, `ShapeViewer` suffit. Le hook ne dépend pas de three.js, et la rotation ne rend pas l'application à chaque image.
+
+**Paramètres**
+
+- `options` : voir `IUseViewerControlsOptions`.
+
+**Retour** : les commandes et les props de la visionneuse.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const { controls, viewerProps } = useViewerControls({ fileName: "plaque" });
+return (
+  <ViewerControls controls={controls} title="Plaque percée" height={480}>
+    <ShapeViewer document={document} {...viewerProps} />
+  </ViewerControls>
+);
+```
+
+### `IUseViewerControlsOptions`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/mui-editor/use-viewer-controls/use-viewer-controls.ts`      |
+| Tests          | `src/mui-editor/use-viewer-controls/use-viewer-controls.test.ts` |
+
+**Signature**
+
+```ts
+interface IUseViewerControlsOptions {
+  readonly defaultView?: EViewPreset;
+  readonly defaultProjection?: EViewProjection;
+  readonly defaultEdges?: boolean;
+  readonly defaultShadows?: boolean;
+  readonly fileName?: string;
+  readonly captureSize?: { readonly width: number; readonly height: number };
+  readonly onCapture?: (image: Blob) => void;
+}
+```
+
+**Description** : options de `useViewerControls`.
+
+**Membres**
+
+- `defaultView` : vue de départ (trois quarts par défaut).
+- `defaultProjection` : projection de départ (perspective par défaut).
+- `defaultEdges` : contours affichés au départ (non par défaut).
+- `defaultShadows` : ombre au sol affichée au départ (oui par défaut).
+- `fileName` : nom de l'image enregistrée, sans extension (« apercu » par défaut).
+- `captureSize` : taille de l'image enregistrée (pixels, défaut 1600 × 1000).
+- `onCapture` : reçoit l'image au lieu de la télécharger.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const options: IUseViewerControlsOptions = { defaultEdges: true, fileName: "plaque" };
+```
+
+### `IUseViewerControlsResult`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/mui-editor/use-viewer-controls/use-viewer-controls.ts`      |
+| Tests          | `src/mui-editor/use-viewer-controls/use-viewer-controls.test.ts` |
+
+**Signature**
+
+```ts
+interface IUseViewerControlsResult {
+  readonly controls: IViewerControlsState;
+  readonly viewerProps: IControlledViewerProps;
+}
+```
+
+**Description** : résultat de `useViewerControls`.
+
+**Membres**
+
+- `controls` : à donner à `ViewerControls`.
+- `viewerProps` : à étaler sur `ShapeViewer`.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const { controls, viewerProps }: IUseViewerControlsResult = useViewerControls();
+```
+
+### `IViewerControlsState`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/mui-editor/use-viewer-controls/use-viewer-controls.ts`      |
+| Tests          | `src/mui-editor/use-viewer-controls/use-viewer-controls.test.ts` |
+
+**Signature**
+
+```ts
+interface IViewerControlsState {
+  readonly view: EViewPreset | undefined;
+  readonly moved: boolean;
+  readonly projection: EViewProjection;
+  readonly edges: boolean;
+  readonly shadows: boolean;
+  readonly orientation: IOrientationSource;
+  readonly setView: (view: EViewPreset) => void;
+  readonly setProjection: (projection: EViewProjection) => void;
+  readonly setEdges: (edges: boolean) => void;
+  readonly setShadows: (shadows: boolean) => void;
+  readonly setFullscreen: (fullscreen: boolean) => void;
+  readonly recenter: () => void;
+  readonly save: () => void;
+  readonly picture: (view: EViewPreset) => Promise<Blob | undefined>;
+}
+```
+
+**Description** : état et actions des commandes 3D, à donner à `ViewerControls`.
+
+**Membres**
+
+- `view` : vue prédéfinie montrée, `undefined` après une rotation libre.
+- `moved` : vrai dès que la vue a changé une fois : l'indication du geste n'est plus utile.
+- `projection` : projection.
+- `edges` : contours affichés.
+- `shadows` : ombre au sol affichée.
+- `orientation` : orientation de la caméra, pour le cube de vue.
+- `setView` : montre une vue prédéfinie.
+- `setProjection` : change la projection.
+- `setEdges` : affiche ou masque les contours.
+- `setShadows` : affiche ou masque l'ombre au sol.
+- `setFullscreen` : signale le plein écran (appelée par `ViewerControls`) : la molette y agit sans clic.
+- `recenter` : recadre la pièce.
+- `save` : enregistre une image de la vue.
+- `picture` : image d'une vue prédéfinie, pour une vignette (`undefined` si la scène n'est pas prête).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const { controls } = useViewerControls();
+controls.setView(EViewPreset.TOP);
+```
+
+### `IControlledViewerProps`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/mui-editor/use-viewer-controls/use-viewer-controls.ts`      |
+| Tests          | `src/mui-editor/use-viewer-controls/use-viewer-controls.test.ts` |
+
+**Signature**
+
+```ts
+interface IControlledViewerProps {
+  readonly ref: (actions: IViewerActions | null) => void;
+  readonly height: "100%";
+  readonly defaultView: EViewPreset;
+  readonly projection: EViewProjection;
+  readonly edges: boolean;
+  readonly shadows: boolean;
+  readonly activation: "click" | "always";
+  readonly onViewChange: (view: EViewPreset | undefined) => void;
+  readonly onOrientationChange: (orientation: IViewOrientation) => void;
+}
+```
+
+**Description** : props à étaler sur `ShapeViewer` pour le relier aux commandes.
+
+**Membres**
+
+- `ref` : reçoit les actions de la visionneuse.
+- `height` : hauteur : toute celle du cadre de `ViewerControls`.
+- `defaultView` : vue de départ.
+- `projection` : projection.
+- `edges` : contours affichés.
+- `shadows` : ombre au sol affichée.
+- `activation` : molette et doigt : après un clic, ou toujours en plein écran.
+- `onViewChange` : suit la vue.
+- `onOrientationChange` : suit l'orientation.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const { viewerProps } = useViewerControls();
+<ShapeViewer document={document} {...viewerProps} />;
+```
+
+### `IViewerActions`
+
+| Champ          | Valeur                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                     |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                      |
+| Statut         | stable                                                           |
+| Depuis         | 0.3.0                                                            |
+| Source         | `src/mui-editor/use-viewer-controls/use-viewer-controls.ts`      |
+| Tests          | `src/mui-editor/use-viewer-controls/use-viewer-controls.test.ts` |
+
+**Signature**
+
+```ts
+interface IViewerActions {
+  readonly setView: (view: EViewPreset) => void;
+  readonly recenter: () => void;
+  readonly capture: (options?: {
+    readonly width?: number;
+    readonly height?: number;
+    readonly view?: EViewPreset;
+  }) => Promise<Blob>;
+}
+```
+
+**Description** : actions de la visionneuse utilisées par les commandes : la `ref` de `ShapeViewer` (`/react-three`) les fournit.
+
+**Membres**
+
+- `setView` : montre une vue prédéfinie.
+- `recenter` : recadre la pièce sans changer l'angle de vue.
+- `capture` : image de la vue courante, ou d'une vue prédéfinie.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const actions: IViewerActions = viewerHandle;
+actions.setView(EViewPreset.TOP);
+```
+
+### `IOrientationSource`
+
+| Champ          | Valeur                                                         |
+| -------------- | -------------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                                   |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                                    |
+| Statut         | stable                                                         |
+| Depuis         | 0.3.0                                                          |
+| Source         | `src/mui-editor/orientation-source/orientation-source.ts`      |
+| Tests          | `src/mui-editor/orientation-source/orientation-source.test.ts` |
+
+**Signature**
+
+```ts
+interface IOrientationSource {
+  readonly get: () => IViewOrientation;
+  readonly subscribe: (listener: () => void) => () => void;
+}
+```
+
+**Description** : orientation de la caméra, lue et suivie sans rendre l'application à chaque image.
+
+**Membres**
+
+- `get` : orientation courante.
+- `subscribe` : suit les changements ; renvoie la fonction qui arrête le suivi.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+const stop = source.subscribe(() => console.log(source.get().azimuth));
+```
+
+### `ViewerControls`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                              |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                               |
+| Statut         | stable                                                    |
+| Depuis         | 0.3.0                                                     |
+| Source         | `src/mui-editor/viewer-controls/viewer-controls.tsx`      |
+| Tests          | `src/mui-editor/viewer-controls/viewer-controls.test.tsx` |
+
+**Signature**
+
+```ts
+function ViewerControls(props: IViewerControlsProps): ReactElement;
+```
+
+**Description** : interface complète d'un aperçu 3D, faite pour être comprise sans apprentissage : la pièce occupe la place, un cube de vue montre d'où on la regarde (des vignettes de la pièce le remplacent sur un petit écran ou au doigt), et une barre de trois boutons nommés (Recadrer, Affichage, Plein écran) regroupe le reste. Une indication rappelle le geste jusqu'à la première rotation. Le plein écran garde les commandes.
+
+**Paramètres**
+
+- `props` : voir `IViewerControlsProps`.
+
+**Retour** : la visionneuse et ses commandes.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const { controls, viewerProps } = useViewerControls();
+<ViewerControls controls={controls} title="Plaque percée" description="120 × 80 × 10 mm">
+  <ShapeViewer document={document} {...viewerProps} />
+</ViewerControls>;
+```
+
+### `IViewerControlsProps`
+
+| Champ          | Valeur                                                    |
+| -------------- | --------------------------------------------------------- |
+| Catégorie      | `mui-editor`                                              |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                               |
+| Statut         | stable                                                    |
+| Depuis         | 0.3.0                                                     |
+| Source         | `src/mui-editor/viewer-controls/viewer-controls.tsx`      |
+| Tests          | `src/mui-editor/viewer-controls/viewer-controls.test.tsx` |
+
+**Signature**
+
+```ts
+interface IViewerControlsProps {
+  readonly controls: IViewerControlsState;
+  readonly children: ReactNode;
+  readonly title?: ReactNode;
+  readonly description?: ReactNode;
+  readonly height?: number | string;
+  readonly viewPicker?: "auto" | "cube" | "thumbnails";
+  readonly actions?: ReactNode;
+  readonly sx?: SxProps<Theme>;
+}
+```
+
+**Description** : props de `ViewerControls`.
+
+**Membres**
+
+- `controls` : commandes (`useViewerControls`).
+- `children` : visionneuse (`ShapeViewer` et ses `viewerProps`).
+- `title` : titre affiché sur la vue.
+- `description` : précision sous le titre (dimensions de la pièce).
+- `height` : hauteur du cadre, commandes comprises (pixels ou valeur CSS, défaut 480).
+- `viewPicker` : choix de la vue : cube posé sur la vue, vignettes sous la vue, ou selon l'écran (`"auto"`, défaut : vignettes au doigt ou sous 600 pixels de large).
+- `actions` : actions ajoutées à la barre.
+- `sx` : styles MUI ajoutés au cadre.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const props: IViewerControlsProps = { controls, title: "Plaque percée", children: viewer };
+```
+
+### `ViewCube`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `mui-editor`                                  |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                   |
+| Statut         | stable                                        |
+| Depuis         | 0.3.0                                         |
+| Source         | `src/mui-editor/view-cube/view-cube.tsx`      |
+| Tests          | `src/mui-editor/view-cube/view-cube.test.tsx` |
+
+**Signature**
+
+```ts
+function ViewCube(props: IViewCubeProps): ReactElement;
+```
+
+**Description** : cube de vue : il tourne avec la pièce et montre d'où on la regarde ; un clic sur une face (Face, Droite, Dessus…) donne cette vue. Il est dessiné en CSS, sans three.js. Seules les faces visibles se parcourent au clavier. `ViewerControls` l'affiche et le relie tout seul.
+
+**Paramètres**
+
+- `props` : voir `IViewCubeProps`.
+
+**Retour** : le cube.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const [orientation, setOrientation] = useState<IViewOrientation>({ azimuth: 45, elevation: 30 });
+<ViewCube orientation={orientation} onViewChange={(view) => viewer.current?.setView(view)} />
+<ShapeViewer ref={viewer} document={document} onOrientationChange={setOrientation} />;
+```
+
+### `IViewCubeProps`
+
+| Champ          | Valeur                                        |
+| -------------- | --------------------------------------------- |
+| Catégorie      | `mui-editor`                                  |
+| Point d'entrée | `@etiennea20/adr-shape/mui`                   |
+| Statut         | stable                                        |
+| Depuis         | 0.3.0                                         |
+| Source         | `src/mui-editor/view-cube/view-cube.tsx`      |
+| Tests          | `src/mui-editor/view-cube/view-cube.test.tsx` |
+
+**Signature**
+
+```ts
+interface IViewCubeProps {
+  readonly orientation: IViewOrientation;
+  readonly view?: EViewPreset | undefined;
+  readonly onViewChange: (view: EViewPreset) => void;
+  readonly size?: number;
+  readonly sx?: SxProps<Theme>;
+}
+```
+
+**Description** : props de `ViewCube`.
+
+**Membres**
+
+- `orientation` : orientation de la caméra (`onOrientationChange` de `ShapeViewer`).
+- `view` : vue prédéfinie montrée : sa face est mise en avant.
+- `onViewChange` : choix d'une vue, par un clic sur sa face.
+- `size` : côté du cube (pixels, défaut 80).
+- `sx` : styles MUI ajoutés au cadre du cube.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+const props: IViewCubeProps = { orientation, onViewChange: (view) => viewer.setView(view) };
 ```
 
 ## mui-panels
@@ -22743,12 +23116,14 @@ const props: IViewerToolbarProps = { view, onViewChange: setView };
 **Signature**
 
 ```ts
-function AnchorInspector(): ReactElement;
+function AnchorInspector({ sx }: IShapePanelProps): ReactElement;
 ```
 
-**Description** : panneau de saisie d'une ancre sélectionnée : position X / Y (repère de sa pièce, unité d'affichage du document), type (coin, lisse, symétrique, vif), verrou, et pour une ancre courbe la longueur et l'angle de chaque poignée. Chaque champ valide à la sortie ou sur Entrée, en une commande annulable. Une ancre ou une pièce verrouillée se lit sans se modifier. Sans ancre sélectionnée, le panneau l'explique. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
+**Description** : panneau de saisie d'une ancre sélectionnée : position X / Y (repère de sa pièce, unité d'affichage du document), type (coin, lisse, symétrique, vif), verrou, et pour une ancre courbe la longueur et l'angle de chaque poignée. Un coin s'arrondit ou se chanfreine, et une ancre de trou répète ce trou en série. Chaque champ valide à la sortie ou sur Entrée, en une commande annulable. Une ancre ou une pièce verrouillée se lit sans se modifier. Sans ancre sélectionnée, le panneau l'explique. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -22859,12 +23234,14 @@ const formats = defaultExportFormats(locale, { png: { width: 1600 } });
 **Signature**
 
 ```ts
-function DimensionPanel(): ReactElement;
+function DimensionPanel({ sx }: IShapePanelProps): ReactElement;
 ```
 
-**Description** : panneau des cotes du document : pour chacune, sa valeur (saisissable si la cote est pilotante : la géométrie suit, en une commande annulable), son mode de saisie (lecture seule, mise à l'échelle, déplacement) et sa suppression. Une valeur impossible est refusée et annoncée. À placer sous un `ShapeEditorProvider` ; les cotes se créent au canevas avec l'outil « Cote » ou par `useDimensions().add`.
+**Description** : panneau des cotes du document : pour chacune, sa valeur (saisissable si la cote est pilotante : la géométrie suit, en une commande annulable), son mode de saisie (lecture seule, mise à l'échelle, déplacement) et sa suppression. Une valeur impossible est refusée : la raison s'affiche sous le champ et est annoncée. À placer sous un `ShapeEditorProvider` ; les cotes se créent au canevas avec l'outil « Cote » ou par `useDimensions().add`.
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -22981,6 +23358,7 @@ interface IExportMenuProps {
   readonly formats?: readonly IExportFormat[];
   readonly fileName?: string;
   readonly onExport?: (file: IExportedFile) => void;
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -22991,6 +23369,7 @@ interface IExportMenuProps {
 - `formats` : formats proposés (`defaultExportFormats(locale)` par défaut).
 - `fileName` : nom des fichiers, sans extension (« forme » par défaut).
 - `onExport` : reçoit le fichier au lieu de le télécharger (envoi au serveur, aperçu…).
+- `sx` : styles MUI ajoutés au bouton.
 
 **Erreurs** : aucune.
 
@@ -23021,7 +23400,7 @@ function ExportMenu({
 }: IExportMenuProps): ReactElement;
 ```
 
-**Description** : bouton « Exporter » et son menu de formats : le document courant est écrit dans le format choisi puis téléchargé (ou passé à `onExport`). Un export asynchrone (PNG, modèles 3D) désactive le bouton jusqu'à sa fin ; le début, la fin et un échec sont annoncés dans la région `aria-live` de l'éditeur. À placer sous un `ShapeEditorProvider` (`ShapeToolbar` l'affiche par défaut).
+**Description** : bouton « Exporter » et son menu de formats : le document courant est écrit dans le format choisi puis téléchargé (ou passé à `onExport`). Un export asynchrone (PNG, modèles 3D) désactive le bouton jusqu'à sa fin ; le début, la fin et un échec sont annoncés dans la région `aria-live` de l'éditeur. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
 
 **Paramètres**
 
@@ -23053,12 +23432,14 @@ function ExportMenu({
 **Signature**
 
 ```ts
-function GridPanel(): ReactElement;
+function GridPanel({ sx }: IShapePanelProps): ReactElement;
 ```
 
-**Description** : panneau de la grille et de l'aimantation : pas de la grille et subdivisions (dans le document, donc annulables), unité d'affichage du document, aimantation active, rayon d'attraction (pixels à l'écran) et pas d'angle (degrés). À placer sous un `ShapeEditorProvider`.
+**Description** : panneau de la grille et de l'aimantation : pas de la grille et subdivisions (dans le document, donc annulables), unité d'affichage du document, aimantation active, rayon d'attraction (pixels à l'écran) et pas d'angle (degrés), repères tirés des règles. À placer sous un `ShapeEditorProvider`.
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -23087,12 +23468,14 @@ function GridPanel(): ReactElement;
 **Signature**
 
 ```ts
-function PartList(): ReactElement;
+function PartList({ sx }: IShapePanelProps): ReactElement;
 ```
 
-**Description** : panneau des pièces du document, dans l'ordre de dessin : renommer, sélectionner (Maj, Ctrl ou Cmd + clic : ajoute ou retire de la sélection), verrouiller (une pièce verrouillée ne se sélectionne ni ne se modifie au canevas), monter / descendre, et supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). À placer sous un `ShapeEditorProvider`.
+**Description** : panneau des pièces du document, dans l'ordre de dessin : renommer, sélectionner, verrouiller (une pièce verrouillée ne se sélectionne ni ne se modifie au canevas), monter / descendre, et supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). Un menu ajoute une pièce simple (rectangle, cercle, polygone). À placer sous un `ShapeEditorProvider`.
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -23158,7 +23541,7 @@ const image: IImageFile = { source: "data:image/png;base64,…", width: 800, hei
 **Signature**
 
 ```ts
-interface IReferenceImagePanelProps {
+interface IReferenceImagePanelProps extends IShapePanelProps {
   readonly readImage?: (file: File) => Promise<IImageFile>;
 }
 ```
@@ -23229,12 +23612,14 @@ function ReferenceImagePanel({
 **Signature**
 
 ```ts
-function SelectionInspector(): ReactElement;
+function SelectionInspector({ sx }: IShapePanelProps): ReactElement;
 ```
 
-**Description** : panneau de la sélection courante : nombre d'éléments, déplacement d'une distance saisie (X / Y dans l'unité d'affichage), duplication (les copies deviennent la sélection) et suppression. Les éléments verrouillés sont ignorés, comme au canevas. Sans sélection, le panneau l'explique. À placer sous un `ShapeEditorProvider`.
+**Description** : panneau de la sélection courante : nombre d'éléments, déplacement d'une distance saisie (X / Y dans l'unité d'affichage), duplication (les copies deviennent la sélection), presse-papiers et suppression. Les éléments verrouillés sont ignorés, comme au canevas. Sans sélection, le panneau l'explique. À placer sous un `ShapeEditorProvider`.
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -23300,12 +23685,14 @@ const png: IPngExportOptions = { width: 1600, background: "#ffffff" };
 **Signature**
 
 ```ts
-function ValidationPanel(): ReactElement;
+function ValidationPanel({ sx }: IShapePanelProps): ReactElement;
 ```
 
 **Description** : panneau des problèmes du document (`validateDocument`) : contours qui se croisent, trous hors de leur contour, cotes cassées… Chaque problème indique sa gravité (erreur ou avertissement, en texte et non par la seule couleur) et sa pièce ; le choisir sélectionne cette pièce au canevas, où le problème est aussi marqué. Recalculé à chaque modification. À placer sous un `ShapeEditorProvider`.
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -23334,10 +23721,14 @@ function ValidationPanel(): ReactElement;
 **Signature**
 
 ```ts
-function ArrangePanel(): ReactElement;
+function ArrangePanel({ sx }: IShapePanelProps): ReactElement;
 ```
 
 **Description** : panneau d'arrangement de la sélection : aligner et répartir des pièces ou des ancres, les tourner, les retourner, les mettre à l'échelle, et combiner des pièces (réunir, soustraire, partie commune). Chaque action forme une entrée d'historique ; un refus est affiché et annoncé. À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
+
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -23375,6 +23766,7 @@ interface IEdgeProfileEditorProps {
   readonly faces: EEdgeFace;
   readonly unit?: ELengthUnit;
   readonly disabled?: boolean;
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -23388,6 +23780,7 @@ interface IEdgeProfileEditorProps {
 - `faces` : faces touchées par le profil (aperçu).
 - `unit` : unité d'affichage des longueurs (millimètre par défaut).
 - `disabled` : champs en lecture seule.
+- `sx` : styles MUI ajoutés au cadre de l'éditeur.
 
 **Erreurs** : aucune.
 
@@ -23454,12 +23847,14 @@ const [profile, setProfile] = useState<EdgeProfile>({
 **Signature**
 
 ```ts
-function VolumePanel(): ReactElement;
+function VolumePanel({ sx }: IShapePanelProps): ReactElement;
 ```
 
 **Description** : panneau du volume de la pièce sélectionnée : aucun (la pièce reste plane, le maillage lui donne le volume par défaut), plaque (épaisseur, décalage, profils de bord par plages avec aperçu) ou loft (axe, interpolation, sections). Chaque modification est une commande `SET_PART_VOLUME` annulable ; une saisie impossible est refusée et annoncée. Les champs d'une pièce verrouillée sont en lecture seule. À placer sous un `ShapeEditorProvider`.
 
-**Paramètres** : aucun.
+**Paramètres**
+
+- `props` : voir `IShapePanelProps`.
 
 **Retour** : le panneau.
 
@@ -23490,7 +23885,7 @@ function VolumePanel(): ReactElement;
 **Signature**
 
 ```ts
-interface IMaterialPanelProps {
+interface IMaterialPanelProps extends IShapePanelProps {
   readonly catalog: IMaterialCatalog;
 }
 ```
@@ -23567,6 +23962,7 @@ interface IMaterialPickerProps {
   readonly pageSize?: number;
   readonly disabled?: boolean;
   readonly label?: string;
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -23580,6 +23976,7 @@ interface IMaterialPickerProps {
 - `pageSize` : nombre de vignettes par page (défaut 12).
 - `disabled` : lecture seule.
 - `label` : nom accessible de la grille (défaut : `material.catalog` de la locale).
+- `sx` : styles MUI ajoutés au cadre du catalogue.
 
 **Erreurs** : aucune.
 
@@ -23643,6 +24040,7 @@ interface IConfiguratorStepperProps {
   readonly configurator: IUseConfiguratorResult;
   readonly children?: ReactNode | ((step: IStepStatus) => ReactNode);
   readonly orientation?: "horizontal" | "vertical";
+  readonly sx?: SxProps<Theme>;
 }
 ```
 
@@ -23653,6 +24051,7 @@ interface IConfiguratorStepperProps {
 - `configurator` : état et navigation du configurateur (`useConfigurator`).
 - `children` : contenu de l'étape active, ou fonction qui le rend à partir de son statut.
 - `orientation` : disposition des étapes (`horizontal` par défaut ; `vertical` pour une colonne étroite).
+- `sx` : styles MUI ajoutés au cadre du configurateur.
 
 **Erreurs** : aucune.
 

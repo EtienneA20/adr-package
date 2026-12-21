@@ -600,3 +600,31 @@ Une entrée datée par décision structurante : contexte, choix, alternatives é
   trous. SVG et DXF grossissent par le code commun des contours.
 - Nouveaux budgets : cœur 38 kB, entier 60 kB, `/mui` 27 kB, SVG 26 kB, DXF 25 kB. L'application
   ne paie toujours que ce qu'elle importe (`sideEffects: false`).
+
+## D-078 : interface 3D épurée (2026-12-21, validée)
+
+- Choix de l'utilisateur sur maquettes : un **cube de vue** sur grand écran, des **vignettes** de la
+  pièce au doigt ou sous 600 px, et une barre de trois boutons nommés (Recadrer, Affichage, Plein
+  écran). `ViewerControls` et `useViewerControls` (`/mui`) réunissent le tout ; `ViewCube` et
+  `ViewerToolbar` restent utilisables seuls.
+- `/mui` n'importe toujours pas three : la visionneuse est décrite par un type structurel
+  (`IViewerActions`), et le cube est dessiné en CSS. L'orientation passe par une source externe
+  (`IOrientationSource`) : la rotation ne rend que le cube, pas l'application.
+- `EViewPreset` gagne `BACK`, `LEFT` et `BOTTOM`. Un changement de vue est animé (350 ms), sauf si
+  le système demande moins de mouvement. `capture({ view })` prend l'image d'une autre vue.
+- Le plein écran de `ViewerControls` porte sur son cadre : les commandes y restent visibles.
+
+## D-079 : `ShapeEditor` en un seul cadre (2026-12-21, validée)
+
+- La nouvelle disposition **remplace** l'ancienne : bandeau, outils nommés groupés en menus, réglages
+  en deux onglets (« Pièce » suit la sélection, « Document »), panneaux repliables. Pas d'option pour
+  l'ancienne : le package est en `0.x` et l'utilisateur n'en dépend pas encore.
+- `preview` reçoit l'aperçu 3D au lieu d'un `ShapeViewer` intégré : `/mui` ne dépend pas de three.
+- L'éditeur suit **sa** largeur (requêtes de conteneur), pas celle de l'écran : il s'insère dans une
+  colonne étroite sans réglage.
+
+## D-080 : `sx` partout dans `/mui` (2026-12-21, validée)
+
+- Chaque composant public de `/mui` accepte `sx` ; `ShapeEditor` ajoute `slotProps` pour ses zones.
+  `ShapeViewer`, sans MUI, reçoit `className` et `style`.
+- Budget de `/mui` relevé de 27 à 32 kB (30,9 kB mesurés) : commandes 3D et nouvelle disposition.
