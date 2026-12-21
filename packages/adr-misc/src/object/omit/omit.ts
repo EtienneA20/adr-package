@@ -21,7 +21,6 @@ export function omit<T extends object, K extends keyof T>(
   keys: readonly K[],
 ): Omit<T, K> {
   const excluded = new Set(keys.map((key) => (typeof key === "number" ? String(key) : key)));
-  return Object.fromEntries(
-    Object.entries(object).filter(([key]) => !excluded.has(key as K)),
-  ) as Omit<T, K>;
+  const kept = Object.entries(object).filter(([key]) => !excluded.has(key));
+  return Object.fromEntries(kept) as Omit<T, K>;
 }
