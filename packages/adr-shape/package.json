@@ -1,6 +1,6 @@
 {
   "name": "@etiennea20/adr-shape",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Conception d'objets à partir de profils 2D : tracés précis en millimètres, mesures et cotes, assemblage, volume (épaisseur, profils de bord), matériaux, aperçu 3D, configurateur et exports de fabrication (SVG, DXF, gabarit, STL / GLB).",
   "license": "MIT",
   "type": "module",
