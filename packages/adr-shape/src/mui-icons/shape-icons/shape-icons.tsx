@@ -385,32 +385,11 @@ export const SubtractIcon = strokeIcon(
  */
 export const IntersectIcon = strokeIcon("M9 9h6v6H9zM4 12V4h8M20 12v8h-8", "Intersect");
 /**
- * Icône « vue en volume ».
- *
- * @internal
- */
-export const CubeIcon = strokeIcon(
-  "m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
-  "Cube",
-);
-/**
  * Icône « plein écran ».
  *
  * @internal
  */
-export const FullscreenIcon = strokeIcon("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", "Fullscreen");
-/**
- * Icône « projection orthographique ».
- *
- * @internal
- */
-export const ProjectionIcon = strokeIcon("M4 8h10v10H4zM4 8l6-4h10v10l-6 4M14 8l6-4", "Projection");
-/**
- * Icône « arêtes ».
- *
- * @internal
- */
-export const EdgesIcon = strokeIcon("M5 19 12 5l7 14zM5 19h.01M12 5h.01M19 19h.01", "Edges");
+export const FullscreenIcon = strokeIcon("M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7", "Fullscreen");
 /**
  * Icône « enregistrer une image ».
  *
@@ -420,3 +399,36 @@ export const CameraIcon = strokeIcon(
   "M4 8h3l2-3h6l2 3h3v11H4zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   "Camera",
 );
+/**
+ * Icône « ouvrir, déplier ».
+ *
+ * @internal
+ */
+export const ChevronIcon = strokeIcon("m7 10 5 5 5-5", "Chevron");
+/**
+ * Icône « formes ».
+ *
+ * @internal
+ */
+export const ShapesIcon = strokeIcon("M4 11h9v9H4zM10.2 8.1a5 5 0 1 1 5.8 5.8", "Shapes");
+/**
+ * Icône « points du tracé ».
+ *
+ * @internal
+ */
+export const PointsIcon = strokeIcon("M5 16C5 10 10 6 16 6M3 16h4v4H3zM16 4h4v4h-4z", "Points");
+/**
+ * Icône « vues de la pièce ».
+ *
+ * @internal
+ */
+export const ViewsIcon = strokeIcon(
+  "m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
+  "Views",
+);
+/**
+ * Icône « affichage ».
+ *
+ * @internal
+ */
+export const DisplayIcon = strokeIcon("M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", "Display");

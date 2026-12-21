@@ -7,8 +7,9 @@ import type { EAnchorKind } from "../../path";
 import type { EEditorTool, EShortcutAction, IEditorLocale } from "../../react";
 import type { EAlignment, EDistribution, EHoleRepeatKind } from "../../selection";
 import type { ELengthUnit } from "../../units";
-import type { EViewPreset } from "../../view-options";
+import type { EViewPreset, EViewProjection } from "../../view-options";
 import type { EEdgeFace, EEdgeProfileKind, ESectionInterpolation } from "../../volume";
+import type { EEditorWorkspace } from "../editor-workspace";
 
 /** Zones auxquelles un matériau s'attribue dans `MaterialPanel` (les motifs ont le leur). */
 type MaterialZone = Exclude<ESurfaceZone, typeof ESurfaceZone.PATTERN>;
@@ -46,8 +47,30 @@ export interface IShapeUiLocale {
     readonly fit: string;
     readonly snapping: string;
     readonly symmetry: string;
+    /** Texte du bouton de l'édition symétrique, contenu dans `symmetry`. */
+    readonly symmetryShort: string;
     /** Nombre de côtés de l'outil Polygone. */
     readonly polygonSides: string;
+    /** Groupes d'outils : dessiner, éditer les ancres, mesurer. */
+    readonly groups: {
+      readonly shapes: string;
+      readonly points: string;
+      readonly measures: string;
+    };
+  };
+  /** Disposition de `ShapeEditor`. */
+  readonly layout: {
+    /** Choix de l'espace de travail : dessin, aperçu 3D, ou les deux. */
+    readonly workspace: string;
+    readonly workspaces: Readonly<Record<EEditorWorkspace, string>>;
+    /** Réglages : nom de la colonne et de ses onglets. */
+    readonly settings: string;
+    readonly selectionTab: string;
+    readonly documentTab: string;
+    /** Nombre de problèmes, annoncé avec l'onglet du document (`{count}`). */
+    readonly issues: string;
+    /** Invite affichée quand rien n'est sélectionné. */
+    readonly pick: string;
   };
   /** `AnchorInspector`. */
   readonly anchor: {
@@ -177,15 +200,26 @@ export interface IShapeUiLocale {
     /** Gestes sans touche : nom du geste, puis ce qu'il fait. */
     readonly gestures: readonly (readonly [string, string])[];
   };
-  /** `ViewerToolbar`. */
+  /** `ViewerToolbar`, `ViewerControls` et `ViewCube`. */
   readonly viewer: {
     readonly label: string;
     readonly views: Readonly<Record<EViewPreset, string>>;
     readonly recenter: string;
     readonly fullscreen: string;
-    readonly orthographic: string;
+    /** Menu des réglages de la vue. */
+    readonly display: string;
+    readonly projections: Readonly<Record<EViewProjection, string>>;
+    readonly projection: string;
     readonly edges: string;
+    readonly shadows: string;
     readonly capture: string;
+    /** Bouton et titre du choix d'une vue. */
+    readonly chooseView: string;
+    readonly viewButton: string;
+    /** Nom accessible du cube de vue. */
+    readonly cube: string;
+    /** Indication, tant que la pièce n'a pas été tournée. */
+    readonly hint: string;
   };
   /** `ReferenceImagePanel`. */
   readonly references: {
