@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { createArcPath, createCirclePath, createRectanglePath } from "../../create";
 import { arcOriginDeviation, pathSegments, type IPath } from "../../path";

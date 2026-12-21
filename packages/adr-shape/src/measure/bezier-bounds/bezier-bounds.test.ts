@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { bezierPoint } from "../../bezier";
@@ -14,8 +14,8 @@ describe("bezierBounds", () => {
     expect(bezierBounds(curve)).toEqual({ minX: 0, minY: 0, maxX: 10, maxY: 7.5 });
   });
 
-  it("contient tous les points échantillonnés et touche la courbe", () => {
-    fc.assert(
+  it("contient tous les points échantillonnés et touche la courbe", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(), (curve) => {
         const box = bezierBounds(curve);
         const points = Array.from({ length: 65 }, (_, index) => bezierPoint(curve, index / 64));

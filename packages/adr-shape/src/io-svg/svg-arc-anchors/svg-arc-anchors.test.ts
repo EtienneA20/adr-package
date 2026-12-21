@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { bezierPoint } from "../../bezier";
@@ -64,8 +64,8 @@ describe("svgArcAnchors", () => {
     }
   });
 
-  it("reste dans la tolérance pour tout arc (propriété)", () => {
-    fc.assert(
+  it("reste dans la tolérance pour tout arc (propriété)", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 1, max: 100, noNaN: true }),
         fc.double({ min: 1, max: 100, noNaN: true }),

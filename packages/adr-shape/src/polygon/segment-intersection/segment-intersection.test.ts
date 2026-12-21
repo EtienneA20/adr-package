@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { pointArbitrary } from "../../test-utils";
@@ -54,8 +54,8 @@ describe("segmentIntersection", () => {
     );
   });
 
-  it("renvoie un point situé sur les deux segments", () => {
-    fc.assert(
+  it("renvoie un point situé sur les deux segments", async () => {
+    await fc.assert(
       fc.property(
         pointArbitrary(),
         pointArbitrary(),
@@ -73,8 +73,8 @@ describe("segmentIntersection", () => {
     );
   });
 
-  it("trouve le croisement de deux segments qui se coupent franchement", () => {
-    fc.assert(
+  it("trouve le croisement de deux segments qui se coupent franchement", async () => {
+    await fc.assert(
       fc.property(
         pointArbitrary(),
         pointArbitrary(),

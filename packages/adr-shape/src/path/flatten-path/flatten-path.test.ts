@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createPolylinePath } from "../../create";
@@ -45,8 +45,8 @@ describe("flattenPath", () => {
     });
   });
 
-  it("place chaque point à sa position déclarée", () => {
-    fc.assert(
+  it("place chaque point à sa position déclarée", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), (path) => {
         const { points, locations } = flattenPath(path, { tolerance: 0.05 });
         points.forEach((point, index) => {

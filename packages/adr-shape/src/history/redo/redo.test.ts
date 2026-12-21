@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeCommandType, type ShapeCommand } from "../../command";
@@ -53,8 +53,8 @@ describe("redo", () => {
     );
   });
 
-  it("undo puis redo rend le même état ; redo est impossible après une commande (propriété)", () => {
-    fc.assert(
+  it("undo puis redo rend le même état ; redo est impossible après une commande (propriété)", async () => {
+    await fc.assert(
       fc.property(fc.array(actionArbitrary, { maxLength: 12 }), (actions) => {
         let state: IEditorState = initial;
         const redoableAfterCommand: boolean[] = [];

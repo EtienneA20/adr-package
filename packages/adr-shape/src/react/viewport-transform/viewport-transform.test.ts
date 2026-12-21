@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { vec2 } from "../../vector";
@@ -14,8 +14,8 @@ describe("worldToScreen", () => {
 });
 
 describe("screenToWorld", () => {
-  it("inverse worldToScreen (propriété)", () => {
-    fc.assert(
+  it("inverse worldToScreen (propriété)", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.01, max: 100, noNaN: true }),
         fc.tuple(

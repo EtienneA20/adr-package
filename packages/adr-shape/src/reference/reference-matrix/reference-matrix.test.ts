@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { applyToPoint } from "../../transform";
@@ -39,8 +39,8 @@ describe("referenceMatrix", () => {
     expect(corner.y).toBeCloseTo(11, 12);
   });
 
-  it("multiplie les distances par l'échelle (propriété)", () => {
-    fc.assert(
+  it("multiplie les distances par l'échelle (propriété)", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.01, max: 10, noNaN: true }),
         fc.double({ min: -Math.PI, max: Math.PI, noNaN: true }),

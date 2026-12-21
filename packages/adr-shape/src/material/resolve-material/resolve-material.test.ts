@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createMaterial } from "../create-material";
@@ -37,8 +37,8 @@ describe("resolveMaterial", () => {
     expect(resolveMaterial(material).color).toBe("#7a4a2a");
   });
 
-  it("assombrit chaque composante, d'autant plus que la teinte est intense", () => {
-    fc.assert(
+  it("assombrit chaque composante, d'autant plus que la teinte est intense", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 0xffffff }),
         fc.integer({ min: 0, max: 0xffffff }),

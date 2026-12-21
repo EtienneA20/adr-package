@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createContour, createRectanglePath } from "../../create";
@@ -147,14 +147,14 @@ describe("combineContours", () => {
     expect(area).toBeCloseTo(192, 9);
   });
 
-  it("vérifie les identités d'aires de formes quelconques", () => {
+  it("vérifie les identités d'aires de formes quelconques", async () => {
     const shape = fc.record({
       x: fc.double({ min: -12, max: 12, noNaN: true }),
       y: fc.double({ min: -12, max: 12, noNaN: true }),
       angle: fc.double({ min: 0, max: 3, noNaN: true }),
       round: fc.boolean(),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(shape, ({ x, y, angle, round }) => {
         const plate = createContour(createRectanglePath(vec2(-10, -6), 20, 12), [
           reversePath(createCirclePath(vec2(3, 0), 2.5)),

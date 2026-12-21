@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { vec2, vec2Equals } from "../vec2";
@@ -18,8 +18,8 @@ describe("vec2Sub", () => {
     expect(vec2Sub(vec2(5, 5), vec2(2, 1))).toEqual({ x: 3, y: 4 });
   });
 
-  it("est l'inverse de vec2Add", () => {
-    fc.assert(
+  it("est l'inverse de vec2Add", async () => {
+    await fc.assert(
       fc.property(vector, vector, (a, b) => {
         expect(vec2Equals(vec2Sub(vec2Add(a, b), b), a, 1e-9)).toBe(true);
       }),

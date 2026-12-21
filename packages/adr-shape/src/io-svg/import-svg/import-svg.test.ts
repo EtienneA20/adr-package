@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createContour } from "../../create";
@@ -123,8 +123,8 @@ describe("importSvg", () => {
     },
   );
 
-  it("relit un export : mêmes ancres et poignées, au micromètre près (propriété)", () => {
-    fc.assert(
+  it("relit un export : mêmes ancres et poignées, au micromètre près (propriété)", async () => {
+    await fc.assert(
       fc.property(
         starPathArbitrary({ curved: true }),
         fc.double({ min: -Math.PI, max: Math.PI, noNaN: true }),
@@ -155,8 +155,8 @@ describe("importSvg", () => {
     );
   });
 
-  it("relit les arcs d'un export en vrais arcs, à la même aire (propriété)", () => {
-    fc.assert(
+  it("relit les arcs d'un export en vrais arcs, à la même aire (propriété)", async () => {
+    await fc.assert(
       fc.property(
         arcPathArbitrary().filter(({ closed }) => closed),
         (outer) => {

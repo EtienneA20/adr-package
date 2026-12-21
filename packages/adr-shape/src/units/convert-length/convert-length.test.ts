@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -27,8 +27,8 @@ describe("convertLength", () => {
     expect(convertLength(0.1, ELengthUnit.POINT, ELengthUnit.POINT)).toBe(0.1);
   });
 
-  it("est réversible pour toute paire d'unités", () => {
-    fc.assert(
+  it("est réversible pour toute paire d'unités", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: -1e6, max: 1e6, noNaN: true }),
         fc.constantFrom(...UNITS),

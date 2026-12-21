@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createContour } from "../../create";
@@ -18,8 +18,8 @@ import { transformContour, transformPath } from "./transform-path";
 const angle = fc.double({ min: -Math.PI, max: Math.PI, noNaN: true });
 
 describe("transformPath", () => {
-  it("conserve longueur et aire par translation et rotation", () => {
-    fc.assert(
+  it("conserve longueur et aire par translation et rotation", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), angle, (path, theta) => {
         const matrix = multiplyMatrices(
           translationMatrix(12, -7),
@@ -41,8 +41,8 @@ describe("transformPath", () => {
     expect(signedArea(mirrored)).toBeCloseTo(-16, 12);
   });
 
-  it("transforme les origines d'arc par une similitude", () => {
-    fc.assert(
+  it("transforme les origines d'arc par une similitude", async () => {
+    await fc.assert(
       fc.property(
         arcPathArbitrary(),
         angle,

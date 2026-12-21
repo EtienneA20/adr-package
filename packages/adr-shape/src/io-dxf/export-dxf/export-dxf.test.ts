@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createContour } from "../../create";
@@ -53,8 +53,8 @@ describe("exportDxf", () => {
     expect(document.parts.map(({ name }) => name)).toEqual(["Calque_b"]);
   });
 
-  it("garde les arcs exacts, en cercles ou en renflements", () => {
-    fc.assert(
+  it("garde les arcs exacts, en cercles ou en renflements", async () => {
+    await fc.assert(
       fc.property(
         arcPathArbitrary().filter(({ closed }) => closed),
         fc.constantFrom(EDxfVersion.R12, EDxfVersion.R2000),
@@ -69,8 +69,8 @@ describe("exportDxf", () => {
     );
   });
 
-  it("relit exactement les cubiques en R2000", () => {
-    fc.assert(
+  it("relit exactement les cubiques en R2000", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), (path) => {
         const read = importDxf(
           exportDxf(documentOf(path), { version: EDxfVersion.R2000 }),
@@ -82,8 +82,8 @@ describe("exportDxf", () => {
     );
   });
 
-  it("aplatit les cubiques à la tolérance près en R12", () => {
-    fc.assert(
+  it("aplatit les cubiques à la tolérance près en R12", async () => {
+    await fc.assert(
       fc.property(starPathArbitrary({ curved: true }), (path) => {
         const read = importDxf(exportDxf(documentOf(path), { tolerance: 0.05 })).document;
         const difference = Math.abs((areas(read)[0] ?? 0) - contourArea(createContour(path)));

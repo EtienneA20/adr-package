@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { pointArbitrary } from "../../test-utils";
@@ -25,8 +25,8 @@ describe("windingIndex", () => {
     expect(windingIndex([])(vec2(0, 0))).toBe(0);
   });
 
-  it("coïncide avec windingNumber", () => {
-    fc.assert(
+  it("coïncide avec windingNumber", async () => {
+    await fc.assert(
       fc.property(
         fc.array(pointArbitrary(50), { minLength: 3, maxLength: 30 }),
         pointArbitrary(60),

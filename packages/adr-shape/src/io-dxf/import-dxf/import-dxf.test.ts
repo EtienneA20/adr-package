@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -188,8 +188,8 @@ describe("importDxf", () => {
     }
   });
 
-  it("reconstruit un polygone étoilé découpé en segments mélangés et retournés", () => {
-    fc.assert(
+  it("reconstruit un polygone étoilé découpé en segments mélangés et retournés", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.tuple(

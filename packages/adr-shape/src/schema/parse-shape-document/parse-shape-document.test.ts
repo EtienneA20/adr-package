@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createContour, createRectanglePath } from "../../create";
@@ -63,8 +63,8 @@ describe("parseShapeDocument", () => {
     );
   });
 
-  it("valide tout document généré, et relit sa sérialisation à l'identique (propriété)", () => {
-    fc.assert(
+  it("valide tout document généré, et relit sa sérialisation à l'identique (propriété)", async () => {
+    await fc.assert(
       fc.property(documentArbitrary, (document) => {
         expect(shapeDocumentSchema.safeParse(document).success).toBe(true);
         const text = serializeDocument(document);

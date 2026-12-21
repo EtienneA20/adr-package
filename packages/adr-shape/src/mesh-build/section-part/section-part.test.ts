@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath, createContour, createRectanglePath } from "../../create";
@@ -106,8 +106,8 @@ describe("sectionPart", () => {
   it(
     "donne, en chaque point de la pièce, les cotes de surfaceHeightsAt (propriété)",
     { timeout: 60_000 },
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(
           fc.double({ min: 2, max: 8, noNaN: true }),
           TREATMENT,

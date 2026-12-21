@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { findPart, freePlacement, type IShapeDocument } from "../../document";
@@ -118,8 +118,8 @@ describe("applyCommand", () => {
     ).toThrow(expect.objectContaining({ code: EShapeErrorCode.PART_NOT_FOUND }));
   });
 
-  it("rétablit exactement le document précédent par l'inverse (propriété)", () => {
-    fc.assert(
+  it("rétablit exactement le document précédent par l'inverse (propriété)", async () => {
+    await fc.assert(
       fc.property(fc.array(factoryArbitrary, { maxLength: 8 }), (factories) => {
         let current = document;
         const inverses: ShapeCommand[] = [];
@@ -143,8 +143,8 @@ describe("applyCommands", () => {
     expect(applyCommands(document, [])).toBe(document);
   });
 
-  it("rejoue un journal de façon déterministe (propriété)", () => {
-    fc.assert(
+  it("rejoue un journal de façon déterministe (propriété)", async () => {
+    await fc.assert(
       fc.property(fc.array(factoryArbitrary, { maxLength: 8 }), (factories) => {
         const journal: ShapeCommand[] = [];
         let current = document;

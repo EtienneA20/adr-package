@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -61,8 +61,8 @@ describe("stableStringify", () => {
     );
   });
 
-  it("ne dépend pas de l'ordre d'insertion des clés et reste stable après relecture", () => {
-    fc.assert(
+  it("ne dépend pas de l'ordre d'insertion des clés et reste stable après relecture", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         const text = stableStringify(value);
         expect(stableStringify(reversedKeys(value))).toBe(text);

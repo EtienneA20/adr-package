@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { bezierPoint } from "../../bezier";
@@ -59,8 +59,8 @@ describe("fitPolyline", () => {
   });
 
   // Délai étendu : propriété coûteuse, lente sous la couverture et la charge de la suite complète.
-  it("laisse chaque point d'un contour échantillonné à moins de la tolérance", () => {
-    fc.assert(
+  it("laisse chaque point d'un contour échantillonné à moins de la tolérance", async () => {
+    await fc.assert(
       fc.property(
         starPathArbitrary({ curved: true }),
         fc.double({ min: 0.02, max: 1, noNaN: true }),
@@ -77,8 +77,8 @@ describe("fitPolyline", () => {
     );
   }, 60_000);
 
-  it("laisse chaque point d'une courbe ouverte échantillonnée à moins de la tolérance", () => {
-    fc.assert(
+  it("laisse chaque point d'une courbe ouverte échantillonnée à moins de la tolérance", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(100), (curve) => {
         const points = Array.from({ length: 40 }, (_, index) => bezierPoint(curve, index / 39));
         fc.pre(vec2Distance(curve.p0, curve.p3) > 1);

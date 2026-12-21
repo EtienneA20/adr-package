@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { bezierPoint, bezierSample, type ICubicBezier } from "../../bezier";
@@ -36,8 +36,8 @@ describe("fitCubic", () => {
     expect(fitError(fitted.curve, points, fitted.params).distance).toBeLessThan(0.05);
   });
 
-  it("approche de près toute cubique régulière", () => {
-    fc.assert(
+  it("approche de près toute cubique régulière", async () => {
+    await fc.assert(
       fc.property(cubicArbitrary(100), (curve) => {
         const start = bezierSample(curve, 0).tangent;
         const end = vec2Scale(bezierSample(curve, 1).tangent, -1);

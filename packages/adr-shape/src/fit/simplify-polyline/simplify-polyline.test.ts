@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EShapeErrorCode } from "../../errors";
@@ -51,8 +51,8 @@ describe("simplifyPolyline", () => {
     expect(simplifyPolyline([vec2(0, 0), vec2(5, 0), vec2(5, 5), vec2(0, 0)], 0.1)).toHaveLength(4);
   });
 
-  it("laisse chaque point retiré à moins de la tolérance du résultat", () => {
-    fc.assert(
+  it("laisse chaque point retiré à moins de la tolérance du résultat", async () => {
+    await fc.assert(
       fc.property(
         fc.array(pointArbitrary(100), { minLength: 2, maxLength: 40 }),
         fc.double({ min: 0, max: 20, noNaN: true }),

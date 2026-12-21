@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createCirclePath } from "../../create";
@@ -20,8 +20,8 @@ describe("moveAnchor", () => {
     expect(circle.anchors[1]?.position).not.toEqual(vec2(0, 12));
   });
 
-  it("garde des origines d'arc valides", () => {
-    fc.assert(
+  it("garde des origines d'arc valides", async () => {
+    await fc.assert(
       fc.property(arcPathArbitrary(), fc.nat(), pointArbitrary(300), (path, rank, position) => {
         const next = moveAnchor(path, path.anchors[rank % path.anchors.length]!.id, position);
         expect(maxArcDeviation(next)).toBeLessThanOrEqual(DEFAULT_ARC_TOLERANCE * 1.01);

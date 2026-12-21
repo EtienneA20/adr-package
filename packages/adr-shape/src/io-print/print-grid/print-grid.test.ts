@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EPaperOrientation } from "../paper-orientation";
@@ -46,8 +46,8 @@ describe("printGrid", () => {
     ).toEqual({ width: 297, height: 210 });
   });
 
-  it("couvre tout le contenu avec le moins de pages possible", () => {
-    fc.assert(
+  it("couvre tout le contenu avec le moins de pages possible", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 1, max: 3000, noNaN: true }),
         fc.double({ min: 1, max: 3000, noNaN: true }),

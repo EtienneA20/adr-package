@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createContour } from "../../create";
@@ -64,8 +64,8 @@ describe("resolvePlacements", () => {
     expect(rounded(applyToPoint(matrices.get("c")!, vec2(10, 0)))).toEqual({ x: 110, y: 20 });
   });
 
-  it("garde le point d'une pièce ancrée sur le point de sa cible", () => {
-    fc.assert(
+  it("garde le point d'une pièce ancrée sur le point de sa cible", async () => {
+    await fc.assert(
       fc.property(
         pointArbitrary(500),
         fc.double({ min: -7, max: 7, noNaN: true }),

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createArcPath, createContour } from "../../create";
@@ -15,8 +15,8 @@ import { vec2 } from "../../vector";
 import { normalizeOrientation, reversePath } from "./reverse-path";
 
 describe("reversePath", () => {
-  it("inverse le sens sans changer la forme et garde les arcs valides", () => {
-    fc.assert(
+  it("inverse le sens sans changer la forme et garde les arcs valides", async () => {
+    await fc.assert(
       fc.property(arcPathArbitrary(), (path) => {
         const reversed = reversePath(path);
         expect(pathLength(reversed)).toBeCloseTo(pathLength(path), 6);

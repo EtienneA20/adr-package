@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { formatHexColor, isHexColor, linearToSrgb, parseHexColor, srgbToLinear } from "./hex-color";
@@ -22,8 +22,8 @@ describe("hex-color", () => {
     expect(formatHexColor([2, -1, 0.999])).toBe("#ff00ff");
   });
 
-  it("relit à l'identique une couleur écrite", () => {
-    fc.assert(
+  it("relit à l'identique une couleur écrite", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 0xffffff }), (value) => {
         const text = `#${value.toString(16).padStart(6, "0")}`;
         expect(formatHexColor(parseHexColor(text))).toBe(text);
@@ -31,10 +31,10 @@ describe("hex-color", () => {
     );
   });
 
-  it("convertit sRGB et linéaire l'un dans l'autre, des deux côtés du coude", () => {
+  it("convertit sRGB et linéaire l'un dans l'autre, des deux côtés du coude", async () => {
     expect(srgbToLinear(0.02)).toBeCloseTo(0.02 / 12.92, 12);
     expect(linearToSrgb(0.001)).toBeCloseTo(0.01292, 12);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 1, noNaN: true }), (value) => {
         expect(linearToSrgb(srgbToLinear(value))).toBeCloseTo(value, 9);
       }),
