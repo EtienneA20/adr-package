@@ -10,12 +10,14 @@
  */
 
 export * from "./draft-storage";
+export * from "./draw-settings";
 export * from "./editor-locale";
 export * from "./editor-preview";
 export * from "./editor-tool";
 export * from "./fit-viewport";
 export * from "./pointer-controller";
 export type * from "./pointer-input";
+export type * from "./ruler-guide";
 export * from "./shape-editor-provider";
 export type * from "./shape-editor-state";
 export * from "./shape-editor-store";

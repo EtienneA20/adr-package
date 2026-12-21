@@ -38,6 +38,17 @@ describe("PartList", () => {
     expect(select).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("ajoute une pièce à la sélection avec Maj + clic, puis l'en retire", async () => {
+    const { store, user } = renderInEditor(<PartList />, { document: twoPartDocument() });
+    await user.click(screen.getByRole("button", { name: "Sélectionner Socle" }));
+    await user.keyboard("{Shift>}");
+    await user.click(screen.getByRole("button", { name: "Sélectionner Bras" }));
+    expect(store.getState().selection).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Sélectionner Socle" }));
+    await user.keyboard("{/Shift}");
+    expect(store.getState().selection).toEqual([{ kind: ESelectionKind.PART, partId: "b" }]);
+  });
+
   it("verrouille et réordonne les pièces", async () => {
     const { store, user } = renderInEditor(<PartList />, { document: twoPartDocument() });
     expect(screen.getByRole("button", { name: "Monter Socle" })).toBeDisabled();
@@ -69,5 +80,35 @@ describe("PartList", () => {
       expect(names(store)).toEqual(["Socle"]);
     });
     expect(store.getState().editor.history.past.at(-1)?.label).toBe("Supprimer");
+  });
+
+  it.each(["Rectangle", "Cercle", "Polygone"])(
+    "ajoute un %s à droite du document",
+    async (shape) => {
+      const { store, user } = renderInEditor(<PartList />, { document: twoPartDocument() });
+      await user.click(screen.getByRole("button", { name: "Ajouter une pièce" }));
+      await user.click(screen.getByRole("menuitem", { name: shape }));
+      const added = store.getState().editor.document.parts[2];
+      expect(added).toMatchObject({ name: shape, placement: { position: { x: 45, y: 0 } } });
+      expect(store.getState().selection).toEqual([
+        { kind: ESelectionKind.PART, partId: added?.id },
+      ]);
+      expect(store.getState().editor.history.past.at(-1)?.label).toBe("Ajouter une pièce");
+    },
+  );
+
+  it("pose la première pièce à l'origine, et ferme le menu sans rien ajouter", async () => {
+    const { store, user } = renderInEditor(<PartList />, { document: createDocument() });
+    await user.click(screen.getByRole("button", { name: "Ajouter une pièce" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(names(store)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Ajouter une pièce" }));
+    await user.click(screen.getByRole("menuitem", { name: "Cercle" }));
+    expect(store.getState().editor.document.parts[0]?.placement).toMatchObject({
+      position: { x: 0, y: 0 },
+    });
   });
 });

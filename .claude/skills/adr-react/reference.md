@@ -2734,7 +2734,7 @@ Dans un formulaire react-hook-form, utiliser les champs `RHF*` de `/form`.
 function NumberField(props: INumberFieldProps): ReactElement;
 ```
 
-**Description** : champ numérique contrôlé, hors formulaire : il affiche la valeur courante, garde la saisie en cours, et ne la valide qu'à la sortie du champ ou sur Entrée (un seul appel de `onCommit`, seulement si la valeur a changé). Échap rétablit la valeur. Une saisie illisible reste affichée, marquée invalide avec un message, sans être validée. Saisie à la française (virgule ou point, espaces ignorés), bornes et arrondi appliqués à la validation, unité affichée. N'utilise pas `type="number"` (accepte la virgule, insensible à la molette). À utiliser pour un inspecteur, un réglage ou un filtre ; dans un formulaire, `RHFNumberField`.
+**Description** : champ numérique contrôlé, hors formulaire : il affiche la valeur courante, garde la saisie en cours, et ne la valide qu'à la sortie du champ ou sur Entrée (un seul appel de `onCommit`, seulement si la valeur a changé). Échap rétablit la valeur. Une saisie illisible reste affichée, marquée invalide avec un message, sans être validée. Saisie à la française (virgule ou point, espaces ignorés), bornes et arrondi appliqués à la validation, unité affichée. N'utilise pas `type="number"` (accepte la virgule, insensible à la molette) ; avec `step`, les flèches haut et bas changent la valeur. À utiliser pour un inspecteur, un réglage ou un filtre ; dans un formulaire, `RHFNumberField`.
 
 **Paramètres** : `props`, voir [`INumberFieldProps`](#inumberfieldprops).
 
@@ -2772,6 +2772,7 @@ interface INumberFieldProps {
   min?: number | undefined;
   max?: number | undefined;
   decimals?: number | undefined;
+  step?: number | undefined;
   unit?: ReactNode;
   allowEmpty?: boolean | undefined;
   decimalSeparator?: "," | "." | undefined;
@@ -2796,6 +2797,7 @@ interface INumberFieldProps {
 - `onCommit` : appelé à la validation (sortie du champ ou Entrée), seulement si la valeur a changé.
 - `min`, `max` (optionnels) : bornes ; une saisie hors bornes y est ramenée à la validation.
 - `decimals` (optionnel) : nombre maximal de décimales, à l'affichage et à la validation.
+- `step` (optionnel) : pas des flèches haut et bas (Maj : dix pas) ; avec lui, le champ est un `spinbutton` (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`), validé comme une saisie (`@since` 0.8.0).
 - `unit` (optionnel) : unité affichée à la fin du champ.
 - `allowEmpty` (optionnel) : accepte un champ vide, validé comme `null` (par défaut refusé).
 - `decimalSeparator` (optionnel) : séparateur affiché, `","` par défaut (la saisie accepte les deux).

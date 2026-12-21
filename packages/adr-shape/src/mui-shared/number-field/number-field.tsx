@@ -26,6 +26,8 @@ export interface INumberFieldProps {
   readonly min?: number;
   /** Borne haute (en unité d'affichage). */
   readonly max?: number;
+  /** Pas des flèches du clavier (1 par défaut ; Maj : dix pas). */
+  readonly step?: number;
   /** Champ en lecture seule. */
   readonly disabled?: boolean;
 }
@@ -43,6 +45,7 @@ export interface INumberFieldProps {
  */
 export function NumberField(props: INumberFieldProps): ReactElement {
   const { label, value, onCommit, unit, suffix, decimals = 2, min, max, disabled } = props;
+  const { step = 1 } = props;
   const locale = useShapeUiLocale();
   const shown = unit ? convertLength(value, ELengthUnit.MILLIMETER, unit) : value;
   return (
@@ -54,6 +57,7 @@ export function NumberField(props: INumberFieldProps): ReactElement {
       min={min}
       max={max}
       disabled={disabled}
+      step={step}
       unit={unit ?? suffix}
       decimalSeparator={locale.editor.decimalSeparator === "." ? "." : ","}
       invalidMessage={locale.common.invalidNumber}

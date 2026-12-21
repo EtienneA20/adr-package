@@ -114,7 +114,7 @@ describe("MaterialPanel", () => {
       color: "#804020",
       intensity: 0,
     });
-    const intensity = screen.getByRole("textbox", { name: "Intensité de la teinte" });
+    const intensity = screen.getByRole("spinbutton", { name: "Intensité de la teinte" });
     await user.clear(intensity);
     await user.type(intensity, "0,5{Enter}");
     expect(store.getState().editor.document.materials[0]?.tint?.intensity).toBe(0.5);
@@ -133,16 +133,16 @@ describe("MaterialPanel", () => {
     const { store, user } = setup(documentOf(true));
     expect(screen.getByText("Flancs, dos")).toBeInTheDocument();
     expect(screen.getByText("Flancs, tout le pourtour")).toBeInTheDocument();
-    const [width] = screen.getAllByRole("textbox", { name: "Largeur" });
+    const [width] = screen.getAllByRole("spinbutton", { name: "Largeur" });
     if (!width) throw new Error("champ absent");
     await user.clear(width);
     await user.type(width, "8{Enter}");
     expect(findPart(store.getState().editor.document, "a").appearance?.patterns[0]?.width).toBe(8);
-    const [step] = screen.getAllByRole("textbox", { name: "Période" });
+    const [step] = screen.getAllByRole("spinbutton", { name: "Période" });
     if (!step) throw new Error("champ absent");
     await user.clear(step);
     await user.type(step, "3{Enter}");
-    const [relief] = screen.getAllByRole("textbox", { name: "Relief" });
+    const [relief] = screen.getAllByRole("spinbutton", { name: "Relief" });
     if (!relief) throw new Error("champ absent");
     await user.clear(relief);
     await user.type(relief, "2{Enter}");

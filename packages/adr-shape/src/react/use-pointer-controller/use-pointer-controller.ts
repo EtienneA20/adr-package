@@ -16,6 +16,8 @@ import { useShapeEditorStore } from "../use-shape-editor-store";
 export interface IUsePointerControllerOptions {
   /** Rayon d'atteinte des ancres, poignées et segments (pixels, défaut 8). */
   readonly hitRadius?: number;
+  /** Épaisseur des règles affichées (pixels, défaut 0) : un glisser en tire un repère. */
+  readonly rulerSize?: number;
 }
 
 /**
@@ -52,10 +54,10 @@ export function usePointerController(
 ): IUsePointerControllerResult {
   const store = useShapeEditorStore();
   const [hover, setHover] = useState<IHit>();
-  const { hitRadius } = options;
+  const { hitRadius, rulerSize } = options;
   const controller = useMemo(
-    () => createPointerController(store, { hitRadius, onHover: setHover }),
-    [store, hitRadius],
+    () => createPointerController(store, { hitRadius, rulerSize, onHover: setHover }),
+    [store, hitRadius, rulerSize],
   );
   return useMemo(() => ({ ...controller, hover }), [controller, hover]);
 }

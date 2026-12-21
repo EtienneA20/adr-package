@@ -12,6 +12,8 @@ import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind, type Selection } from "../../selection";
 import { degreesToRadians, type ELengthUnit, radiansToDegrees } from "../../units";
 import { vec2, vec2Angle, vec2Length, type IVec2 } from "../../vector";
+import { CornerFields } from "../corner-fields";
+import { HoleFields } from "../hole-fields";
 
 /** Ancre inspectée et sa pièce. */
 interface IInspectedAnchor {
@@ -101,7 +103,8 @@ function HandleFields({
 /**
  * Panneau de saisie d'une ancre sélectionnée : position X / Y (repère de sa pièce, unité
  * d'affichage du document), type (coin, lisse, symétrique, vif), verrou, et pour une ancre
- * courbe la longueur et l'angle de chaque poignée. Chaque champ valide à la sortie ou sur
+ * courbe la longueur et l'angle de chaque poignée. Un coin s'arrondit ou se chanfreine, et une
+ * ancre de trou répète ce trou en série. Chaque champ valide à la sortie ou sur
  * Entrée, en une commande annulable. Une ancre ou une pièce verrouillée se lit sans se
  * modifier. Sans ancre sélectionnée, le panneau l'explique. À placer sous un
  * `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
@@ -272,6 +275,7 @@ function AnchorFields(props: IAnchorFieldsProps): ReactElement {
   const locale = useShapeUiLocale();
   const execute = useAnchorCommand(props);
   const frozen = part.locked || anchor.locked === true;
+  const isHole = part.contour.holes.some((hole) => hole.anchors.includes(anchor));
   const setHandle = (side: EHandleSide) => (handle: IVec2) => {
     execute({ type: EShapeCommandType.SET_HANDLE, side, handle }, locale.editor.actions.move);
   };
@@ -297,6 +301,10 @@ function AnchorFields(props: IAnchorFieldsProps): ReactElement {
           />
         </>
       )}
+      {(anchor.kind === EAnchorKind.SHARP || anchor.kind === EAnchorKind.CORNER) && (
+        <CornerFields partId={part.id} anchorId={anchor.id} unit={unit} disabled={frozen} />
+      )}
+      {isHole && <HoleFields key={part.id} part={part} anchorId={anchor.id} unit={unit} />}
     </Stack>
   );
 }

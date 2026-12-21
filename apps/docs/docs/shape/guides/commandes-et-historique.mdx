@@ -31,13 +31,13 @@ applyCommand(moved, inverse).document; // document de départ
 
 Les familles de commandes :
 
-| Famille   | Commandes                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------ |
-| Document  | `SET_DISPLAY_UNIT`, `SET_GRID`, `SET_DOCUMENT_METADATA`                                                |
-| Pièces    | `ADD_PART`, `REMOVE_PART`, `MOVE_PART_IN_ORDER`, `RENAME_PART`, `SET_PART_METADATA`, `SET_PLACEMENT`   |
-| Géométrie | `SET_CONTOUR`, `MOVE_ANCHOR`, `SET_HANDLE`, `SET_ANCHOR_KIND`, `INSERT_ANCHOR`, `REMOVE_ANCHOR`        |
-| Repères   | `SET_NAMED_POINT`, `REMOVE_NAMED_POINT`, `SET_EDGE_RANGE`, `REMOVE_EDGE_RANGE`                         |
-| Divers    | `BATCH` (plusieurs commandes appliquées et annulées ensemble), `RESTORE_PART` (instantané d'une pièce) |
+| Famille   | Commandes                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Document  | `SET_DISPLAY_UNIT`, `SET_GRID`, `SET_DOCUMENT_METADATA`                                                                            |
+| Pièces    | `ADD_PART`, `REMOVE_PART`, `MOVE_PART_IN_ORDER`, `RENAME_PART`, `SET_PART_METADATA`, `SET_PLACEMENT`                               |
+| Géométrie | `SET_CONTOUR`, `MOVE_ANCHOR`, `SET_HANDLE`, `SET_ANCHOR_KIND`, `INSERT_ANCHOR`, `REMOVE_ANCHOR`, `FILLET_CORNER`, `CHAMFER_CORNER` |
+| Repères   | `SET_NAMED_POINT`, `REMOVE_NAMED_POINT`, `SET_EDGE_RANGE`, `REMOVE_EDGE_RANGE`                                                     |
+| Divers    | `BATCH` (plusieurs commandes appliquées et annulées ensemble), `RESTORE_PART` (instantané d'une pièce)                             |
 
 - Les gestes fréquents de l'éditeur ont leur commande fine, compacte dans un journal.
 - `SET_CONTOUR` enregistre le résultat de **n'importe quelle** [opération d'édition](./edition.mdx)
@@ -48,6 +48,55 @@ Les familles de commandes :
   d'ancrages ou qui retirerait une pièce servant de cible est refusée (`ShapeError`).
 
 `applyCommands(document, commands)` rejoue un journal entier.
+
+## Commandes de la sélection
+
+Les fonctions suivantes **construisent** une commande à partir du document et d'une sélection
+(un `BATCH` le plus souvent), à passer à `execute` : un seul « annuler » défait l'opération
+entière. Elles renvoient `undefined` quand il n'y a rien à faire.
+
+| Fonction                     | Rôle                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| `moveSelectionCommand`       | Déplace les pièces libres, les ancres et les poignées sélectionnées.                    |
+| `alignSelectionCommand`      | Aligne sur un bord ou un milieu de l'ensemble (`EAlignment`), pièces ou ancres.         |
+| `distributeSelectionCommand` | Laisse le même intervalle entre voisines (`EDistribution`), à partir de trois éléments. |
+| `transformSelectionCommand`  | Tourne, retourne (`mirror: EAxis.X`) ou met à l'échelle autour d'un point.              |
+| `combineSelectionCommand`    | Réunit, soustrait ou garde la partie commune de pièces (`EBooleanOperation`).           |
+| `repeatHoleCommand`          | Répète un trou en lignes et colonnes, ou sur un cercle (`HoleRepeat`).                  |
+| `duplicateSelectionCommand`  | Duplique les pièces sélectionnées.                                                      |
+| `pasteCommand`               | Colle des pièces copiées par `copySelection` (nouveaux identifiants, décalage).         |
+| `deleteSelectionCommand`     | Supprime pièces, ancres et cotes sélectionnées.                                         |
+
+```ts
+import {
+  alignSelectionCommand,
+  combineSelectionCommand,
+  EAlignment,
+  EBooleanOperation,
+  ESelectionKind,
+  execute,
+  transformSelectionCommand,
+} from "@etiennea20/adr-shape";
+
+const selection = [
+  { kind: ESelectionKind.PART, partId: "plaque" },
+  { kind: ESelectionKind.PART, partId: "encoche" },
+];
+const aligned = alignSelectionCommand(state.document, selection, EAlignment.BOTTOM);
+if (aligned) state = execute(state, aligned, { label: "Aligner en bas" });
+
+// La plaque (dessous) perd la forme de l'encoche, qui disparaît.
+const cut = combineSelectionCommand(state.document, selection, EBooleanOperation.SUBTRACT);
+if (cut) state = execute(state, cut, { label: "Soustraire" });
+
+const turned = transformSelectionCommand(state.document, selection.slice(0, 1), {
+  rotation: Math.PI / 2,
+});
+```
+
+Une pièce ancrée ou verrouillée, et une ancre verrouillée, ne bougent pas. Une combinaison
+garde la pièce du dessous (nom, placement, volume, apparence) ; ses repères et ses cotes
+suivent le bord tant qu'il existe.
 
 ## Annuler et refaire
 

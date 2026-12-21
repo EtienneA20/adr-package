@@ -60,8 +60,8 @@ function setup(
 describe("EdgeProfileEditor", () => {
   it("affiche les cotes du profil et son aperçu, hors de tout éditeur", () => {
     setup(FLAT);
-    expect(screen.getByRole("textbox", { name: "Largeur" })).toHaveValue("12");
-    expect(screen.getByRole("textbox", { name: "Épaisseur au bord" })).toHaveValue("0,4");
+    expect(screen.getByRole("spinbutton", { name: "Largeur" })).toHaveValue("12");
+    expect(screen.getByRole("spinbutton", { name: "Épaisseur au bord" })).toHaveValue("0,4");
     expect(
       screen.getByRole("img", { name: "Demi-coupe du profil : Plat, épaisseur au bord 0,4 mm" }),
     ).toBeInTheDocument();
@@ -73,12 +73,12 @@ describe("EdgeProfileEditor", () => {
     expect(screen.queryByRole("option", { name: "Courbe libre" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("option", { name: "Chanfrein" }));
     expect(spy).toHaveBeenLastCalledWith({ kind: EEdgeProfileKind.BEVEL, width: 1, height: 1 });
-    expect(screen.getByRole("textbox", { name: "Hauteur" })).toHaveValue("1");
+    expect(screen.getByRole("spinbutton", { name: "Hauteur" })).toHaveValue("1");
   });
 
   it("modifie une cote, en millimètres depuis l'unité d'affichage", async () => {
     const { spy, user } = setup(FLAT, { unit: ELengthUnit.CENTIMETER });
-    const width = screen.getByRole("textbox", { name: "Largeur" });
+    const width = screen.getByRole("spinbutton", { name: "Largeur" });
     expect(width).toHaveValue("1,2");
     await user.clear(width);
     await user.type(width, "2{Enter}");
@@ -93,7 +93,7 @@ describe("EdgeProfileEditor", () => {
       bulge: 0.5,
     };
     const { spy, user } = setup(convex, { unit: ELengthUnit.CENTIMETER });
-    const bulge = screen.getByRole("textbox", { name: "Bombé (0 à 1)" });
+    const bulge = screen.getByRole("spinbutton", { name: "Bombé (0 à 1)" });
     await user.clear(bulge);
     await user.type(bulge, "3{Enter}");
     expect(spy).toHaveBeenLastCalledWith({ ...convex, bulge: 1 });
@@ -104,10 +104,13 @@ describe("EdgeProfileEditor", () => {
     await user.click(screen.getByRole("switch", { name: "Micro-biseau" }));
     const bevel = spy.mock.lastCall?.[0];
     expect(bevel).toMatchObject({ microBevel: { width: 0.5 } });
-    await user.clear(screen.getByRole("textbox", { name: "Largeur du micro-biseau" }));
-    await user.type(screen.getByRole("textbox", { name: "Largeur du micro-biseau" }), "1{Enter}");
+    await user.clear(screen.getByRole("spinbutton", { name: "Largeur du micro-biseau" }));
+    await user.type(
+      screen.getByRole("spinbutton", { name: "Largeur du micro-biseau" }),
+      "1{Enter}",
+    );
     expect(spy.mock.lastCall?.[0]).toMatchObject({ microBevel: { width: 1 } });
-    const angle = screen.getByRole("textbox", { name: "Angle du micro-biseau (°)" });
+    const angle = screen.getByRole("spinbutton", { name: "Angle du micro-biseau (°)" });
     expect(angle).toHaveValue("20");
     await user.clear(angle);
     await user.type(angle, "30{Enter}");
@@ -125,7 +128,7 @@ describe("EdgeProfileEditor", () => {
       { ...FLAT, kind: EEdgeProfileKind.CONCAVE, radius: 24, microBevel: { width: 5, angle: 0.3 } },
       { unit: ELengthUnit.CENTIMETER },
     );
-    const width = screen.getByRole("textbox", { name: "Largeur du micro-biseau" });
+    const width = screen.getByRole("spinbutton", { name: "Largeur du micro-biseau" });
     expect(width).toHaveValue("0,5");
     await user.clear(width);
     await user.type(width, "1{Enter}");
@@ -140,7 +143,7 @@ describe("EdgeProfileEditor", () => {
       "aria-disabled",
       "true",
     );
-    expect(screen.getByRole("textbox", { name: "Profondeur" })).toHaveValue("1");
+    expect(screen.getByRole("spinbutton", { name: "Profondeur" })).toHaveValue("1");
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
@@ -157,6 +160,6 @@ describe("EdgeProfileEditor", () => {
       </ShapeUiLocaleProvider>,
     );
     expect(screen.getByRole("img")).toHaveAccessibleName(/—$/);
-    expect(screen.getAllByRole("textbox")[0]).toBeDisabled();
+    expect(screen.getAllByRole("spinbutton")[0]).toBeDisabled();
   });
 });

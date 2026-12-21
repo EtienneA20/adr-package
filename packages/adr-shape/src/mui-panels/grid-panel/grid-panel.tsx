@@ -7,6 +7,7 @@ import { NumberField, useExecuteSafely } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument, useSnapping } from "../../react";
 import { degreesToRadians, ELengthUnit, radiansToDegrees } from "../../units";
+import { GuideFields } from "../guide-fields";
 
 /** Pas d'angle de l'aimantation quand il n'est pas réglé (π / 12, celui de `/snap`). */
 const DEFAULT_ANGLE_STEP = Math.PI / 12;
@@ -116,7 +117,7 @@ function SnapFields(): ReactElement {
 /**
  * Panneau de la grille et de l'aimantation : pas de la grille et subdivisions (dans le
  * document, donc annulables), unité d'affichage du document, aimantation active, rayon
- * d'attraction (pixels à l'écran) et pas d'angle (degrés). À placer sous un
+ * d'attraction (pixels à l'écran) et pas d'angle (degrés), repères tirés des règles. À placer sous un
  * `ShapeEditorProvider`.
  *
  * @returns Le panneau.
@@ -137,6 +138,7 @@ export function GridPanel(): ReactElement {
       <Stack spacing={1.5}>
         <DocumentGridFields />
         <SnapFields />
+        <GuideFields />
       </Stack>
     </TitledSection>
   );

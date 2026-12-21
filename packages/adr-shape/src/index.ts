@@ -17,6 +17,7 @@ export * from "./create";
 export * from "./measure";
 export * from "./validate";
 export * from "./edit";
+export * from "./boolean";
 export * from "./fit";
 export * from "./offset";
 export * from "./volume";

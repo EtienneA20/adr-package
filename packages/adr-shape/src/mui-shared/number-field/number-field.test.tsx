@@ -16,7 +16,7 @@ function setup(props: Partial<INumberFieldProps> = {}) {
   const onCommit = vi.fn();
   const user = userEvent.setup();
   const view = render(<NumberField label="Largeur" value={12.5} onCommit={onCommit} {...props} />);
-  return { field: screen.getByRole("textbox", { name: "Largeur" }), user, onCommit, ...view };
+  return { field: screen.getByRole("spinbutton", { name: "Largeur" }), user, onCommit, ...view };
 }
 
 describe("NumberField", () => {
@@ -70,7 +70,7 @@ describe("NumberField", () => {
         <NumberField label="Width" value={2.25} decimals={1} onCommit={vi.fn()} disabled />
       </ShapeUiLocaleProvider>,
     );
-    expect(screen.getByRole("textbox", { name: "Width" })).toHaveValue("2.3");
-    expect(screen.getByRole("textbox", { name: "Width" })).toBeDisabled();
+    expect(screen.getByRole("spinbutton", { name: "Width" })).toHaveValue("2.3");
+    expect(screen.getByRole("spinbutton", { name: "Width" })).toBeDisabled();
   });
 });

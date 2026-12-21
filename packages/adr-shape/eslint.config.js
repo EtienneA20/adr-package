@@ -3,7 +3,13 @@ import { defineAdrConfig } from "@etiennea20/config/eslint";
 /** Catégories du sous-chemin `/mui` : son point d'entrée et ses catégories `mui-*`. */
 const MUI = "src/mui*/**";
 /** Catégories des sous-chemins React (jsdom, `"use client"`). */
-const REACT = ["src/react/**", "src/react-konva/**", "src/react-three/**", MUI];
+const REACT = [
+  "src/react/**",
+  "src/react-konva/**",
+  "src/react-three/**",
+  "src/canvas-activation/**",
+  MUI,
+];
 /** Catégories qui utilisent three.js : conversion (`/three`) et visionneuse (`/react-three`). */
 const THREE = ["src/three/**", "src/react-three/**"];
 
@@ -14,6 +20,8 @@ const THREE = ["src/three/**", "src/react-three/**"];
  */
 const PURE = [
   "assert",
+  "boolean",
+  "view-options",
   "errors",
   "units",
   "vector",

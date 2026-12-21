@@ -34,6 +34,39 @@ const id = z.string().min(1);
 const command = <T extends EShapeCommandType, S extends z.ZodRawShape>(type: T, shape: S) =>
   z.object({ type: z.literal(type), ...shape });
 
+/** Schémas des commandes d'ancre et de coin. */
+const geometryCommandSchemas = [
+  command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
+  command(EShapeCommandType.SET_HANDLE, {
+    partId: id,
+    anchorId: id,
+    side: z.enum(EHandleSide),
+    handle: vec2Schema,
+  }),
+  command(EShapeCommandType.SET_ANCHOR_KIND, {
+    partId: id,
+    anchorId: id,
+    kind: z.enum(EAnchorKind),
+  }),
+  command(EShapeCommandType.SET_ANCHOR_LOCKED, { partId: id, anchorId: id, locked: z.boolean() }),
+  command(EShapeCommandType.INSERT_ANCHOR, {
+    partId: id,
+    location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),
+    anchorId: id,
+  }),
+  command(EShapeCommandType.REMOVE_ANCHOR, { partId: id, anchorId: id }),
+  command(EShapeCommandType.FILLET_CORNER, {
+    partId: id,
+    anchorId: id,
+    radius: z.number().positive(),
+  }),
+  command(EShapeCommandType.CHAMFER_CORNER, {
+    partId: id,
+    anchorId: id,
+    distance: z.number().positive(),
+  }),
+] as const;
+
 /** Schéma récursif d'une commande, sans contrôle de la profondeur des lots. */
 const anyCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
   z.discriminatedUnion("type", [
@@ -49,25 +82,7 @@ const anyCommandSchema: z.ZodType<ShapeCommand> = z.lazy(() =>
     command(EShapeCommandType.SET_PART_LOCKED, { partId: id, locked: z.boolean() }),
     command(EShapeCommandType.SET_PART_VOLUME, { partId: id, volume: partVolumeSchema.optional() }),
     command(EShapeCommandType.SET_CONTOUR, { partId: id, contour: contourSchema }),
-    command(EShapeCommandType.MOVE_ANCHOR, { partId: id, anchorId: id, position: vec2Schema }),
-    command(EShapeCommandType.SET_HANDLE, {
-      partId: id,
-      anchorId: id,
-      side: z.enum(EHandleSide),
-      handle: vec2Schema,
-    }),
-    command(EShapeCommandType.SET_ANCHOR_KIND, {
-      partId: id,
-      anchorId: id,
-      kind: z.enum(EAnchorKind),
-    }),
-    command(EShapeCommandType.SET_ANCHOR_LOCKED, { partId: id, anchorId: id, locked: z.boolean() }),
-    command(EShapeCommandType.INSERT_ANCHOR, {
-      partId: id,
-      location: z.object({ anchorId: id, t: z.number().min(0).max(1) }),
-      anchorId: id,
-    }),
-    command(EShapeCommandType.REMOVE_ANCHOR, { partId: id, anchorId: id }),
+    ...geometryCommandSchemas,
     command(EShapeCommandType.SET_NAMED_POINT, { partId: id, point: namedPointSchema }),
     command(EShapeCommandType.REMOVE_NAMED_POINT, { partId: id, name: z.string() }),
     command(EShapeCommandType.SET_EDGE_RANGE, { partId: id, range: edgeRangeSchema }),

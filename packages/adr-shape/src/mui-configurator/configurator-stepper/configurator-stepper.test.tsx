@@ -124,4 +124,13 @@ describe("ConfiguratorStepper", () => {
     expect(screen.getByText("Contenu fixe")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Finish" })).toBeEnabled();
   });
+
+  it("affiche les alertes sous les boutons, qui ne bougent pas sous le clic", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
+    const finish = screen.getByRole("button", { name: "Terminer" });
+    await user.click(finish);
+    const position = finish.compareDocumentPosition(screen.getByRole("alert"));
+    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

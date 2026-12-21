@@ -12,7 +12,8 @@ import { useShapeEditorStore } from "../../react";
  * verrouillée). Le message passe par la région `aria-live` de l'éditeur, comme pour les gestes
  * du canevas. Une erreur qui n'est pas une `ShapeError` (un bogue) est relancée.
  *
- * @returns La fonction de garde : vrai si l'action s'est déroulée sans `ShapeError`.
+ * @returns La fonction de garde : vrai si l'action s'est déroulée sans `ShapeError`. Son second
+ * argument, facultatif, reçoit le message d'un refus, pour l'afficher aussi près du champ.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
  * ```tsx
@@ -21,16 +22,21 @@ import { useShapeEditorStore } from "../../react";
  * ```
  * @internal
  */
-export function useGuardedAction(): (action: () => void) => boolean {
+export function useGuardedAction(): (
+  action: () => void,
+  onRefused?: (message: string) => void,
+) => boolean {
   const store = useShapeEditorStore();
   return useCallback(
-    (action) => {
+    (action, onRefused) => {
       try {
         action();
         return true;
       } catch (error) {
         if (!(error instanceof ShapeError)) throw error;
-        store.announce(interpolate(store.locale.announce.error, { message: error.message }));
+        const message = interpolate(store.locale.announce.error, { message: error.message });
+        store.announce(message);
+        onRefused?.(message);
         return false;
       }
     },

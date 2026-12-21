@@ -15,6 +15,7 @@ describe("EDITOR_LOCALE_EN", () => {
   it("traduit les mêmes clés", () => {
     expect(Object.keys(EDITOR_LOCALE_EN.tools).sort()).toEqual(Object.values(EEditorTool).sort());
     expect(Object.keys(EDITOR_LOCALE_EN.announce)).toEqual(Object.keys(EDITOR_LOCALE_FR.announce));
+    expect(Object.keys(EDITOR_LOCALE_EN.hints)).toEqual(Object.keys(EDITOR_LOCALE_FR.hints));
     expect(Object.keys(EDITOR_LOCALE_EN.actions)).toEqual(Object.keys(EDITOR_LOCALE_FR.actions));
   });
 });

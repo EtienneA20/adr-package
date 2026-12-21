@@ -1,0 +1,95 @@
+import type { IShapeUiLocale } from "../shape-ui-locale";
+
+/**
+ * Textes français de l'arrangement, des séries de trous, de l'aide et de la barre 3D, à part pour
+ * garder un fichier lisible.
+ *
+ * @internal
+ */
+export const TOOL_TEXTS_FR: Pick<IShapeUiLocale, "holes" | "arrange" | "help" | "viewer"> = {
+  holes: {
+    title: "Série de trous",
+    kind: "Disposition",
+    kinds: { grid: "Lignes et colonnes", circle: "Sur un cercle" },
+    columns: "Colonnes",
+    rows: "Lignes",
+    stepX: "Pas en X",
+    stepY: "Pas en Y",
+    count: "Nombre de trous",
+    centerX: "Centre X",
+    centerY: "Centre Y",
+    apply: "Répéter le trou",
+  },
+  arrange: {
+    title: "Arrangement",
+    empty: "Sélectionnez des pièces ou des ancres pour les arranger.",
+    align: "Aligner et répartir",
+    alignments: {
+      left: "Aligner à gauche",
+      "center-x": "Centrer sur une verticale",
+      right: "Aligner à droite",
+      top: "Aligner en haut",
+      "center-y": "Centrer sur une horizontale",
+      bottom: "Aligner en bas",
+    },
+    distributions: { horizontal: "Répartir en largeur", vertical: "Répartir en hauteur" },
+    transform: "Transformer",
+    rotateLeft: "Tourner de 90° à gauche",
+    rotateRight: "Tourner de 90° à droite",
+    mirrorX: "Retourner gauche et droite",
+    mirrorY: "Retourner haut et bas",
+    angle: "Angle",
+    rotate: "Tourner",
+    scale: "Échelle",
+    resize: "Redimensionner",
+    combine: "Combiner",
+    operations: { union: "Réunir", subtract: "Soustraire", intersect: "Partie commune" },
+    combineHelp:
+      "Sélectionnez au moins deux pièces (Maj + clic). La soustraction retire de celle du dessous celles qui la recouvrent.",
+  },
+  help: {
+    button: "Aide et raccourcis",
+    title: "Raccourcis et gestes",
+    close: "Fermer",
+    groups: { edit: "Édition", tools: "Outils", view: "Vue et gestes" },
+    actions: {
+      undo: "Annuler (à la plume : retirer la dernière ancre)",
+      redo: "Rétablir",
+      delete: "Supprimer la sélection",
+      duplicate: "Dupliquer",
+      copy: "Copier les pièces",
+      cut: "Couper les pièces",
+      paste: "Coller",
+      "select-all": "Tout sélectionner",
+      cancel: "Abandonner le geste, vider la sélection",
+      confirm: "Fermer le tracé à la plume",
+      help: "Ouvrir cette aide",
+      "zoom-in": "Zoom avant",
+      "zoom-out": "Zoom arrière",
+      "zoom-fit": "Ajuster la vue au document",
+      "nudge-up": "Déplacer vers le haut (0,1 mm ; Maj : 1 mm ; Alt : 10 mm)",
+      "nudge-down": "Déplacer vers le bas",
+      "nudge-left": "Déplacer vers la gauche",
+      "nudge-right": "Déplacer vers la droite",
+      "next-anchor": "Ancre suivante",
+      "previous-anchor": "Ancre précédente",
+    },
+    gestures: [
+      ["Molette (après un clic)", "Zoomer sous le pointeur"],
+      ["Espace ou bouton du milieu", "Faire défiler la vue"],
+      ["Maj + clic", "Ajouter à la sélection"],
+      ["Ctrl + glisser sur le fond", "Sélectionner des ancres"],
+      ["Alt", "Suspendre l'aimantation"],
+      ["Glisser depuis une règle", "Poser un repère ; l'y ramener le retire"],
+    ],
+  },
+  viewer: {
+    label: "Vue 3D",
+    views: { front: "Face", top: "Dessus", side: "Côté", "three-quarter": "Trois quarts" },
+    recenter: "Recadrer la pièce",
+    fullscreen: "Plein écran",
+    orthographic: "Vue sans perspective",
+    edges: "Arêtes",
+    capture: "Enregistrer une image",
+  },
+};

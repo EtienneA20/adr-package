@@ -3,54 +3,34 @@ import { TitledSection } from "@etiennea20/adr-react/mui";
 import { Button, Stack, Typography } from "@mui/material";
 import { type ReactElement, useState } from "react";
 
-import { EShapeCommandType, type ShapeCommand } from "../../command";
-import { DeleteIcon, DuplicateIcon } from "../../mui-icons";
+import { CopyIcon, CutIcon, DeleteIcon, DuplicateIcon, PasteIcon } from "../../mui-icons";
 import { useExecuteSafely, NumberField } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
-import { useSelection, useShapeDocument, useShapeEditorStore } from "../../react";
-import {
-  deleteSelectionCommand,
-  duplicateSelectionCommand,
-  ESelectionKind,
-  moveSelectionCommand,
-  type Selection,
-} from "../../selection";
+import { useSelection, useShapeDocument } from "../../react";
+import { deleteSelectionCommand, ESelectionKind, moveSelectionCommand } from "../../selection";
 import { type IVec2, vec2 } from "../../vector";
 
 /**
- * Pièces ajoutées par une duplication, pour sélectionner les copies.
- *
- * @param command - Commande de duplication.
- * @returns La sélection des pièces copiées.
- */
-function copiedParts(command: ShapeCommand): Selection {
-  const commands = command.type === EShapeCommandType.BATCH ? command.commands : [command];
-  return commands.flatMap((copy) =>
-    copy.type === EShapeCommandType.ADD_PART
-      ? [{ kind: ESelectionKind.PART, partId: copy.part.id } as const]
-      : [],
-  );
-}
-
-/**
- * Boutons d'action sur la sélection : déplacer du décalage saisi, dupliquer, supprimer.
+ * Boutons d'action sur la sélection : déplacer du décalage saisi, dupliquer, copier, couper,
+ * coller, supprimer.
  *
  * @param props - Décalage saisi.
  * @returns Les boutons.
  */
 function SelectionActions({ delta }: { readonly delta: IVec2 }): ReactElement {
   const locale = useShapeUiLocale();
-  const store = useShapeEditorStore();
   const { document } = useShapeDocument();
-  const { selection, setSelection } = useSelection();
+  const { selection, copy, cut, paste, canPaste, duplicate } = useSelection();
   const run = useExecuteSafely();
   const { actions } = locale.editor;
-  const duplicate = (): void => {
-    const command = duplicateSelectionCommand(document, selection, { createId: store.createId });
-    if (command && run(command, { label: actions.duplicate })) setSelection(copiedParts(command));
-  };
+  const hasPart = selection.some(({ kind }) => kind === ESelectionKind.PART);
+  const clipboard = [
+    { label: locale.selection.copy, icon: <CopyIcon />, onClick: copy, disabled: !hasPart },
+    { label: locale.selection.cut, icon: <CutIcon />, onClick: cut, disabled: !hasPart },
+    { label: locale.selection.paste, icon: <PasteIcon />, onClick: paste, disabled: !canPaste },
+  ];
   return (
-    <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
       <Button
         variant="outlined"
         size="small"
@@ -60,9 +40,27 @@ function SelectionActions({ delta }: { readonly delta: IVec2 }): ReactElement {
       >
         {locale.selection.move}
       </Button>
-      <Button variant="outlined" size="small" startIcon={<DuplicateIcon />} onClick={duplicate}>
+      <Button
+        variant="outlined"
+        size="small"
+        startIcon={<DuplicateIcon />}
+        disabled={!hasPart}
+        onClick={duplicate}
+      >
         {locale.selection.duplicate}
       </Button>
+      {clipboard.map(({ label, icon, onClick, disabled }) => (
+        <Button
+          key={label}
+          variant="outlined"
+          size="small"
+          startIcon={icon}
+          disabled={disabled}
+          onClick={onClick}
+        >
+          {label}
+        </Button>
+      ))}
       <Button
         variant="outlined"
         size="small"
@@ -80,8 +78,8 @@ function SelectionActions({ delta }: { readonly delta: IVec2 }): ReactElement {
 
 /**
  * Panneau de la sélection courante : nombre d'éléments, déplacement d'une distance saisie
- * (X / Y dans l'unité d'affichage), duplication (les copies deviennent la sélection) et
- * suppression. Les éléments verrouillés sont ignorés, comme au canevas. Sans sélection, le
+ * (X / Y dans l'unité d'affichage), duplication (les copies deviennent la sélection),
+ * presse-papiers et suppression. Les éléments verrouillés sont ignorés, comme au canevas. Sans sélection, le
  * panneau l'explique. À placer sous un `ShapeEditorProvider`.
  *
  * @returns Le panneau.
@@ -110,7 +108,9 @@ export function SelectionInspector(): ReactElement {
       ) : (
         <Stack spacing={1.5}>
           <Typography variant="body2">
-            {interpolate(locale.selection.count, { count: selection.length })}
+            {selection.length === 1
+              ? locale.selection.countOne
+              : interpolate(locale.selection.count, { count: selection.length })}
           </Typography>
           <Stack direction="row" spacing={1}>
             <NumberField

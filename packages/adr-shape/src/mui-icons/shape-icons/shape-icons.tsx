@@ -216,3 +216,207 @@ export const ErrorIcon = strokeIcon(
  * @internal
  */
 export const WarningIcon = strokeIcon("M12 3 2 20h20zM12 10v4M12 17v.01", "Warning");
+/**
+ * Icône « outil rectangle ».
+ *
+ * @internal
+ */
+export const RectangleToolIcon = strokeIcon("M4 6h16v12H4z", "RectangleTool");
+/**
+ * Icône « outil cercle ».
+ *
+ * @internal
+ */
+export const CircleToolIcon = strokeIcon("M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z", "CircleTool");
+/**
+ * Icône « outil polygone ».
+ *
+ * @internal
+ */
+export const PolygonToolIcon = strokeIcon("m12 3 8 4.6v8.8L12 21l-8-4.6V7.6z", "PolygonTool");
+/**
+ * Icône « outil plume ».
+ *
+ * @internal
+ */
+export const PenToolIcon = strokeIcon(
+  "M4 20c4-1 8-2 11-5l3-7-2-2-7 3c-3 3-4 7-5 11zM4 20l7-7",
+  "PenTool",
+);
+/**
+ * Icône « outil mesure ».
+ *
+ * @internal
+ */
+export const MeasureToolIcon = strokeIcon("M3 8h18v8H3zM7 8v3M11 8v5M15 8v3M19 8v3", "MeasureTool");
+/**
+ * Icône « copier ».
+ *
+ * @internal
+ */
+export const CopyIcon = strokeIcon("M9 9h11v11H9zM5 15H4V4h11v1", "Copy");
+/**
+ * Icône « couper ».
+ *
+ * @internal
+ */
+export const CutIcon = strokeIcon(
+  "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM7.5 15.5 17 3M16.5 15.5 7 3",
+  "Cut",
+);
+/**
+ * Icône « coller ».
+ *
+ * @internal
+ */
+export const PasteIcon = strokeIcon("M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h6", "Paste");
+/**
+ * Icône « aide ».
+ *
+ * @internal
+ */
+export const HelpIcon = strokeIcon(
+  "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01",
+  "Help",
+);
+/**
+ * Icône « ajouter ».
+ *
+ * @internal
+ */
+export const AddIcon = strokeIcon("M12 5v14M5 12h14", "Add");
+/**
+ * Icône « aligner à gauche ».
+ *
+ * @internal
+ */
+export const AlignLeftIcon = strokeIcon("M4 3v18M8 6h12v4H8zM8 14h7v4H8z", "AlignLeft");
+/**
+ * Icône « centrer sur une verticale ».
+ *
+ * @internal
+ */
+export const AlignCenterXIcon = strokeIcon(
+  "M12 3v3M12 10v4M12 18v3M5 6h14v4H5zM8 14h8v4H8z",
+  "AlignCenterX",
+);
+/**
+ * Icône « aligner à droite ».
+ *
+ * @internal
+ */
+export const AlignRightIcon = strokeIcon("M20 3v18M4 6h12v4H4zM9 14h7v4H9z", "AlignRight");
+/**
+ * Icône « aligner en haut ».
+ *
+ * @internal
+ */
+export const AlignTopIcon = strokeIcon("M3 4h18M6 8h4v12H6zM14 8h4v7h-4z", "AlignTop");
+/**
+ * Icône « centrer sur une horizontale ».
+ *
+ * @internal
+ */
+export const AlignCenterYIcon = strokeIcon(
+  "M3 12h3M10 12h4M18 12h3M6 5h4v14H6zM14 8h4v8h-4z",
+  "AlignCenterY",
+);
+/**
+ * Icône « aligner en bas ».
+ *
+ * @internal
+ */
+export const AlignBottomIcon = strokeIcon("M3 20h18M6 4h4v12H6zM14 9h4v7h-4z", "AlignBottom");
+/**
+ * Icône « répartir en largeur ».
+ *
+ * @internal
+ */
+export const DistributeXIcon = strokeIcon("M3 4v16M21 4v16M9 7h6v10H9z", "DistributeX");
+/**
+ * Icône « répartir en hauteur ».
+ *
+ * @internal
+ */
+export const DistributeYIcon = strokeIcon("M4 3h16M4 21h16M7 9h10v6H7z", "DistributeY");
+/**
+ * Icône « tourner à gauche ».
+ *
+ * @internal
+ */
+export const RotateLeftIcon = strokeIcon("M4 4v5h5M4.5 9a8 8 0 1 1-.4 5", "RotateLeft");
+/**
+ * Icône « tourner à droite ».
+ *
+ * @internal
+ */
+export const RotateRightIcon = strokeIcon("M20 4v5h-5M19.5 9a8 8 0 1 0 .4 5", "RotateRight");
+/**
+ * Icône « retourner gauche et droite ».
+ *
+ * @internal
+ */
+export const MirrorXIcon = strokeIcon("M12 3v18M9 7v10H3zM15 7v10h6z", "MirrorX");
+/**
+ * Icône « retourner haut et bas ».
+ *
+ * @internal
+ */
+export const MirrorYIcon = strokeIcon("M3 12h18M7 9h10V3zM7 15h10v6z", "MirrorY");
+/**
+ * Icône « réunir ».
+ *
+ * @internal
+ */
+export const UnionIcon = strokeIcon("M4 4h11v5h5v11H9v-5H4z", "Union");
+/**
+ * Icône « soustraire ».
+ *
+ * @internal
+ */
+export const SubtractIcon = strokeIcon(
+  "M4 4h11v5H9v6H4zM12.5 20H20v-7.5M9 20h.01M20 9h.01",
+  "Subtract",
+);
+/**
+ * Icône « garder la partie commune ».
+ *
+ * @internal
+ */
+export const IntersectIcon = strokeIcon("M9 9h6v6H9zM4 12V4h8M20 12v8h-8", "Intersect");
+/**
+ * Icône « vue en volume ».
+ *
+ * @internal
+ */
+export const CubeIcon = strokeIcon(
+  "m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
+  "Cube",
+);
+/**
+ * Icône « plein écran ».
+ *
+ * @internal
+ */
+export const FullscreenIcon = strokeIcon("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", "Fullscreen");
+/**
+ * Icône « projection orthographique ».
+ *
+ * @internal
+ */
+export const ProjectionIcon = strokeIcon("M4 8h10v10H4zM4 8l6-4h10v10l-6 4M14 8l6-4", "Projection");
+/**
+ * Icône « arêtes ».
+ *
+ * @internal
+ */
+export const EdgesIcon = strokeIcon("M5 19 12 5l7 14zM5 19h.01M12 5h.01M19 19h.01", "Edges");
+/**
+ * Icône « enregistrer une image ».
+ *
+ * @internal
+ */
+export const CameraIcon = strokeIcon(
+  "M4 8h3l2-3h6l2 3h3v11H4zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  "Camera",
+);

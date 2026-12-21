@@ -3,14 +3,21 @@ import type { IIdOptions } from "../../create";
 import type { IShapeDocument } from "../../document";
 import { createEditorState, execute, type IExecuteOptions, redo, undo } from "../../history";
 import { idGeneratorOf } from "../../id";
-import { EMPTY_SELECTION, pruneSelection, type Selection } from "../../selection";
+import {
+  EMPTY_SELECTION,
+  type IShapeClipboard,
+  pruneSelection,
+  type Selection,
+} from "../../selection";
 import type { ISnapGuide } from "../../snap";
 import { type ISymmetryAxis, symmetricCommand } from "../../symmetry";
 import { vec2 } from "../../vector";
+import { DEFAULT_DRAW_SETTINGS, type IDrawSettings } from "../draw-settings";
 import { EDITOR_LOCALE_FR, type IEditorLocale } from "../editor-locale";
 import type { ICalibrationRequest, IEditorPreview } from "../editor-preview";
 import { EEditorTool } from "../editor-tool";
 import { fillTemplate, historyMessage, selectionMessage } from "../locale-message";
+import type { IRulerGuide } from "../ruler-guide";
 import type { IShapeEditorState } from "../shape-editor-state";
 import { DEFAULT_SNAP_SETTINGS, type ISnapSettings } from "../snap-settings";
 import type { IViewport } from "../viewport";
@@ -47,12 +54,23 @@ export interface IShapeEditorStore {
   readonly redo: () => void;
   /** Remplace la sélection (et annonce le nombre d'éléments). */
   readonly setSelection: (selection: Selection) => void;
-  /** Change d'outil : l'aperçu et les aides en cours sont effacés. */
+  /**
+   * Change d'outil : l'aperçu et les aides en cours sont effacés. La Main garde l'aperçu, pour
+   * faire défiler la vue au milieu d'un tracé.
+   */
   readonly setTool: (tool: EEditorTool) => void;
   /** Remplace la vue. */
   readonly setViewport: (viewport: IViewport) => void;
   /** Modifie les réglages d'aimantation. */
   readonly setSnapping: (settings: Partial<ISnapSettings>) => void;
+  /** Modifie les réglages des outils de dessin. */
+  readonly setDrawing: (settings: Partial<IDrawSettings>) => void;
+  /** Remplace les repères tirés des règles. */
+  readonly setRulerGuides: (guides: readonly IRulerGuide[]) => void;
+  /** Remplace les pièces copiées (Ctrl+C) : les mêmes peuvent servir à un autre éditeur. */
+  readonly setClipboard: (clipboard: IShapeClipboard | undefined) => void;
+  /** Ouvre ou ferme l'aide des raccourcis. */
+  readonly setHelpOpen: (open: boolean) => void;
   /** Remplace les aides d'aimantation affichées (contrôleurs de gestes). */
   readonly setGuides: (guides: readonly ISnapGuide[]) => void;
   /** Remplace l'aperçu du geste en cours (contrôleurs de gestes). */
@@ -90,6 +108,10 @@ export interface ICreateShapeEditorStoreOptions extends IIdOptions {
   readonly tool?: EEditorTool;
   /** Réglages d'aimantation initiaux (complètent `DEFAULT_SNAP_SETTINGS`). */
   readonly snapping?: Partial<ISnapSettings>;
+  /** Réglages de dessin initiaux (complètent `DEFAULT_DRAW_SETTINGS`). */
+  readonly drawing?: Partial<IDrawSettings>;
+  /** Repères affichés au départ. */
+  readonly rulerGuides?: readonly IRulerGuide[];
   /** Appelé après chaque changement du document (sauvegarde, synchronisation). */
   readonly onDocumentChange?: (document: IShapeDocument) => void;
   /** Axe de symétrie actif au départ. */
@@ -184,10 +206,54 @@ function documentActions(
   };
 }
 
-/** Actions du store qui touchent à l'interface (sélection, outil, vue, aides). */
+/** Actions du store qui touchent aux réglages de la session. */
+type SettingActions = Pick<
+  IShapeEditorStore,
+  | "setViewport"
+  | "setSnapping"
+  | "setDrawing"
+  | "setRulerGuides"
+  | "setClipboard"
+  | "setHelpOpen"
+  | "setSymmetry"
+>;
+
+/**
+ * Actions sur les réglages de la session : vue, aimantation, dessin, repères, presse-papiers.
+ *
+ * @param container - Conteneur d'état.
+ * @returns Les actions.
+ */
+function settingActions({ get, update }: IStateContainer): SettingActions {
+  return {
+    setViewport: (viewport) => {
+      update({ viewport });
+    },
+    setSnapping: (settings) => {
+      update({ snapping: { ...get().snapping, ...settings } });
+    },
+    setDrawing: (settings) => {
+      update({ drawing: { ...get().drawing, ...settings } });
+    },
+    setRulerGuides: (rulerGuides) => {
+      update({ rulerGuides });
+    },
+    setClipboard: (clipboard) => {
+      update({ clipboard });
+    },
+    setHelpOpen: (helpOpen) => {
+      update({ helpOpen });
+    },
+    setSymmetry: (symmetry) => {
+      update({ symmetry });
+    },
+  };
+}
+
+/** Actions du store qui touchent à l'interface (sélection, outil, aides). */
 type InterfaceActions = Omit<
   IShapeEditorStore,
-  keyof DocumentActions | "locale" | "createId" | "getState" | "subscribe"
+  keyof DocumentActions | keyof SettingActions | "locale" | "createId" | "getState" | "subscribe"
 >;
 
 /**
@@ -209,13 +275,11 @@ function interfaceActions(
     setTool: (tool) => {
       if (tool === get().tool) return;
       const announcement = fillTemplate(locale.announce.tool, { tool: locale.tools[tool] });
-      update({ tool, guides: [], preview: undefined, announcement });
-    },
-    setViewport: (viewport) => {
-      update({ viewport });
-    },
-    setSnapping: (settings) => {
-      update({ snapping: { ...get().snapping, ...settings } });
+      // La Main ne coupe pas un tracé ou une cote en cours : on y revient après avoir défilé.
+      const { preview, tool: previous } = get();
+      const owner = tool === EEditorTool.PAN ? previous : tool;
+      const isKept = preview?.kind === owner;
+      update({ tool, guides: [], preview: isKept ? preview : undefined, announcement });
     },
     setGuides: (guides) => {
       if (guides.length === 0 && get().guides.length === 0) return;
@@ -230,9 +294,6 @@ function interfaceActions(
     },
     announce: (announcement) => {
       update({ announcement });
-    },
-    setSymmetry: (symmetry) => {
-      update({ symmetry });
     },
   };
 }
@@ -266,6 +327,9 @@ export function createShapeEditorStore(
       tool: options.tool ?? EEditorTool.SELECT,
       viewport: options.viewport ?? DEFAULT_VIEWPORT,
       snapping: { ...DEFAULT_SNAP_SETTINGS, ...options.snapping },
+      drawing: { ...DEFAULT_DRAW_SETTINGS, ...options.drawing },
+      rulerGuides: options.rulerGuides ?? [],
+      helpOpen: false,
       guides: [],
       announcement: "",
       ...(options.symmetry && { symmetry: options.symmetry }),
@@ -282,5 +346,6 @@ export function createShapeEditorStore(
     },
     ...documentActions(container, locale, historyOptions),
     ...interfaceActions(container, locale),
+    ...settingActions(container),
   };
 }

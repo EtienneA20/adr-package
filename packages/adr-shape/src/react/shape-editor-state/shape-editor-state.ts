@@ -1,9 +1,11 @@
 import type { IEditorState } from "../../history";
-import type { Selection } from "../../selection";
+import type { IShapeClipboard, Selection } from "../../selection";
 import type { ISnapGuide } from "../../snap";
 import type { ISymmetryAxis } from "../../symmetry";
+import type { IDrawSettings } from "../draw-settings";
 import type { ICalibrationRequest, IEditorPreview } from "../editor-preview";
 import type { EEditorTool } from "../editor-tool";
+import type { IRulerGuide } from "../ruler-guide";
 import type { ISnapSettings } from "../snap-settings";
 import type { IViewport } from "../viewport";
 
@@ -28,9 +30,17 @@ export interface IShapeEditorState {
   readonly viewport: IViewport;
   /** Réglages d'aimantation. */
   readonly snapping: ISnapSettings;
+  /** Réglages des outils de dessin. */
+  readonly drawing: IDrawSettings;
+  /** Repères tirés des règles (état de la session, hors du document). */
+  readonly rulerGuides: readonly IRulerGuide[];
+  /** Pièces copiées, prêtes à coller. */
+  readonly clipboard?: IShapeClipboard;
+  /** Vrai quand l'aide des raccourcis est demandée (touche « ? »). */
+  readonly helpOpen: boolean;
   /** Aides d'aimantation du geste en cours. */
   readonly guides: readonly ISnapGuide[];
-  /** Aperçu du geste en cours (rectangle de sélection, cote ou calibration). */
+  /** Aperçu du geste en cours (rectangle de sélection, cote, forme dessinée, mesure…). */
   readonly preview?: IEditorPreview;
   /** Calibration en attente de sa distance réelle. */
   readonly calibration?: ICalibrationRequest;

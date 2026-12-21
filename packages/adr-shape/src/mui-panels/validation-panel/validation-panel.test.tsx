@@ -66,4 +66,21 @@ describe("ValidationPanel", () => {
       expect(button).toHaveAttribute("aria-disabled", "true");
     }
   });
+
+  it("regroupe un même problème posé à plusieurs endroits", () => {
+    // Un sommet tiré sous le bord du bas : le contour croise ce bord deux fois.
+    const zigzag = polygon("z", [vec2(0, 0), vec2(20, 0), vec2(20, 20), vec2(10, -5), vec2(0, 20)]);
+    const document = createDocument({
+      parts: [createPart(createContour(zigzag), { id: "z", name: "z" })],
+    });
+    const crossings = validateDocument(document).filter(({ message }) =>
+      message.includes("se coupe"),
+    );
+    expect(crossings.length).toBeGreaterThan(1);
+    renderInEditor(<ValidationPanel />, { document });
+    expect(screen.getAllByText(/se coupe lui-même/)).toHaveLength(1);
+    expect(
+      screen.getByText(`Pièce « z » · ${String(crossings.length)} endroits`),
+    ).toBeInTheDocument();
+  });
 });

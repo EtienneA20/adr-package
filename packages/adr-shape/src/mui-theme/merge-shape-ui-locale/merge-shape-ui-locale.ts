@@ -18,11 +18,13 @@ export type ShapeUiLocaleOverrides = DeepPartial<IShapeUiLocale>;
  * @typeParam T - Objet de textes.
  * @internal
  */
-type DeepPartial<T> = { readonly [K in keyof T]?: T[K] extends string ? T[K] : DeepPartial<T[K]> };
+type DeepPartial<T> = {
+  readonly [K in keyof T]?: T[K] extends string | readonly unknown[] ? T[K] : DeepPartial<T[K]>;
+};
 
 /**
  * Fusionne récursivement deux objets de textes : une valeur absente de la surcharge garde
- * celle de la base.
+ * celle de la base, une liste est remplacée en entier.
  *
  * @param base - Textes de départ.
  * @param overrides - Textes remplacés.
@@ -34,7 +36,10 @@ function mergeTexts(base: object, overrides: object): object {
     const current = merged[key];
     if (value === undefined) continue;
     merged[key] =
-      typeof value === "object" && typeof current === "object" && current !== null
+      typeof value === "object" &&
+      typeof current === "object" &&
+      current !== null &&
+      !Array.isArray(value)
         ? mergeTexts(current, value as object)
         : value;
   }

@@ -1,4 +1,5 @@
 export * from "./anchor-inspector";
+export * from "./arrange-panel";
 export * from "./default-export-formats";
 export * from "./dimension-panel";
 export type * from "./export-format";

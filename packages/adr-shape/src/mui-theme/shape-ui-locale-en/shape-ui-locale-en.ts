@@ -1,5 +1,6 @@
 import { EDITOR_LOCALE_EN } from "../../react";
 import type { IShapeUiLocale } from "../shape-ui-locale";
+import { TOOL_TEXTS_EN } from "../tool-texts-en";
 
 /**
  * Textes anglais de l'interface.
@@ -11,6 +12,7 @@ import type { IShapeUiLocale } from "../shape-ui-locale";
  * @since 0.1.0
  */
 export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
+  ...TOOL_TEXTS_EN,
   editor: EDITOR_LOCALE_EN,
   common: { invalidNumber: "Enter a number.", cancel: "Cancel" },
   toolbar: {
@@ -22,6 +24,7 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     fit: "Fit view to document",
     snapping: "Snapping",
     symmetry: "Symmetric editing",
+    polygonSides: "Sides",
   },
   anchor: {
     title: "Anchor",
@@ -35,15 +38,23 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     length: "Length",
     angle: "Angle (°)",
     locked: "Locked",
+    corner: "Break the corner",
+    cornerSize: "Size",
+    fillet: "Round",
+    chamfer: "Chamfer",
   },
   selection: {
     title: "Selection",
     empty: "Nothing is selected.",
-    count: "{count} item(s) selected",
+    countOne: "1 item selected",
+    count: "{count} items selected",
     dx: "Move X",
     dy: "Move Y",
     move: "Move",
     duplicate: "Duplicate",
+    copy: "Copy",
+    cut: "Cut",
+    paste: "Paste",
     remove: "Delete",
   },
   dimensions: {
@@ -52,6 +63,8 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     drive: "Input",
     drives: { none: "Read only", scale: "Scale", move: "Move" },
     remove: "Delete dimension {name}",
+    defaultName: "Dimension {index}",
+    positive: "Value refused: it must be greater than 0.",
   },
   parts: {
     title: "Parts",
@@ -65,6 +78,7 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     remove: "Delete {name}",
     confirmTitle: "Delete part “{name}”?",
     confirmMessage: "Its dimensions are deleted with it. You can undo.",
+    add: "Add a part",
   },
   grid: {
     title: "Grid and snapping",
@@ -82,6 +96,12 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     snapping: "Snapping",
     radius: "Snap radius (px)",
     angleStep: "Angle step (°)",
+    guides: "Guides",
+    addVertical: "Vertical guide",
+    addHorizontal: "Horizontal guide",
+    guideX: "Guide {index}, X",
+    guideY: "Guide {index}, Y",
+    removeGuide: "Delete guide {index}",
   },
   references: {
     title: "Reference layers",
@@ -104,6 +124,7 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     error: "Error",
     warning: "Warning",
     part: "Part “{name}”",
+    places: "{count} places",
   },
   export: {
     button: "Export",
