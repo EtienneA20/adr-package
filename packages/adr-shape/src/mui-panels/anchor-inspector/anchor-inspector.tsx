@@ -1,12 +1,11 @@
-import { TitledSection } from "@etiennea20/adr-react/mui";
 import { FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { type ReactElement, useId } from "react";
 
 import { EShapeCommandType, type ShapeCommand } from "../../command";
 import type { IPart } from "../../document";
 import { EHandleSide } from "../../edit";
-import { NumberField, useExecuteSafely } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { NumberField, useExecuteSafely, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { EAnchorKind, findPathOfAnchor, type IAnchor } from "../../path";
 import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind, type Selection } from "../../selection";
@@ -109,6 +108,7 @@ function HandleFields({
  * modifier. Sans ancre sélectionnée, le panneau l'explique. À placer sous un
  * `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -120,13 +120,13 @@ function HandleFields({
  * ```
  * @since 0.1.0
  */
-export function AnchorInspector(): ReactElement {
+export function AnchorInspector({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale();
   const { document } = useShapeDocument();
   const { selection } = useSelection();
   const target = inspectedAnchor(document.parts, selection);
   return (
-    <TitledSection size="small" title={locale.anchor.title}>
+    <PanelSection title={locale.anchor.title} sx={sx}>
       {target ? (
         <AnchorFields {...target} unit={document.displayUnit} />
       ) : (
@@ -134,7 +134,7 @@ export function AnchorInspector(): ReactElement {
           {locale.anchor.empty}
         </Typography>
       )}
-    </TitledSection>
+    </PanelSection>
   );
 }
 

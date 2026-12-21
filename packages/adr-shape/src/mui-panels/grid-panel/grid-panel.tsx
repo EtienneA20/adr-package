@@ -1,10 +1,9 @@
-import { TitledSection } from "@etiennea20/adr-react/mui";
 import { FormControlLabel, MenuItem, Stack, Switch, TextField } from "@mui/material";
 import type { ReactElement } from "react";
 
 import { EShapeCommandType } from "../../command";
-import { NumberField, useExecuteSafely } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { NumberField, useExecuteSafely, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument, useSnapping } from "../../react";
 import { degreesToRadians, ELengthUnit, radiansToDegrees } from "../../units";
 import { GuideFields } from "../guide-fields";
@@ -120,6 +119,7 @@ function SnapFields(): ReactElement {
  * d'attraction (pixels à l'écran) et pas d'angle (degrés), repères tirés des règles. À placer sous un
  * `ShapeEditorProvider`.
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -131,15 +131,15 @@ function SnapFields(): ReactElement {
  * ```
  * @since 0.1.0
  */
-export function GridPanel(): ReactElement {
+export function GridPanel({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale();
   return (
-    <TitledSection size="small" title={locale.grid.title}>
+    <PanelSection title={locale.grid.title} sx={sx}>
       <Stack spacing={1.5}>
         <DocumentGridFields />
         <SnapFields />
         <GuideFields />
       </Stack>
-    </TitledSection>
+    </PanelSection>
   );
 }

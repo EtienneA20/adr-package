@@ -1,5 +1,5 @@
 import { interpolate } from "@etiennea20/adr-misc";
-import { TooltipIconButton, TitledSection } from "@etiennea20/adr-react/mui";
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
 import { Alert, Button, List, ListItem, Slider, Stack, Typography } from "@mui/material";
 import { type ReactElement, useId, useRef, useState } from "react";
 
@@ -13,8 +13,8 @@ import {
   VisibleIcon,
   CalibrateToolIcon,
 } from "../../mui-icons";
-import { NumberField, useGuardedAction } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { NumberField, useGuardedAction, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import {
   EEditorTool,
   type ICalibrationRequest,
@@ -36,7 +36,7 @@ import { type IImageFile, readImageFile } from "../read-image-file";
  * ```
  * @since 0.1.0
  */
-export interface IReferenceImagePanelProps {
+export interface IReferenceImagePanelProps extends IShapePanelProps {
   /**
    * Lit le fichier choisi (par défaut : data URL embarquée dans le document). À remplacer pour
    * téléverser l'image et ne garder que son URL.
@@ -164,7 +164,9 @@ function CalibrationForm({ request }: { readonly request: ICalibrationRequest })
  * @param props - Lecture du fichier choisi.
  * @returns Le bouton.
  */
-function AddImageButton({ readImage }: Required<IReferenceImagePanelProps>): ReactElement {
+function AddImageButton({
+  readImage,
+}: Required<Pick<IReferenceImagePanelProps, "readImage">>): ReactElement {
   const locale = useShapeUiLocale();
   const store = useShapeEditorStore();
   const { add } = useReferenceImages();
@@ -222,14 +224,15 @@ function AddImageButton({ readImage }: Required<IReferenceImagePanelProps>): Rea
  */
 export function ReferenceImagePanel({
   readImage = readImageFile,
+  sx,
 }: IReferenceImagePanelProps): ReactElement {
   const locale = useShapeUiLocale();
   const { references, calibration } = useReferenceImages();
   return (
-    <TitledSection
-      size="small"
+    <PanelSection
       title={locale.references.title}
       actions={<AddImageButton readImage={readImage} />}
+      sx={sx}
     >
       {references.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
@@ -254,6 +257,6 @@ export function ReferenceImagePanel({
           request={calibration}
         />
       )}
-    </TitledSection>
+    </PanelSection>
   );
 }

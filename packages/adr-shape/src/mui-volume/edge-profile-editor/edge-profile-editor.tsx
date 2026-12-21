@@ -1,8 +1,17 @@
 import { interpolate } from "@etiennea20/adr-misc";
-import { FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
+import {
+  FormControlLabel,
+  MenuItem,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+  type SxProps,
+  type Theme,
+} from "@mui/material";
 import type { ReactElement } from "react";
 
-import { NumberField } from "../../mui-shared";
+import { NumberField, mergeSx } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { degreesToRadians, type ELengthUnit, radiansToDegrees } from "../../units";
 import { type EdgeProfile, type EEdgeFace, EEdgeProfileKind } from "../../volume";
@@ -36,6 +45,8 @@ export interface IEdgeProfileEditorProps {
   readonly unit?: ELengthUnit;
   /** Champs en lecture seule. */
   readonly disabled?: boolean;
+  /** Styles MUI ajoutés au cadre de l'éditeur. */
+  readonly sx?: SxProps<Theme>;
 }
 
 /** Champ numérique d'un profil. */
@@ -209,7 +220,7 @@ export function EdgeProfileEditor(props: IEdgeProfileEditorProps): ReactElement 
   const { value, onChange, thickness, faces, disabled } = props;
   const custom = value.kind === EEdgeProfileKind.CUSTOM;
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} sx={mergeSx(props.sx)}>
       <TextField
         select
         size="small"

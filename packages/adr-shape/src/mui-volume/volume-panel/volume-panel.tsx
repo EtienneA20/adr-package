@@ -1,11 +1,10 @@
-import { TitledSection } from "@etiennea20/adr-react/mui";
 import { MenuItem, Stack, TextField, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
 import { EShapeCommandType } from "../../command";
 import type { IPart } from "../../document";
-import { useExecuteSafely, useGuardedAction } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { useExecuteSafely, useGuardedAction, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import type { Selection } from "../../selection";
 import { EVolumeKind, type PartVolume } from "../../volume";
@@ -94,6 +93,7 @@ function PartVolumeFields({ part }: { readonly part: IPart }): ReactElement {
  * `SET_PART_VOLUME` annulable ; une saisie impossible est refusée et annoncée. Les champs
  * d'une pièce verrouillée sont en lecture seule. À placer sous un `ShapeEditorProvider`.
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -105,13 +105,13 @@ function PartVolumeFields({ part }: { readonly part: IPart }): ReactElement {
  * ```
  * @since 0.1.0
  */
-export function VolumePanel(): ReactElement {
+export function VolumePanel({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale().volume;
   const { document } = useShapeDocument();
   const { selection } = useSelection();
   const part = selectedPart(document.parts, selection);
   return (
-    <TitledSection size="small" title={locale.title}>
+    <PanelSection title={locale.title} sx={sx}>
       {part ? (
         <PartVolumeFields key={part.id} part={part} />
       ) : (
@@ -119,6 +119,6 @@ export function VolumePanel(): ReactElement {
           {locale.empty}
         </Typography>
       )}
-    </TitledSection>
+    </PanelSection>
   );
 }

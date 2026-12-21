@@ -1,11 +1,10 @@
 import { interpolate } from "@etiennea20/adr-misc";
-import { TitledSection } from "@etiennea20/adr-react/mui";
 import { Button, Stack, Typography } from "@mui/material";
 import { type ReactElement, useState } from "react";
 
 import { CopyIcon, CutIcon, DeleteIcon, DuplicateIcon, PasteIcon } from "../../mui-icons";
-import { useExecuteSafely, NumberField } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { useExecuteSafely, NumberField, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import { deleteSelectionCommand, ESelectionKind, moveSelectionCommand } from "../../selection";
 import { type IVec2, vec2 } from "../../vector";
@@ -82,6 +81,7 @@ function SelectionActions({ delta }: { readonly delta: IVec2 }): ReactElement {
  * presse-papiers et suppression. Les éléments verrouillés sont ignorés, comme au canevas. Sans sélection, le
  * panneau l'explique. À placer sous un `ShapeEditorProvider`.
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -93,14 +93,14 @@ function SelectionActions({ delta }: { readonly delta: IVec2 }): ReactElement {
  * ```
  * @since 0.1.0
  */
-export function SelectionInspector(): ReactElement {
+export function SelectionInspector({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale();
   const { document } = useShapeDocument();
   const { selection } = useSelection();
   const [delta, setDelta] = useState(vec2(0, 0));
   const unit = document.displayUnit;
   return (
-    <TitledSection size="small" title={locale.selection.title}>
+    <PanelSection title={locale.selection.title} sx={sx}>
       {selection.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.selection.empty}
@@ -133,6 +133,6 @@ export function SelectionInspector(): ReactElement {
           <SelectionActions delta={delta} />
         </Stack>
       )}
-    </TitledSection>
+    </PanelSection>
   );
 }

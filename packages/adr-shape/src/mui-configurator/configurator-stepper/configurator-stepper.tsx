@@ -10,10 +10,13 @@ import {
   StepLabel,
   Stepper,
   Typography,
+  type SxProps,
+  type Theme,
 } from "@mui/material";
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
 
 import { EStepStatus, type IStepStatus } from "../../configurator";
+import { mergeSx } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import type { IUseConfiguratorResult } from "../../react";
 
@@ -33,6 +36,8 @@ export interface IConfiguratorStepperProps {
   readonly children?: ReactNode | ((step: IStepStatus) => ReactNode);
   /** Disposition des étapes (`horizontal` par défaut ; `vertical` pour une colonne étroite). */
   readonly orientation?: "horizontal" | "vertical";
+  /** Styles MUI ajoutés au cadre du configurateur. */
+  readonly sx?: SxProps<Theme>;
 }
 
 /**
@@ -173,7 +178,7 @@ export function ConfiguratorStepper(props: IConfiguratorStepperProps): ReactElem
     heading.current?.focus();
   }, [activeIndex]);
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} sx={mergeSx(props.sx)}>
       {restored && <Alert severity="info">{locale.restored}</Alert>}
       <StepList configurator={configurator} orientation={orientation} />
       <Typography variant="body2" color="text.secondary" aria-live="polite">

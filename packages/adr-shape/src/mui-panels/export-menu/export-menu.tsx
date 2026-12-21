@@ -1,10 +1,11 @@
 import { interpolate } from "@etiennea20/adr-misc";
 import { downloadBlob } from "@etiennea20/adr-react";
-import { Button, Menu, MenuItem } from "@mui/material";
+import { Button, Menu, MenuItem, type SxProps, type Theme } from "@mui/material";
 import { type ReactElement, useId, useState } from "react";
 
 import type { IShapeDocument } from "../../document";
 import { DownloadIcon } from "../../mui-icons";
+import { FLOATING_SURFACE, mergeSx } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useShapeDocument, useShapeEditorStore } from "../../react";
 import { defaultExportFormats } from "../default-export-formats";
@@ -57,6 +58,39 @@ export interface IExportMenuProps {
   readonly fileName?: string;
   /** Reçoit le fichier au lieu de le télécharger (envoi au serveur, aperçu…). */
   readonly onExport?: (file: IExportedFile) => void;
+  /** Styles MUI ajoutés au bouton. */
+  readonly sx?: SxProps<Theme>;
+}
+
+/**
+ * Export du document courant, annoncé dans la région `aria-live` de l'éditeur.
+ *
+ * @param fileName - Nom du fichier, sans extension.
+ * @param onExport - Reçoit le fichier.
+ * @returns L'export en cours ou non, et son lancement dans un format.
+ */
+function useExport(
+  fileName: string,
+  onExport: (file: IExportedFile) => void,
+): { readonly busy: boolean; readonly run: (format: IExportFormat) => Promise<void> } {
+  const texts = useShapeUiLocale().export;
+  const store = useShapeEditorStore();
+  const { document } = useShapeDocument();
+  const [busy, setBusy] = useState(false);
+  const run = async (format: IExportFormat): Promise<void> => {
+    setBusy(true);
+    store.announce(interpolate(texts.busy, { format: format.label }));
+    try {
+      const name = `${fileName}.${format.extension}`;
+      onExport({ name, blob: await writeFile(format, document), format });
+      store.announce(interpolate(texts.done, { name }));
+    } catch (error) {
+      store.announce(interpolate(texts.error, { message: messageOf(error) }));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, run };
 }
 
 /**
@@ -81,36 +115,22 @@ export function ExportMenu({
   formats,
   fileName = "forme",
   onExport = download,
+  sx,
 }: IExportMenuProps): ReactElement {
   const locale = useShapeUiLocale();
-  const store = useShapeEditorStore();
-  const { document } = useShapeDocument();
+  const { busy, run } = useExport(fileName, onExport);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [busy, setBusy] = useState(false);
   const menuId = useId();
   const choices = formats ?? defaultExportFormats(locale);
   const close = (): void => {
     setAnchor(null);
-  };
-  const run = async (format: IExportFormat): Promise<void> => {
-    close();
-    setBusy(true);
-    store.announce(interpolate(locale.export.busy, { format: format.label }));
-    try {
-      const name = `${fileName}.${format.extension}`;
-      onExport({ name, blob: await writeFile(format, document), format });
-      store.announce(interpolate(locale.export.done, { name }));
-    } catch (error) {
-      store.announce(interpolate(locale.export.error, { message: messageOf(error) }));
-    } finally {
-      setBusy(false);
-    }
   };
   return (
     <>
       <Button
         size="small"
         startIcon={<DownloadIcon />}
+        sx={mergeSx(sx)}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         aria-controls={anchor ? menuId : undefined}
@@ -122,9 +142,21 @@ export function ExportMenu({
       >
         {locale.export.button}
       </Button>
-      <Menu id={menuId} anchorEl={anchor} open={anchor !== null} onClose={close}>
+      <Menu
+        id={menuId}
+        anchorEl={anchor}
+        open={anchor !== null}
+        onClose={close}
+        slotProps={{ paper: { sx: FLOATING_SURFACE } }}
+      >
         {choices.map((format) => (
-          <MenuItem key={format.id} onClick={() => void run(format)}>
+          <MenuItem
+            key={format.id}
+            onClick={() => {
+              close();
+              void run(format);
+            }}
+          >
             {format.label}
           </MenuItem>
         ))}

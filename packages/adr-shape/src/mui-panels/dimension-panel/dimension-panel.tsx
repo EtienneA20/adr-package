@@ -1,13 +1,19 @@
 import { interpolate } from "@etiennea20/adr-misc";
-import { TooltipIconButton, TitledSection } from "@etiennea20/adr-react/mui";
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
 import { Box, List, ListItem, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { type ReactElement, useState } from "react";
 
 import { EShapeCommandType } from "../../command";
 import { type Dimension, EDimensionDrive } from "../../document";
 import { DeleteIcon } from "../../mui-icons";
-import { NumberField, RefusalText, useExecuteSafely, useGuardedAction } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import {
+  NumberField,
+  RefusalText,
+  useExecuteSafely,
+  useGuardedAction,
+  PanelSection,
+} from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { useDimensions, useShapeDocument, useShapeEditorStore } from "../../react";
 
 /**
@@ -43,7 +49,7 @@ function DriveField({ dimension }: Pick<IDimensionRowProps, "dimension">): React
       size="small"
       label={locale.drive}
       value={dimension.drive}
-      sx={{ flex: "1 1 140px" }}
+      sx={{ flex: "1 1 100px", minWidth: 0 }}
       onChange={(event) => {
         const drive = event.target.value as EDimensionDrive;
         run({ type: EShapeCommandType.SET_DIMENSION, dimension: { ...dimension, drive } });
@@ -85,8 +91,8 @@ function DimensionRow({ dimension, index }: IDimensionRowProps): ReactElement {
   };
   return (
     <ListItem disableGutters sx={{ display: "block" }}>
-      <Stack direction="row" sx={{ alignItems: "center", width: "100%", flexWrap: "wrap", gap: 1 }}>
-        <Box sx={{ flex: "1 1 110px" }}>
+      <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+        <Box sx={{ flex: "1 1 112px", minWidth: 0 }}>
           <NumberField
             label={name}
             value={valueOf(dimension.id)}
@@ -119,6 +125,7 @@ function DimensionRow({ dimension, index }: IDimensionRowProps): ReactElement {
  * raison s'affiche sous le champ et est annoncée. À placer sous un `ShapeEditorProvider` ;
  * les cotes se créent au canevas avec l'outil « Cote » ou par `useDimensions().add`.
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -130,11 +137,11 @@ function DimensionRow({ dimension, index }: IDimensionRowProps): ReactElement {
  * ```
  * @since 0.1.0
  */
-export function DimensionPanel(): ReactElement {
+export function DimensionPanel({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale();
   const { dimensions } = useDimensions();
   return (
-    <TitledSection size="small" title={locale.dimensions.title}>
+    <PanelSection title={locale.dimensions.title} sx={sx}>
       {dimensions.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.dimensions.empty}
@@ -146,6 +153,6 @@ export function DimensionPanel(): ReactElement {
           ))}
         </List>
       )}
-    </TitledSection>
+    </PanelSection>
   );
 }
