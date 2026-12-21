@@ -1,5 +1,16 @@
 # @etiennea20/adr-react
 
+## 0.8.0
+
+### Minor Changes
+
+- [#69](https://github.com/EtienneA20/adr-package/pull/69) [`fde8319`](https://github.com/EtienneA20/adr-package/commit/fde83197d87044426acb94b70876760d9316c8e3) Thanks [@EtienneA20](https://github.com/EtienneA20)! - `NumberField` : nouvelle prop `step`. Les flèches haut et bas changent la valeur d'un pas (Maj :
+  dix pas), validée comme une saisie ; le champ devient alors un `spinbutton` qui expose sa valeur
+  et ses bornes.
+
+  `SliderField` n'affiche plus de bulle de valeur au-dessus du curseur : elle masquait le libellé,
+  qui donne déjà la valeur.
+
 ## 0.7.0
 
 ### Minor Changes
