@@ -10,6 +10,18 @@ import {
   type ITextureCache,
 } from "../../three";
 
+/**
+ * Matériaux du document et cache de textures qui les sert.
+ *
+ * @internal
+ */
+export interface IViewerMaterials {
+  /** Matériau d'une zone ; absent pour les matériaux d'aperçu. */
+  readonly materialFor: ((group: IMeshGroup, partId: string) => Material) | undefined;
+  /** Cache de textures : celui de l'application ou celui de la visionneuse. */
+  readonly textures: ITextureCache;
+}
+
 /** Matériaux créés et ce dont ils dépendent. */
 interface IViewerMaterialsState {
   readonly document: IShapeDocument;
@@ -68,14 +80,14 @@ function materialsState(
  * @param document - Document.
  * @param enabled - Matériaux du document demandés (sinon matériaux d'aperçu).
  * @param textures - Cache de textures de l'application.
- * @returns Le matériau d'une zone, ou `undefined` pour les matériaux d'aperçu.
+ * @returns Le matériau d'une zone (`undefined` pour les matériaux d'aperçu) et le cache utilisé.
  * @internal
  */
 export function useViewerMaterials(
   document: IShapeDocument,
   enabled: boolean,
   textures: ITextureCache | undefined,
-): ((group: IMeshGroup, partId: string) => Material) | undefined {
+): IViewerMaterials {
   const cache = useMemo(() => textures ?? createTextureCache(), [textures]);
   const owned = textures === undefined;
   const [state, setState] = useState(() => materialsState(document, enabled, cache));
@@ -97,5 +109,5 @@ export function useViewerMaterials(
     },
     [cache, owned],
   );
-  return materials?.materialFor;
+  return { materialFor: materials?.materialFor, textures: cache };
 }

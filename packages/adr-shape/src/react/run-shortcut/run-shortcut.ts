@@ -2,10 +2,14 @@ import { EMPTY_SELECTION } from "../../selection";
 import { vec2 } from "../../vector";
 import { stepAnchor } from "../anchor-focus";
 import { EEditorTool } from "../editor-tool";
+import { finishPen, isPenPending, removePenAnchor } from "../pen-gesture";
 import {
+  copyParts,
+  cutParts,
   deleteSelection,
   duplicateSelection,
   nudgeSelection,
+  pasteParts,
   selectAllParts,
 } from "../selection-actions";
 import type { IShapeEditorStore } from "../shape-editor-store";
@@ -106,7 +110,7 @@ function fit(store: IShapeEditorStore, { size }: IShortcutContext): boolean {
 /** Gestionnaire de chaque action. */
 const HANDLERS: Readonly<Record<EShortcutAction, ShortcutHandler>> = {
   [EShortcutAction.UNDO]: (store) => {
-    store.undo();
+    if (!removePenAnchor(store)) store.undo();
     return true;
   },
   [EShortcutAction.REDO]: (store) => {
@@ -114,18 +118,30 @@ const HANDLERS: Readonly<Record<EShortcutAction, ShortcutHandler>> = {
     return true;
   },
   [EShortcutAction.DELETE]: (store) => {
-    deleteSelection(store);
+    if (!removePenAnchor(store)) deleteSelection(store);
     return true;
   },
   [EShortcutAction.DUPLICATE]: (store) => {
     duplicateSelection(store);
     return true;
   },
+  [EShortcutAction.COPY]: copyParts,
+  [EShortcutAction.CUT]: cutParts,
+  [EShortcutAction.PASTE]: pasteParts,
   [EShortcutAction.SELECT_ALL]: (store) => {
     selectAllParts(store);
     return true;
   },
   [EShortcutAction.CANCEL]: cancel,
+  [EShortcutAction.CONFIRM]: (store) => {
+    if (!isPenPending(store)) return false;
+    finishPen(store);
+    return true;
+  },
+  [EShortcutAction.HELP]: (store) => {
+    store.setHelpOpen(true);
+    return true;
+  },
   [EShortcutAction.TOOL_SELECT]: toolHandler(EEditorTool.SELECT),
   [EShortcutAction.TOOL_ADD_ANCHOR]: toolHandler(EEditorTool.ADD_ANCHOR),
   [EShortcutAction.TOOL_DELETE_ANCHOR]: toolHandler(EEditorTool.DELETE_ANCHOR),
@@ -133,6 +149,11 @@ const HANDLERS: Readonly<Record<EShortcutAction, ShortcutHandler>> = {
   [EShortcutAction.TOOL_PAN]: toolHandler(EEditorTool.PAN),
   [EShortcutAction.TOOL_DIMENSION]: toolHandler(EEditorTool.DIMENSION),
   [EShortcutAction.TOOL_CALIBRATE]: toolHandler(EEditorTool.CALIBRATE),
+  [EShortcutAction.TOOL_RECTANGLE]: toolHandler(EEditorTool.RECTANGLE),
+  [EShortcutAction.TOOL_CIRCLE]: toolHandler(EEditorTool.CIRCLE),
+  [EShortcutAction.TOOL_POLYGON]: toolHandler(EEditorTool.POLYGON),
+  [EShortcutAction.TOOL_PEN]: toolHandler(EEditorTool.PEN),
+  [EShortcutAction.TOOL_MEASURE]: toolHandler(EEditorTool.MEASURE),
   [EShortcutAction.ZOOM_IN]: (store, { size }) => {
     zoomCentered(store, size, KEYBOARD_ZOOM_FACTOR);
     return true;

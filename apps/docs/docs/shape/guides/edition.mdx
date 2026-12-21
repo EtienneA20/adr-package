@@ -61,6 +61,45 @@ const removed = removeAnchor(inserted.path, inserted.anchorId);
 Une ancre absente lève une `ShapeError` de code `ANCHOR_NOT_FOUND` ; retirer une ancre sous
 le minimum d'un tracé lève `INVALID_PATH`.
 
+## Congés, chanfreins
+
+`filletCorner(path, anchorId, radius)` arrondit un coin par un arc tangent à ses deux côtés
+(droits ou courbes) ; l'arc garde son origine exacte et s'exporte en vrai arc (DXF).
+`chamferCorner(path, anchorId, distance)` le coupe par une droite. Les deux renvoient un
+`IEditResult` (tracé et report des positions). Dans un éditeur, les commandes
+`FILLET_CORNER` et `CHAMFER_CORNER` font suivre les repères et les cotes.
+
+```ts
+import { chamferCorner, filletCorner } from "@etiennea20/adr-shape";
+
+const { path: rounded } = filletCorner(plate.outer, "coin-haut-droit", 5);
+const { path: cut } = chamferCorner(rounded, "coin-bas-gauche", 3);
+```
+
+Un rayon trop grand pour les côtés, ou une ancre lisse, lève `INVALID_ARGUMENT`.
+
+## Opérations booléennes
+
+`combineContours(a, b, operation)` réunit (`UNION`), soustrait (`SUBTRACT`) ou croise
+(`INTERSECT`) deux formes, trous compris, sans les convertir en polygones : les courbes sont
+coupées exactement à leurs points communs et les arcs gardent leur origine.
+
+```ts
+import {
+  combineContours,
+  createContour,
+  createRectanglePath,
+  EBooleanOperation,
+  vec2,
+} from "@etiennea20/adr-shape";
+
+const slot = createContour(createRectanglePath(vec2(40, -1), 20, 11));
+const [notched] = combineContours(plate, slot, EBooleanOperation.SUBTRACT);
+```
+
+Le résultat est une liste de contours, du plus grand au plus petit (vide s'il ne reste pas de
+matière, plusieurs si la forme est coupée en morceaux).
+
 ## Transformer, symétriser, mettre à la cote
 
 ```ts

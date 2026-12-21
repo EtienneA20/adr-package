@@ -65,12 +65,19 @@ describe("removeAnchor", () => {
   it("garde des origines d'arc valides", () => {
     fc.assert(
       fc.property(arcPathArbitrary(), fc.nat(), (path, rank) => {
-        fc.pre(path.anchors.length > 2);
+        fc.pre(path.anchors.length > 3);
         const { path: next } = removeAnchor(path, path.anchors[rank % path.anchors.length]!.id);
         expect(maxArcDeviation(next)).toBeLessThanOrEqual(DEFAULT_ARC_TOLERANCE * 1.01);
       }),
       { numRuns: 60 },
     );
+  });
+
+  it("garde au moins trois ancres à un contour fermé", () => {
+    const triangle = createPolylinePath([vec2(0, 0), vec2(10, 0), vec2(0, 10)], {
+      createId: sequentialIds(),
+    });
+    expect(() => removeAnchor(triangle, "a0")).toThrow("au moins trois ancres");
   });
 
   it("lève INVALID_PATH sous deux ancres et ANCHOR_NOT_FOUND pour une ancre absente", () => {

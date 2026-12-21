@@ -1,4 +1,4 @@
-import { Color, OrthographicCamera, PerspectiveCamera, Scene, type Vector2 } from "three";
+import { Camera, Color, OrthographicCamera, PerspectiveCamera, Scene, type Vector2 } from "three";
 import { describe, expect, it, vi } from "vitest";
 
 import { captureViewer } from "./viewer-capture";
@@ -67,9 +67,27 @@ describe("captureViewer", () => {
 
   it("garde la taille du canevas par défaut, avec une caméra orthographique", async () => {
     const { canvas, gl } = renderer(new Blob());
-    await captureViewer(gl, new Scene(), new OrthographicCamera());
+    const camera = new OrthographicCamera(-2, 2, 1, -1);
+    await captureViewer(gl, new Scene(), camera);
     expect(gl.setSize).toHaveBeenNthCalledWith(1, 400, 200, false);
     expect(canvas.toBlob).toHaveBeenCalledWith(expect.any(Function), "image/png");
+  });
+
+  it("n'étire pas la vue orthographique, qui reste entière, dans un autre format", async () => {
+    const { gl } = renderer(new Blob());
+    const camera = new OrthographicCamera(-2, 2, 1, -1);
+    let during: unknown;
+    gl.render.mockImplementationOnce(() => {
+      during = [camera.left, camera.right, camera.top, camera.bottom];
+    });
+    await captureViewer(gl, new Scene(), camera, { width: 100, height: 100 });
+    expect(during).toEqual([-2, 2, 2, -2]);
+    expect([camera.left, camera.right, camera.top, camera.bottom]).toEqual([-2, 2, 1, -1]);
+  });
+
+  it("rend aussi avec une caméra quelconque", async () => {
+    const { gl } = renderer(new Blob());
+    await expect(captureViewer(gl, new Scene(), new Camera())).resolves.toBeInstanceOf(Blob);
   });
 
   it("échoue si le canevas ne produit pas d'image", async () => {

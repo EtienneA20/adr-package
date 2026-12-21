@@ -6,6 +6,7 @@ import { type IMeshData } from "../../mesh-data";
 import { contourLoops } from "../../mesh-field";
 import { edgeLength, insertIsoline, refineMesh, triangulateLoops } from "../../mesh-triangulate";
 import type { IExtrusionVolume } from "../../volume";
+import { creaseSettler } from "../crease-settler";
 import { addFaces, addWalls, type IExtrusionState } from "../extrusion-surface";
 import { createHeightField, type IHeightSample } from "../height-field";
 import { seedInteriorLattice } from "../interior-lattice";
@@ -116,7 +117,7 @@ function triangulateExtrusion(
     insertIsoline(mesh, distance, level, options.tolerance);
   }
   insertBandLines(mesh, bands, options.tolerance);
-  refineMesh(mesh, splitRule(state, options, true));
+  refineMesh(mesh, splitRule(state, options, true), creaseSettler(mesh, field.creases));
   return state;
 }
 

@@ -23,6 +23,12 @@ export interface ITextureCache {
    * qui la libère (`dispose()`) ; l'image reste dans le cache.
    */
   load(url: string): Texture;
+  /**
+   * Prévient à chaque image arrivée, quand ses textures sont prêtes à l'affichage : une vue
+   * rendue à la demande (`ShapeViewer`) s'y redessine. Renvoie la fonction de désabonnement.
+   * Facultative pour un cache écrit par l'application, qui redessine alors elle-même la vue.
+   */
+  subscribe?(listener: () => void): () => void;
   /** Oublie les images chargées. Les textures déjà renvoyées restent utilisables. */
   dispose(): void;
 }
@@ -56,15 +62,17 @@ interface IImageEntry {
  *
  * @param loader - Chargeur.
  * @param url - URL de l'image.
+ * @param onReady - Appelée une fois les textures en attente marquées.
  * @returns L'entrée de l'image.
  */
-function loadEntry(loader: ITextureLoader, url: string): IImageEntry {
+function loadEntry(loader: ITextureLoader, url: string, onReady: () => void): IImageEntry {
   const pending = new Set<Texture>();
   const state = { loaded: false };
   const base = loader.load(url, () => {
     state.loaded = true;
     for (const texture of pending) texture.needsUpdate = true;
     pending.clear();
+    onReady();
   });
   return { base, pending, state };
 }
@@ -87,9 +95,13 @@ function loadEntry(loader: ITextureLoader, url: string): IImageEntry {
  */
 export function createTextureCache(loader: ITextureLoader = new TextureLoader()): ITextureCache {
   const entries = new Map<string, IImageEntry>();
+  const listeners = new Set<() => void>();
+  const notify = (): void => {
+    for (const listener of listeners) listener();
+  };
   return {
     load(url) {
-      const entry = entries.get(url) ?? loadEntry(loader, url);
+      const entry = entries.get(url) ?? loadEntry(loader, url, notify);
       entries.set(url, entry);
       const texture = new Texture();
       texture.source = entry.base.source;
@@ -101,6 +113,12 @@ export function createTextureCache(loader: ITextureLoader = new TextureLoader())
         texture.addEventListener("dispose", () => entry.pending.delete(texture));
       }
       return texture;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
     dispose() {
       for (const { base } of entries.values()) base.dispose();

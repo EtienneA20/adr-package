@@ -51,7 +51,7 @@ export interface ICreaseLine {
 export interface IHeightField {
   /** Hauteurs en un point (mm). */
   readonly sample: (x: number, y: number) => IHeightSample;
-  /** Ruptures de pente des profils. */
+  /** Lignes à garder dans le maillage : ruptures de pente et limite de chaque profil. */
   readonly creases: readonly ICreaseLine[];
   /** Traitements, dans l'ordre du volume. */
   readonly treatments: readonly ITreatmentField[];
@@ -159,8 +159,13 @@ export function createHeightField(
       };
     },
     treatments: fields,
+    // La portée est toujours une ligne du maillage, même sans rupture de pente (arrondi tangent
+    // à la face) : c'est la limite de la zone du profil, qui serait sinon en dents de scie.
     creases: fields.flatMap((field) =>
-      field.shape.creases.map((level) => ({ field: field.distance, level })),
+      [...new Set([...field.shape.creases, field.shape.reach])].map((level) => ({
+        field: field.distance,
+        level,
+      })),
     ),
   };
 }

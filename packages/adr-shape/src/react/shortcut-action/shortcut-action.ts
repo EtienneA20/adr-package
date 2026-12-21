@@ -17,10 +17,20 @@ export const EShortcutAction = {
   DELETE: "delete",
   /** Dupliquer les pièces sélectionnées (les copies sont sélectionnées). */
   DUPLICATE: "duplicate",
+  /** Copier les pièces sélectionnées. */
+  COPY: "copy",
+  /** Copier puis supprimer les pièces sélectionnées. */
+  CUT: "cut",
+  /** Coller les pièces copiées (les copies sont sélectionnées). */
+  PASTE: "paste",
   /** Sélectionner toutes les pièces non verrouillées. */
   SELECT_ALL: "select-all",
   /** Abandonner le geste en cours (aperçu, calibration), sinon vider la sélection. */
   CANCEL: "cancel",
+  /** Terminer le tracé à la plume. */
+  CONFIRM: "confirm",
+  /** Ouvrir l'aide des raccourcis. */
+  HELP: "help",
   /** Outil Sélection. */
   TOOL_SELECT: "tool-select",
   /** Outil Ajouter une ancre. */
@@ -35,6 +45,16 @@ export const EShortcutAction = {
   TOOL_DIMENSION: "tool-dimension",
   /** Outil Calibrer un calque. */
   TOOL_CALIBRATE: "tool-calibrate",
+  /** Outil Rectangle. */
+  TOOL_RECTANGLE: "tool-rectangle",
+  /** Outil Cercle. */
+  TOOL_CIRCLE: "tool-circle",
+  /** Outil Polygone. */
+  TOOL_POLYGON: "tool-polygon",
+  /** Outil Plume. */
+  TOOL_PEN: "tool-pen",
+  /** Outil Mesure. */
+  TOOL_MEASURE: "tool-measure",
   /** Zoomer autour du centre de l'élément. */
   ZOOM_IN: "zoom-in",
   /** Dézoomer autour du centre de l'élément. */

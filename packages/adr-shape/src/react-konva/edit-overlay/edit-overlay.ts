@@ -1,4 +1,4 @@
-import { valueOf } from "../../assert";
+import { itemAt, valueOf } from "../../assert";
 import type { ICubicBezier } from "../../bezier";
 import { type IShapeDocument, resolvePlacements } from "../../document";
 import { EHandleSide } from "../../edit";
@@ -14,7 +14,7 @@ import {
 } from "../../selection";
 import { applyToPoint } from "../../transform";
 import { EPSILON } from "../../units";
-import { type IVec2, vec2Add, vec2Length } from "../../vector";
+import { type IVec2, vec2Add, vec2Distance, vec2Length } from "../../vector";
 import type { IAnchorRenderProps, IHandleRenderProps } from "../canvas-renderers";
 import type { ICanvasTheme } from "../canvas-theme";
 
@@ -170,6 +170,25 @@ export interface IEditOverlayOptions {
   readonly theme: ICanvasTheme;
 }
 
+/** Côté minimal d'une ancre (pixels). */
+const MIN_ANCHOR_SIZE = 3;
+
+/**
+ * Thème dont les ancres rétrécissent quand celles d'un tracé se touchent à l'écran (petit trou,
+ * vue éloignée), pour qu'on voie encore la forme.
+ *
+ * @param theme - Thème.
+ * @param points - Ancres d'un tracé, à l'écran.
+ * @returns Le thème des ancres de ce tracé.
+ */
+function crowdedTheme(theme: ICanvasTheme, points: readonly IVec2[]): ICanvasTheme {
+  const gaps = points.map((point, index) => vec2Distance(point, itemAt(points, index - 1)));
+  const room = Math.min(...gaps) / 2;
+  if (room >= theme.sizes.anchor) return theme;
+  const anchor = Math.min(theme.sizes.anchor, Math.max(MIN_ANCHOR_SIZE, room));
+  return { ...theme, sizes: { ...theme.sizes, anchor } };
+}
+
 /**
  * Éléments d'édition à dessiner : les ancres de chaque pièce non verrouillée qui a un élément
  * sélectionné ou survolé, les poignées des ancres sélectionnées et les segments sélectionnés.
@@ -205,8 +224,12 @@ export function editOverlay(
     const matrix = valueOf(matrices, part.id);
     const toScreen = (point: IVec2): IVec2 => worldToScreen(viewport, applyToPoint(matrix, point));
     const context: IOverlayContext = { selection, hovered, theme, toScreen };
-    for (const anchor of [part.contour.outer, ...part.contour.holes].flatMap(
-      (path) => path.anchors,
+    for (const { anchor, anchorTheme } of [part.contour.outer, ...part.contour.holes].flatMap(
+      (path) => {
+        const points = path.anchors.map(({ position }) => toScreen(position));
+        const anchorTheme = crowdedTheme(theme, points);
+        return path.anchors.map((each) => ({ anchor: each, anchorTheme }));
+      },
     )) {
       const item = { kind: ESelectionKind.ANCHOR, partId: part.id, anchorId: anchor.id } as const;
       anchors.push({
@@ -214,7 +237,7 @@ export function editOverlay(
         anchor,
         position: toScreen(anchor.position),
         ...stateOf(context, item),
-        theme,
+        theme: anchorTheme,
       });
       if (showsHandles(selection, part.id, anchor.id))
         handles.push(...handlesOf(context, part.id, anchor));

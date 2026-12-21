@@ -28,6 +28,8 @@ export function edgeLength(mesh: TriangleMesh, a: number, b: number): number {
  *
  * @param mesh - Triangulation, modifiée en place.
  * @param shouldSplit - Arête à couper.
+ * @param settle - Appelée après chaque coupe, avec le sommet ajouté et l'arête coupée : peut
+ * déplacer ce sommet (milieu d'une corde ramené sur sa courbe).
  * @throws {@link ShapeError} `INVALID_ARGUMENT` si le raffinement dépasse le nombre maximal de
  * sommets de la triangulation.
  * @internal
@@ -35,6 +37,7 @@ export function edgeLength(mesh: TriangleMesh, a: number, b: number): number {
 export function refineMesh(
   mesh: TriangleMesh,
   shouldSplit: (a: number, b: number) => boolean,
+  settle?: (middle: number, a: number, b: number) => void,
 ): void {
   // Une arête jugée bonne le reste (ses extrémités ne bougent pas) : elle n'est plus réévaluée,
   // et chaque passe ne parcourt que les arêtes autour des triangles que la précédente a changés.
@@ -61,7 +64,9 @@ export function refineMesh(
         (numberAt(mesh.xs, a) + numberAt(mesh.xs, b)) / 2,
         (numberAt(mesh.ys, a) + numberAt(mesh.ys, b)) / 2,
       );
-      legalize(mesh, mesh.split(a, b, middle));
+      const outer = mesh.split(a, b, middle);
+      settle?.(middle, a, b);
+      legalize(mesh, outer);
     }
     edges = mesh.edgesAround(mesh.takeTouched());
   }

@@ -30,10 +30,10 @@ describe("SelectionInspector", () => {
 
   it("déplace la sélection de la distance saisie", async () => {
     const { store, user } = setup();
-    expect(screen.getByText("1 élément(s) sélectionné(s)")).toBeInTheDocument();
-    await user.type(screen.getByRole("textbox", { name: "Déplacement X" }), "5{Enter}");
-    await user.clear(screen.getByRole("textbox", { name: "Déplacement Y" }));
-    await user.type(screen.getByRole("textbox", { name: "Déplacement Y" }), "-2{Enter}");
+    expect(screen.getByText("1 élément sélectionné")).toBeInTheDocument();
+    await user.type(screen.getByRole("spinbutton", { name: "Déplacement X" }), "5{Enter}");
+    await user.clear(screen.getByRole("spinbutton", { name: "Déplacement Y" }));
+    await user.type(screen.getByRole("spinbutton", { name: "Déplacement Y" }), "-2{Enter}");
     await user.click(screen.getByRole("button", { name: "Déplacer" }));
     const part = store.getState().editor.document.parts[0];
     expect(part?.placement).toMatchObject({ position: { x: 25, y: -2 } });
@@ -63,5 +63,24 @@ describe("SelectionInspector", () => {
     });
     await user.click(screen.getByRole("button", { name: "Déplacer" }));
     expect(store.getState().announcement).toBe("Rien à faire");
+  });
+
+  it("copie, coupe et colle des pièces, et compte au pluriel", async () => {
+    const { store, user } = setup();
+    expect(screen.getByRole("button", { name: "Coller" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Copier" }));
+    await user.click(screen.getByRole("button", { name: "Coller" }));
+    expect(store.getState().editor.document.parts).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "Couper" }));
+    expect(store.getState().editor.document.parts).toHaveLength(2);
+    act(() => {
+      store.setSelection([
+        { kind: ESelectionKind.ANCHOR, partId: "a", anchorId: "o0" },
+        { kind: ESelectionKind.ANCHOR, partId: "a", anchorId: "o1" },
+      ]);
+    });
+    expect(screen.getByText("2 éléments sélectionnés")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copier" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Dupliquer" })).toBeDisabled();
   });
 });

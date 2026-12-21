@@ -43,19 +43,19 @@ describe("AnchorInspector", () => {
     act(() => {
       store.setSelection([{ kind: ESelectionKind.PART, partId: "a" }]);
     });
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
   });
 
   it("saisit la position de l'ancre en une commande annulable", async () => {
     const { store, user } = setup();
-    const x = screen.getByRole("textbox", { name: "X" });
+    const x = screen.getByRole("spinbutton", { name: "X" });
     expect(x).toHaveValue("10");
-    expect(screen.getByRole("textbox", { name: "Y" })).toHaveValue("0");
+    expect(screen.getByRole("spinbutton", { name: "Y" })).toHaveValue("0");
     await user.clear(x);
     await user.type(x, "12,5{Enter}");
     expect(o1(store)?.position).toEqual({ x: 12.5, y: 0 });
-    await user.clear(screen.getByRole("textbox", { name: "Y" }));
-    await user.type(screen.getByRole("textbox", { name: "Y" }), "-1{Enter}");
+    await user.clear(screen.getByRole("spinbutton", { name: "Y" }));
+    await user.type(screen.getByRole("spinbutton", { name: "Y" }), "-1{Enter}");
     expect(o1(store)?.position).toEqual({ x: 12.5, y: -1 });
     expect(store.getState().editor.history.past.at(-1)?.label).toBe("Déplacer");
   });
@@ -67,18 +67,18 @@ describe("AnchorInspector", () => {
     await user.click(screen.getByRole("option", { name: "Coin" }));
     expect(o1(store)?.kind).toBe(EAnchorKind.CORNER);
     const outgoing = screen.getByRole("group", { name: "Poignée sortante" });
-    const length = within(outgoing).getByRole("textbox", { name: "Longueur" });
+    const length = within(outgoing).getByRole("spinbutton", { name: "Longueur" });
     await user.clear(length);
     await user.type(length, "4{Enter}");
     expect(o1(store)?.handleOut.x).toBeCloseTo(4, 9);
-    const angle = within(outgoing).getByRole("textbox", { name: "Angle (°)" });
+    const angle = within(outgoing).getByRole("spinbutton", { name: "Angle (°)" });
     await user.clear(angle);
     await user.type(angle, "90{Enter}");
     expect(o1(store)?.handleOut.x).toBeCloseTo(0, 9);
     expect(o1(store)?.handleOut.y).toBeCloseTo(4, 9);
     const incoming = screen.getByRole("group", { name: "Poignée entrante" });
-    await user.clear(within(incoming).getByRole("textbox", { name: "Longueur" }));
-    await user.type(within(incoming).getByRole("textbox", { name: "Longueur" }), "2{Enter}");
+    await user.clear(within(incoming).getByRole("spinbutton", { name: "Longueur" }));
+    await user.type(within(incoming).getByRole("spinbutton", { name: "Longueur" }), "2{Enter}");
     expect(o1(store)?.handleIn.x).toBeCloseTo(2, 9);
   });
 
@@ -86,7 +86,7 @@ describe("AnchorInspector", () => {
     const { store, user } = setup();
     await user.click(screen.getByRole("switch", { name: "Verrouillée" }));
     expect(o1(store)?.locked).toBe(true);
-    expect(screen.getByRole("textbox", { name: "X" })).toBeDisabled();
+    expect(screen.getByRole("spinbutton", { name: "X" })).toBeDisabled();
     expect(screen.getByRole("combobox", { name: "Type" })).toHaveAttribute("aria-disabled", "true");
     act(() => {
       store.execute({ type: EShapeCommandType.SET_PART_LOCKED, partId: "a", locked: true });
@@ -99,6 +99,57 @@ describe("AnchorInspector", () => {
     act(() => {
       store.setSelection([{ kind: ESelectionKind.ANCHOR, partId: "a", anchorId: "zz" }]);
     });
-    expect(screen.queryByRole("textbox", { name: "X" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton", { name: "X" })).not.toBeInTheDocument();
+  });
+
+  it("arrondit puis chanfreine un coin, et affiche un refus", async () => {
+    const { store, user } = setup();
+    const anchors = () => store.getState().editor.document.parts[0]?.contour.outer.anchors.length;
+    await user.click(screen.getByRole("button", { name: "Arrondir" }));
+    expect(anchors()).toBe(5);
+    expect(store.getState().editor.history.past.at(-1)?.label).toBe("Arrondir");
+    act(() => {
+      store.undo();
+      store.setSelection([{ kind: ESelectionKind.ANCHOR, partId: "a", anchorId: "o1" }]);
+    });
+    await user.click(screen.getByRole("button", { name: "Chanfreiner" }));
+    expect(anchors()).toBe(5);
+    act(() => {
+      store.undo();
+      store.setSelection([{ kind: ESelectionKind.ANCHOR, partId: "a", anchorId: "o1" }]);
+    });
+    const size = screen.getByRole("spinbutton", { name: "Dimension" });
+    await user.clear(size);
+    await user.type(size, "50{Enter}");
+    await user.click(screen.getByRole("button", { name: "Arrondir" }));
+    expect(anchors()).toBe(4);
+    expect(screen.getByRole("region", { name: "Ancre" })).toHaveTextContent(/Impossible : /);
+  });
+
+  it("répète un trou en lignes et colonnes, puis sur un cercle", async () => {
+    const { store, user } = setup();
+    expect(screen.queryByRole("button", { name: "Répéter le trou" })).not.toBeInTheDocument();
+    const holes = () => store.getState().editor.document.parts[0]?.contour.holes.length;
+    act(() => {
+      store.setSelection([{ kind: ESelectionKind.ANCHOR, partId: "a", anchorId: "h0" }]);
+    });
+    const columns = screen.getByRole("spinbutton", { name: "Colonnes" });
+    await user.clear(columns);
+    await user.type(columns, "2{Enter}");
+    const step = screen.getByRole("spinbutton", { name: "Pas en X" });
+    await user.clear(step);
+    await user.type(step, "3{Enter}");
+    await user.click(screen.getByRole("button", { name: "Répéter le trou" }));
+    expect(holes()).toBe(2);
+    expect(store.getState().editor.history.past.at(-1)?.label).toBe("Répéter le trou");
+    await user.click(screen.getByRole("combobox", { name: "Disposition" }));
+    await user.click(screen.getByRole("option", { name: "Sur un cercle" }));
+    expect(screen.getByRole("spinbutton", { name: "Centre X" })).toHaveValue("5");
+    const count = screen.getByRole("spinbutton", { name: "Nombre de trous" });
+    await user.clear(count);
+    await user.type(count, "1{Enter}");
+    await user.click(screen.getByRole("button", { name: "Répéter le trou" }));
+    expect(screen.getByRole("region", { name: "Ancre" })).toHaveTextContent(/Impossible : /);
+    expect(holes()).toBe(2);
   });
 });

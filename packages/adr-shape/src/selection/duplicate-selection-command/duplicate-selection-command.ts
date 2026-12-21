@@ -1,16 +1,12 @@
 import { valueOf } from "../../assert";
 import { EShapeCommandType, type ShapeCommand } from "../../command";
 import type { IIdOptions } from "../../create";
-import {
-  freePlacement,
-  type IFreePlacement,
-  type IShapeDocument,
-  resolvePlacements,
-} from "../../document";
+import { type IShapeDocument, resolvePlacements } from "../../document";
 import { idGeneratorOf } from "../../id";
-import { type IMatrix2D, isMirroring } from "../../transform";
+import { multiplyMatrices, translationMatrix } from "../../transform";
 import { type IVec2, vec2 } from "../../vector";
 import { batchOf } from "../batch-of";
+import { freeEquivalent } from "../free-equivalent";
 import { ESelectionKind } from "../selection-kind";
 import type { Selection } from "../selection-model";
 
@@ -29,20 +25,6 @@ const DEFAULT_DUPLICATE_OFFSET = vec2(10, -10);
 export interface IDuplicateSelectionOptions extends IIdOptions {
   /** Décalage des copies dans le document (mm, défaut (10, -10)). */
   readonly offset?: IVec2;
-}
-
-/**
- * Placement libre qui reproduit une matrice de placement, décalée. Les matrices de placement
- * valent R(θ) ou R(θ)·S(-1, 1) (miroir) : la première colonne donne θ.
- *
- * @param matrix - Matrice pièce → document.
- * @param offset - Décalage.
- * @returns Le placement libre.
- */
-function freeEquivalent(matrix: IMatrix2D, offset: IVec2): IFreePlacement {
-  const mirrored = isMirroring(matrix);
-  const rotation = mirrored ? Math.atan2(-matrix.b, -matrix.a) : Math.atan2(matrix.b, matrix.a);
-  return freePlacement(vec2(matrix.e + offset.x, matrix.f + offset.y), rotation, mirrored);
 }
 
 /**
@@ -75,6 +57,7 @@ export function duplicateSelectionCommand(
   );
   const createId = idGeneratorOf(options);
   const offset = options.offset ?? DEFAULT_DUPLICATE_OFFSET;
+  const shift = translationMatrix(offset.x, offset.y);
   const copies: ShapeCommand[] = document.parts
     .filter((part) => selected.has(part.id))
     .map((part) => ({
@@ -84,7 +67,7 @@ export function duplicateSelectionCommand(
         id: createId(),
         name: `${part.name} (copie)`,
         locked: false,
-        placement: freeEquivalent(valueOf(matrices, part.id), offset),
+        placement: freeEquivalent(multiplyMatrices(shift, valueOf(matrices, part.id))),
       },
     }));
   return batchOf(copies);

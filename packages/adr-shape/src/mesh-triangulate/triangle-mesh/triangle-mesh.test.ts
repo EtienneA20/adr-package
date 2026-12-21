@@ -129,4 +129,20 @@ describe("TriangleMesh", () => {
       expect.objectContaining({ code: EShapeErrorCode.INVALID_ARGUMENT }),
     );
   });
+
+  it("déplace un sommet et signale un triangle retourné", () => {
+    const mesh = square();
+    const center = mesh.addVertex(0.5, 0.4);
+    mesh.splitTriangle(0, center);
+    expect(mesh.isOnBoundary(0)).toBe(true);
+    expect(mesh.isOnBoundary(center)).toBe(false);
+    expect(mesh.hasConstraint(0)).toBe(true);
+    expect(mesh.hasConstraint(center)).toBe(false);
+    mesh.takeTouched();
+    mesh.moveVertex(center, 0.6, 0.3);
+    expect(mesh.takeTouched()).toEqual(new Set([center]));
+    expect(mesh.isFanValid(center)).toBe(true);
+    mesh.moveVertex(center, 0.6, -0.1);
+    expect(mesh.isFanValid(center)).toBe(false);
+  });
 });

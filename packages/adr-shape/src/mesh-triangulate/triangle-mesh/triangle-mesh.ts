@@ -5,6 +5,9 @@ import { EdgeTable } from "../edge-table";
 /** Nombre maximal de sommets par défaut. */
 const MAX_VERTICES = 2 ** 26;
 
+/** Double aire (mm²) en deçà de laquelle un triangle est dégénéré ou retourné. */
+const MIN_AREA = 1e-9;
+
 /**
  * Triangulation 2D modifiable en place : sommets, triangles orientés dans le sens
  * trigonométrique, arêtes orientées indexées par leur triangle, arêtes contraintes (pourtour,
@@ -206,6 +209,57 @@ export class TriangleMesh {
    */
   nextOnBoundary(vertex: number): number {
     return valueOf(this.boundaryNext, vertex);
+  }
+
+  /**
+   * Vrai si un sommet est sur le pourtour.
+   *
+   * @param vertex - Sommet.
+   * @returns Le résultat.
+   */
+  isOnBoundary(vertex: number): boolean {
+    return this.boundaryNext.has(vertex);
+  }
+
+  /**
+   * Vrai si une arête contrainte part d'un sommet.
+   *
+   * @param vertex - Sommet.
+   * @returns Le résultat.
+   */
+  hasConstraint(vertex: number): boolean {
+    return this.owners.targets(vertex).some((target) => this.isConstrained(vertex, target));
+  }
+
+  /**
+   * Déplace un sommet, sans changer les triangles (voir `isFanValid`).
+   *
+   * @param vertex - Sommet.
+   * @param x - Nouvelle abscisse (mm).
+   * @param y - Nouvelle ordonnée (mm).
+   */
+  moveVertex(vertex: number, x: number, y: number): void {
+    this.xs[vertex] = x;
+    this.ys[vertex] = y;
+    this.touched.push(vertex);
+  }
+
+  /**
+   * Vrai si tous les triangles autour d'un sommet gardent leur orientation (aire positive).
+   *
+   * @param vertex - Sommet.
+   * @returns Le résultat.
+   */
+  isFanValid(vertex: number): boolean {
+    const ax = numberAt(this.xs, vertex);
+    const ay = numberAt(this.ys, vertex);
+    return this.owners.targets(vertex).every((b) => {
+      const c = this.apex(this.owners.require(vertex, b), vertex);
+      const area =
+        (numberAt(this.xs, b) - ax) * (numberAt(this.ys, c) - ay) -
+        (numberAt(this.ys, b) - ay) * (numberAt(this.xs, c) - ax);
+      return area > MIN_AREA;
+    });
   }
 
   /**

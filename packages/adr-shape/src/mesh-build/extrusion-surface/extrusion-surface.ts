@@ -41,28 +41,41 @@ export interface IExtrusionZones {
 /** Indices des zones de base de la plaque, dans l'ordre de leurs groupes. */
 const FACE_GROUP = { top: 0, bottom: 1 } as const;
 
+/** Profondeur (mm) en deçà de laquelle un sommet est sur la face intacte. */
+const ON_FACE = 1e-6;
+
 /** Indice du groupe des flancs. */
 const SIDE_GROUP = 2;
 
+/** Clés d'un échantillon pour chaque face. */
+const FACE_KEYS = {
+  top: { depth: "topDepth", treatment: "topTreatment" },
+  bottom: { depth: "bottomDepth", treatment: "bottomTreatment" },
+} as const;
+
 /**
- * Traitement d'un triangle sur une face : celui du sommet le plus creusé, ou `undefined` si
- * aucun sommet n'est creusé. Les ruptures de pente étant des arêtes du maillage, aucun
- * triangle ne chevauche la limite d'un profil qui en a une.
+ * Traitement d'un triangle sur une face, ou `undefined` si aucun ne le creuse : celui du
+ * sommet le plus creusé quand les trois le sont. Quand un sommet au moins est intact, le
+ * triangle touche la limite du profil : le centre décide, car un sommet posé sur la limite a
+ * une profondeur nulle à l'arrondi près et rangerait dans le profil un triangle de la face
+ * (bord de zone en dents de scie).
  *
  * @param samples - Hauteurs des trois sommets.
  * @param face - Face.
+ * @param center - Hauteurs au centre du triangle, calculées au besoin.
  * @returns L'identifiant du traitement.
  */
 function deepestTreatment(
   samples: readonly IHeightSample[],
   face: "top" | "bottom",
+  center: () => IHeightSample,
 ): string | undefined {
-  const depthKey = face === "top" ? "topDepth" : "bottomDepth";
-  let deepest: IHeightSample | undefined;
-  for (const sample of samples) {
-    if (sample[depthKey] > (deepest?.[depthKey] ?? 0)) deepest = sample;
-  }
-  return deepest?.[face === "top" ? "topTreatment" : "bottomTreatment"];
+  const { depth, treatment } = FACE_KEYS[face];
+  const depths = samples.map((sample) => sample[depth]);
+  const greatest = Math.max(...depths);
+  if (greatest === 0) return undefined;
+  if (Math.min(...depths) <= ON_FACE) return center()[treatment];
+  return itemAt(samples, depths.indexOf(greatest))[treatment];
 }
 
 /**
@@ -110,7 +123,7 @@ export function addFaces(
   builder: SurfaceBuilder,
   zones: IExtrusionZones,
 ): void {
-  const { mesh, sampleOf } = state;
+  const { mesh, sampleOf, field } = state;
   const count = mesh.xs.length;
   for (let plan = 0; plan < mesh.triangleCount; plan++) {
     const [a, b, c] = mesh.vertices(plan);
@@ -123,11 +136,12 @@ export function addFaces(
       numberAt(mesh.xs, c),
       numberAt(mesh.ys, c),
     ];
+    const center = (): IHeightSample => field.sample((ax + bx + cx) / 3, (ay + by + cy) / 3);
     addFaceTriangle(
       builder,
       zones,
       { face: "top", vertices: [a, b, c], points: [ax, ay, bx, by, cx, cy], plan },
-      deepestTreatment(samples, "top"),
+      deepestTreatment(samples, "top", center),
     );
     addFaceTriangle(
       builder,
@@ -138,7 +152,7 @@ export function addFaces(
         points: [cx, cy, bx, by, ax, ay],
         plan,
       },
-      deepestTreatment(samples, "bottom"),
+      deepestTreatment(samples, "bottom", center),
     );
   }
 }

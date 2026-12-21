@@ -189,7 +189,7 @@ test("corps de guitare : l'édition symétrique déplace aussi le reflet de l'an
   // moitié haute (y > 250 mm), loin de l'axe, puis Alt + flèche haut la monte de 10 mm.
   const canvas = demo.getByRole("application").first();
   await canvas.focus();
-  const anchorY = demo.getByRole("textbox", { name: "Y", exact: true });
+  const anchorY = demo.getByRole("spinbutton", { name: "Y", exact: true });
   for (let step = 0; step < 80; step += 1) {
     await page.keyboard.press("Tab");
     const value = Number(((await anchorY.inputValue().catch(() => "")) || "0").replace(",", "."));

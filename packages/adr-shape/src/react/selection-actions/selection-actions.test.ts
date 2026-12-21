@@ -7,6 +7,9 @@ import { twoPartDocument } from "../../test-utils";
 import { vec2 } from "../../vector";
 import { createShapeEditorStore } from "../shape-editor-store";
 import {
+  copyParts,
+  cutParts,
+  pasteParts,
   deleteSelection,
   duplicateSelection,
   nudgeSelection,
@@ -75,6 +78,41 @@ describe("nudgeSelection", () => {
     expect(nudgeSelection(store, vec2(1, 0))).toBe(false);
     store.setSelection([partA]);
     expect(nudgeSelection(store, vec2(1, 0))).toBe(true);
-    expect(store.getState().announcement).toBe("1 élément sélectionné");
+    expect(store.getState().announcement).toBe("Déplacement : x 1 mm, y 0 mm");
+  });
+});
+
+describe("copyParts, cutParts et pasteParts", () => {
+  it("copie, colle en décalant à chaque fois, et sélectionne les copies", () => {
+    const store = createShapeEditorStore(twoPartDocument());
+    expect(copyParts(store)).toBe(false);
+    expect(pasteParts(store)).toBe(false);
+    store.setSelection([partA]);
+    expect(copyParts(store)).toBe(true);
+    expect(store.getState().announcement).toBe("Pièces copiées : 1");
+    expect(pasteParts(store)).toBe(true);
+    expect(pasteParts(store)).toBe(true);
+    const { parts } = store.getState().editor.document;
+    expect(parts).toHaveLength(4);
+    expect(parts[3]?.placement).toMatchObject({ position: vec2(40, -20) });
+    expect(store.getState().selection).toEqual([{ kind: "part", partId: parts[3]?.id }]);
+    expect(store.getState().announcement).toBe("Pièces ajoutées : 1");
+  });
+
+  it("coupe : copie, puis supprime en une entrée d'historique", () => {
+    const store = createShapeEditorStore(twoPartDocument());
+    expect(cutParts(store)).toBe(false);
+    store.setSelection([{ kind: "part", partId: "b" }]);
+    expect(cutParts(store)).toBe(true);
+    const { editor, announcement } = store.getState();
+    expect(editor.document.parts.map(({ id }) => id)).toEqual(["a"]);
+    expect(editor.history.past[0]?.label).toBe("Couper");
+    expect(announcement).toBe("Sélection supprimée");
+  });
+
+  it("ne colle pas un presse-papiers sans pièce", () => {
+    const store = createShapeEditorStore(twoPartDocument());
+    store.setClipboard({ parts: [], materials: [] });
+    expect(pasteParts(store)).toBe(false);
   });
 });

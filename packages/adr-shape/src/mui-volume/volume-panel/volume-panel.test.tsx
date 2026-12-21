@@ -41,7 +41,7 @@ function volumeOf(store: IShapeEditorStore): PartVolume | undefined {
  * @param text - Texte saisi.
  */
 async function typeInto(view: ReturnType<typeof setup>, name: string, text: string): Promise<void> {
-  const field = screen.getByRole("textbox", { name });
+  const field = screen.getByLabelText(name);
   await view.user.clear(field);
   await view.user.paste(text);
   await view.user.keyboard("{Enter}");
@@ -173,7 +173,7 @@ describe("VolumePanel", () => {
       parts: [{ ...a, locked: true, volume: createExtrusion(3) }, b],
     };
     setup(locked);
-    expect(screen.getByRole("textbox", { name: "Épaisseur" })).toBeDisabled();
+    expect(screen.getByRole("spinbutton", { name: "Épaisseur" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Ajouter un profil de bord" })).toBeDisabled();
   });
 });

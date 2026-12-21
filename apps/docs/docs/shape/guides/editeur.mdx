@@ -8,8 +8,8 @@ sidebar_position: 9
 Le sous-chemin `@etiennea20/adr-shape/react` fournit l'état et le comportement d'un éditeur
 de formes **sans aucun rendu** : un store, des hooks pour le lire et le modifier, un
 contrôleur de pointeur et des raccourcis clavier. Le canevas
-[`ShapeCanvas`](../composants/shape-canvas.mdx) (`/react-konva`) et, en phase 4, l'interface
-MUI (`/mui`) s'appuient dessus ; une application peut aussi construire sa propre interface
+[`ShapeCanvas`](../composants/shape-canvas.mdx) (`/react-konva`) et l'interface MUI
+(`/mui`) s'appuient dessus ; une application peut aussi construire sa propre interface
 avec les mêmes hooks.
 
 Il ne dépend que de `react` (≥ 18) et porte `"use client"`.
@@ -52,7 +52,7 @@ Le store est aussi utilisable hors de React (tests, intégration à un autre fra
 | Hook                   | Rôle                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `useShapeDocument`     | Document courant et `execute(command)` (commande annulable)                     |
-| `useSelection`         | Sélection (pièces, ancres, segments, cotes), `select`, `clear`, `selectAll`     |
+| `useSelection`         | Sélection, `select`, `clear`, `selectAll`, `duplicate`, `copy`, `cut`, `paste`  |
 | `useHistory`           | `canUndo`, `canRedo`, `undo`, `redo` et libellés des actions                    |
 | `useViewport`          | Vue (zoom, décalage), `zoomAt`, `panBy`, `fitToDocument`, conversions de repère |
 | `useTool`              | Outil actif (`EEditorTool`)                                                     |
@@ -95,7 +95,18 @@ function Toolbar() {
 | `CONVERT_ANCHOR`      | `C`       | Clic : coin ↔ lisse ; glisser : nouvelles poignées symétriques                         |
 | `PAN`                 | `H`       | Glisser : déplacement de la vue                                                        |
 | `DIMENSION`           | `M`       | Deux clics sur des ancres ou repères : nouvelle cote de distance                       |
+| `RECTANGLE`           | `R`       | Glisser d'un coin à l'autre : nouvelle pièce rectangulaire (Maj : carrée)              |
+| `CIRCLE`              | `O`       | Glisser depuis le centre : nouvelle pièce ronde                                        |
+| `POLYGON`             | `G`       | Glisser depuis le centre vers un sommet : polygone régulier (`drawing.polygonSides`)   |
+| `PEN`                 | `P`       | Clics : ancres ; glisser : poignées ; clic sur la première ancre ou Entrée : fermer    |
+| `MEASURE`             | `L`       | Glisser entre deux points : distance, angle, écarts X et Y (rien n'est ajouté)         |
 | `CALIBRATE`           | aucun     | Deux clics sur une image de référence, puis saisie de la distance réelle               |
+
+Une forme dessinée devient une pièce nommée d'après l'outil (« Rectangle », « Tracé »),
+sélectionnée, et ses dimensions s'affichent pendant le geste. Un clic sans glisser ne crée
+rien : il est annoncé. À la plume, `mod+z` retire la dernière ancre posée et Échap abandonne
+le tracé. Choisir la Main en cours de tracé garde l'aperçu : on fait défiler la vue puis on
+reprend.
 
 Un geste entier (un glisser) forme **une seule** entrée de l'historique. Le pointeur est
 aimanté (grille, points, axes, angles) ; maintenir `Alt` pendant un glisser désactive
@@ -117,6 +128,9 @@ useShortcuts(ref, { [EShortcutAction.DUPLICATE]: ["mod+d", "mod+j"] });
 | -------------------------- | --------------------------------------------------------------- |
 | Annuler / rétablir         | `mod+z` / `mod+shift+z`, `mod+y`                                |
 | Supprimer, dupliquer       | `Suppr`, `Retour arrière` ; `mod+d`                             |
+| Copier, couper, coller     | `mod+c`, `mod+x`, `mod+v` (pièces entières)                     |
+| Fermer le tracé à la plume | `Entrée`                                                        |
+| Aide des raccourcis        | `?` (ouvre `ShortcutHelp` de `/mui`, `state.helpOpen`)          |
 | Tout sélectionner, annuler | `mod+a` ; `Échap`                                               |
 | Déplacer la sélection      | flèches (0,1 mm), `Maj` + flèche (1 mm), `Alt` + flèche (10 mm) |
 | Parcourir les ancres       | `Tab`, `Maj+Tab`                                                |
@@ -125,6 +139,21 @@ useShortcuts(ref, { [EShortcutAction.DUPLICATE]: ["mod+d", "mod+j"] });
 Les raccourcis sont ignorés dans un champ de saisie. Une action impossible n'est jamais
 levée : elle est **annoncée** (« Impossible : … ») dans l'état `announcement`, que
 `ShapeCanvas` lit dans une région `aria-live`.
+
+## Presse-papiers et repères
+
+Le presse-papiers de l'éditeur garde des **pièces** (`copySelection` du cœur) : `copy` et `cut`
+le remplissent, `paste` colle les copies décalées de 10 mm et les sélectionne. Il vit dans
+l'état (`state.clipboard`) : `store.setClipboard(clipboard)` le partage avec un autre éditeur,
+et comme il est sérialisable, l'application peut le passer par le presse-papiers du système.
+
+```tsx
+const { copy, paste, canPaste } = useSelection();
+```
+
+Les repères tirés des règles (`state.rulerGuides`, `IRulerGuide`) se lisent et se remplacent
+par `store.setRulerGuides(guides)`, ou se passent au départ (`createShapeEditorStore(document,
+{ rulerGuides })`). Les gestes s'y aimantent comme aux ancres.
 
 ## Cotes pilotantes
 

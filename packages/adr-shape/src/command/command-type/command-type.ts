@@ -52,6 +52,10 @@ export const EShapeCommandType = {
   INSERT_ANCHOR: "insert-anchor",
   /** Suppression d'une ancre. */
   REMOVE_ANCHOR: "remove-anchor",
+  /** Congé : coin arrondi par un arc tangent. */
+  FILLET_CORNER: "fillet-corner",
+  /** Chanfrein : coin coupé par une droite. */
+  CHAMFER_CORNER: "chamfer-corner",
   /** Ajout ou remplacement (par nom) d'un point nommé. */
   SET_NAMED_POINT: "set-named-point",
   /** Suppression d'un point nommé (refusée s'il sert d'ancrage). */

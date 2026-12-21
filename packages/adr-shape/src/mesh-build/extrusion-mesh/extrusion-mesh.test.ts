@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { createCirclePath, createContour, createRectanglePath } from "../../create";
+import {
+  createCirclePath,
+  createContour,
+  createPolylinePath,
+  createRectanglePath,
+} from "../../create";
 import { createPart } from "../../document";
 import { ESurfaceZone } from "../../material";
 import { analyzeMesh, type IMeshData } from "../../mesh-data";
@@ -102,5 +107,43 @@ describe("extrusionMesh", () => {
         thinnest = Math.min(thinnest, Math.abs(mesh.positions[index + 2] ?? 0));
     }
     expect(thinnest).toBeCloseTo(OPTIONS.minThickness / 2, 5);
+  });
+
+  it.each([
+    ["pente plate", { kind: EEdgeProfileKind.FLAT, width: 7, edgeThickness: 1 }],
+    ["arrondi", { kind: EEdgeProfileKind.ROUNDED, radius: 4 }],
+  ] as const)("sépare nettement la face et le profil, sans dent (%s)", (_name, profile) => {
+    // Un coin rentrant : la limite du profil y est un arc, pas seulement des droites.
+    const outline = [
+      [0, 0],
+      [80, 0],
+      [80, 20],
+      [30, 20],
+      [30, 70],
+      [0, 70],
+    ].map(([x = 0, y = 0]) => vec2(x, y));
+    const part = createPart(createContour(createPolylinePath(outline)));
+    const tolerance = 0.05;
+    const mesh = extrusionMesh(
+      part,
+      createExtrusion(10, [{ id: "edge", faces: EEdgeFace.TOP, profile }]),
+      resolveMeshOptions({ tolerance }, 106),
+    );
+    expect(analyzeMesh(mesh, 1e-6).watertight).toBe(true);
+    // Altitude la plus basse de chaque triangle d'une zone : la face est plate, le profil descend.
+    const lowest = (zone: ESurfaceZone): number[] =>
+      mesh.groups
+        .filter(({ kind }) => kind === zone)
+        .flatMap(({ start, count }) =>
+          Array.from({ length: count / 3 }, (_, triangle) =>
+            Math.min(
+              ...[0, 1, 2].map(
+                (k) => mesh.positions[3 * (mesh.indices[start + 3 * triangle + k] ?? 0) + 2] ?? 0,
+              ),
+            ),
+          ),
+        );
+    expect(Math.min(...lowest(ESurfaceZone.TOP))).toBeGreaterThan(5 - 0.06);
+    expect(Math.max(...lowest(ESurfaceZone.PROFILE))).toBeLessThan(5);
   });
 });

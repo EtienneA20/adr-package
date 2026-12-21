@@ -17,7 +17,8 @@ import { NumberField } from "@etiennea20/adr-react/mui";
 ## Démo
 
 Chaque validation ajoute une ligne à l'historique : une saisie de « 125,5 » donne une seule
-entrée, pas une par frappe.
+entrée, pas une par frappe. Avec `step`, les flèches haut et bas changent la largeur ; la valeur
+atteinte se valide comme une saisie.
 
 ```jsx live
 function Demo() {
@@ -39,7 +40,8 @@ function Demo() {
         min={30}
         max={240}
         decimals={1}
-        helperText="De 30 à 240 cm."
+        step={0.5}
+        helperText="De 30 à 240 cm. Flèches : ± 0,5 cm (Maj : ± 5 cm)."
       />
       <NumberField
         label="Remise"
@@ -69,6 +71,7 @@ function Demo() {
 | `onCommit`                                         | `(value: number \| null) => void` |                          | Appelé à la validation, seulement si la valeur a changé. |
 | `min`, `max`                                       | `number`                          |                          | Bornes, appliquées à la validation.                      |
 | `decimals`                                         | `number`                          |                          | Décimales au plus (affichage et validation).             |
+| `step`                                             | `number`                          |                          | Pas des flèches (Maj : dix pas), rôle `spinbutton`.      |
 | `unit`                                             | `ReactNode`                       |                          | Unité affichée à la fin du champ.                        |
 | `allowEmpty`                                       | `boolean`                         | `false`                  | Accepte un champ vide, validé comme `null`.              |
 | `decimalSeparator`                                 | `"," \| "."`                      | `","`                    | Séparateur affiché (la saisie accepte les deux).         |
@@ -82,3 +85,9 @@ function Demo() {
 - Dans un formulaire react-hook-form : [`RHFNumberField`](../form-text/number-field.mdx), dont la
   valeur suit chaque frappe et que le schéma valide.
 - Pour un réglage approximatif dans une plage : [`SliderField`](./slider-field.mdx).
+
+## Accessibilité
+
+Sans `step`, le champ est une zone de texte (`textbox`) et les flèches n'agissent pas. Avec
+`step` (depuis 0.8.0), c'est un `spinbutton` qui expose sa valeur et ses bornes
+(`aria-valuenow`, `aria-valuemin`, `aria-valuemax`).
