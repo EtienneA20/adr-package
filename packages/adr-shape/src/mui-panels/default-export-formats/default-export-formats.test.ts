@@ -89,6 +89,10 @@ describe("defaultExportFormats", () => {
   });
 
   it("rastérise le SVG pour le PNG", async () => {
+    // URL d'objet simulée, comme dans svg-to-png.test.ts : celle que Vitest ajoute à jsdom ne
+    // sait plus lire les Blob de jsdom 31.3.
+    const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:svg");
+    const revoke = vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
     const toBlob = vi
       .spyOn(HTMLCanvasElement.prototype, "toBlob")
       .mockImplementation((callback) => {
@@ -107,6 +111,9 @@ describe("defaultExportFormats", () => {
     const png = await formatOf(defaultExportFormats(SHAPE_UI_LOCALE_FR), "png").write(DOCUMENT);
     expect((png as Blob).type).toBe("image/png");
     expect(toBlob).toHaveBeenCalledOnce();
+    expect(revoke).toHaveBeenCalledWith("blob:svg");
     toBlob.mockRestore();
+    create.mockRestore();
+    revoke.mockRestore();
   });
 });
