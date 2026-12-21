@@ -17,8 +17,13 @@ export type IPathContext = Pick<CanvasPath, "moveTo" | "bezierCurveTo" | "closeP
  * @param context - Contexte de dessin.
  * @param path - Tracé.
  * @param point - Conversion d'un point du tracé vers le repère de dessin.
+ * @internal
  */
-function tracePath(context: IPathContext, path: IPath, point: (value: IVec2) => IVec2): void {
+export function tracePath(
+  context: IPathContext,
+  path: IPath,
+  point: (value: IVec2) => IVec2,
+): void {
   const [first] = path.anchors;
   if (!first) return;
   const start = point(first.position);

@@ -280,6 +280,48 @@ export interface IRemoveAnchorCommand {
 }
 
 /**
+ * Arrondit un coin par un arc tangent à ses côtés (`filletCorner`) : les repères et les cotes
+ * suivent. Les ancres créées tirent leur identifiant de celui du coin, pour qu'un journal rejoué
+ * donne le même document.
+ *
+ * @example
+ * ```ts
+ * const command: IFilletCornerCommand = { type: EShapeCommandType.FILLET_CORNER, partId, anchorId, radius: 3 };
+ * ```
+ * @since 0.2.0
+ */
+export interface IFilletCornerCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.FILLET_CORNER;
+  /** Identifiant de la pièce. */
+  readonly partId: string;
+  /** Ancre du coin. */
+  readonly anchorId: string;
+  /** Rayon de l'arc (mm). */
+  readonly radius: number;
+}
+
+/**
+ * Coupe un coin par une droite (`chamferCorner`) : les repères et les cotes suivent.
+ *
+ * @example
+ * ```ts
+ * const command: IChamferCornerCommand = { type: EShapeCommandType.CHAMFER_CORNER, partId, anchorId, distance: 2 };
+ * ```
+ * @since 0.2.0
+ */
+export interface IChamferCornerCommand {
+  /** Type de la commande. */
+  readonly type: typeof EShapeCommandType.CHAMFER_CORNER;
+  /** Identifiant de la pièce. */
+  readonly partId: string;
+  /** Ancre du coin. */
+  readonly anchorId: string;
+  /** Distance du coin à chaque extrémité du chanfrein (mm). */
+  readonly distance: number;
+}
+
+/**
  * Ajoute un point nommé, ou remplace celui qui porte le même nom.
  *
  * @example
@@ -612,6 +654,8 @@ export type ShapeCommand =
   | ISetAnchorKindCommand
   | IInsertAnchorCommand
   | IRemoveAnchorCommand
+  | IFilletCornerCommand
+  | IChamferCornerCommand
   | ISetNamedPointCommand
   | IRemoveNamedPointCommand
   | ISetEdgeRangeCommand

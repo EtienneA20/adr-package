@@ -26,7 +26,7 @@ test("règle le profil au clavier, aperçu et coupe à l'appui", async ({ page }
     demo.getByRole("img", { name: "Demi-coupe du profil : Chanfrein, épaisseur au bord 2 mm" }),
   ).toBeVisible();
 
-  const height = demo.getByRole("textbox", { name: "Hauteur" });
+  const height = demo.getByRole("spinbutton", { name: "Hauteur" });
   await height.focus();
   await page.keyboard.press("Control+A");
   await page.keyboard.type("1,5");

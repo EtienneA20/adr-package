@@ -69,14 +69,21 @@ const mm = (label, min, max) =>
     .min(min, `${label} : ${min} mm au moins.`)
     .max(max, `${label} : ${max} mm au plus.`);
 
+const count = (label) =>
+  z
+    .number({ error: `${label} : valeur requise.` })
+    .int(`${label} : nombre entier.`)
+    .min(1, `${label} : 1 au moins.`)
+    .max(10, `${label} : 10 au plus.`);
+
 const plateSchema = z
   .object({
     width: mm("Largeur", 20, 600),
     height: mm("Hauteur", 20, 600),
     thickness: mm("Épaisseur", 0.5, 20),
     cornerRadius: mm("Rayon des angles", 0, 100),
-    columns: z.number({ error: "Valeur requise." }).int().min(1).max(10),
-    rows: z.number({ error: "Valeur requise." }).int().min(1).max(10),
+    columns: count("Colonnes"),
+    rows: count("Rangées"),
     holeDiameter: mm("Diamètre", 1, 60),
     margin: mm("Distance au bord", 0, 200),
     material: z.enum(["acier", "aluminium"]),
@@ -153,7 +160,7 @@ function fabricationWarnings(plate) {
   const gap = Math.min(gapX, gapY);
   if (gap >= 0 && gap < plate.thickness) {
     warnings.push(
-      `Perçages espacés de ${gap.toFixed(1)} mm : prévoir au moins ${plate.thickness} mm.`,
+      `Perçages espacés de ${gap.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} mm : prévoir au moins ${plate.thickness} mm.`,
     );
   }
   return warnings;
@@ -204,7 +211,14 @@ function PlateForm() {
   );
 }
 
-function Problems({ document, plate }) {
+function Problems({ document, plate, valid }) {
+  if (!valid) {
+    return (
+      <Alert severity="info">
+        Corrigez les champs signalés : l'aperçu montre la dernière plaque valide.
+      </Alert>
+    );
+  }
   const errors = validateDocument(document).filter(
     (issue) => issue.severity === EIssueSeverity.ERROR,
   );
@@ -228,7 +242,7 @@ function Problems({ document, plate }) {
   );
 }
 
-function PlateExport({ plate }) {
+function PlateExport({ plate, valid }) {
   const locale = useShapeUiLocale();
   const formats = useMemo(
     () =>
@@ -237,6 +251,14 @@ function PlateExport({ plate }) {
       ),
     [locale, plate.dxfVersion],
   );
+  // Rien à télécharger tant qu'un champ est faux : le fichier serait l'ancienne plaque.
+  if (!valid) {
+    return (
+      <Button variant="outlined" disabled>
+        Exporter
+      </Button>
+    );
+  }
   return <ExportMenu formats={formats} fileName="plaque" />;
 }
 
@@ -249,10 +271,10 @@ function Demo() {
   const values = useWatch({ control: form.control });
   // La dernière saisie valide fait la plaque ; une saisie invalide garde la précédente.
   const [plate, setPlate] = useState(DEFAULTS);
+  const parsed = useMemo(() => plateSchema.safeParse(values), [values]);
   useEffect(() => {
-    const result = plateSchema.safeParse(values);
-    if (result.success) setPlate(result.data);
-  }, [values]);
+    if (parsed.success) setPlate(parsed.data);
+  }, [parsed]);
   const document = useMemo(() => createPlateDocument(plate), [plate]);
   const [store] = useState(() => createShapeEditorStore(document, { tool: EEditorTool.PAN }));
   useEffect(() => store.replaceDocument(document), [store, document]);
@@ -283,9 +305,9 @@ function Demo() {
               defaultView={EViewPreset.THREE_QUARTER}
               label={`Aperçu 3D de la plaque : ${plate.width} × ${plate.height} mm, ${plate.columns * plate.rows} perçages`}
             />
-            <Problems document={document} plate={plate} />
+            <Problems document={document} plate={plate} valid={parsed.success} />
             <Box>
-              <PlateExport plate={plate} />
+              <PlateExport plate={plate} valid={parsed.success} />
             </Box>
           </Stack>
         </Stack>

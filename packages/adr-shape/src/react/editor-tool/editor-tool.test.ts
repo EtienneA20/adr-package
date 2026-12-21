@@ -7,6 +7,6 @@ describe("EEditorTool", () => {
     for (const [key, value] of Object.entries(EEditorTool)) {
       expect(value).toBe(key.toLowerCase().replaceAll("_", "-"));
     }
-    expect(Object.values(EEditorTool)).toHaveLength(7);
+    expect(Object.values(EEditorTool)).toHaveLength(12);
   });
 });

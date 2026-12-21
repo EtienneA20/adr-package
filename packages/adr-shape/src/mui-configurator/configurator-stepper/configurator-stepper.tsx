@@ -194,11 +194,12 @@ export function ConfiguratorStepper(props: IConfiguratorStepperProps): ReactElem
             <Typography variant="body2">{active.step.description}</Typography>
           )}
           {typeof children === "function" ? children(active) : children}
-          {showIssues && <StepIssues active={active} />}
         </Stack>
       )}
-      {complete && <Alert severity="success">{locale.complete}</Alert>}
       <StepNavigation configurator={configurator} />
+      {/* Sous les boutons : une alerte qui apparaît ou disparaît ne les déplace pas sous le clic. */}
+      {active && showIssues && <StepIssues active={active} />}
+      {complete && <Alert severity="success">{locale.complete}</Alert>}
     </Stack>
   );
 }

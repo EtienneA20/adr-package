@@ -473,7 +473,14 @@ function StepFields({ stepId, catalogs }) {
   if (stepId === "lame") return <BladeFields />;
   if (stepId === "manche") return <HandleFields />;
   if (stepId === "materiaux") return <MaterialFields {...catalogs} />;
-  return <ExportMenu fileName="couteau" />;
+  return (
+    <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+      <Typography variant="body2">
+        Gabarit à imprimer à l'échelle, SVG ou DXF pour la découpe, STL ou GLB pour la 3D.
+      </Typography>
+      <ExportMenu fileName="couteau" />
+    </Stack>
+  );
 }
 
 // --- Configurateur -----------------------------------------------------------------------------
@@ -504,9 +511,7 @@ function KnifeView({ stepId }) {
   );
 }
 
-function Configurator() {
-  const store = useShapeEditorStore();
-  const [done, setDone] = useState(false);
+function Configurator({ onRestart }) {
   const [storage] = useState(() => createLocalStorageDraft(DRAFT_KEY));
   const [catalogs] = useState(() => ({
     steels: createMemoryCatalog(STEELS, {
@@ -522,12 +527,10 @@ function Configurator() {
   }));
   const configurator = useConfigurator(STEPS, {
     draft: { storage, parseDocument: parseShapeDocument },
-    onComplete: () => setDone(true),
   });
   const restart = async () => {
     await configurator.discardDraft();
-    store.replaceDocument(createKnifeDocument());
-    setDone(false);
+    onRestart();
   };
   const stepId = configurator.active?.step.id ?? "lame";
   return (
@@ -539,11 +542,6 @@ function Configurator() {
         <ConfiguratorStepper configurator={configurator} orientation="vertical">
           {(step) => <StepFields stepId={step.step.id} catalogs={catalogs} />}
         </ConfiguratorStepper>
-        {done && (
-          <Alert severity="success" sx={{ mt: 2 }}>
-            Couteau configuré : il ne reste qu'à passer commande.
-          </Alert>
-        )}
         <Button size="small" sx={{ mt: 1 }} onClick={restart}>
           Recommencer la configuration
         </Button>
@@ -552,12 +550,15 @@ function Configurator() {
   );
 }
 
+// Recommencer efface le brouillon puis remonte le configurateur sur un couteau neuf : étapes et
+// document repartent de zéro.
 function Demo() {
-  const [document] = useState(createKnifeDocument);
+  const [run, setRun] = useState(0);
+  const document = useMemo(createKnifeDocument, [run]);
   return (
     <Box component="section" aria-label="Démo du configurateur de couteau">
-      <ShapeEditorProvider document={document}>
-        <Configurator />
+      <ShapeEditorProvider key={run} document={document}>
+        <Configurator onRestart={() => setRun((count) => count + 1)} />
       </ShapeEditorProvider>
     </Box>
   );

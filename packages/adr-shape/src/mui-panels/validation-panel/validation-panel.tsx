@@ -10,12 +10,35 @@ import {
 } from "@mui/material";
 import { type ReactElement, useMemo } from "react";
 
-import { validateDocument } from "../../document";
+import { type IDocumentIssue, validateDocument } from "../../document";
 import { ErrorIcon, WarningIcon } from "../../mui-icons";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind } from "../../selection";
 import { EIssueSeverity } from "../../validate";
+
+/** Problème affiché : un message d'une pièce, et le nombre d'endroits où il se pose. */
+interface IIssueGroup {
+  readonly issue: IDocumentIssue;
+  readonly count: number;
+}
+
+/**
+ * Regroupe les problèmes de même pièce, gravité et message : un contour qui se croise deux fois
+ * forme une ligne, pas deux (le canevas marque chaque endroit).
+ *
+ * @param issues - Problèmes du document.
+ * @returns Les groupes, dans l'ordre du premier problème de chacun.
+ */
+function groupIssues(issues: readonly IDocumentIssue[]): IIssueGroup[] {
+  const groups = new Map<string, IIssueGroup>();
+  for (const issue of issues) {
+    const key = JSON.stringify([issue.partId, issue.severity, issue.message]);
+    const group = groups.get(key);
+    groups.set(key, { issue: group?.issue ?? issue, count: (group?.count ?? 0) + 1 });
+  }
+  return [...groups.values()];
+}
 
 /**
  * Panneau des problèmes du document (`validateDocument`) : contours qui se croisent, trous
@@ -39,7 +62,7 @@ export function ValidationPanel(): ReactElement {
   const locale = useShapeUiLocale();
   const { document } = useShapeDocument();
   const { setSelection } = useSelection();
-  const issues = useMemo(() => validateDocument(document), [document]);
+  const issues = useMemo(() => groupIssues(validateDocument(document)), [document]);
   const names = new Map(document.parts.map((part) => [part.id, part]));
   return (
     <TitledSection size="small" title={locale.validation.title}>
@@ -49,7 +72,7 @@ export function ValidationPanel(): ReactElement {
         </Typography>
       ) : (
         <List dense disablePadding>
-          {issues.map((issue, index) => {
+          {issues.map(({ issue, count }, index) => {
             const part = names.get(issue.partId);
             const error = issue.severity === EIssueSeverity.ERROR;
             const severity = error ? locale.validation.error : locale.validation.warning;
@@ -70,9 +93,10 @@ export function ValidationPanel(): ReactElement {
                   </ListItemIcon>
                   <ListItemText
                     primary={`${severity} : ${issue.message}`}
-                    secondary={interpolate(locale.validation.part, {
-                      name: part?.name ?? issue.partId,
-                    })}
+                    secondary={[
+                      interpolate(locale.validation.part, { name: part?.name ?? issue.partId }),
+                      ...(count > 1 ? [interpolate(locale.validation.places, { count })] : []),
+                    ].join(" · ")}
                   />
                 </ListItemButton>
               </ListItem>

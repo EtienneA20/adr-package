@@ -2,6 +2,8 @@ import { defined, itemAt } from "../../assert";
 import { createContour } from "../../create";
 import type { IPart, IShapeDocument } from "../../document";
 import {
+  chamferCorner,
+  filletCorner,
   insertAnchor,
   moveAnchor,
   removeAnchor,
@@ -9,7 +11,13 @@ import {
   setHandle,
   type IEditResult,
 } from "../../edit";
-import { anchorIndex, type IAnchor, type IPath, type IPathLocation } from "../../path";
+import {
+  anchorIndex,
+  type IAnchor,
+  type IContour,
+  type IPath,
+  type IPathLocation,
+} from "../../path";
 import type { CommandHandlers } from "../command-handler";
 import type { ICommandResult } from "../command-result";
 import { EShapeCommandType } from "../command-type";
@@ -62,6 +70,36 @@ function lockedAnchor(anchor: IAnchor, locked: boolean): IAnchor {
 }
 
 /**
+ * Identifiants tirés de celui d'un coin (« a2-1 », « a2-2 »…), libres dans le contour : une même
+ * commande rejouée crée les mêmes ancres.
+ *
+ * @param contour - Contour.
+ * @param anchorId - Ancre du coin.
+ * @returns Le générateur.
+ */
+function derivedIds(contour: IContour, anchorId: string): () => string {
+  const taken = new Set(
+    [contour.outer, ...contour.holes].flatMap(({ anchors }) => anchors.map(({ id }) => id)),
+  );
+  /**
+   * Premier identifiant libre.
+   *
+   * @param rank - Premier rang essayé.
+   * @returns L'identifiant.
+   */
+  const next = (rank = 1): string => {
+    const id = `${anchorId}-${String(rank)}`;
+    return taken.has(id) ? next(rank + 1) : id;
+  };
+  const take = (): string => {
+    const id = next();
+    taken.add(id);
+    return id;
+  };
+  return take;
+}
+
+/**
  * Reporte les repères d'une pièce après un changement de topologie. Un contour n'a que des
  * tracés fermés, dont l'insertion ou la suppression d'une ancre ne fait disparaître aucune
  * position : le report est toujours défini.
@@ -101,12 +139,12 @@ function topologyCommand(
   document: IShapeDocument,
   partId: string,
   anchorId: string,
-  edit: (path: IPath) => IEditResult,
+  edit: (path: IPath, contour: IContour) => IEditResult,
 ): ICommandResult {
   const remaps: Remap[] = [];
   const { document: next, previous } = updatePart(document, partId, (part) => {
     const contour = updateAnchorPath(part.contour, anchorId, (path) => {
-      const result = edit(path);
+      const result = edit(path, part.contour);
       remaps.push(result.remapLocation);
       return result.path;
     });
@@ -139,6 +177,8 @@ export const geometryHandlers: Pick<
   | "set-anchor-locked"
   | "insert-anchor"
   | "remove-anchor"
+  | "fillet-corner"
+  | "chamfer-corner"
 > = {
   [EShapeCommandType.SET_CONTOUR]: (document, { partId, contour }) => {
     const checked = createContour(contour.outer, contour.holes);
@@ -188,4 +228,26 @@ export const geometryHandlers: Pick<
    */
   [EShapeCommandType.REMOVE_ANCHOR]: (document, { partId, anchorId }) =>
     topologyCommand(document, partId, anchorId, (path) => removeAnchor(path, anchorId)),
+  /**
+   * Arrondit un coin et reporte les repères ; l'inverse restaure la pièce.
+   *
+   * @param document - Document.
+   * @param command - Commande.
+   * @returns Le résultat de la commande.
+   */
+  [EShapeCommandType.FILLET_CORNER]: (document, { partId, anchorId, radius }) =>
+    topologyCommand(document, partId, anchorId, (path, contour) =>
+      filletCorner(path, anchorId, radius, { createId: derivedIds(contour, anchorId) }),
+    ),
+  /**
+   * Coupe un coin par une droite et reporte les repères ; l'inverse restaure la pièce.
+   *
+   * @param document - Document.
+   * @param command - Commande.
+   * @returns Le résultat de la commande.
+   */
+  [EShapeCommandType.CHAMFER_CORNER]: (document, { partId, anchorId, distance }) =>
+    topologyCommand(document, partId, anchorId, (path, contour) =>
+      chamferCorner(path, anchorId, distance, { createId: derivedIds(contour, anchorId) }),
+    ),
 };

@@ -6,7 +6,8 @@ sidebar_position: 2
 # ShapeEditor
 
 Éditeur de formes prêt à l'emploi : barre d'outils, canevas [`ShapeCanvas`](./shape-canvas.mdx)
-et panneaux latéraux (sélection, ancre, cotes, pièces, problèmes, grille, calques). Le canevas
+et panneaux latéraux (sélection, ancre, arrangement, cotes, pièces, problèmes, grille,
+calques). Le canevas
 prend ses couleurs dans le thème MUI de l'application, en mode clair comme en mode sombre ; les
 textes viennent d'une locale française par défaut, anglaise fournie.
 
@@ -15,7 +16,7 @@ import { ShapeEditor } from "@etiennea20/adr-shape/mui";
 ```
 
 Le sous-chemin `/mui` exige `@mui/material` (^9), emotion et `@etiennea20/adr-react`
-(≥ 0.6), en plus de `konva` et `react-konva`. Placer l'éditeur sous le `ThemeProvider` de
+(≥ 0.7), en plus de `konva` et `react-konva`. Placer l'éditeur sous le `ThemeProvider` de
 l'application (`AdrThemeProvider` d'`adr-react`).
 
 ## Démo
@@ -23,7 +24,9 @@ l'application (`AdrThemeProvider` d'`adr-react`).
 Une plaque percée et une équerre. Basculer en mode sombre (en haut de la page) : le canevas
 suit. Choisir une ancre au canevas pour la saisir dans le panneau « Ancre » ; l'axe vertical
 de la plaque permet l'**édition symétrique** (bouton de la barre d'outils) : déplacer une
-ancre déplace aussi son reflet.
+ancre déplace aussi son reflet. Les outils Rectangle, Cercle, Polygone et Plume ajoutent une
+pièce ; Mesurer donne une distance sans rien ajouter. Le bouton « ? » (ou la touche `?` sur le
+canevas) liste tous les raccourcis. Cliquer dans le canevas avant de zoomer à la molette.
 
 ```jsx live noInline
 function createPlateDocument() {
@@ -86,7 +89,7 @@ render(<Demo />);
 | `symmetryAxis`   | `ISymmetryAxis`                  | aucun                | Axe proposé pour l'édition symétrique (bouton de la barre).                           |
 | `catalog`        | `IMaterialCatalog`               | aucun                | Catalogue de matériaux : ajoute [`MaterialPanel`](./material-panel.mdx) aux panneaux. |
 | `panels`         | `ReactNode`                      | tous les panneaux    | Panneaux latéraux ; `null` pour aucun.                                                |
-| `toolbarActions` | `ReactNode`                      | `<ExportMenu />`     | Actions à la fin de la barre d'outils.                                                |
+| `toolbarActions` | `ReactNode`                      | aide et export       | Actions à la fin de la barre (`<ShortcutHelp />` et `<ExportMenu />` par défaut).     |
 | `canvasProps`    | `IShapeCanvasProps` (partiel)    | aucune               | Props du canevas (`show`, `renderers`, `fitOnMount`…).                                |
 
 Pour enregistrer le document à chaque modification, passer `options={{ onDocumentChange }}` ;
@@ -96,7 +99,8 @@ pour le lire ailleurs (bouton « Commander », aperçu), créer le store avec
 ## ShapeToolbar
 
 La barre d'outils s'utilise aussi seule, sous un `ShapeEditorProvider`, pour composer une
-interface différente : choix de l'outil, annuler / rétablir (le libellé nomme l'action), zoom
+interface différente : choix de l'outil (sélection, édition des ancres, dessin, cote, mesure,
+calibration ; nombre de côtés avec l'outil Polygone), annuler / rétablir (le libellé nomme l'action), zoom
 et ajustement de la vue (si `getViewSize` donne la taille du canevas), aimantation, édition
 symétrique (si `symmetryAxis` est donné), puis les actions passées en enfants.
 
@@ -107,6 +111,21 @@ symétrique (si `symmetryAxis` est donné), puis les actions passées en enfants
   </ShapeToolbar>
   <ShapeCanvas theme={useMuiCanvasTheme()} />
 </ShapeEditorProvider>
+```
+
+## Aide des raccourcis
+
+`ShortcutHelp` affiche un bouton « Aide et raccourcis » et une boîte de dialogue qui liste,
+par groupe (outils, édition, vue et gestes), chaque raccourci avec ses touches (« Ctrl+Maj+Z »
+sous Windows, « ⌘⇧Z » sous macOS) et les gestes sans touche. La touche `?` sur le canevas
+l'ouvre aussi. Si l'application change des raccourcis (`useShortcuts(ref, bindings)`), lui
+passer les mêmes `bindings`.
+
+```tsx
+<ShapeToolbar>
+  <ShortcutHelp bindings={bindings} />
+  <ExportMenu />
+</ShapeToolbar>
 ```
 
 ## Thème et locale
@@ -129,4 +148,7 @@ symétrique (si `symmetryAxis` est donné), puis les actions passées en enfants
   Échap rétablit la valeur ; une saisie illisible est signalée en texte.
 - Toute action refusée (cote impossible, pièce verrouillée) est annoncée dans la région
   `aria-live` du canevas, jamais levée.
-- Sur un écran étroit, les panneaux passent sous le canevas.
+- Sur un écran étroit, les panneaux passent sous le canevas, et au doigt (ou sous 600 px de
+  large) chaque bouton de la barre et des panneaux fait au moins 44 px de côté.
+- La molette ne zoome qu'après un clic dans le canevas : la page défile normalement au-dessus
+  de lui (`canvasProps={{ activation: "always" }}` pour un éditeur en pleine page).

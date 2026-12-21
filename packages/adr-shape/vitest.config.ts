@@ -4,6 +4,8 @@ import { defineConfig, mergeConfig } from "vitest/config";
 /** Catégories géométriques et de schéma : couverture exigée à 100 % (CLAUDE.md, « Tests »). */
 const STRICT_COVERAGE = [
   "src/errors/**",
+  "src/boolean/**",
+  "src/view-options/**",
   "src/units/**",
   "src/vector/**",
   "src/transform/**",
@@ -47,12 +49,12 @@ const STRICT_COVERAGE = [
 const FULL = { lines: 100, functions: 100, branches: 100, statements: 100 };
 
 /** Sous-chemins React : testés sous jsdom, avec un contexte 2D simulé pour Konva. */
-const DOM_TESTS = ["src/{react,react-konva,react-three,mui,mui-*}/**"];
+const DOM_TESTS = ["src/{react,react-konva,react-three,canvas-activation,mui,mui-*}/**"];
 /**
  * Catégories hors React, exclues du projet jsdom : les `include` d'un projet s'ajoutent à ceux
  * de la racine au lieu de les remplacer.
  */
-const NODE_TESTS = ["src/!(react|react-konva|react-three|mui|mui-*)/**"];
+const NODE_TESTS = ["src/!(react|react-konva|react-three|canvas-activation|mui|mui-*)/**"];
 
 export default mergeConfig(
   baseTestConfig,
@@ -79,7 +81,12 @@ export default mergeConfig(
       ],
       coverage: {
         // Générateurs de tests et benchmarks (exécutés par `pnpm bench`), jamais publiés.
-        exclude: ["src/test-utils/**", "src/mui-test-utils/**", "src/**/*.bench.ts"],
+        exclude: [
+          "src/test-utils/**",
+          "src/mui-test-utils/**",
+          "src/react-three/fiber-mock/**",
+          "src/**/*.bench.ts",
+        ],
         thresholds: Object.fromEntries(STRICT_COVERAGE.map((glob) => [glob, FULL])),
       },
       // Benchmarks (`pnpm bench`) : ils importent le package par son nom, donc dist/ (voir

@@ -84,7 +84,7 @@ describe("ReferenceImagePanel", () => {
     act(() => {
       store.requestCalibration({ referenceId: "r", a: vec2(0, 0), b: vec2(50, 0) });
     });
-    const distance = screen.getByRole("textbox", { name: "Distance entre les deux points" });
+    const distance = screen.getByRole("spinbutton", { name: "Distance entre les deux points" });
     expect(distance).toHaveValue("50");
     await user.clear(distance);
     await user.type(distance, "100{Enter}");

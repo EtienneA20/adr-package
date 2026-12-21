@@ -11,6 +11,12 @@ const MAX_STEPS = 60;
 /** Largeur d'intervalle, en paramètre d'arête, où la recherche s'arrête. */
 const PARAMETER_EPSILON = 1e-12;
 
+/** Pas, en paramètre d'arête, du test de continuité. */
+const CONTINUITY_STEP = 1e-6;
+
+/** Écart (mm) au-delà duquel le champ saute. */
+const MAX_JUMP = 1e-3;
+
 /** Intervalle de recherche : bornes et valeurs de la fonction, de signes opposés. */
 interface IBracket {
   /** Borne basse. */
@@ -69,12 +75,81 @@ function crossing(f: (s: number) => number, start: number, end: number): number 
 }
 
 /**
+ * Vrai si la fonction traverse zéro sans saut : le bord d'une bande de motif est aussi une
+ * coupe, où le champ passe d'un coup à `Infinity`, et un sommet n'a pas à y être amené.
+ *
+ * @param f - Fonction le long d'une arête.
+ * @param s - Paramètre du passage.
+ * @returns Le résultat.
+ */
+function isContinuousAt(f: (s: number) => number, s: number): boolean {
+  return [s - CONTINUITY_STEP, s + CONTINUITY_STEP].every((t) => Math.abs(f(t)) < MAX_JUMP);
+}
+
+/**
+ * Pose un sommet trop proche de la ligne pour qu'on coupe à côté de lui : il glisse jusqu'au
+ * passage (« snapping » des maillages d'isosurface, Labelle et Shewchuk, 2007). Sans cela, la
+ * découpe omise laisserait un triangle à cheval sur la ligne, donc une dent dans la rupture de
+ * pente. Reste en place un sommet du pourtour ou d'une ligne déjà posée, et un sommet dont le
+ * déplacement retournerait un triangle.
+ *
+ * @param mesh - Triangulation, modifiée en place.
+ * @param vertex - Sommet proche du passage.
+ * @param target - Passage.
+ */
+function snapVertex(
+  mesh: TriangleMesh,
+  vertex: number,
+  target: { readonly x: number; readonly y: number },
+): void {
+  if (mesh.hasConstraint(vertex)) return;
+  const origin = { x: numberAt(mesh.xs, vertex), y: numberAt(mesh.ys, vertex) };
+  mesh.moveVertex(vertex, target.x, target.y);
+  if (!mesh.isFanValid(vertex)) mesh.moveVertex(vertex, origin.x, origin.y);
+}
+
+/**
+ * Fait passer la ligne par une arête qu'elle traverse : par un nouveau sommet, posé à l'endroit
+ * exact du passage, ou par l'extrémité toute proche. Même laissée en place, celle-ci compte
+ * comme posée sur la ligne : aucune bascule d'arête ne pourra la traverser à cet endroit.
+ *
+ * @param mesh - Triangulation, modifiée en place.
+ * @param edge - Arête et valeurs du champ, niveau déduit, à ses extrémités.
+ * @param offset - Champ, niveau déduit, en un point.
+ * @param minLength - Plus courte moitié d'arête acceptée (mm).
+ * @returns Le sommet qui porte la ligne, ou `undefined` si le champ saute près d'une extrémité.
+ */
+function crossEdge(
+  mesh: TriangleMesh,
+  edge: { readonly a: number; readonly b: number; readonly va: number; readonly vb: number },
+  offset: (x: number, y: number) => number,
+  minLength: number,
+): number | undefined {
+  const { a, b, va, vb } = edge;
+  const [ax, ay] = [numberAt(mesh.xs, a), numberAt(mesh.ys, a)];
+  const [dx, dy] = [numberAt(mesh.xs, b) - ax, numberAt(mesh.ys, b) - ay];
+  const along = (t: number): number => offset(ax + dx * t, ay + dy * t);
+  const s = crossing(along, va, vb);
+  const target = { x: ax + dx * s, y: ay + dy * s };
+  if (Math.min(s, 1 - s) * Math.hypot(dx, dy) < minLength) {
+    if (!isContinuousAt(along, s)) return undefined;
+    const nearest = s < 0.5 ? a : b;
+    snapVertex(mesh, nearest, target);
+    return nearest;
+  }
+  const middle = mesh.addVertex(target.x, target.y);
+  mesh.split(a, b, middle);
+  return middle;
+}
+
+/**
  * Insère une ligne de niveau d'un champ dans la triangulation : chaque arête qu'elle traverse
  * est coupée à l'endroit exact du passage, puis les arêtes dont les deux extrémités sont sur la
  * ligne deviennent contraintes. La ligne est ainsi une chaîne d'arêtes : une rupture de pente
  * du profil (fin d'une émouture) reste nette au lieu d'être crénelée par des triangles qui la
- * chevauchent. Les découpes à moins de `minLength` d'une extrémité sont omises (triangles trop
- * fins). La triangulation est relégalisée à la fin.
+ * chevauchent. À moins de `minLength` d'une extrémité, la découpe donnerait un triangle trop
+ * fin : la ligne passe par l'extrémité, amenée sur elle si possible (voir `snapVertex`). La triangulation est
+ * relégalisée à la fin.
  *
  * @param mesh - Triangulation, modifiée en place.
  * @param field - Champ continu en un point (mm).
@@ -89,8 +164,9 @@ export function insertIsoline(
   minLength: number,
 ): void {
   const values: number[] = [];
+  const offset = (x: number, y: number): number => field(x, y) - level;
   const offsetOf = (vertex: number): number => {
-    values[vertex] ??= field(numberAt(mesh.xs, vertex), numberAt(mesh.ys, vertex)) - level;
+    values[vertex] ??= offset(numberAt(mesh.xs, vertex), numberAt(mesh.ys, vertex));
     return numberAt(values, vertex);
   };
   mesh.takeTouched();
@@ -98,18 +174,8 @@ export function insertIsoline(
     const va = offsetOf(a);
     const vb = offsetOf(b);
     if (Math.abs(va) <= LEVEL_EPSILON || Math.abs(vb) <= LEVEL_EPSILON || va * vb > 0) continue;
-    const [ax, ay, bx, by] = [
-      numberAt(mesh.xs, a),
-      numberAt(mesh.ys, a),
-      numberAt(mesh.xs, b),
-      numberAt(mesh.ys, b),
-    ];
-    const s = crossing((t) => field(ax + (bx - ax) * t, ay + (by - ay) * t) - level, va, vb);
-    const length = Math.hypot(bx - ax, by - ay);
-    if (s * length < minLength || (1 - s) * length < minLength) continue;
-    const middle = mesh.addVertex(ax + (bx - ax) * s, ay + (by - ay) * s);
-    values[middle] = 0;
-    mesh.split(a, b, middle);
+    const vertex = crossEdge(mesh, { a, b, va, vb }, offset, minLength);
+    if (vertex !== undefined) values[vertex] = 0;
   }
   // Seules les arêtes qui touchent un sommet sur la ligne peuvent y être, et seuls les
   // triangles découpés sont à relégaliser.

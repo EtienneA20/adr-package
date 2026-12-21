@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
   EMPTY_SELECTION,
@@ -6,7 +6,13 @@ import {
   type SelectionItem,
   toggleSelection,
 } from "../../selection";
-import { selectAllParts } from "../selection-actions";
+import {
+  copyParts,
+  cutParts,
+  duplicateSelection,
+  pasteParts,
+  selectAllParts,
+} from "../selection-actions";
 import { useShapeEditor } from "../use-shape-editor";
 import { useShapeEditorStore } from "../use-shape-editor-store";
 
@@ -30,6 +36,16 @@ export interface IUseSelectionResult {
   readonly clear: () => void;
   /** Sélectionne toutes les pièces non verrouillées. */
   readonly selectAll: () => void;
+  /** Duplique les pièces sélectionnées et sélectionne les copies. */
+  readonly duplicate: () => void;
+  /** Copie les pièces sélectionnées. */
+  readonly copy: () => void;
+  /** Copie les pièces sélectionnées puis les supprime. */
+  readonly cut: () => void;
+  /** Colle les pièces copiées et les sélectionne. */
+  readonly paste: () => void;
+  /** Vrai si des pièces sont copiées, prêtes à coller. */
+  readonly canPaste: boolean;
 }
 
 /**
@@ -60,5 +76,16 @@ export function useSelection(): IUseSelectionResult {
   const selectAll = useCallback(() => {
     selectAllParts(store);
   }, [store]);
-  return { selection, setSelection: store.setSelection, select, clear, selectAll };
+  const clipboard = useMemo(
+    () => ({
+      duplicate: () => void duplicateSelection(store),
+      copy: () => void copyParts(store),
+      cut: () => void cutParts(store),
+      paste: () => void pasteParts(store),
+    }),
+    [store],
+  );
+  const canPaste = useShapeEditor((state) => state.clipboard !== undefined);
+  const { setSelection } = store;
+  return { selection, setSelection, select, clear, selectAll, ...clipboard, canPaste };
 }

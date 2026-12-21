@@ -139,16 +139,33 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété    | Type                                                                | Défaut                     | Rôle                                                                                |
-| ------------ | ------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
-| `width`      | `number`                                                            | largeur du parent          | Largeur en pixels, sinon suivie par `ResizeObserver`.                               |
-| `height`     | `number`                                                            | hauteur du parent          | Hauteur en pixels ; donner une hauteur au parent sinon.                             |
-| `theme`      | `ICanvasTheme`                                                      | `DEFAULT_CANVAS_THEME`     | Couleurs et tailles (`DARK_CANVAS_THEME` pour le mode sombre).                      |
-| `renderers`  | `ICanvasRenderers`                                                  | rendus par défaut          | Remplace le dessin d'un élément (pièce, ancre, poignée, cote…).                     |
-| `show`       | `{ grid?, rulers?, issues?, dimensions?, references?, materials? }` | tout affiché               | Masque des éléments ; `materials: false` remplit les pièces de la couleur du thème. |
-| `fitOnMount` | `boolean`                                                           | `true`                     | Ajuste la vue au document dès que la taille est connue.                             |
-| `aria-label` | `string`                                                            | `canvasLabel` de la locale | Nom accessible du canevas (« Éditeur de formes »).                                  |
-| `className`  | `string`                                                            | aucune                     | Classe CSS du conteneur.                                                            |
+| Propriété    | Type                                                                        | Défaut                     | Rôle                                                                                                                                    |
+| ------------ | --------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `width`      | `number`                                                                    | largeur du parent          | Largeur en pixels, sinon suivie par `ResizeObserver`.                                                                                   |
+| `height`     | `number`                                                                    | hauteur du parent          | Hauteur en pixels ; donner une hauteur au parent sinon.                                                                                 |
+| `theme`      | `ICanvasTheme`                                                              | `DEFAULT_CANVAS_THEME`     | Couleurs et tailles (`DARK_CANVAS_THEME` pour le mode sombre).                                                                          |
+| `renderers`  | `ICanvasRenderers`                                                          | rendus par défaut          | Remplace le dessin d'un élément (pièce, ancre, poignée, cote…).                                                                         |
+| `show`       | `{ grid?, rulers?, issues?, dimensions?, references?, materials?, hints? }` | tout affiché               | Masque des éléments ; `materials: false` remplit les pièces de la couleur du thème ; `hints: false` retire le mode d'emploi de l'outil. |
+| `activation` | `"click" \| "always"`                                                       | `"click"`                  | Molette et doigts agissent sur le canevas après un clic (la page défile sinon), ou toujours.                                            |
+| `fitOnMount` | `boolean`                                                                   | `true`                     | Ajuste la vue au document dès que la taille est connue.                                                                                 |
+| `aria-label` | `string`                                                                    | `canvasLabel` de la locale | Nom accessible du canevas (« Éditeur de formes »).                                                                                      |
+| `className`  | `string`                                                                    | aucune                     | Classe CSS du conteneur.                                                                                                                |
+
+## Défilement de la page et activation
+
+Un canevas posé au milieu d'une page ne capture pas la molette : la page défile normalement
+au-dessus de lui, et une indication (« Cliquez pour zoomer à la molette ») apparaît quand on
+le survole en faisant défiler. Un clic ou un appui l'active : la molette zoome, un doigt agit
+sur le dessin ; il se désactive quand le pointeur et le focus le quittent. Pour un éditeur qui
+occupe toute la page, `activation="always"` garde le comportement immédiat.
+
+## Règles et repères
+
+Les règles sont graduées dans l'unité d'affichage. Un glisser depuis une règle tire un
+**repère** (ligne verticale depuis la règle de gauche, horizontale depuis celle du haut) sur
+lequel les gestes s'aimantent ; le ramener sur sa règle le retire. Les repères appartiennent à
+la session de l'éditeur (`state.rulerGuides`), pas au document ; `GridPanel` les liste et les
+place au clavier.
 
 ## Thème et rendus substituables
 
@@ -211,4 +228,4 @@ un glisser.
 - Pour afficher une forme sans l'éditer : exporter en SVG (`exportSvg`) suffit et fonctionne
   au rendu serveur.
 - Pour une interface complète prête à l'emploi (barres d'outils, panneaux) : utiliser
-  `ShapeEditor` de `/mui` (phase 4), qui assemble ce canevas.
+  `ShapeEditor` de `/mui`, qui assemble ce canevas.

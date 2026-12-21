@@ -6,6 +6,7 @@ import type { IMaterialCatalog } from "../../material";
 import { MaterialPanel } from "../../mui-material";
 import {
   AnchorInspector,
+  ArrangePanel,
   DimensionPanel,
   ExportMenu,
   GridPanel,
@@ -14,6 +15,7 @@ import {
   SelectionInspector,
   ValidationPanel,
 } from "../../mui-panels";
+import { TOUCH_TARGETS } from "../../mui-shared";
 import {
   type IShapeUiLocale,
   SHAPE_UI_LOCALE_FR,
@@ -30,6 +32,7 @@ import {
 import { type ICanvasTheme, type IShapeCanvasProps, ShapeCanvas } from "../../react-konva";
 import type { ISymmetryAxis } from "../../symmetry";
 import { ShapeToolbar } from "../shape-toolbar";
+import { ShortcutHelp } from "../shortcut-help";
 
 /**
  * Props de {@link ShapeEditor}.
@@ -64,7 +67,7 @@ export interface IShapeEditorProps {
   readonly catalog?: IMaterialCatalog;
   /** Panneaux latéraux (tous les panneaux de `/mui` par défaut ; `null` pour aucun). */
   readonly panels?: ReactNode;
-  /** Actions de la barre d'outils (menu d'export par défaut). */
+  /** Actions de la barre d'outils (par défaut, `ShortcutHelp` et `ExportMenu`). */
   readonly toolbarActions?: ReactNode;
   /** Props passées au canevas (affichage de la grille, des règles, rendus…). */
   readonly canvasProps?: Omit<IShapeCanvasProps, "theme" | "width" | "height">;
@@ -80,6 +83,7 @@ const defaultPanels = (catalog: IMaterialCatalog | undefined): ReactNode => (
   <>
     <SelectionInspector />
     <AnchorInspector />
+    <ArrangePanel />
     <DimensionPanel />
     <VolumePanel />
     {catalog && <MaterialPanel catalog={catalog} />}
@@ -91,10 +95,24 @@ const defaultPanels = (catalog: IMaterialCatalog | undefined): ReactNode => (
 );
 
 /**
+ * Actions de la barre d'outils par défaut : aide des raccourcis et menu d'export.
+ *
+ * @returns Les boutons.
+ */
+function DefaultActions(): ReactElement {
+  return (
+    <>
+      <ShortcutHelp />
+      <ExportMenu />
+    </>
+  );
+}
+
+/**
  * Éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du
- * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, cotes, volume, matériau
- * si un catalogue est fourni, pièces, problèmes, grille, calques), sous la locale donnée. Sur un écran étroit, les panneaux passent
- * sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls
+ * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, arrangement, cotes,
+ * volume, matériau si un catalogue est fourni, pièces, problèmes, grille, calques), sous la
+ * locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls
  * sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application
  * (`AdrThemeProvider` d'`adr-react`).
  *
@@ -114,7 +132,7 @@ export function ShapeEditor(props: IShapeEditorProps): ReactElement {
   const { document, store, options, locale = SHAPE_UI_LOCALE_FR, canvasTheme } = props;
   const { height = 560, tools, symmetryAxis } = props;
   const panels = props.panels === undefined ? defaultPanels(props.catalog) : props.panels;
-  const { toolbarActions = <ExportMenu />, canvasProps } = props;
+  const { toolbarActions = <DefaultActions />, canvasProps } = props;
   const derived = useMuiCanvasTheme();
   const canvas = useRef<HTMLDivElement>(null);
   const getViewSize = () => ({
@@ -151,7 +169,12 @@ export function ShapeEditor(props: IShapeEditorProps): ReactElement {
               <Stack
                 component="aside"
                 spacing={1.5}
-                sx={{ width: { md: 340 }, maxHeight: { md: height }, overflowY: { md: "auto" } }}
+                sx={{
+                  width: { md: 340 },
+                  maxHeight: { md: height },
+                  overflowY: { md: "auto" },
+                  ...TOUCH_TARGETS,
+                }}
               >
                 {panels}
               </Stack>

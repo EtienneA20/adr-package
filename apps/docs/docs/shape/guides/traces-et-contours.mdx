@@ -57,7 +57,7 @@ export function plateContour() {
 ```
 
 Les fabriques (`createAnchor`, `createPath`, `createPolylinePath`, `createRectanglePath`,
-`createArcPath`, `createCirclePath`, `createContour`) génèrent les identifiants avec
+`createArcPath`, `createCirclePath`, `createRegularPolygonPath`, `createContour`) génèrent les identifiants avec
 `crypto.randomUUID()`. Pour des ids lisibles ou déterministes (tests, exemples), passez
 `createId` :
 
@@ -67,7 +67,8 @@ const outer = createRectanglePath(vec2(0, 0), 120, 80, { createId: () => `p${nex
 ```
 
 `createPolylinePath` crée un tracé **fermé** par défaut ; passez `closed: false` pour une
-polyligne ouverte.
+polyligne ouverte. `createRegularPolygonPath(vec2(0, 0), 7.5, 6)` crée un hexagone (rayon du
+cercle qui passe par les sommets, premier sommet vers le haut sauf `rotation`).
 
 ## Arcs et cercles
 

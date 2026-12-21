@@ -22,6 +22,16 @@ export const EEditorTool = {
   DIMENSION: "dimension",
   /** Deux clics sur un calque de référence, puis saisie de la distance réelle. */
   CALIBRATE: "calibrate",
+  /** Glisser d'un coin à l'autre : ajoute une pièce rectangulaire (Maj : carrée). */
+  RECTANGLE: "rectangle",
+  /** Glisser depuis le centre : ajoute une pièce ronde. */
+  CIRCLE: "circle",
+  /** Glisser depuis le centre vers un sommet : ajoute un polygone régulier. */
+  POLYGON: "polygon",
+  /** Clics : ancres d'une nouvelle pièce ; glisser tire ses poignées, la première ferme. */
+  PEN: "pen",
+  /** Glisser entre deux points : mesure, sans rien ajouter au document. */
+  MEASURE: "measure",
 } as const;
 
 /** Valeur possible de {@link EEditorTool}. */

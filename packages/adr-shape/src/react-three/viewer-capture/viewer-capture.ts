@@ -1,5 +1,6 @@
 import {
   Color,
+  OrthographicCamera,
   PerspectiveCamera,
   Vector2,
   type Camera,
@@ -50,15 +51,49 @@ function toBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
 }
 
 /**
- * Change le format d'une caméra perspective (une caméra orthographique n'en a pas).
+ * Change des réglages d'une caméra et renvoie la fonction qui les rétablit.
  *
  * @param camera - Caméra.
- * @param aspect - Rapport largeur / hauteur.
+ * @param changes - Réglages.
+ * @returns La fonction qui rétablit la caméra.
  */
-function setAspect(camera: Camera, aspect: number): void {
-  if (!(camera instanceof PerspectiveCamera)) return;
-  camera.aspect = aspect;
-  camera.updateProjectionMatrix();
+function adjust<C extends PerspectiveCamera | OrthographicCamera>(
+  camera: C,
+  changes: Partial<C>,
+): () => void {
+  const previous = Object.fromEntries(
+    Object.keys(changes).map((key) => [key, camera[key as keyof C]]),
+  );
+  const apply = (values: object): void => {
+    Object.assign(camera, values);
+    camera.updateProjectionMatrix();
+  };
+  apply(changes);
+  return () => {
+    apply(previous);
+  };
+}
+
+/**
+ * Adapte une caméra au format de l'image, sans déformer la scène : le rapport d'une caméra
+ * perspective, les bords d'une caméra orthographique (tout ce qu'elle montrait reste visible).
+ *
+ * @param camera - Caméra.
+ * @param width - Largeur de l'image.
+ * @param height - Hauteur de l'image.
+ * @returns La fonction qui rétablit la caméra.
+ */
+function fitCamera(camera: Camera, width: number, height: number): () => void {
+  if (camera instanceof PerspectiveCamera) return adjust(camera, { aspect: width / height });
+  if (!(camera instanceof OrthographicCamera)) return () => undefined;
+  const { left, right, top, bottom } = camera;
+  const scale = Math.max((right - left) / width, (top - bottom) / height) / 2;
+  return adjust(camera, {
+    left: -width * scale,
+    right: width * scale,
+    top: height * scale,
+    bottom: -height * scale,
+  });
 }
 
 /**
@@ -87,13 +122,13 @@ export async function captureViewer(
   if (options.background !== undefined) scene.background = new Color(options.background);
   gl.setPixelRatio(1);
   gl.setSize(width, height, false);
-  setAspect(camera, width / height);
+  const restoreCamera = fitCamera(camera, width, height);
   gl.render(scene, camera);
   // toBlob lit le canevas dès l'appel : l'état peut être rétabli sans attendre l'image.
   const capture = toBlob(gl.domElement, options.type ?? "image/png");
   scene.background = background;
   gl.setPixelRatio(pixelRatio);
   gl.setSize(size.x, size.y, false);
-  setAspect(camera, size.x / size.y);
+  restoreCamera();
   return capture;
 }

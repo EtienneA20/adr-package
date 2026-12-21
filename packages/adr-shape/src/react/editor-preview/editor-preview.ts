@@ -1,3 +1,4 @@
+import type { IPath } from "../../path";
 import type { IVec2 } from "../../vector";
 
 /**
@@ -16,6 +17,12 @@ export const EEditorPreviewKind = {
   DIMENSION: "dimension",
   /** Mesure de calibration en cours (premier point posé). */
   CALIBRATE: "calibrate",
+  /** Forme dessinée (rectangle, cercle, polygone) : `path`. */
+  SHAPE: "shape",
+  /** Tracé à la plume en cours : `path`, ouvert, jusqu'au pointeur `to`. */
+  PEN: "pen",
+  /** Mesure entre deux points, affichée jusqu'au geste suivant. */
+  MEASURE: "measure",
 } as const;
 
 /** Valeur possible de {@link EEditorPreviewKind}. */
@@ -38,6 +45,10 @@ export interface IEditorPreview {
   readonly from: IVec2;
   /** Point courant (mm). */
   readonly to: IVec2;
+  /** Tracé de la forme ou de la plume (mm). */
+  readonly path?: IPath;
+  /** Dimensions à afficher près du point courant (« 40 mm × 20 mm »). */
+  readonly text?: string;
 }
 
 /**

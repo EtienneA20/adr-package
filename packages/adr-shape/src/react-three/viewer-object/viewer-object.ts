@@ -4,6 +4,7 @@ import { Box3, Color, Group, Mesh, type Material, type Object3D, type Scene } fr
 
 import type { IDocumentMesh, IMeshGroup } from "../../mesh";
 import { createDocumentObject, createPreviewMaterials } from "../../three";
+import { addMeshEdges } from "../mesh-edges";
 
 /** La scène est à l'échelle du mètre (D-042) : éclairage et ombres réalistes. */
 const MILLIMETRE = 0.001;
@@ -52,15 +53,16 @@ function setBackground(scene: Scene, background: string | undefined): void {
  *
  * @param mesh - Maillage du document.
  * @param materialFor - Matériau d'une zone ; matériaux d'aperçu sinon.
- * @param background - Fond (couleur CSS), transparent sinon.
+ * @param appearance - Fond (couleur CSS, transparent sinon) et arêtes vives dessinées ou non.
  * @returns La boîte englobante de l'objet (mètres), absente sans maillage.
  * @internal
  */
 export function useViewerObject(
   mesh: IDocumentMesh | undefined,
   materialFor: ((group: IMeshGroup, partId: string) => Material) | undefined,
-  background: string | undefined,
+  appearance: { readonly background: string | undefined; readonly edges: boolean },
 ): Box3 | undefined {
+  const { background, edges } = appearance;
   const scene = useThree((state) => state.scene);
   const invalidate = useThree((state) => state.invalidate);
   const root = useMemo(() => new Group(), []);
@@ -94,5 +96,14 @@ export function useViewerObject(
       disposeGeometries(object);
     };
   }, [root, object, invalidate]);
+  useEffect(() => {
+    if (!object || !edges) return;
+    const removeEdges = addMeshEdges(object);
+    invalidate();
+    return () => {
+      removeEdges();
+      invalidate();
+    };
+  }, [object, edges, invalidate]);
   return useMemo(() => object && sceneBounds(object), [object]);
 }

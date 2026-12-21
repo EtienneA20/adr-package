@@ -31,7 +31,7 @@ test("règle l'épaisseur au clavier, l'aperçu 3D suit et l'annulation le réta
   const demo = page.getByRole("region", { name: "Démo du panneau de volume" });
   const panel = demo.getByRole("region", { name: "Volume", exact: true });
   await panel.scrollIntoViewIfNeeded();
-  const thickness = panel.getByRole("textbox", { name: "Épaisseur" });
+  const thickness = panel.getByRole("spinbutton", { name: "Épaisseur" });
   await expect(thickness).toHaveValue("45");
   const viewer = demo.getByRole("img", { name: "Aperçu 3D du corps de guitare" });
   await viewer.scrollIntoViewIfNeeded();

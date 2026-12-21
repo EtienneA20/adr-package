@@ -1,6 +1,7 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { EShapeCommandType } from "../../command";
 import { measureDimension } from "../../dimension";
 import { EDimensionDrive } from "../../document";
 import { renderInEditor } from "../../mui-test-utils";
@@ -30,20 +31,39 @@ describe("DimensionPanel", () => {
 
   it("saisit la valeur d'une cote pilotante", async () => {
     const { store, user } = renderInEditor(<DimensionPanel />);
-    const field = screen.getByRole("textbox", { name: "#1" });
+    const field = screen.getByRole("spinbutton", { name: "Cote 1" });
     expect(field).toHaveValue("10");
     await user.clear(field);
     await user.type(field, "14{Enter}");
     expect(valueOf(store, "longueur")).toBeCloseTo(14, 9);
-    expect(screen.getByRole("textbox", { name: "#6" })).toBeDisabled();
+    expect(screen.getByRole("spinbutton", { name: "Cote 6" })).toBeDisabled();
   });
 
   it("annonce une valeur refusée sans la lever", async () => {
     const { store, user } = renderInEditor(<DimensionPanel />);
-    const field = screen.getByRole("textbox", { name: "#1" });
+    const field = screen.getByRole("spinbutton", { name: "Cote 1" });
     await user.clear(field);
     await user.type(field, "0{Enter}");
-    expect(store.getState().announcement).toMatch(/^Impossible : /);
+    const refusal = "Valeur refusée : elle doit être supérieure à 0.";
+    expect(store.getState().announcement).toBe(refusal);
+    expect(screen.getByRole("region", { name: "Cotes" })).toHaveTextContent(refusal);
+    expect(valueOf(store, "longueur")).toBeCloseTo(10, 9);
+    await user.clear(field);
+    await user.type(field, "12{Enter}");
+    expect(valueOf(store, "longueur")).toBeCloseTo(12, 9);
+    expect(screen.getByRole("region", { name: "Cotes" })).not.toHaveTextContent(refusal);
+  });
+
+  it("affiche sous la ligne le refus du cœur", async () => {
+    const { store, user } = renderInEditor(<DimensionPanel />);
+    act(() => {
+      store.execute({ type: EShapeCommandType.SET_PART_LOCKED, partId: "a", locked: true });
+    });
+    const field = screen.getByRole("spinbutton", { name: "Cote 1" });
+    await user.clear(field);
+    await user.type(field, "14{Enter}");
+    const [first] = screen.getAllByRole("listitem");
+    expect(first).toHaveTextContent(/Impossible : /);
     expect(valueOf(store, "longueur")).toBeCloseTo(10, 9);
   });
 
@@ -54,7 +74,7 @@ describe("DimensionPanel", () => {
     await user.click(within(first).getByRole("combobox", { name: "Saisie" }));
     await user.click(screen.getByRole("option", { name: "Lecture seule" }));
     expect(store.getState().editor.document.dimensions[0]?.drive).toBe(EDimensionDrive.NONE);
-    await user.click(screen.getByRole("button", { name: "Supprimer la cote #1" }));
+    await user.click(screen.getByRole("button", { name: "Supprimer la cote Cote 1" }));
     expect(
       store.getState().editor.document.dimensions.map((dimension) => dimension.id),
     ).not.toContain("longueur");

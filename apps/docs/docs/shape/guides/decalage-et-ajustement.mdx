@@ -103,7 +103,10 @@ function Demo() {
       </svg>
       <Typography variant="body2">
         {offset.length} contour(s), {holes} trou(s), aire{" "}
-        {offset.reduce((sum, contour) => sum + contourArea(contour), 0).toFixed(1)} mm²
+        {offset
+          .reduce((sum, contour) => sum + contourArea(contour), 0)
+          .toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{" "}
+        mm²
       </Typography>
     </Stack>
   );

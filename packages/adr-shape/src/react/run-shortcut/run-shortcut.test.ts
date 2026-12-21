@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EShapeCommandType } from "../../command";
+import { createAnchor } from "../../create";
 import { findPart } from "../../document";
 import { ESelectionKind } from "../../selection";
 import { ESnapKind } from "../../snap";
@@ -53,12 +54,45 @@ describe("runShortcut", () => {
       [EShortcutAction.TOOL_PAN]: EEditorTool.PAN,
       [EShortcutAction.TOOL_DIMENSION]: EEditorTool.DIMENSION,
       [EShortcutAction.TOOL_CALIBRATE]: EEditorTool.CALIBRATE,
+      [EShortcutAction.TOOL_RECTANGLE]: EEditorTool.RECTANGLE,
+      [EShortcutAction.TOOL_CIRCLE]: EEditorTool.CIRCLE,
+      [EShortcutAction.TOOL_POLYGON]: EEditorTool.POLYGON,
+      [EShortcutAction.TOOL_PEN]: EEditorTool.PEN,
+      [EShortcutAction.TOOL_MEASURE]: EEditorTool.MEASURE,
       [EShortcutAction.TOOL_SELECT]: EEditorTool.SELECT,
     };
     for (const [action, tool] of Object.entries(tools)) {
       expect(runShortcut(store, action as EShortcutAction, context)).toBe(true);
       expect(store.getState().tool).toBe(tool);
     }
+  });
+
+  it("copie, coupe et colle, et ouvre l'aide", () => {
+    const store = setup();
+    expect(runShortcut(store, EShortcutAction.COPY, context)).toBe(false);
+    expect(runShortcut(store, EShortcutAction.PASTE, context)).toBe(false);
+    store.setSelection([{ kind: ESelectionKind.PART, partId: "b" }]);
+    expect(runShortcut(store, EShortcutAction.CUT, context)).toBe(true);
+    expect(runShortcut(store, EShortcutAction.PASTE, context)).toBe(true);
+    expect(store.getState().editor.document.parts).toHaveLength(2);
+    expect(runShortcut(store, EShortcutAction.HELP, context)).toBe(true);
+    expect(store.getState().helpOpen).toBe(true);
+  });
+
+  it("à la plume, Retour arrière et annuler retirent une ancre, Entrée ferme le tracé", () => {
+    const store = setup();
+    expect(runShortcut(store, EShortcutAction.CONFIRM, context)).toBe(false);
+    const anchors = [vec2(0, 0), vec2(9, 0), vec2(9, 9), vec2(0, 9), vec2(-3, 3)].map((position) =>
+      createAnchor(position),
+    );
+    const path = { anchors, closed: false };
+    const kind = EEditorPreviewKind.PEN;
+    store.setPreview({ kind, from: vec2(0, 0), to: vec2(0, 0), path });
+    runShortcut(store, EShortcutAction.UNDO, context);
+    runShortcut(store, EShortcutAction.DELETE, context);
+    expect(store.getState().preview?.path?.anchors).toHaveLength(3);
+    expect(runShortcut(store, EShortcutAction.CONFIRM, context)).toBe(true);
+    expect(store.getState().editor.document.parts).toHaveLength(3);
   });
 
   it("Échap abandonne le geste, puis vide la sélection, puis rend la main", () => {

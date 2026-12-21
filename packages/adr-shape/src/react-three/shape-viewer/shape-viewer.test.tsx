@@ -1,166 +1,28 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { createRef, type ReactNode } from "react";
-import {
-  Color,
-  EventDispatcher,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  MeshPhysicalMaterial,
-  OrthographicCamera,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-  type Vector2,
-} from "three";
+import { createRef } from "react";
+import { Color, MeshBasicMaterial, MeshPhysicalMaterial, OrthographicCamera, Vector3 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createDocument, type IPart, type IShapeDocument } from "../../document";
-import { createMaterial } from "../../material";
-import { twoPartDocument } from "../../test-utils";
+import { createDocument } from "../../document";
 import { createTextureCache } from "../../three";
-import { EViewPreset } from "../view-preset";
+import { EViewPreset } from "../../view-options";
+import type { threeState } from "../fiber-mock";
+import {
+  cameraDirection,
+  DOCUMENT,
+  dressedDocument,
+  fiber,
+  firstMaterial,
+  resetFiber,
+  viewerRoot,
+} from "../fiber-mock";
 import { ShapeViewer, type IShapeViewerHandle } from "./shape-viewer";
 
-/** État partagé avec les simulations de react-three-fiber et de drei (jsdom n'a pas WebGL). */
-interface IFiberMock {
-  /** État lu par `useThree`. */
-  state: Record<string, unknown>;
-  /** Le canevas simulé rend ses enfants. */
-  renderChildren: boolean;
-  /** Dernières propriétés de `OrbitControls`. */
-  orbit: { onStart?: () => void };
-  /** Dernières propriétés d'`Environment`. */
-  environment: { files?: string };
-  /** Dernières propriétés de `ContactShadows`. */
-  shadow: object | undefined;
-}
-
-const fiber = vi.hoisted((): IFiberMock => ({
-  state: {},
-  renderChildren: true,
-  orbit: {},
-  environment: {},
-  shadow: undefined,
-}));
-
-vi.mock("@react-three/fiber", () => ({
-  Canvas: ({ children }: { children: ReactNode }) => (
-    <div data-testid="canvas">{fiber.renderChildren ? children : null}</div>
-  ),
-  useThree: (selector: (state: Record<string, unknown>) => unknown) => selector(fiber.state),
-}));
-
-vi.mock("@react-three/drei", () => ({
-  OrbitControls: (props: { onStart?: () => void }) => {
-    fiber.orbit = props;
-    return null;
-  },
-  Environment: (props: { files?: string; children?: ReactNode }) => {
-    fiber.environment = props;
-    return <>{props.children}</>;
-  },
-  Lightformer: () => null,
-  ContactShadows: (props: object) => {
-    fiber.shadow = props;
-    return null;
-  },
-}));
-
-/**
- * Scène, caméra et contrôles réels de three.js, moteur de rendu factice.
- *
- * @returns L'état lu par `useThree`.
- */
-function threeState() {
-  const controls = Object.assign(new EventDispatcher(), { target: new Vector3(), update: vi.fn() });
-  return {
-    scene: new Scene(),
-    camera: new PerspectiveCamera(35, 2, 0.01, 100),
-    controls,
-    size: { width: 400, height: 200 },
-    invalidate: vi.fn(),
-    gl: {
-      domElement: {
-        toBlob: (callback: (blob: Blob) => void) => {
-          callback(new Blob(["png"]));
-        },
-      },
-      getSize: (target: Vector2) => target.set(400, 200),
-      getPixelRatio: () => 1,
-      setPixelRatio: vi.fn(),
-      setSize: vi.fn(),
-      render: vi.fn(),
-    },
-  };
-}
-
-/**
- * Direction unitaire de la caméra vers le point visé par les contrôles.
- *
- * @returns La direction.
- */
-function cameraDirection(): Vector3 {
-  const { camera, controls } = fiber.state as ReturnType<typeof threeState>;
-  return camera.position.clone().sub(controls.target).normalize();
-}
-
-/**
- * Groupe racine ajouté à la scène par la visionneuse.
- *
- * @returns Le groupe.
- */
-function viewerRoot(): Group | undefined {
-  const { scene } = fiber.state as ReturnType<typeof threeState>;
-  return scene.children.find((child): child is Group => child instanceof Group);
-}
-
-const DOCUMENT = twoPartDocument();
-
-/**
- * Document de test habillé : toutes les pièces dans un même matériau.
- *
- * @param materialId - Matériau des pièces.
- * @returns Le document.
- */
-function dressedDocument(materialId = "noyer"): IShapeDocument {
-  const appearance: IPart["appearance"] = { materialId, zoneMaterials: {}, patterns: [] };
-  return {
-    ...DOCUMENT,
-    materials: [
-      createMaterial({ id: "noyer", color: "#6b4a32" }),
-      createMaterial({ id: "erable", color: "#e8d6b0" }),
-    ],
-    parts: DOCUMENT.parts.map((part) => ({ ...part, appearance })),
-  };
-}
-
-/**
- * Matériau de la première zone de la première pièce affichée.
- *
- * @returns Le matériau, une fois le document maillé.
- */
-async function firstMaterial(): Promise<unknown> {
-  let material: unknown;
-  await waitFor(() => {
-    const object = viewerRoot()?.children[0];
-    const mesh = object?.children.find((child): child is Mesh => child instanceof Mesh);
-    expect(mesh).toBeDefined();
-    material = Array.isArray(mesh?.material) ? mesh.material[0] : mesh?.material;
-  });
-  return material;
-}
+vi.mock("@react-three/fiber", async () => (await import("../fiber-mock")).fiberModule);
+vi.mock("@react-three/drei", async () => (await import("../fiber-mock")).dreiModule);
 
 describe("ShapeViewer", () => {
-  beforeEach(() => {
-    Object.assign(fiber, {
-      state: threeState(),
-      renderChildren: true,
-      orbit: {},
-      environment: {},
-      shadow: undefined,
-    });
-  });
+  beforeEach(resetFiber);
 
   it("affiche le document maillé, à l'échelle du mètre, cadré de trois quarts", async () => {
     render(
@@ -183,7 +45,7 @@ describe("ShapeViewer", () => {
       new Color("#ffffff"),
     );
     expect(fiber.environment.files).toBeUndefined();
-    expect(fiber.shadow).toMatchObject({ frames: 1 });
+    expect(fiber.frame).toBeDefined();
   });
 
   it("change de vue par sa ref et l'annonce", async () => {
@@ -280,7 +142,7 @@ describe("ShapeViewer", () => {
       expect(materialFor).toHaveBeenCalled();
     });
     expect(fiber.environment.files).toBe("/studio.hdr");
-    expect(fiber.shadow).toBeUndefined();
+    expect(fiber.frame).toBeUndefined();
     unmount();
     expect(viewerRoot()).toBeUndefined();
   });
@@ -343,6 +205,6 @@ describe("ShapeViewer", () => {
       expect(viewerRoot()?.children).toHaveLength(1);
     });
     expect(camera.position.toArray()).toEqual([0, 0, 0]);
-    expect(fiber.shadow).toBeUndefined();
+    expect(fiber.frame).toBeUndefined();
   });
 });

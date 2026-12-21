@@ -48,5 +48,21 @@ describe("useSelection", () => {
       result.current.setSelection([b]);
     });
     expect(store.getState().selection).toEqual([b]);
+    expect(result.current.canPaste).toBe(false);
+    act(() => {
+      result.current.selectAll();
+      result.current.copy();
+    });
+    expect(result.current.canPaste).toBe(true);
+    const count = () => store.getState().editor.document.parts.length;
+    const before = count();
+    act(() => {
+      result.current.paste();
+    });
+    expect(count()).toBe(before + 1);
+    act(() => {
+      result.current.cut();
+    });
+    expect(count()).toBe(before);
   });
 });

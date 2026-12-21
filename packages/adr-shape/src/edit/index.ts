@@ -1,5 +1,7 @@
 export * from "./axis";
+export * from "./chamfer-corner";
 export type * from "./edit-result";
+export * from "./fillet-corner";
 export * from "./handle-side";
 export * from "./insert-anchor";
 export * from "./mirror-complete";

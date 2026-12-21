@@ -23,6 +23,32 @@ const anchorOf = (document: IShapeDocument, id: string) =>
     .flatMap((path) => path.anchors)
     .find((anchor) => anchor.id === id);
 
+/**
+ * Renomme une ancre du contour extérieur de la pièce « a ».
+ *
+ * @param source - Document.
+ * @param from - Ancien identifiant.
+ * @param to - Nouvel identifiant.
+ * @returns Le document, sans repères.
+ */
+function renameAnchor(source: IShapeDocument, from: string, to: string): IShapeDocument {
+  return {
+    ...source,
+    parts: source.parts.map((part) => ({
+      ...part,
+      contour: {
+        ...part.contour,
+        outer: {
+          ...part.contour.outer,
+          anchors: part.contour.outer.anchors.map((anchor) =>
+            anchor.id === from ? { ...anchor, id: to } : anchor,
+          ),
+        },
+      },
+    })),
+  };
+}
+
 describe("commandes de géométrie", () => {
   const document = twoPartDocument();
 
@@ -174,14 +200,14 @@ describe("commandes de géométrie", () => {
     expect(applyCommand(next, inverse).document).toEqual(document);
   });
 
-  it("refuse de retirer une ancre d'un tracé de deux ancres (INVALID_PATH)", () => {
+  it("refuse de retirer une ancre d'un contour de trois ancres (INVALID_PATH)", () => {
     const remove = (current: IShapeDocument, anchorId: string) =>
       applyCommand(current, {
         type: EShapeCommandType.REMOVE_ANCHOR,
         partId: "a",
         anchorId,
       }).document;
-    const reduced = remove(remove(document, "h0"), "h1");
+    const reduced = remove(document, "h0");
     expect(() => remove(reduced, "h2")).toThrow(
       expect.objectContaining({ code: EShapeErrorCode.INVALID_PATH }),
     );
@@ -265,5 +291,21 @@ describe("commandes de géométrie", () => {
       position: vec2(12, 0),
     }).document;
     expect(anchorOf(moved, "o1")).toMatchObject({ position: vec2(12, 0), locked: true });
+  });
+
+  it.each([
+    { type: EShapeCommandType.FILLET_CORNER, partId: "a", anchorId: "o1", radius: 2 } as const,
+    { type: EShapeCommandType.CHAMFER_CORNER, partId: "a", anchorId: "o1", distance: 2 } as const,
+  ])("$type : repères reportés, identifiants stables et libres, inverse exact", (corner) => {
+    const { document: next, inverse } = applyCommand(document, corner);
+    const part = findPart(next, "a");
+    const ids = part.contour.outer.anchors.map(({ id }) => id);
+    expect(ids).toEqual(["o0", expect.stringMatching(/^o1-\d$/), expect.any(String), "o2", "o3"]);
+    expect(applyCommand(document, corner).document).toEqual(next);
+    expect(part.namedPoints.every(({ location }) => ids.includes(location.anchorId))).toBe(true);
+    expect(applyCommand(next, inverse).document).toEqual(document);
+    const renamed = renameAnchor(document, "o3", "o1-1");
+    const again = findPart(applyCommand(renamed, corner).document, "a").contour.outer;
+    expect(new Set(again.anchors.map(({ id }) => id)).size).toBe(5);
   });
 });

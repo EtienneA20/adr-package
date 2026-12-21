@@ -6,8 +6,10 @@ import {
   useRef,
 } from "react";
 
+import { ActivationHint, useCanvasActivation } from "../../canvas-activation";
 import {
   EEditorTool,
+  type IEditorLocale,
   type IUsePointerControllerResult,
   type IShapeEditorStore,
   usePointerController,
@@ -61,7 +63,15 @@ export interface IShapeCanvasProps {
      * l'échelle réelle) ; sinon `theme.colors.partFill`.
      */
     readonly materials?: boolean;
+    /** Mode d'emploi de l'outil choisi, en bas du canevas. */
+    readonly hints?: boolean;
   };
+  /**
+   * Quand la molette zoome et qu'un doigt agit sur le canevas : après un clic ou un appui
+   * (`"click"`, défaut : la page défile normalement au-dessus de lui), ou toujours
+   * (`"always"`, pour un éditeur qui occupe la page).
+   */
+  readonly activation?: "click" | "always";
   /** Ajuste la vue au document dès que la taille est connue (défaut vrai). */
   readonly fitOnMount?: boolean;
   /** Nom accessible (défaut : `canvasLabel` de la locale, « Éditeur de formes »). */
@@ -79,6 +89,11 @@ const CURSORS: Readonly<Record<EEditorTool, CSSProperties["cursor"]>> = {
   [EEditorTool.PAN]: "grab",
   [EEditorTool.DIMENSION]: "crosshair",
   [EEditorTool.CALIBRATE]: "crosshair",
+  [EEditorTool.RECTANGLE]: "crosshair",
+  [EEditorTool.CIRCLE]: "crosshair",
+  [EEditorTool.POLYGON]: "crosshair",
+  [EEditorTool.PEN]: "crosshair",
+  [EEditorTool.MEASURE]: "crosshair",
 };
 
 /**
@@ -100,27 +115,51 @@ function visibilityOf(show: NonNullable<IShapeCanvasProps["show"]>): ICanvasVisi
 
 /**
  * Style du conteneur : taille imposée ou celle du parent, fond du thème, curseur de l'outil,
- * gestes tactiles laissés au canevas.
+ * gestes tactiles pris par le canevas une fois actif.
  *
  * @param props - Taille demandée.
  * @param theme - Thème.
- * @param tool - Outil actif.
+ * @param state - Outil, et activation du canevas.
  * @returns Le style.
  */
 function containerStyle(
   { width, height }: IShapeCanvasProps,
   theme: ICanvasTheme,
-  tool: EEditorTool,
+  { tool, active }: { readonly tool: EEditorTool; readonly active: boolean },
 ): CSSProperties {
   return {
     position: "relative",
     width: width ?? "100%",
     height: height ?? "100%",
     overflow: "hidden",
-    touchAction: "none",
+    touchAction: active ? "none" : "pan-x pan-y",
     background: theme.colors.background,
     cursor: CURSORS[tool],
   };
+}
+
+/**
+ * Mode d'emploi à montrer : celui d'un canevas inactif, sinon celui de l'outil, tant qu'aucun
+ * geste n'a commencé.
+ *
+ * @param locale - Locale de l'éditeur.
+ * @param hinted - La page vient de défiler au-dessus du canevas inactif.
+ * @param enabled - Modes d'emploi des outils affichés.
+ * @returns Le texte, ou `undefined`.
+ */
+function useCanvasHint(
+  locale: IEditorLocale,
+  hinted: boolean,
+  enabled: boolean,
+): string | undefined {
+  const tool = useShapeEditor((state) => state.tool);
+  const isBusy = useShapeEditor((state) => state.preview !== undefined);
+  const hasReference = useShapeEditor((state) => state.editor.document.references.length > 0);
+  if (hinted) return locale.activationHint;
+  if (isBusy || !enabled) return undefined;
+  return tool === EEditorTool.CALIBRATE && !hasReference
+    ? locale.calibrateEmpty
+    : locale.hints[tool];
 }
 
 /**
@@ -163,8 +202,9 @@ function usePointerHandlers(pointer: IUsePointerControllerResult, store: IShapeE
  * Canevas 2D de l'éditeur (Konva) : calques de la scène (fond, grille, calques de référence,
  * pièces), des annotations (cotes, problèmes), de l'édition (ancres, poignées, aides, aperçus)
  * et des règles graduées, avec une région `aria-live`. Il reçoit les gestes (Pointer Events :
- * souris, stylet, tactile ; molette = zoom ; espace maintenu ou bouton du milieu = défilement)
- * et les raccourcis clavier une fois focalisé. Doit être sous `ShapeEditorProvider`.
+ * souris, stylet, tactile ; molette = zoom après un clic, voir `activation` ; espace maintenu ou
+ * bouton du milieu = défilement ; glisser depuis une règle = repère) et les raccourcis clavier
+ * une fois focalisé. Doit être sous `ShapeEditorProvider`.
  *
  * @param props - Taille, thème, rendus, éléments affichés et nom accessible.
  * @returns Le canevas.
@@ -180,7 +220,7 @@ function usePointerHandlers(pointer: IUsePointerControllerResult, store: IShapeE
  * @since 0.1.0
  */
 export function ShapeCanvas(props: IShapeCanvasProps): ReactElement {
-  const { width, height, show = {}, fitOnMount = true, className } = props;
+  const { width, height, show = {}, fitOnMount = true, className, activation = "click" } = props;
   const store = useShapeEditorStore();
   const ref = useRef<HTMLDivElement>(null);
   const size = useElementSize(ref, width, height);
@@ -191,12 +231,16 @@ export function ShapeCanvas(props: IShapeCanvasProps): ReactElement {
   );
   const tool = useShapeEditor((state) => state.tool);
   const announcement = useShapeEditor((state) => state.announcement);
-  const pointer = usePointerController({ hitRadius: theme.sizes.hitRadius });
+  const { hitRadius, rulerSize } = theme.sizes;
+  const visibility = visibilityOf(show);
+  const pointer = usePointerController({ hitRadius, rulerSize: visibility.rulers ? rulerSize : 0 });
   const handlers = usePointerHandlers(pointer, store);
   useShortcuts(ref);
-  useWheelZoom(ref, store);
+  const { active, hinted } = useCanvasActivation(ref, activation);
+  const hint = useCanvasHint(store.locale, hinted, show.hints ?? true);
+  useWheelZoom(ref, store, active);
   useSpacePan(ref, store);
-  useFitOnMount(size, fitOnMount, theme.sizes.rulerSize + 24);
+  useFitOnMount(size, fitOnMount, rulerSize + 24);
   const visible = size.width > 0 && size.height > 0;
   return (
     <div
@@ -207,7 +251,7 @@ export function ShapeCanvas(props: IShapeCanvasProps): ReactElement {
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       className={className}
-      style={containerStyle(props, theme, tool)}
+      style={containerStyle(props, theme, { tool, active })}
       {...handlers}
     >
       {visible ? (
@@ -216,9 +260,10 @@ export function ShapeCanvas(props: IShapeCanvasProps): ReactElement {
           theme={theme}
           renderers={renderers}
           hover={pointer.hover}
-          show={visibilityOf(show)}
+          show={visibility}
         />
       ) : null}
+      <ActivationHint text={hint} color={theme.colors.part} background={theme.colors.background} />
       <LiveRegion message={announcement} />
     </div>
   );

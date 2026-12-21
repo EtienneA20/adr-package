@@ -11,16 +11,21 @@ const LINE_HEIGHT = 16;
 
 /**
  * Molette : zoom autour du pointeur. L'écouteur n'est pas passif, pour empêcher la page de
- * défiler sous le canevas.
+ * défiler sous le canevas ; tant que le canevas est inactif, la page défile.
  *
  * @param ref - Élément du canevas.
  * @param store - Store de l'éditeur.
+ * @param active - Le canevas prend la molette.
  * @internal
  */
-export function useWheelZoom(ref: RefObject<HTMLElement | null>, store: IShapeEditorStore): void {
+export function useWheelZoom(
+  ref: RefObject<HTMLElement | null>,
+  store: IShapeEditorStore,
+  active: boolean,
+): void {
   useEffect(() => {
     const element = ref.current;
-    if (!element) return undefined;
+    if (!element || !active) return undefined;
     const onWheel = (event: WheelEvent): void => {
       event.preventDefault();
       const pixels = event.deltaMode === 1 ? event.deltaY * LINE_HEIGHT : event.deltaY;
@@ -33,5 +38,5 @@ export function useWheelZoom(ref: RefObject<HTMLElement | null>, store: IShapeEd
     return () => {
       element.removeEventListener("wheel", onWheel);
     };
-  }, [ref, store]);
+  }, [ref, store, active]);
 }

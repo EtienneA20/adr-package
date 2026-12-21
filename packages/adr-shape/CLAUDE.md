@@ -69,14 +69,15 @@ n'est pas une contrainte.
 | `src/transform/`        | principal       | Matrices affines 2D, droites (axes de symétrie)                                  |
 | `src/bezier/`           | principal       | Segment cubique isolé : évaluation, découpe, aplatissement                       |
 | `src/path/`             | principal       | Ancres, tracés, contours avec trous, positions, échantillonnage, aplatissement   |
-| `src/create/`           | principal       | Création d'ancres, de tracés (polyligne, rectangle, arc, cercle) et de contours  |
+| `src/create/`           | principal       | Création d'ancres, de tracés (polyligne, rectangle, arc, cercle, polygone)       |
 | `src/measure/`          | principal       | Longueurs, aires, boîtes englobantes, distances, angles, plages de bord          |
 | `src/validate/`         | principal       | Auto-intersections, orientation, trous, problèmes localisés                      |
-| `src/edit/`             | principal       | Opérations d'édition pures (insertion, suppression, symétrie, échelle…)          |
+| `src/edit/`             | principal       | Opérations d'édition pures (insertion, suppression, symétrie, congé, chanfrein…) |
+| `src/boolean/`          | principal       | Réunion, soustraction, partie commune de contours, courbes coupées exactement    |
 | `src/offset/`           | principal       | Décalage de contour (jointures, étranglements)                                   |
 | `src/fit/`              | principal       | Simplification de polyligne et ajustement en cubiques                            |
 | `src/snap/`             | principal       | Aimantation (grille, points, axes, angles) sans rendu                            |
-| `src/selection/`        | principal       | Sélection, atteinte au pointeur, rectangle, déplacer / supprimer / dupliquer     |
+| `src/selection/`        | principal       | Sélection ; déplacer, aligner, répartir, transformer, combiner, copier / coller  |
 | `src/dimension/`        | principal       | Cotes : mesure, géométrie d'affichage, texte, cote pilotante                     |
 | `src/reference/`        | principal       | Calques d'images de référence, calibration par deux points                       |
 | `src/symmetry/`         | principal       | Édition symétrique : partenaire miroir d'une ancre, commande symétrisée          |
@@ -102,10 +103,11 @@ n'est pas une contrainte.
 | `src/react/`            | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
 | `src/react-konva/`      | `/react-konva`  | `ShapeCanvas`, rendus 2D substituables, vue en coupe `SectionView`               |
 | `src/react-three/`      | `/react-three`  | `ShapeViewer`                                                                    |
+| `src/view-options/`     | `/react-three`  | Vues prédéfinies et projections, sans three (partagées avec `ViewerToolbar`)     |
 | `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les six catégories `mui-*` suivantes             |
 | `src/mui-theme/`        | `/mui`          | Locale de l'interface (FR / EN, fusion), thème du canevas dérivé du thème MUI    |
-| `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`                                                    |
-| `src/mui-panels/`       | `/mui`          | Inspecteurs, cotes, pièces, grille, calques, validation, menu d'export           |
+| `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`, `ShortcutHelp`, `ViewerToolbar`                   |
+| `src/mui-panels/`       | `/mui`          | Inspecteurs, arrangement, cotes, pièces, grille, calques, validation, export     |
 | `src/mui-volume/`       | `/mui`          | `VolumePanel`, `EdgeProfileEditor`                                               |
 | `src/mui-material/`     | `/mui`          | `MaterialPanel`, `MaterialPicker`                                                |
 | `src/mui-configurator/` | `/mui`          | `ConfiguratorStepper`                                                            |
@@ -117,11 +119,14 @@ aire de polygones), `src/id/` (ids séquentiels), `src/xml/` (lecteur XML sûr d
 SVG), `src/svg-path-data/` (attribut `d` de SVG), `src/io-shared/` (briques communes aux
 formats de fichier : chaînage et imbrication des contours, ancres, dimensions SVG) et
 `src/test-utils/` (générateurs fast-check et documents de test, exclus de la couverture).
+`src/canvas-activation/` (activation au clic des canevas 2D et 3D, hors liste `PURE`, projet
+Vitest `dom`) sert à `/react-konva` et `/react-three`.
 
 Catégories privées de `/mui` (hors liste `PURE`, couvertes par le glob `src/mui*/**` d'ESLint
 et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour le package),
 `src/mui-shared/` (`NumberField`, enveloppe de celui d'adr-react qui convertit les
-longueurs et suit la locale ; garde d'erreurs `useGuardedAction` / `useExecuteSafely`) et `src/mui-test-utils/`
+longueurs et suit la locale ; garde d'erreurs `useGuardedAction` / `useExecuteSafely` ;
+`RefusalText` ; cibles tactiles `TOUCH_TARGETS`) et `src/mui-test-utils/`
 (`renderInEditor`, réservé aux tests, exclu de la couverture). `/mui` est découpé en
 catégories `mui-*` pour éviter les cycles d'import : `mui-theme` ← `mui-shared` ←
 `mui-panels` / `mui-volume` / `mui-material` ← `mui-editor`. De même, `/mesh` est découpé
