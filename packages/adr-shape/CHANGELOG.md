@@ -1,5 +1,12 @@
 # @etiennea20/adr-shape
 
+## 0.2.1
+
+### Patch Changes
+
+- [#71](https://github.com/EtienneA20/adr-package/pull/71) [`708bf02`](https://github.com/EtienneA20/adr-package/commit/708bf0269bf0a745dbae7469e8325854b547820c) Thanks [@dependabot](https://github.com/apps/dependabot)! - Met à jour la dépendance `earcut` en 3.2.5 (triangulation des faces). Les autres montées de
+  version du groupe ne concernent que les outils de développement et de test.
+
 ## 0.2.0
 
 ### Minor Changes
