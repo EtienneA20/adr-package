@@ -1,37 +1,24 @@
-import { Box, Stack } from "@mui/material";
-import { type ReactElement, type ReactNode, useRef } from "react";
+import type { SxProps, Theme } from "@mui/material";
+import type { ReactElement, ReactNode } from "react";
 
 import type { IShapeDocument } from "../../document";
 import type { IMaterialCatalog } from "../../material";
-import { MaterialPanel } from "../../mui-material";
+import { ExportMenu } from "../../mui-panels";
 import {
-  AnchorInspector,
-  ArrangePanel,
-  DimensionPanel,
-  ExportMenu,
-  GridPanel,
-  PartList,
-  ReferenceImagePanel,
-  SelectionInspector,
-  ValidationPanel,
-} from "../../mui-panels";
-import { TOUCH_TARGETS } from "../../mui-shared";
-import {
+  EEditorWorkspace,
   type IShapeUiLocale,
   SHAPE_UI_LOCALE_FR,
   ShapeUiLocaleProvider,
-  useMuiCanvasTheme,
 } from "../../mui-theme";
-import { VolumePanel } from "../../mui-volume";
 import {
-  type EEditorTool,
+  EEditorTool,
   type ICreateShapeEditorStoreOptions,
   type IShapeEditorStore,
   ShapeEditorProvider,
 } from "../../react";
-import { type ICanvasTheme, type IShapeCanvasProps, ShapeCanvas } from "../../react-konva";
+import type { ICanvasTheme, IShapeCanvasProps } from "../../react-konva";
 import type { ISymmetryAxis } from "../../symmetry";
-import { ShapeToolbar } from "../shape-toolbar";
+import { EditorLayout, type IShapeEditorSlots } from "../editor-layout";
 import { ShortcutHelp } from "../shortcut-help";
 
 /**
@@ -54,48 +41,44 @@ export interface IShapeEditorProps {
   readonly locale?: IShapeUiLocale;
   /** Thème du canevas (dérivé du thème MUI par défaut, voir `useMuiCanvasTheme`). */
   readonly canvasTheme?: ICanvasTheme;
-  /** Hauteur de la zone d'édition (560 pixels par défaut). */
+  /** Titre affiché dans le bandeau. */
+  readonly title?: ReactNode;
+  /** Hauteur de la zone de travail, sans le bandeau (560 pixels par défaut). */
   readonly height?: number | string;
-  /** Outils proposés par la barre d'outils (tous par défaut). */
+  /** Outils proposés (tous par défaut). */
   readonly tools?: readonly EEditorTool[];
-  /** Axe de l'édition symétrique proposée par la barre d'outils. */
+  /** Axe de l'édition symétrique, proposée avec les outils. */
   readonly symmetryAxis?: ISymmetryAxis;
   /**
-   * Catalogue de matériaux : avec lui, le panneau `MaterialPanel` s'ajoute aux panneaux par
-   * défaut (mémoïser le catalogue).
+   * Catalogue de matériaux : avec lui, `MaterialPanel` s'ajoute aux réglages de la pièce
+   * (mémoïser le catalogue).
    */
   readonly catalog?: IMaterialCatalog;
-  /** Panneaux latéraux (tous les panneaux de `/mui` par défaut ; `null` pour aucun). */
+  /**
+   * Aperçu 3D rendu par l'application, le plus souvent `ViewerControls` et `ShapeViewer`
+   * (hauteur `100%`) : il lit le document courant avec `useShapeDocument`. Donné, le bandeau
+   * propose le dessin, la 3D ou les deux.
+   */
+  readonly preview?: ReactNode;
+  /** Espace de travail de départ avec un aperçu (dessin et 3D par défaut). */
+  readonly defaultWorkspace?: EEditorWorkspace;
+  /**
+   * Colonne de droite, à la place des réglages par défaut (onglets « Pièce » et « Document ») ;
+   * `null` pour aucune.
+   */
   readonly panels?: ReactNode;
-  /** Actions de la barre d'outils (par défaut, `ShortcutHelp` et `ExportMenu`). */
+  /** Actions du bandeau (par défaut, `ShortcutHelp` et `ExportMenu`). */
   readonly toolbarActions?: ReactNode;
   /** Props passées au canevas (affichage de la grille, des règles, rendus…). */
   readonly canvasProps?: Omit<IShapeCanvasProps, "theme" | "width" | "height">;
+  /** Styles de chaque zone : bandeau, outils, canevas, aperçu, réglages. */
+  readonly slotProps?: IShapeEditorSlots;
+  /** Styles MUI ajoutés au cadre de l'éditeur. */
+  readonly sx?: SxProps<Theme>;
 }
 
 /**
- * Panneaux affichés par défaut, du plus contextuel au plus général.
- *
- * @param catalog - Catalogue de matériaux, qui ajoute le panneau du matériau.
- * @returns Les panneaux.
- */
-const defaultPanels = (catalog: IMaterialCatalog | undefined): ReactNode => (
-  <>
-    <SelectionInspector />
-    <AnchorInspector />
-    <ArrangePanel />
-    <DimensionPanel />
-    <VolumePanel />
-    {catalog && <MaterialPanel catalog={catalog} />}
-    <PartList />
-    <ValidationPanel />
-    <GridPanel />
-    <ReferenceImagePanel />
-  </>
-);
-
-/**
- * Actions de la barre d'outils par défaut : aide des raccourcis et menu d'export.
+ * Actions du bandeau par défaut : aide des raccourcis et menu d'export.
  *
  * @returns Les boutons.
  */
@@ -109,12 +92,14 @@ function DefaultActions(): ReactElement {
 }
 
 /**
- * Éditeur de formes prêt à l'emploi : barre d'outils, canevas (`ShapeCanvas`, thème dérivé du
- * thème MUI, clair ou sombre) et panneaux latéraux (sélection, ancre, arrangement, cotes,
- * volume, matériau si un catalogue est fourni, pièces, problèmes, grille, calques), sous la
- * locale donnée. Sur un écran étroit, les panneaux passent sous le canevas. Tout se recompose : chaque panneau et la barre d'outils s'utilisent seuls
- * sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de l'application
- * (`AdrThemeProvider` d'`adr-react`).
+ * Éditeur de formes prêt à l'emploi, en un seul cadre : un bandeau (titre, annuler / rétablir,
+ * actions), les outils nommés et groupés à gauche, le canevas (`ShapeCanvas`, thème dérivé du
+ * thème MUI, clair ou sombre), et les réglages à droite. L'onglet « Pièce » ne montre que ce qui
+ * concerne la sélection, « Document » le reste (pièces, problèmes, grille, calques), en panneaux
+ * repliables. Avec `preview`, le dessin et la 3D se voient ensemble ou séparément. L'éditeur
+ * s'adapte à sa propre largeur : étroit, ses zones s'empilent. Chaque panneau et `ShapeToolbar`
+ * s'utilisent aussi seuls sous un `ShapeEditorProvider`. À placer sous le `ThemeProvider` MUI de
+ * l'application (`AdrThemeProvider` d'`adr-react`).
  *
  * @param props - Voir {@link IShapeEditorProps}.
  * @returns L'éditeur.
@@ -122,23 +107,18 @@ function DefaultActions(): ReactElement {
  * ```tsx
  * <ShapeEditor
  *   document={document}
+ *   title="Plaque percée"
  *   options={{ onDocumentChange: save }}
  *   toolbarActions={<ExportMenu fileName="plaque" />}
+ *   slotProps={{ panels: { sx: { width: 360 } } }}
  * />;
  * ```
  * @since 0.1.0
  */
 export function ShapeEditor(props: IShapeEditorProps): ReactElement {
-  const { document, store, options, locale = SHAPE_UI_LOCALE_FR, canvasTheme } = props;
-  const { height = 560, tools, symmetryAxis } = props;
-  const panels = props.panels === undefined ? defaultPanels(props.catalog) : props.panels;
-  const { toolbarActions = <DefaultActions />, canvasProps } = props;
-  const derived = useMuiCanvasTheme();
-  const canvas = useRef<HTMLDivElement>(null);
-  const getViewSize = () => ({
-    width: canvas.current?.clientWidth ?? 0,
-    height: canvas.current?.clientHeight ?? 0,
-  });
+  const { document, store, options, locale = SHAPE_UI_LOCALE_FR } = props;
+  const { defaultWorkspace = EEditorWorkspace.SPLIT, toolbarActions = <DefaultActions /> } = props;
+  const { height = 560, tools = Object.values(EEditorTool), slotProps = {} } = props;
   return (
     <ShapeUiLocaleProvider locale={locale}>
       <ShapeEditorProvider
@@ -146,41 +126,21 @@ export function ShapeEditor(props: IShapeEditorProps): ReactElement {
         document={document}
         options={{ ...options, locale: options?.locale ?? locale.editor }}
       >
-        <Stack spacing={1.5}>
-          <ShapeToolbar tools={tools} getViewSize={getViewSize} symmetryAxis={symmetryAxis}>
-            {toolbarActions}
-          </ShapeToolbar>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1.5}>
-            <Box
-              ref={canvas}
-              sx={{
-                flex: { md: 1 },
-                minWidth: 0,
-                height,
-                border: 1,
-                borderColor: "divider",
-                borderRadius: 1,
-                overflow: "hidden",
-              }}
-            >
-              <ShapeCanvas {...canvasProps} theme={canvasTheme ?? derived} />
-            </Box>
-            {panels !== null && (
-              <Stack
-                component="aside"
-                spacing={1.5}
-                sx={{
-                  width: { md: 340 },
-                  maxHeight: { md: height },
-                  overflowY: { md: "auto" },
-                  ...TOUCH_TARGETS,
-                }}
-              >
-                {panels}
-              </Stack>
-            )}
-          </Stack>
-        </Stack>
+        <EditorLayout
+          title={props.title}
+          actions={toolbarActions}
+          height={height}
+          tools={tools}
+          symmetryAxis={props.symmetryAxis}
+          panels={props.panels}
+          catalog={props.catalog}
+          preview={props.preview}
+          defaultWorkspace={defaultWorkspace}
+          canvasTheme={props.canvasTheme}
+          canvasProps={props.canvasProps}
+          slots={slotProps}
+          sx={props.sx}
+        />
       </ShapeEditorProvider>
     </ShapeUiLocaleProvider>
   );
