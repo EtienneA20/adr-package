@@ -1,13 +1,13 @@
 import { OrbitControls, OrthographicCamera } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect, useImperativeHandle, type ReactElement, type Ref } from "react";
-import type { Material } from "three";
+import { useCallback, useEffect, useImperativeHandle, type ReactElement, type Ref } from "react";
+import type { Box3, Material } from "three";
 
 import type { IDocumentMesh, IMeshGroup } from "../../mesh";
 import type { ITextureCache } from "../../three";
-import { EViewProjection, type EViewPreset } from "../../view-options";
+import { EViewProjection, type EViewPreset, type IViewOrientation } from "../../view-options";
 import { captureViewer, type IShapeViewerCaptureOptions } from "../viewer-capture";
-import { useViewFraming } from "../viewer-framing";
+import { presetCamera, useViewFraming } from "../viewer-framing";
 import { ViewerLighting } from "../viewer-lighting";
 import { useViewerObject } from "../viewer-object";
 
@@ -53,6 +53,8 @@ export interface IViewerSceneProps {
   readonly shadows: boolean;
   /** Appelée quand l'utilisateur fait tourner la vue. */
   readonly onUserRotate: () => void;
+  /** Appelée à chaque mouvement de la caméra. */
+  readonly onOrientationChange: ((orientation: IViewOrientation) => void) | undefined;
   /** Reçoit les actions de la scène. */
   readonly apiRef: Ref<IViewerApi>;
 }
@@ -72,6 +74,31 @@ function useTouchAction(active: boolean): void {
 }
 
 /**
+ * Capture de la scène, depuis la caméra de l'écran ou une vue prédéfinie.
+ *
+ * @param bounds - Boîte englobante de la scène.
+ * @returns La capture.
+ */
+function useCapture(bounds: Box3 | undefined): IViewerApi["capture"] {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const invalidate = useThree((state) => state.invalidate);
+  return useCallback(
+    (options = {}) => {
+      const { view, width = size.width, height = size.height } = options;
+      const from = view && bounds ? presetCamera(camera, bounds, view, { width, height }) : camera;
+      const image = captureViewer(gl, scene, from, options);
+      // La capture a redimensionné, donc vidé, le canevas de l'écran.
+      invalidate();
+      return image;
+    },
+    [gl, scene, camera, size, bounds, invalidate],
+  );
+}
+
+/**
  * Scène de `ShapeViewer`, rendue dans le `Canvas` de react-three-fiber : objet du document,
  * projection, cadrage par vue, contrôles orbitaux, éclairage de studio et ombre de contact.
  *
@@ -84,7 +111,12 @@ export function ViewerScene(props: IViewerSceneProps): ReactElement {
     background: props.background,
     edges: props.edges,
   });
-  const { limit, recenter } = useViewFraming(bounds, props.view, props.viewVersion);
+  const { limit, recenter } = useViewFraming(
+    bounds,
+    props.view,
+    props.viewVersion,
+    props.onOrientationChange,
+  );
   const invalidate = useThree((state) => state.invalidate);
   const { textures, active } = props;
   // Rendu à la demande : sans cela, une texture arrivée après la dernière image laisserait la
@@ -96,15 +128,9 @@ export function ViewerScene(props: IViewerSceneProps): ReactElement {
       }),
     [textures, invalidate],
   );
-  const gl = useThree((state) => state.gl);
   useTouchAction(active);
-  const scene = useThree((state) => state.scene);
-  const camera = useThree((state) => state.camera);
-  useImperativeHandle(
-    props.apiRef,
-    () => ({ capture: (options) => captureViewer(gl, scene, camera, options), recenter }),
-    [gl, scene, camera, recenter],
-  );
+  const capture = useCapture(bounds);
+  useImperativeHandle(props.apiRef, () => ({ capture, recenter }), [capture, recenter]);
   return (
     <>
       {props.projection === EViewProjection.ORTHOGRAPHIC ? (

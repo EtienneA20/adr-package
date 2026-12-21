@@ -13,8 +13,14 @@ export const EViewPreset = {
   FRONT: "front",
   /** De dessus : depuis les z positifs (vue en plan). */
   TOP: "top",
-  /** De côté : depuis les x positifs. */
+  /** De côté : depuis les x positifs (à droite). */
   SIDE: "side",
+  /** De derrière : depuis les y positifs. */
+  BACK: "back",
+  /** De gauche : depuis les x négatifs. */
+  LEFT: "left",
+  /** De dessous : depuis les z négatifs. */
+  BOTTOM: "bottom",
   /** Trois quarts : de face, de droite et de dessus. */
   THREE_QUARTER: "three-quarter",
 } as const;

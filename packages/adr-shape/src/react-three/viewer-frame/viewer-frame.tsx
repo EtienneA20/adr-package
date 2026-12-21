@@ -4,8 +4,8 @@ import {
   ActivationHint,
   type CanvasActivation,
   useCanvasActivation,
+  useFullscreen,
 } from "../../canvas-activation";
-import { useFullscreen } from "../use-fullscreen";
 
 /** Indication par défaut. */
 const DEFAULT_HINT = "Cliquez pour zoomer et tourner la vue";
@@ -24,6 +24,8 @@ export interface IViewerFrameOptions {
   readonly activation?: CanvasActivation;
   /** Indication affichée au-dessus de la visionneuse inactive. */
   readonly activationHint?: string;
+  /** Style ajouté au cadre. */
+  readonly style?: CSSProperties;
   /** Annonce du plein écran. */
   readonly onFullscreenChange?: (fullscreen: boolean) => void;
 }
@@ -67,7 +69,9 @@ export function useViewerFrame(options: IViewerFrameOptions): IUseViewerFrameRes
     style: {
       position: "relative",
       width: "100%",
-      height: fullscreen ? "100%" : height,
+      height,
+      ...options.style,
+      ...(fullscreen ? { height: "100%" } : {}),
       // Une visionneuse transparente serait noire en plein écran.
       ...(fullscreen ? { background: background ?? "Canvas" } : {}),
     },

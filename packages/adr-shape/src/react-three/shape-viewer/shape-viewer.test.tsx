@@ -48,6 +48,19 @@ describe("ShapeViewer", () => {
     expect(fiber.frame).toBeDefined();
   });
 
+  it("reçoit une classe et des styles", () => {
+    render(
+      <ShapeViewer
+        document={DOCUMENT}
+        height={300}
+        className="apercu"
+        style={{ borderRadius: 8 }}
+      />,
+    );
+    expect(screen.getByRole("img")).toHaveClass("apercu");
+    expect(screen.getByRole("img")).toHaveStyle({ borderRadius: "8px", height: "300px" });
+  });
+
   it("change de vue par sa ref et l'annonce", async () => {
     const ref = createRef<IShapeViewerHandle>();
     const onViewChange = vi.fn();
@@ -61,7 +74,10 @@ describe("ShapeViewer", () => {
       ref.current?.setView(EViewPreset.TOP);
     });
     expect(onViewChange).toHaveBeenCalledWith(EViewPreset.TOP);
-    expect(cameraDirection().y).toBeCloseTo(1, 6);
+    // La vue tourne jusqu'à la vue demandée.
+    await waitFor(() => {
+      expect(cameraDirection().y).toBeCloseTo(1, 6);
+    });
   });
 
   it("laisse la caméra libre après une rotation, même si le document change", async () => {
@@ -111,7 +127,9 @@ describe("ShapeViewer", () => {
       expect(viewerRoot()?.children).toHaveLength(1);
     });
     rerender(<ShapeViewer document={DOCUMENT} debounceMs={0} view={EViewPreset.SIDE} />);
-    expect(cameraDirection().x).toBeCloseTo(1, 6);
+    await waitFor(() => {
+      expect(cameraDirection().x).toBeCloseTo(1, 6);
+    });
     rerender(<ShapeViewer document={DOCUMENT} debounceMs={0} />);
     expect(cameraDirection().x).toBeCloseTo(1, 6);
   });
