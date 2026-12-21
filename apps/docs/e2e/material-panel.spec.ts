@@ -61,6 +61,8 @@ async function openDemo(page: Page): Promise<{ demo: Locator; viewer: Locator }>
   await expect
     .poll(async () => (await measure(viewer)).count, { timeout: 30_000 })
     .toBeGreaterThan(1000);
+  // Fermé au départ : le matériau n'est pas le premier réglage d'une pièce.
+  await demo.getByRole("button", { name: "Matériau", exact: true }).click();
   return { demo, viewer };
 }
 

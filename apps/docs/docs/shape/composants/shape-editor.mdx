@@ -5,9 +5,9 @@ sidebar_position: 2
 
 # ShapeEditor
 
-Éditeur de formes prêt à l'emploi : barre d'outils, canevas [`ShapeCanvas`](./shape-canvas.mdx)
-et panneaux latéraux (sélection, ancre, arrangement, cotes, pièces, problèmes, grille,
-calques). Le canevas
+Éditeur de formes prêt à l'emploi, en un seul cadre : un bandeau (titre, annuler / rétablir,
+actions), les outils nommés à gauche, le canevas [`ShapeCanvas`](./shape-canvas.mdx) au centre et
+les réglages à droite. Avec un aperçu 3D, le dessin et la 3D se voient côte à côte. Le canevas
 prend ses couleurs dans le thème MUI de l'application, en mode clair comme en mode sombre ; les
 textes viennent d'une locale française par défaut, anglaise fournie.
 
@@ -21,12 +21,18 @@ l'application (`AdrThemeProvider` d'`adr-react`).
 
 ## Démo
 
-Une plaque percée et une équerre. Basculer en mode sombre (en haut de la page) : le canevas
-suit. Choisir une ancre au canevas pour la saisir dans le panneau « Ancre » ; l'axe vertical
-de la plaque permet l'**édition symétrique** (bouton de la barre d'outils) : déplacer une
-ancre déplace aussi son reflet. Les outils Rectangle, Cercle, Polygone et Plume ajoutent une
-pièce ; Mesurer donne une distance sans rien ajouter. Le bouton « ? » (ou la touche `?` sur le
-canevas) liste tous les raccourcis. Cliquer dans le canevas avant de zoomer à la molette.
+Une plaque percée et une équerre, avec leur aperçu 3D (« Dessin », « Dessin et 3D » ou « 3D » dans
+le bandeau).
+
+- **Réglages** : l'onglet « Pièce » ne montre que ce qui concerne la sélection ; « Document » réunit
+  les pièces, les problèmes, la grille et les calques. Chaque panneau se replie. Choisir une ancre au
+  canevas pour la saisir dans le panneau « Ancre ».
+- **Outils** : « Formes » dessine une pièce (rectangle, cercle, polygone, plume), « Points » ajoute
+  ou retire des ancres, « Mesures » pose une cote ou mesure sans rien ajouter. « Symétrie » active
+  l'**édition symétrique** autour de l'axe vertical de la plaque : déplacer une ancre déplace aussi
+  son reflet.
+- **Vue** : la main, le zoom et l'aimantation sont en bas du canevas. Cliquer dans le canevas avant
+  de zoomer à la molette. Le bouton « ? » (ou la touche `?` sur le canevas) liste les raccourcis.
 
 ```jsx live noInline
 function createPlateDocument() {
@@ -37,7 +43,7 @@ function createPlateDocument() {
         createCirclePath(vec2(90, 40), 8),
       ]),
     ),
-    { id: "plaque", name: "Plaque" },
+    { id: "plaque", name: "Plaque", volume: createExtrusion(10) },
   );
   const bracket = createPart(
     createContour(
@@ -46,7 +52,12 @@ function createPlateDocument() {
         { closed: true },
       ),
     ),
-    { id: "equerre", name: "Équerre", placement: freePlacement(vec2(150, 0)) },
+    {
+      id: "equerre",
+      name: "Équerre",
+      placement: freePlacement(vec2(150, 0)),
+      volume: createExtrusion(10),
+    },
   );
   const width = {
     id: "largeur",
@@ -63,11 +74,31 @@ function createPlateDocument() {
 // Axe vertical de la plaque, dans son repère (x = 60 mm).
 const AXIS = { partId: "plaque", axis: { point: vec2(60, 0), direction: vec2(0, 1) } };
 
+function Preview() {
+  const { document } = useShapeDocument();
+  const { controls, viewerProps } = useViewerControls({ fileName: "plaque" });
+  return (
+    <ViewerControls controls={controls} height="100%">
+      <ShapeViewer
+        document={document}
+        label="Aperçu 3D de la plaque et de l'équerre"
+        {...viewerProps}
+      />
+    </ViewerControls>
+  );
+}
+
 function Demo() {
   const [document] = useState(createPlateDocument);
   return (
     <Box component="section" aria-label="Démo de l'éditeur">
-      <ShapeEditor document={document} symmetryAxis={AXIS} height={480} />
+      <ShapeEditor
+        document={document}
+        title="Plaque et équerre"
+        symmetryAxis={AXIS}
+        preview={<Preview />}
+        height={720}
+      />
     </Box>
   );
 }
@@ -77,32 +108,77 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété        | Type                             | Défaut               | Rôle                                                                                  |
-| ---------------- | -------------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
-| `document`       | `IShapeDocument`                 | document vide        | Document de départ (ignoré si `store` est donné).                                     |
-| `store`          | `IShapeEditorStore`              | créé par l'éditeur   | Store de l'application, pour lire le document hors de l'éditeur.                      |
-| `options`        | `ICreateShapeEditorStoreOptions` | aucune               | Options du store créé (`onDocumentChange`, historique…).                              |
-| `locale`         | `IShapeUiLocale`                 | `SHAPE_UI_LOCALE_FR` | Textes de l'interface et des annonces.                                                |
-| `canvasTheme`    | `ICanvasTheme`                   | dérivé du thème MUI  | Thème du canevas imposé (voir `useMuiCanvasTheme`).                                   |
-| `height`         | `number \| string`               | `560`                | Hauteur de la zone d'édition.                                                         |
-| `tools`          | `EEditorTool[]`                  | tous                 | Outils proposés par la barre d'outils.                                                |
-| `symmetryAxis`   | `ISymmetryAxis`                  | aucun                | Axe proposé pour l'édition symétrique (bouton de la barre).                           |
-| `catalog`        | `IMaterialCatalog`               | aucun                | Catalogue de matériaux : ajoute [`MaterialPanel`](./material-panel.mdx) aux panneaux. |
-| `panels`         | `ReactNode`                      | tous les panneaux    | Panneaux latéraux ; `null` pour aucun.                                                |
-| `toolbarActions` | `ReactNode`                      | aide et export       | Actions à la fin de la barre (`<ShortcutHelp />` et `<ExportMenu />` par défaut).     |
-| `canvasProps`    | `IShapeCanvasProps` (partiel)    | aucune               | Props du canevas (`show`, `renderers`, `fitOnMount`…).                                |
+| Propriété          | Type                             | Défaut               | Rôle                                                                                                |
+| ------------------ | -------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------- |
+| `document`         | `IShapeDocument`                 | document vide        | Document de départ (ignoré si `store` est donné).                                                   |
+| `store`            | `IShapeEditorStore`              | créé par l'éditeur   | Store de l'application, pour lire le document hors de l'éditeur.                                    |
+| `options`          | `ICreateShapeEditorStoreOptions` | aucune               | Options du store créé (`onDocumentChange`, historique…).                                            |
+| `locale`           | `IShapeUiLocale`                 | `SHAPE_UI_LOCALE_FR` | Textes de l'interface et des annonces.                                                              |
+| `canvasTheme`      | `ICanvasTheme`                   | dérivé du thème MUI  | Thème du canevas imposé (voir `useMuiCanvasTheme`).                                                 |
+| `title`            | `ReactNode`                      | aucun                | Titre du bandeau.                                                                                   |
+| `height`           | `number \| string`               | `560`                | Hauteur de la zone de travail, sans le bandeau.                                                     |
+| `tools`            | `EEditorTool[]`                  | tous                 | Outils proposés ; un groupe réduit à un outil devient un bouton direct.                             |
+| `symmetryAxis`     | `ISymmetryAxis`                  | aucun                | Axe de l'édition symétrique (bouton « Symétrie »).                                                  |
+| `catalog`          | `IMaterialCatalog`               | aucun                | Catalogue de matériaux : ajoute [`MaterialPanel`](./material-panel.mdx) aux réglages de la pièce.   |
+| `preview`          | `ReactNode`                      | aucun                | Aperçu 3D ; il lit le document avec `useShapeDocument`. Sans lui, pas de choix d'espace de travail. |
+| `defaultWorkspace` | `EEditorWorkspace`               | `SPLIT`              | Espace de départ avec un aperçu : `DRAWING`, `SPLIT` ou `PREVIEW`.                                  |
+| `panels`           | `ReactNode`                      | réglages à onglets   | Colonne de droite de l'application ; `null` pour aucune.                                            |
+| `toolbarActions`   | `ReactNode`                      | aide et export       | Actions du bandeau (`<ShortcutHelp />` et `<ExportMenu />` par défaut).                             |
+| `canvasProps`      | `IShapeCanvasProps` (partiel)    | aucune               | Props du canevas (`show`, `renderers`, `fitOnMount`…).                                              |
+| `slotProps`        | `IShapeEditorSlots`              | aucune               | `sx` de chaque zone : `header`, `tools`, `canvas`, `preview`, `panels`.                             |
+| `sx`               | `SxProps`                        | aucun                | Styles du cadre.                                                                                    |
 
 Pour enregistrer le document à chaque modification, passer `options={{ onDocumentChange }}` ;
 pour le lire ailleurs (bouton « Commander », aperçu), créer le store avec
 `createShapeEditorStore` et le passer à la fois à `ShapeEditor` et au reste de l'application.
 
+## Apparence
+
+L'éditeur suit le thème MUI. Pour aller plus loin, `sx` style son cadre et `slotProps` chacune de
+ses zones ; chaque composant de `/mui` accepte aussi `sx` quand il est utilisé seul.
+
+```tsx
+<ShapeEditor
+  document={document}
+  sx={{ border: 0 }}
+  slotProps={{
+    header: { sx: { bgcolor: "background.default" } },
+    panels: { sx: { width: 360 } },
+  }}
+/>
+```
+
+## Aperçu 3D
+
+L'éditeur ne charge pas three.js : l'application fournit l'aperçu, le plus souvent
+[`ShapeViewer` dans `ViewerControls`](./shape-viewer.mdx#commandes-de-la-vue). Placé sous l'éditeur,
+il lit le document courant avec `useShapeDocument` et se remaille à chaque modification.
+
+```tsx
+function Preview() {
+  const { document } = useShapeDocument();
+  const { controls, viewerProps } = useViewerControls();
+  return (
+    <ViewerControls controls={controls} height="100%">
+      <ShapeViewer document={document} {...viewerProps} />
+    </ViewerControls>
+  );
+}
+
+<ShapeEditor
+  document={document}
+  preview={<Preview />}
+  defaultWorkspace={EEditorWorkspace.DRAWING}
+/>;
+```
+
 ## ShapeToolbar
 
-La barre d'outils s'utilise aussi seule, sous un `ShapeEditorProvider`, pour composer une
-interface différente : choix de l'outil (sélection, édition des ancres, dessin, cote, mesure,
-calibration ; nombre de côtés avec l'outil Polygone), annuler / rétablir (le libellé nomme l'action), zoom
-et ajustement de la vue (si `getViewSize` donne la taille du canevas), aimantation, édition
-symétrique (si `symmetryAxis` est donné), puis les actions passées en enfants.
+Pour composer une interface différente, une barre d'outils horizontale s'utilise seule, sous un
+`ShapeEditorProvider` : « Sélection » et « Main », les menus Formes, Points et Mesures (nombre de
+côtés avec l'outil Polygone), annuler / rétablir (le libellé nomme l'action), zoom et ajustement de
+la vue (si `getViewSize` donne la taille du canevas), aimantation, édition symétrique (si
+`symmetryAxis` est donné), puis les actions passées en enfants.
 
 ```tsx
 <ShapeEditorProvider document={document}>
@@ -142,13 +218,14 @@ passer les mêmes `bindings`.
 
 ## Accessibilité
 
-- La barre d'outils a le rôle `toolbar` ; chaque outil est une bascule nommée
-  (`aria-pressed`), avec infobulle. Chaque panneau est une région nommée par son titre.
+- Les outils forment une barre (`role="toolbar"`) de boutons au texte visible ; un menu d'outils
+  (`menuitemradio`) annonce l'outil actif et sa touche. Les réglages sont des onglets, chaque
+  panneau est une région nommée par son titre et se replie par un bouton (`aria-expanded`).
 - Les champs des panneaux valident à la sortie ou sur Entrée (une seule entrée d'historique) ;
   Échap rétablit la valeur ; une saisie illisible est signalée en texte.
 - Toute action refusée (cote impossible, pièce verrouillée) est annoncée dans la région
   `aria-live` du canevas, jamais levée.
-- Sur un écran étroit, les panneaux passent sous le canevas, et au doigt (ou sous 600 px de
-  large) chaque bouton de la barre et des panneaux fait au moins 44 px de côté.
+- L'éditeur s'adapte à sa propre largeur, pas à celle de l'écran : étroit, ses zones s'empilent. Au
+  doigt (ou sous 600 px de large), chaque bouton fait au moins 44 px de côté.
 - La molette ne zoome qu'après un clic dans le canevas : la page défile normalement au-dessus
   de lui (`canvasProps={{ activation: "always" }}` pour un éditeur en pleine page).

@@ -172,8 +172,8 @@ setValue("largeur", 150); // la plaque passe à 150 mm de large
 Un axe de symétrie (`ISymmetryAxis` : une pièce et une droite dans son repère) rend l'édition
 **symétrique** : déplacer une ancre déplace aussi son reflet, modifier une poignée modifie la
 poignée miroir, supprimer une ancre supprime son partenaire. L'axe se règle sur le store
-(`useSymmetry().setSymmetry(axis)`, ou l'option `symmetry`) ; `ShapeToolbar` (`/mui`) le
-propose en bascule.
+(`useSymmetry().setSymmetry(axis)`, ou l'option `symmetry`) ; `ShapeEditor` et `ShapeToolbar`
+(`/mui`) le proposent en bascule.
 
 ```tsx
 const { setSymmetry } = useSymmetry();

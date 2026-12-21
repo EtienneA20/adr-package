@@ -22,11 +22,13 @@ demande (voir le guide [Vue 3D](../guides/vue-3d.mdx)).
 
 Un couteau de démonstration : une lame de 3,5 mm à **émouture plate** sur le tranchant
 (profil `FLAT` de 12 mm, 0,4 mm au fil, des deux côtés) et un manche en **loft** (sections
-rondes aux bouts, plus pleines au milieu, largeur ajustée au contour). Faire tourner la vue à
-la souris ; la barre [`ViewerToolbar`](#barre-de-commandes) choisit une vue, recadre, passe
-sans perspective, montre les arêtes, ouvre le plein écran ; « Enregistrer une image »
-télécharge une image de 1200 × 800 px. La molette ne zoome qu'après un clic dans la
-visionneuse : la page défile normalement au-dessus d'elle.
+rondes aux bouts, plus pleines au milieu, largeur ajustée au contour).
+
+Glisser sur la pièce la fait tourner. Le **cube de vue**, en haut à droite, tourne avec elle :
+un clic sur une de ses faces (Face, Dessus, Droite…) donne cette vue. La barre du bas recadre la
+pièce, règle l'affichage (perspective, contours, ombre au sol, image) et passe en plein écran.
+Sur un petit écran ou au doigt, le bouton « Vues » ouvre des vignettes de la pièce à la place du
+cube. La molette ne zoome qu'après un clic : la page défile normalement au-dessus de la vue.
 
 ```jsx live noInline
 // Identifiants d'ancres lisibles : les plages de bord s'y réfèrent.
@@ -80,44 +82,23 @@ function createKnife() {
 }
 
 function Demo() {
-  const viewer = useRef(null);
   const [knife] = useState(createKnife);
-  const [view, setView] = useState(EViewPreset.THREE_QUARTER);
-  const [projection, setProjection] = useState(EViewProjection.PERSPECTIVE);
-  const [edges, setEdges] = useState(false);
-  const capture = async () => {
-    const blob = await viewer.current.capture({ width: 1200, height: 800 });
-    const link = window.document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "couteau.png";
-    link.click();
-    URL.revokeObjectURL(link.href);
-  };
+  const { controls, viewerProps } = useViewerControls({ fileName: "couteau" });
   return (
     <Box component="section" aria-label="Démo de la visionneuse">
-      <Box sx={{ mb: 1 }}>
-        <ViewerToolbar
-          view={view}
-          onViewChange={(next) => viewer.current.setView(next)}
-          onRecenter={() => viewer.current.recenter()}
-          onFullscreen={() => viewer.current.toggleFullscreen()}
-          projection={projection}
-          onProjectionChange={setProjection}
-          edges={edges}
-          onEdgesChange={setEdges}
-          onCapture={capture}
+      <ViewerControls
+        controls={controls}
+        title="Couteau"
+        description="260 × 30 × 22 mm"
+        height={520}
+        sx={{ border: 1, borderColor: "divider", borderRadius: 1.25, bgcolor: "background.paper" }}
+      >
+        <ShapeViewer
+          document={knife}
+          label="Aperçu 3D d'un couteau : lame à émouture plate et manche galbé"
+          {...viewerProps}
         />
-      </Box>
-      <ShapeViewer
-        ref={viewer}
-        document={knife}
-        defaultView={EViewPreset.THREE_QUARTER}
-        onViewChange={setView}
-        projection={projection}
-        edges={edges}
-        height={420}
-        label="Aperçu 3D d'un couteau : lame à émouture plate et manche galbé"
-      />
+      </ViewerControls>
     </Box>
   );
 }
@@ -127,46 +108,82 @@ render(<Demo />);
 
 ## Propriétés
 
-| Propriété            | Type                                       | Défaut                    | Rôle                                                                                             |
-| -------------------- | ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------ |
-| `document`           | `IShapeDocument`                           | requis                    | Document affiché, remaillé à chaque changement.                                                  |
-| `meshOptions`        | `IMeshOptions`                             | réglages par défaut       | Finesse du maillage (voir [Volume](../guides/volume.mdx)).                                       |
-| `worker`             | `IMeshWorkerClient`                        | aucun (fil principal)     | Client d'un worker de maillage.                                                                  |
-| `debounceMs`         | `number`                                   | `150`                     | Délai avant de remailler un document modifié.                                                    |
-| `view`               | `EViewPreset`                              | aucune (non contrôlée)    | Vue imposée ; une nouvelle valeur recadre la scène.                                              |
-| `defaultView`        | `EViewPreset`                              | `THREE_QUARTER`           | Vue initiale (non contrôlée).                                                                    |
-| `onViewChange`       | `(view: EViewPreset \| undefined) => void` | aucune                    | Vue choisie, ou `undefined` après une rotation libre.                                            |
-| `projection`         | `EViewProjection`                          | `PERSPECTIVE`             | `ORTHOGRAPHIC` : parallèles conservées, pour comparer des dimensions ; l'angle de vue est gardé. |
-| `edges`              | `boolean`                                  | `false`                   | Dessine les arêtes vives des pièces.                                                             |
-| `activation`         | `"click" \| "always"`                      | `"click"`                 | Molette et doigts agissent après un clic (la page défile sinon), ou toujours.                    |
-| `activationHint`     | `string`                                   | « Cliquez pour zoomer… »  | Indication affichée quand la page défile au-dessus de la visionneuse.                            |
-| `onFullscreenChange` | `(fullscreen: boolean) => void`            | aucune                    | Entrée et sortie du plein écran.                                                                 |
-| `materials`          | `"document" \| "preview"`                  | `"document"`              | Matériaux du document (apparence des pièces), ou d'aperçu neutres.                               |
-| `textures`           | `ITextureCache`                            | cache propre              | Cache d'images partagé (`createTextureCache`).                                                   |
-| `materialFor`        | `(group, partId) => Material`              | aucune                    | Matériau de chaque zone d'une pièce, à la place de `materials`.                                  |
-| `environment`        | `{ files?, intensity? }`                   | studio procédural         | HDRI par URL et intensité de l'éclairage.                                                        |
-| `background`         | `string` (couleur CSS)                     | transparent               | Fond de la scène.                                                                                |
-| `shadows`            | `boolean`                                  | `true`                    | Ombre de contact sous les pièces.                                                                |
-| `height`             | `number \| string`                         | `400`                     | Hauteur ; la largeur suit le conteneur.                                                          |
-| `label`              | `string`                                   | « Aperçu 3D du document » | Nom accessible du canevas (rôle `img`).                                                          |
-| `children`           | `ReactNode`                                | aucun                     | Éléments react-three-fiber ajoutés à la scène.                                                   |
-| `ref`                | `Ref<IShapeViewerHandle>`                  | aucune                    | Poignée : `setView(view)`, `recenter()`, `toggleFullscreen()`, `capture(options)` (`Blob`).      |
+| Propriété             | Type                                       | Défaut                    | Rôle                                                                                                                    |
+| --------------------- | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `document`            | `IShapeDocument`                           | requis                    | Document affiché, remaillé à chaque changement.                                                                         |
+| `meshOptions`         | `IMeshOptions`                             | réglages par défaut       | Finesse du maillage (voir [Volume](../guides/volume.mdx)).                                                              |
+| `worker`              | `IMeshWorkerClient`                        | aucun (fil principal)     | Client d'un worker de maillage.                                                                                         |
+| `debounceMs`          | `number`                                   | `150`                     | Délai avant de remailler un document modifié.                                                                           |
+| `view`                | `EViewPreset`                              | aucune (non contrôlée)    | Vue imposée ; une nouvelle valeur recadre la scène.                                                                     |
+| `defaultView`         | `EViewPreset`                              | `THREE_QUARTER`           | Vue initiale (non contrôlée).                                                                                           |
+| `onViewChange`        | `(view: EViewPreset \| undefined) => void` | aucune                    | Vue choisie, ou `undefined` après une rotation libre.                                                                   |
+| `projection`          | `EViewProjection`                          | `PERSPECTIVE`             | `ORTHOGRAPHIC` : parallèles conservées, pour comparer des dimensions ; l'angle de vue est gardé.                        |
+| `edges`               | `boolean`                                  | `false`                   | Dessine les arêtes vives des pièces.                                                                                    |
+| `activation`          | `"click" \| "always"`                      | `"click"`                 | Molette et doigts agissent après un clic (la page défile sinon), ou toujours.                                           |
+| `activationHint`      | `string`                                   | « Cliquez pour zoomer… »  | Indication affichée quand la page défile au-dessus de la visionneuse.                                                   |
+| `onFullscreenChange`  | `(fullscreen: boolean) => void`            | aucune                    | Entrée et sortie du plein écran.                                                                                        |
+| `materials`           | `"document" \| "preview"`                  | `"document"`              | Matériaux du document (apparence des pièces), ou d'aperçu neutres.                                                      |
+| `textures`            | `ITextureCache`                            | cache propre              | Cache d'images partagé (`createTextureCache`).                                                                          |
+| `materialFor`         | `(group, partId) => Material`              | aucune                    | Matériau de chaque zone d'une pièce, à la place de `materials`.                                                         |
+| `environment`         | `{ files?, intensity? }`                   | studio procédural         | HDRI par URL et intensité de l'éclairage.                                                                               |
+| `background`          | `string` (couleur CSS)                     | transparent               | Fond de la scène.                                                                                                       |
+| `shadows`             | `boolean`                                  | `true`                    | Ombre de contact sous les pièces.                                                                                       |
+| `height`              | `number \| string`                         | `400`                     | Hauteur ; la largeur suit le conteneur.                                                                                 |
+| `label`               | `string`                                   | « Aperçu 3D du document » | Nom accessible du canevas (rôle `img`).                                                                                 |
+| `onOrientationChange` | `(orientation: IViewOrientation) => void`  | aucune                    | Angle de la caméra (azimut, élévation, en degrés) à chaque mouvement : relie un `ViewCube`.                             |
+| `className`, `style`  | `string`, `CSSProperties`                  | aucun                     | Apparence du cadre (bordure, fond, arrondi).                                                                            |
+| `children`            | `ReactNode`                                | aucun                     | Éléments react-three-fiber ajoutés à la scène.                                                                          |
+| `ref`                 | `Ref<IShapeViewerHandle>`                  | aucune                    | Poignée : `setView(view)`, `recenter()`, `toggleFullscreen()`, `capture(options)` (`Blob` ; `view` pour une autre vue). |
 
 `useDocumentMesh(document, { meshOptions, worker, debounceMs })` donne le maillage d'un
 document (`mesh`, `pending`, `error`) sans afficher de scène : pour un rapport, un export ou
 une scène sur mesure.
 
-## Barre de commandes
+`ShapeViewer` n'a pas de prop `sx` : il ne dépend pas de MUI. Son cadre se style avec `style` ou
+`className`, et `ViewerControls`, autour de lui, accepte `sx`.
 
-`ViewerToolbar` (sous-chemin `/mui`) est la barre de la démo : vues prédéfinies, recadrage,
-vue sans perspective, arêtes, plein écran et capture. Elle ne charge pas three.js : chaque
-bouton n'apparaît que si son action est donnée, et les actions se relient à la `ref` et aux
-props de la visionneuse.
+## Commandes de la vue
+
+`ViewerControls` et le hook `useViewerControls` (sous-chemin `/mui`) forment l'interface de la
+démo. Le hook tient l'état ; `viewerProps` s'étale sur la visionneuse, `controls` se donne au
+cadre. Aucun des deux ne charge three.js.
 
 ```tsx
-import { ViewerToolbar } from "@etiennea20/adr-shape/mui";
-import { EViewPreset, ShapeViewer, type IShapeViewerHandle } from "@etiennea20/adr-shape/react-three";
+import { useViewerControls, ViewerControls } from "@etiennea20/adr-shape/mui";
+import { ShapeViewer } from "@etiennea20/adr-shape/react-three";
 
+const { controls, viewerProps } = useViewerControls({ fileName: "plaque" });
+
+<ViewerControls controls={controls} title="Plaque percée" description="120 × 80 × 10 mm">
+  <ShapeViewer document={document} {...viewerProps} />
+</ViewerControls>;
+```
+
+| Propriété de `ViewerControls` | Type                               | Défaut   | Rôle                                                                   |
+| ----------------------------- | ---------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `controls`                    | `IViewerControlsState`             | requis   | Commandes de `useViewerControls`.                                      |
+| `title`, `description`        | `ReactNode`                        | aucun    | Titre et précision posés sur la vue.                                   |
+| `height`                      | `number \| string`                 | `480`    | Hauteur, commandes comprises.                                          |
+| `viewPicker`                  | `"auto" \| "cube" \| "thumbnails"` | `"auto"` | Cube, vignettes, ou selon l'écran (vignettes au doigt ou sous 600 px). |
+| `actions`                     | `ReactNode`                        | aucune   | Boutons ajoutés à la barre.                                            |
+| `sx`                          | `SxProps`                          | aucun    | Styles du cadre.                                                       |
+
+Options de `useViewerControls` : `defaultView`, `defaultProjection`, `defaultEdges`,
+`defaultShadows`, `fileName` et `captureSize` (nom et taille de l'image enregistrée) et `onCapture` (reçoit l'image au lieu
+de la télécharger). `controls` sert aussi hors du cadre : `controls.setView(EViewPreset.TOP)`,
+`controls.recenter()`, `controls.save()`.
+
+### ViewCube et ViewerToolbar
+
+Les deux briques s'utilisent seules, pour une autre disposition :
+
+- `ViewCube` reçoit l'orientation de la caméra (`onOrientationChange` de `ShapeViewer`) et appelle
+  `onViewChange` au clic sur une face ; `size` règle son côté.
+- `ViewerToolbar` est une barre de boutons nommés. Chaque bouton n'apparaît que si son action est
+  donnée : `onViewChange` (quatre vues), `onRecenter`, `onFullscreen`, et le menu « Affichage »
+  (`onProjectionChange`, `onEdgesChange`, `onShadowsChange`, `onCapture`).
+
+```tsx
 const viewer = useRef<IShapeViewerHandle>(null);
 const [view, setView] = useState<EViewPreset | undefined>(EViewPreset.THREE_QUARTER);
 
@@ -174,7 +191,6 @@ const [view, setView] = useState<EViewPreset | undefined>(EViewPreset.THREE_QUAR
   view={view}
   onViewChange={(next) => viewer.current?.setView(next)}
   onRecenter={() => viewer.current?.recenter()}
-  onFullscreen={() => void viewer.current?.toggleFullscreen()}
 />
 <ShapeViewer ref={viewer} document={document} onViewChange={setView} />;
 ```
@@ -188,6 +204,8 @@ const [view, setView] = useState<EViewPreset | undefined>(EViewPreset.THREE_QUAR
 ## Accessibilité
 
 Le canevas porte `role="img"` et le nom `label` : décrire l'objet (« couteau, lame à émouture
-plate »). Les vues se choisissent par des boutons nommés (`ViewerToolbar`, une barre
-`role="toolbar"`), au clavier ; la rotation libre n'est qu'un complément à la souris. Le
-dessous des pièces reste lisible : une lumière d'appoint l'éclaire sans aplatir le relief.
+plate »). Les vues se choisissent au clavier : les faces visibles du cube, les vignettes et les
+boutons de la barre (`role="toolbar"`) sont de vrais boutons, nommés ; la rotation libre n'est
+qu'un complément à la souris. Le passage d'une vue à l'autre est animé brièvement, sauf si le
+système demande moins de mouvement. Le dessous des pièces reste lisible : une lumière d'appoint
+l'éclaire sans aplatir le relief.

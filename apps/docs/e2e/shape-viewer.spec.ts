@@ -16,6 +16,9 @@ const VIEWER_NAME = "Aperçu 3D d'un couteau : lame à émouture plate et manche
  */
 const FRAME_BUDGET = 1000 / 20;
 
+/** Durée d'un changement de vue animé, marge comprise (ms). */
+const TURN = 600;
+
 /** Boîte des pixels opaques du canevas (silhouette des pièces), en pixels. */
 interface ISilhouette {
   /** Nombre de pixels opaques. */
@@ -85,6 +88,9 @@ async function silhouette(viewer: Locator): Promise<ISilhouette> {
  * @returns La silhouette de la vue.
  */
 async function showView(page: Page, viewer: Locator, name: string): Promise<ISilhouette> {
+  // Depuis les trois quarts, les faces « Face », « Droite » et « Dessus » du cube sont visibles.
+  await page.getByRole("button", { name: "Trois quarts", exact: true }).click();
+  await page.waitForTimeout(TURN);
   await page.getByRole("button", { name, exact: true }).click();
   await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute(
     "aria-pressed",
@@ -109,8 +115,8 @@ test("rend les pièces avec des proportions conformes à chaque vue", async ({ p
     { name: "Dessus", file: "vue-dessus.png", check: (s: ISilhouette) => s.width / s.height > 4 },
     // Face : longueur sur épaisseur (manche de 22 mm au plus).
     { name: "Face", file: "vue-face.png", check: (s: ISilhouette) => s.width / s.height > 4 },
-    // Côté : largeur sur épaisseur, proches.
-    { name: "Côté", file: "vue-cote.png", check: (s: ISilhouette) => s.width / s.height < 3 },
+    // Droite : largeur sur épaisseur, proches.
+    { name: "Droite", file: "vue-droite.png", check: (s: ISilhouette) => s.width / s.height < 3 },
     {
       name: "Trois quarts",
       file: "vue-trois-quarts.png",
@@ -131,6 +137,7 @@ test("rend les pièces avec des proportions conformes à chaque vue", async ({ p
 
 test("capture la vue en PNG à la taille demandée", async ({ page }, testInfo) => {
   await openDemo(page);
+  await page.getByRole("button", { name: "Affichage" }).click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Enregistrer une image" }).click(),
@@ -141,10 +148,12 @@ test("capture la vue en PNG à la taille demandée", async ({ page }, testInfo) 
   const png = readFileSync(path);
   // En-tête PNG puis bloc IHDR : largeur et hauteur en octets 16 à 23 (gros-boutiste).
   expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 800]);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1600, 1000]);
 });
 
 test("tourne la vue à la souris dans le budget d'images", async ({ page }) => {
+  // Sans carte graphique, le glisser à lui seul peut approcher la limite de 30 s.
+  test.slow();
   const viewer = await openDemo(page);
   const box = await viewer.boundingBox();
   if (!box) throw new Error("visionneuse absente");
@@ -182,4 +191,44 @@ test("tourne la vue à la souris dans le budget d'images", async ({ page }) => {
   });
   expect(intervals.length).toBeGreaterThan(20);
   expect(median).toBeLessThanOrEqual(FRAME_BUDGET * 1.1);
+});
+
+test("le cube suit la pièce, et le menu « Affichage » règle la vue", async ({ page }) => {
+  const viewer = await openDemo(page);
+  const cube = page.getByRole("group", { name: "Cube de vue" }).locator("> div");
+  const before = await cube.getAttribute("style");
+  await expect(page.getByText("Glissez pour tourner la pièce")).toBeVisible();
+  const box = await viewer.boundingBox();
+  if (!box) throw new Error("visionneuse absente");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(() => cube.getAttribute("style")).not.toBe(before);
+  await expect(page.getByText("Glissez pour tourner la pièce")).toBeHidden();
+
+  await page.getByRole("button", { name: "Affichage" }).click();
+  const menu = page.getByRole("dialog", { name: "Affichage" });
+  await menu.getByRole("button", { name: "Sans déformation" }).click();
+  await menu.getByRole("switch", { name: "Contours" }).click();
+  await expect(menu.getByRole("switch", { name: "Contours" })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
+
+test.describe("sur un téléphone", () => {
+  test.use({ viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true });
+
+  test("choisit une vue par une image de la pièce", async ({ page }) => {
+    await openDemo(page);
+    await expect(page.getByRole("group", { name: "Cube de vue" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Vues" }).tap();
+    const views = page.getByRole("group", { name: "Choisir une vue" });
+    await expect(views.locator("img")).toHaveCount(4, { timeout: 30_000 });
+    const top = views.getByRole("button", { name: "Dessus" });
+    const size = await top.boundingBox();
+    expect(Math.min(size?.width ?? 0, size?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    await top.tap();
+    await expect(top).toHaveAttribute("aria-pressed", "true");
+  });
 });

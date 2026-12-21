@@ -19,15 +19,15 @@ Ce que la démo montre :
   largement sur la face avant ([Volume et profils de bord](../guides/volume.mdx)) ;
 - un catalogue de bois avec un vernis brillant (`MaterialPanel`, apparu dans `ShapeEditor`
   avec la prop `catalog`) : voir [Matériaux](../guides/materiaux.mdx) ;
-- `ShapeViewer` à côté de l'éditeur, remaillé à chaque modification
+- `ShapeViewer` dans l'éditeur (prop `preview`), remaillé à chaque modification
   ([Vue 3D](../guides/vue-3d.mdx)) ;
 - les exports du menu de l'éditeur : SVG 1:1, DXF, gabarit imprimable, STL et GLB.
 
 ## Démo
 
-Activer l'**édition symétrique** dans la barre d'outils, puis déplacer une ancre du contour :
+Activer l'**édition symétrique** (bouton « Symétrie » des outils), puis déplacer une ancre du contour :
 son reflet suit. La cote de longueur est pilotante : saisir une autre longueur met le corps à
-l'échelle. Choisir un bois dans le panneau « Matériau » : l'aperçu 3D suit.
+l'échelle. Ouvrir le panneau « Matériau » et choisir un bois : l'aperçu 3D suit.
 
 ```jsx live noInline
 const WOODS = [
@@ -144,17 +144,19 @@ function createStore() {
   return store;
 }
 
-function Preview({ store }) {
-  const document = useSyncExternalStore(store.subscribe, () => store.getState().editor.document);
+function Preview() {
+  const { document } = useShapeDocument();
+  const { controls, viewerProps } = useViewerControls({ fileName: "corps" });
   return (
-    <ShapeViewer
-      document={document}
-      // Plus léger que les réglages par défaut : remaillé à chaque modification.
-      meshOptions={{ tolerance: 1, profileEdgeLength: 3 }}
-      defaultView={EViewPreset.THREE_QUARTER}
-      height={420}
-      label="Aperçu 3D du corps de guitare"
-    />
+    <ViewerControls controls={controls} height="100%">
+      <ShapeViewer
+        document={document}
+        // Plus léger que les réglages par défaut : remaillé à chaque modification.
+        meshOptions={{ tolerance: 1, profileEdgeLength: 3 }}
+        label="Aperçu 3D du corps de guitare"
+        {...viewerProps}
+      />
+    </ViewerControls>
   );
 }
 
@@ -179,19 +181,14 @@ function Demo() {
   );
   return (
     <Box component="section" aria-label="Démo du corps de guitare">
-      <Stack direction={{ xs: "column", xl: "row" }} spacing={2}>
-        <Box sx={{ flex: 3, minWidth: 0 }}>
-          <ShapeEditor
-            store={store}
-            catalog={catalog}
-            symmetryAxis={{ partId: "corps", axis: AXIS }}
-            height={480}
-          />
-        </Box>
-        <Box sx={{ flex: 2, minWidth: 0 }}>
-          <Preview store={store} />
-        </Box>
-      </Stack>
+      <ShapeEditor
+        store={store}
+        title="Corps de guitare"
+        catalog={catalog}
+        symmetryAxis={{ partId: "corps", axis: AXIS }}
+        preview={<Preview />}
+        height={760}
+      />
     </Box>
   );
 }
@@ -209,7 +206,7 @@ render(<Demo />);
   `BOTTOM`), donnent un arrondi généreux sur la table et plus discret au dos.
 - **Vernis** : la finition `GLOSS` ajoute un vernis (clearcoat) au rendu 3D ; la teinte et la
   finition appartiennent au matériau, partagé par les pièces qui l'utilisent.
-- **Aperçu à jour** : `useSyncExternalStore` lit le document du store de l'éditeur ;
+- **Aperçu à jour** : placé sous l'éditeur, il lit le document avec `useShapeDocument` ;
   `ShapeViewer` remaille après un court délai, et seule la dernière version s'affiche. Pour un
   document plus lourd, passer le maillage dans un [Web Worker](../guides/web-worker.mdx).
 
