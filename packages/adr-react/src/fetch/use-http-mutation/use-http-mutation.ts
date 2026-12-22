@@ -1,17 +1,12 @@
 import { useMutation, type UseMutationResult, useQueryClient } from "@tanstack/react-query";
+import { useContext } from "react";
 
+import { HttpNotifierContext, type HttpWriteMethod } from "../../http-shared";
 import type { ApiQueryError } from "../create-api-query-client";
 import type { HttpMutationUrl, IUseHttpMutationOptions } from "../http-mutation-types";
 import { httpQueryKey } from "../http-query-key";
 import { httpRequest } from "../http-request";
 import { useHttpClient } from "../use-http-client";
-
-/**
- * Méthode HTTP d'une écriture.
- *
- * @internal
- */
-export type HttpWriteMethod = "post" | "put" | "patch" | "delete";
 
 /**
  * URL effective d'une écriture.
@@ -48,7 +43,8 @@ function collectionOf(url: string, method: HttpWriteMethod): string {
 /**
  * Écriture HTTP commune à `useHttpPost`, `useHttpPut`, `useHttpPatch` et `useHttpDelete` :
  * requête avec l'instance du `HttpProvider`, erreur convertie en `ApiRequestError`, puis
- * rafraîchissement du cache des URLs concernées avant `onSuccess`.
+ * rafraîchissement du cache des URLs concernées avant `onSuccess`. Le résultat est transmis à la
+ * snackbar HTTP (`HttpSnackbarProvider`) s'il y en a une, sauf avec `snackbar: false`.
  *
  * @param method - Méthode HTTP.
  * @param url - URL fixe ou calculée à partir des variables.
@@ -63,16 +59,34 @@ export function useHttpMutation<TResult, TVariables>(
 ): UseMutationResult<TResult, ApiQueryError, TVariables> {
   const client = useHttpClient();
   const queryClient = useQueryClient();
-  const { body, invalidate, parse, onSuccess, ...mutationOptions } = options;
+  const { body, invalidate, parse, snackbar, onSuccess, onError, ...mutationOptions } = options;
+  const notifier = useContext(HttpNotifierContext);
+  const notify = snackbar === false ? undefined : notifier;
   const bodyOf = body ?? ((variables: TVariables) => (method === "delete" ? undefined : variables));
 
   return useMutation({
     ...mutationOptions,
-    mutationFn: (variables: TVariables) =>
-      httpRequest(
-        () => client.request({ method, url: resolveUrl(url, variables), data: bodyOf(variables) }),
-        parse,
-      ),
+    mutationFn: async (variables: TVariables) => {
+      const target = resolveUrl(url, variables);
+      let status = 0;
+      let data: unknown;
+      const result = await httpRequest(async () => {
+        const response = await client.request<unknown>({
+          method,
+          url: target,
+          data: bodyOf(variables),
+        });
+        ({ status, data } = response);
+        return response;
+      }, parse);
+      notify?.({ ok: true, method, url: target, status, data });
+      return result;
+    },
+    // Dans `onError` et non dans `mutationFn` : une seule fois, après la dernière tentative.
+    onError: (...args) => {
+      notify?.({ ok: false, method, url: resolveUrl(url, args[1]), error: args[0] });
+      return onError?.(...args);
+    },
     onSuccess: async (...args) => {
       const targets = invalidate ?? [collectionOf(resolveUrl(url, args[1]), method)];
       if (targets !== false) {

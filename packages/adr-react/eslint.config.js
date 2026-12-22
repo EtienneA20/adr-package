@@ -13,8 +13,8 @@ const FORM = [
 ];
 // Catégorie du sous-chemin `/list` : listes sans routeur (contrat de liste, react-hook-form).
 const LIST = "src/list/**";
-// Catégories qui s'appuient sur MUI : thème, actions et affichage (`/mui`), formulaires, icônes
-// internes.
+// Catégories qui s'appuient sur MUI : thème, actions et affichage (`/mui`), formulaires, snackbar
+// HTTP (`/http-snackbar`), icônes internes.
 const MUI = [
   "src/theme/**",
   "src/actions/**",
@@ -24,6 +24,7 @@ const MUI = [
   "src/input/**",
   "src/icons/**",
   "src/mui-shared/**",
+  "src/http-snackbar/**",
   ...FORM,
 ];
 

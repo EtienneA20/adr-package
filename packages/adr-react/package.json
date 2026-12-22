@@ -109,6 +109,16 @@
         "default": "./dist/keyboard/index.cjs"
       }
     },
+    "./http-snackbar": {
+      "import": {
+        "types": "./dist/http-snackbar/index.d.ts",
+        "default": "./dist/http-snackbar/index.js"
+      },
+      "require": {
+        "types": "./dist/http-snackbar/index.d.cts",
+        "default": "./dist/http-snackbar/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {
