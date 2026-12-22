@@ -1,0 +1,45 @@
+---
+title: useSnackbar
+sidebar_position: 2
+---
+
+# useSnackbar
+
+Affiche un message dans la pile du [`HttpSnackbarProvider`](./http-snackbar-provider.mdx), pour une
+action qui ne passe pas par les hooks `useHttp*` : copie, import local, `useApiMutation`.
+
+```tsx
+import { useSnackbar } from "@etiennea20/adr-react/http-snackbar";
+```
+
+## Démo
+
+```jsx live noInline
+function ImportButton() {
+  const { notify } = useSnackbar();
+  return (
+    <Button variant="contained" onClick={() => notify("12 livres importés.")}>
+      Importer le catalogue
+    </Button>
+  );
+}
+
+render(
+  <HttpSnackbarProvider position={{ vertical: "bottom", horizontal: "center" }}>
+    <ImportButton />
+  </HttpSnackbarProvider>,
+);
+```
+
+## Retour
+
+| Membre   | Type                                                     | Description                                                      |
+| -------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `notify` | `(message: string, severity?: SnackbarSeverity) => void` | Affiche un message, `"success"` par défaut ou `"error"`. Stable. |
+
+Lève une erreur hors d'un `HttpSnackbarProvider`.
+
+## Quand ne pas l'utiliser
+
+Après `useHttpPost`, `useHttpPut`, `useHttpPatch`, `useHttpDelete` ou `useHttpCrud` : leur message
+s'affiche déjà.

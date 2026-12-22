@@ -51,14 +51,20 @@ const cancelLoan = useHttpPost((loan: ILoan) => `/prets/${loan.id}/annulation`, 
 
 `invalidate: ["/prets", "/livres"]` remplace cette règle, `invalidate: false` la désactive.
 
+## Message après l'écriture
+
+Sous un [`HttpSnackbarProvider`](../http-snackbar/http-snackbar-provider.mdx), chaque écriture affiche
+le message du back, en vert ou en rouge. `snackbar: false` la rend silencieuse.
+
 ## Options
 
-| Option       | Type                         | Description                                                     |
-| ------------ | ---------------------------- | --------------------------------------------------------------- |
-| `body`       | `(variables) => unknown`     | Corps envoyé. Par défaut : les variables (aucun pour `DELETE`). |
-| `invalidate` | `readonly string[] \| false` | URLs à rafraîchir après une réussite.                           |
-| `parse`      | `(data: unknown) => TResult` | Valide la réponse.                                              |
-| …            | options de `useMutation`     | `onSuccess` (après le rafraîchissement), `onError`…             |
+| Option       | Type                         | Description                                                      |
+| ------------ | ---------------------------- | ---------------------------------------------------------------- |
+| `body`       | `(variables) => unknown`     | Corps envoyé. Par défaut : les variables (aucun pour `DELETE`).  |
+| `invalidate` | `readonly string[] \| false` | URLs à rafraîchir après une réussite.                            |
+| `parse`      | `(data: unknown) => TResult` | Valide la réponse.                                               |
+| `snackbar`   | `boolean`                    | `false` : pas de message pour cette écriture. Par défaut `true`. |
+| …            | options de `useMutation`     | `onSuccess` (après le rafraîchissement), `onError`…              |
 
 ## Quand ne pas les utiliser
 

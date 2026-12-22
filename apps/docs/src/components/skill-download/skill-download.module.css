@@ -49,8 +49,7 @@
   color: var(--adr-accent-text);
 }
 
-.scopeButton:focus-visible,
-.copy:focus-visible {
+.scopeButton:focus-visible {
   outline: 2px solid var(--adr-accent-text);
   outline-offset: 2px;
 }
@@ -58,9 +57,13 @@
 /* Bloc de commande */
 
 .command {
+  --command-pad: 0.4rem;
+
   overflow: hidden;
   border: 1px solid var(--adr-border);
-  border-radius: var(--adr-radius);
+
+  /* Rayon extérieur = rayon du bouton de copie + espace qui l'entoure. */
+  border-radius: calc(var(--adr-radius-sm) + var(--command-pad));
   background: var(--adr-code-bg);
 }
 
@@ -69,7 +72,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  padding: var(--command-pad) var(--command-pad) var(--command-pad) 1rem;
   border-bottom: 1px solid var(--adr-border);
   background: var(--adr-muted);
 }
@@ -80,23 +83,6 @@
   font-weight: 600;
 }
 
-.copy {
-  min-width: 5.5rem;
-  min-height: 2.25rem;
-  border: 1px solid var(--adr-border);
-  border-radius: var(--adr-radius-sm);
-  background: var(--adr-surface);
-  color: var(--adr-text);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.85rem;
-  transition: border-color var(--adr-duration) ease;
-}
-
-.copy:hover {
-  border-color: var(--adr-text-2);
-}
-
 .code {
   margin: 0;
   border: 0;
@@ -104,4 +90,5 @@
   background: none;
   font-size: 0.85rem;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }

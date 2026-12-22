@@ -1,0 +1,58 @@
+.copy {
+  display: inline-flex;
+  min-width: 6.5rem;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--adr-border);
+  border-radius: var(--adr-radius-sm);
+  background: var(--adr-surface);
+  color: var(--adr-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  transition: border-color var(--adr-duration) ease;
+}
+
+.copy:hover {
+  border-color: var(--adr-text-2);
+}
+
+/* Les deux icônes se superposent et se croisent en fondu légèrement flou. */
+
+.icons {
+  display: inline-grid;
+}
+
+.icons > svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  grid-area: 1 / 1;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition:
+    opacity var(--adr-duration) ease,
+    filter var(--adr-duration) ease,
+    transform var(--adr-duration) var(--adr-ease);
+}
+
+.icons > [data-active="false"] {
+  filter: blur(4px);
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.copy[data-copied="true"] {
+  animation: copied 300ms var(--adr-ease-spring);
+}
+
+@keyframes copied {
+  50% {
+    transform: scale(1.05);
+  }
+}

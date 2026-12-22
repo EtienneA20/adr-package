@@ -36,7 +36,7 @@ chromium`. En CI : job « Build », tâche turbo `e2e` (après `build`).
   avec au moins une démo en bloc ` ```jsx live ` (pas de TypeScript dans les blocs live), le
   tableau des props et les cas où ne pas l'utiliser. Les exports de `@etiennea20/adr-react`
   et React (hooks compris) sont dans la portée des blocs live via
-  `src/theme/ReactLiveScope/index.tsx`. Y sont aussi : les sous-chemins `./mui`, `./form`, `./form-date`, `./list`, `./keyboard` et `./permissions` (`./next` en est absent : ses hooks exigent le routeur de Next.js), les composants de
+  `src/theme/ReactLiveScope/index.tsx`. Y sont aussi : les sous-chemins `./mui`, `./form`, `./form-date`, `./list`, `./keyboard`, `./http-snackbar` et `./permissions` (`./next` en est absent : ses hooks exigent le routeur de Next.js), les composants de
   `@mui/material` et `@mui/x-date-pickers`, react-hook-form, `z` (zod) et `@etiennea20/adr-misc/contract`. Un nouveau
   sous-chemin doit être ajouté explicitement à cette portée. Les démos sont thémées par
   `AdrThemeProvider` (posé par `src/theme/Root`, accent de la section, sans CssBaseline).
@@ -76,8 +76,9 @@ chromium`. En CI : job « Build », tâche turbo `e2e` (après `build`).
   PowerShell construites sur l'origine réelle du site). Un nouveau skill additionnel s'ajoute à
   la page de sa section.
 - `onBrokenLinks: "throw"` : un lien cassé fait échouer le build.
-- **Thème** : suit le skill `adr-ui-design` (`packages/adr-react/skills-src/adr-ui-design.md`) ;
-  toute évolution de la DA modifie les deux ensemble. Tokens et surcharges globales dans
+- **Thème** : suit le skill `adr-ui-design` (`packages/adr-react/skills-src/adr-ui-design.md`),
+  qui ne définit aucune couleur. Celles du site sont dans `src/css/custom.css`, à modifier avec
+  `packages/adr-react/src/theme/adr-tokens/` (thème des démos). Tokens et surcharges globales dans
   `src/css/custom.css` (préfixe `--adr-` pour les tokens, `--ifm-` pour Infima, dérivé des
   tokens) ; styles de composant en module CSS (`*.module.css`), sans couleur en dur.
   - Palette par section : `src/theme/Root` pose `<html data-adr-section="home|react|nest|misc|shape">`
@@ -86,8 +87,9 @@ chromium`. En CI : job « Build », tâche turbo `e2e` (après `build`).
   - Mode clair / sombre à deux états, clair par défaut, système ignoré
     (`respectPrefersColorScheme: false`). Fond des blocs de code : `CODE_BACKGROUND` dans
     `docusaurus.config.ts` (Prism l'applique en style inline).
-  - Épuré : ni dégradé, ni ombre décorative, ni animation d'apparition ; transitions de couleur
-    seulement, neutralisées par le bloc `prefers-reduced-motion: reduce`.
+  - Épuré : ni dégradé, ni ombre décorative. Mouvements du skill seulement (fondu d'icônes,
+    pulsation d'une réussite), neutralisés par le bloc `prefers-reduced-motion: reduce`.
+  - Rayon d'un bloc qui contient un bouton près de son bord : rayon du bouton + padding.
   - Classes hachées du thème (`colorModeToggle_xxxx`) ciblées par `[class*=…]` : à revérifier
     après une montée de version de Docusaurus (bascule visible sur mobile).
 - Seuls les modules de thème typés par `@docusaurus/module-type-aliases` sont importables

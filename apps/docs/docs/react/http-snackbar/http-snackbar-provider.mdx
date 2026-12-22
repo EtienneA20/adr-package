@@ -1,0 +1,128 @@
+---
+title: HttpSnackbarProvider
+sidebar_position: 1
+---
+
+# HttpSnackbarProvider
+
+Affiche un message après chaque **écriture** des hooks `useHttp*` : vert pour une réussite, rouge
+pour un échec, avec le texte renvoyé par le back.
+
+```tsx
+import { HttpSnackbarProvider } from "@etiennea20/adr-react/http-snackbar";
+```
+
+À installer en plus : `@mui/material`, `@emotion/react`, `@emotion/styled`, `@etiennea20/adr-misc` et
+`zod`. Les messages automatiques viennent des hooks de
+[`/fetch`](../fetch/http-provider.mdx).
+
+## Mise en place
+
+Une seule fois, sous `AdrThemeProvider` :
+
+```tsx title="src/main.tsx"
+<AdrThemeProvider theme={theme}>
+  <QueryClientProvider client={queryClient}>
+    <HttpProvider client={api}>
+      <HttpSnackbarProvider>
+        <App />
+      </HttpSnackbarProvider>
+    </HttpProvider>
+  </QueryClientProvider>
+</AdrThemeProvider>
+```
+
+Il n'y a rien à ajouter dans les composants : [`useHttpPost`, `useHttpPut`, `useHttpPatch`,
+`useHttpDelete`](../fetch/use-http-mutations.mdx) et [`useHttpCrud`](../fetch/use-http-crud.mdx)
+affichent leur résultat.
+
+## Démo
+
+Les boutons imitent la réponse du back avec [`useSnackbar`](./use-snackbar.mdx).
+
+```jsx live noInline
+function Demo() {
+  const { notify } = useSnackbar();
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+      <Button variant="contained" onClick={() => notify("Livre créé.")}>
+        201 : livre créé
+      </Button>
+      <Button
+        variant="outlined"
+        color="secondary"
+        onClick={() => notify("Ce livre est déjà emprunté.", "error")}
+      >
+        409 : livre déjà emprunté
+      </Button>
+    </Stack>
+  );
+}
+
+render(
+  <HttpSnackbarProvider>
+    <Demo />
+  </HttpSnackbarProvider>,
+);
+```
+
+## Quel texte s'affiche ?
+
+| Résultat                       | Texte                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| Réussite avec un message       | Champ `message` du corps : `{ "statusCode": 201, "message": "Livre créé." }`      |
+| Réussite sans message          | « Enregistrement réussi. », « Modification réussie. » ou « Suppression réussie. » |
+| Échec avec un message          | Champ `message` du corps, sinon `detail`, sinon `title` de l'erreur d'API         |
+| Serveur injoignable            | « Le serveur n'a pas pu être joint. Réessayez. »                                  |
+| Erreur de validation de champs | Rien : [`RHFForm`](../form/form.mdx) l'affiche déjà sous chaque champ             |
+| Requête annulée, lecture `GET` | Rien                                                                              |
+
+`getMessage` remplace ce choix au cas par cas :
+
+```tsx
+<HttpSnackbarProvider
+  getMessage={(outcome) => {
+    if (outcome.url === "/connexion") return outcome.ok ? "Bienvenue" : undefined; // texte par défaut
+    if (outcome.url === "/journal") return null; // rien
+    return undefined;
+  }}
+>
+```
+
+:::caution
+
+Si une entité a un champ `message` métier (commentaire, notification), c'est lui qui s'affiche après
+sa création. Utiliser alors `getMessage`, ou `snackbar: false` sur le hook.
+
+:::
+
+## Couper la snackbar d'un hook
+
+```tsx
+const saveDraft = useHttpPut("/brouillons/1", { snackbar: false });
+const books = useHttpCrud<IBook>("/livres", { listQuery, snackbar: false });
+```
+
+## Props
+
+| Prop              | Type                                                            | Défaut                                        | Description                                                          |
+| ----------------- | --------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
+| `children`        | `ReactNode`                                                     |                                               | Application, ou partie dont les écritures affichent un message.      |
+| `successDuration` | `number \| null`                                                | `4000`                                        | Durée d'une réussite en ms ; `null` : jusqu'à la fermeture.          |
+| `errorDuration`   | `number \| null`                                                | `6000`                                        | Durée d'un échec en ms ; `null` : jusqu'à la fermeture.              |
+| `position`        | `{ vertical, horizontal }`                                      | `{ vertical: "bottom", horizontal: "right" }` | Coin de l'écran ; toute la largeur sur mobile.                       |
+| `maxVisible`      | `number`                                                        | `3`                                           | Messages visibles en même temps. Une réussite ne cache pas un échec. |
+| `getMessage`      | `(outcome: HttpSnackbarOutcome) => string \| null \| undefined` |                                               | Texte, `null` pour ne rien afficher, `undefined` pour le défaut.     |
+| `closeLabel`      | `string`                                                        | « Fermer »                                    | Nom du bouton de fermeture.                                          |
+
+## Accessibilité
+
+- Réussite annoncée avec `role="status"`, échec avec `role="alert"`, y compris quand un dialogue est
+  ouvert.
+- La minuterie s'arrête au survol et au focus. Échap ferme un message à la fois.
+
+## Quand ne pas l'utiliser
+
+- Pour une erreur à garder sous les yeux : [`ApiErrorAlert`](../content-display/api-error-alert.mdx)
+  (référence copiable, bouton « Réessayer »).
+- Pour demander une décision : [`ConfirmDialog`](../actions/confirm-dialog.mdx).

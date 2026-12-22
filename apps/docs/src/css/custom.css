@@ -1,12 +1,13 @@
 /*
- * Thème de la documentation (conventions décrites par le skill `adr-ui-design` de adr-react).
+ * Thème de la documentation : règles du skill `adr-ui-design` de adr-react, avec les couleurs
+ * propres à ce site (le skill n'en définit aucune).
  *
  * - Neutres chauds communs à tout le site (blanc beige en clair, brun très sombre en sombre).
  * - Une palette par section, choisie par `html[data-adr-section]` (posé par src/theme/Root) :
  *   corail pour l'accueil, bleu pour adr-react, rouge pour adr-nest, vert pour adr-misc,
  *   violet pour adr-shape.
  * - Interface épurée : aplats de couleur, bordures fines, aucun dégradé ni ombre portée
- *   décorative, aucune animation d'apparition.
+ *   décorative. Le mouvement confirme ou explique, il ne décore pas.
  */
 
 /* 1. Tokens : mode clair. */
@@ -54,6 +55,9 @@
   --adr-radius: 0.625rem;
   --adr-radius-sm: 0.4rem;
   --adr-duration: 150ms;
+  --adr-duration-move: 250ms;
+  --adr-ease: cubic-bezier(0.2, 0, 0, 1);
+  --adr-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* 2. Tokens : mode sombre (`html` : Infima déclare ses couleurs sombres sur `html[data-theme]`). */
@@ -303,6 +307,13 @@ body {
  * Bascule clair / sombre : bouton bordé. Les classes du thème sont des modules CSS hachés
  * (`colorModeToggle_xxxx`, `toggleButton_xxxx`), d'où les sélecteurs `[class*=…]`.
  */
+.navbar [class*="colorModeToggle"] {
+  /* Le thème fixe 2rem : le bouton, plus grand, débordait et se décentrait. */
+  width: auto;
+  height: auto;
+  flex-shrink: 0;
+}
+
 .navbar [class*="toggleButton"] {
   width: 2.25rem;
   height: 2.25rem;
@@ -401,6 +412,7 @@ html[data-adr-section="shape"] .theme-doc-markdown::before {
   border-collapse: separate;
   border-radius: var(--adr-radius);
   border-spacing: 0;
+  overscroll-behavior-x: contain;
 }
 
 .markdown table thead tr {
@@ -426,8 +438,7 @@ html[data-adr-section="shape"] .theme-doc-markdown::before {
 }
 
 .theme-admonition {
-  border: 1px solid var(--adr-border);
-  border-left: 4px solid var(--ifm-alert-border-color);
+  border: 1px solid var(--ifm-alert-border-color);
 }
 
 /* Cartes (index de catégorie) et pagination : bordure fine, accent au survol. */

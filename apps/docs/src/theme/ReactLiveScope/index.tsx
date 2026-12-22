@@ -2,6 +2,7 @@ import * as adrContract from "@etiennea20/adr-misc/contract";
 import * as adrReact from "@etiennea20/adr-react";
 import * as adrReactForm from "@etiennea20/adr-react/form";
 import * as adrReactFormDate from "@etiennea20/adr-react/form-date";
+import * as adrReactHttpSnackbar from "@etiennea20/adr-react/http-snackbar";
 import * as adrReactKeyboard from "@etiennea20/adr-react/keyboard";
 import * as adrReactList from "@etiennea20/adr-react/list";
 import * as adrReactMui from "@etiennea20/adr-react/mui";
@@ -43,6 +44,7 @@ const ReactLiveScope = {
   ...adrReactFormDate,
   ...adrReactList,
   ...adrReactKeyboard,
+  ...adrReactHttpSnackbar,
   ...adrShape,
   ...adrShapeSchema,
   ...adrShapeMesh,
