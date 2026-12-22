@@ -225,8 +225,8 @@ Skills additionnels (conventions, sans inventaire d'exports) :
 - Le champ `bin` du `package.json` doit déclarer `"<skill>-skills": "./bin/install-<skill>.mjs"` :
   `install:skills` échoue sinon.
 - Existant : `adr-ui-design` dans adr-react (conventions d'UI, commande `adr-ui-design-skills`).
-  Toute interface (doc comprise) suit ce skill ; le modifier en même temps que le thème de
-  `apps/docs`.
+  Toute interface (doc comprise) suit ce skill. Il ne définit **aucune couleur** : la palette est
+  choisie par chaque projet (celle de la doc est dans `apps/docs/src/css/custom.css`).
 
 Format (strict, analysé par les scripts de `scripts/`) :
 

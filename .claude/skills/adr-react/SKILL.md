@@ -1,6 +1,6 @@
 ---
 name: adr-react
-description: "À utiliser pour développer ou utiliser @etiennea20/adr-react : composants React basés sur MUI (thème des conventions d'UI adr, bascule clair / sombre, confirmation et actions de ligne, affichage de contenu, champs validés à la sortie, formulaires react-hook-form), hooks, raccourcis clavier et utilitaires front (interface générique, routing TanStack Router, listes reliées à l'URL avec Next.js ou sans routeur, filtres de liste, modèles CRUD, fetch avec Axios et TanStack Query, erreurs d'API typées). Donne l'inventaire des éléments publics, leur signature, leurs props, leur point d'entrée et un exemple d'utilisation."
+description: "À utiliser pour développer ou utiliser @etiennea20/adr-react : composants React basés sur MUI (thème des conventions d'UI adr, bascule clair / sombre, confirmation et actions de ligne, affichage de contenu, champs validés à la sortie, formulaires react-hook-form), hooks, raccourcis clavier et utilitaires front (interface générique, routing TanStack Router, listes reliées à l'URL avec Next.js ou sans routeur, filtres de liste, modèles CRUD, fetch avec Axios et TanStack Query, snackbar des requêtes HTTP, erreurs d'API typées). Donne l'inventaire des éléments publics, leur signature, leurs props, leur point d'entrée et un exemple d'utilisation."
 metadata:
   generated-by: adr-package/install-skills
   source: packages/adr-react/SKILLS.md
@@ -28,6 +28,9 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
   - `@etiennea20/adr-react/fetch` : hooks de requête (`HttpProvider`, `useHttpGet`,
     `useHttpGetList`, `useHttpPost`, `useHttpCrud`, `useHttpCrudMutations`…) et erreurs d'API pour Axios et TanStack
     Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
+  - `@etiennea20/adr-react/http-snackbar` : `HttpSnackbarProvider` (message vert ou rouge après
+    chaque écriture `useHttp*`) et `useSnackbar` (`@mui/material`, emotion,
+    `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
     (`@tanstack/react-router`) ;
   - `@etiennea20/adr-react/list` : `useUrlListQuery` (liste reliée à l'URL avec n'importe quel
@@ -42,6 +45,8 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
   `ApiErrorAlert` affiche le reste avec le `requestId` copiable.
 - Le mode clair ou sombre suit l'attribut `data-theme` de `<html>`, posé par l'application
   (rendu serveur ou script de tête) puis changé par `ColorModeToggle` / `useColorMode`.
+- Les couleurs appartiennent au projet : `createAdrTheme({ palette })` les reçoit ; sans elles, le
+  thème prend celles des projets adr.
 - Tous les modules sont marqués `"use client"` (compatibles React Server Components).
 
 ## Catégories
@@ -57,9 +62,10 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [form-file](reference.md#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
 - [form-text](reference.md#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `PasswordStrengthLevels`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
 - [ui](reference.md#ui) : interface générique et téléchargement (`downloadBlob`, `IVisuallyHiddenProps`, `VisuallyHidden`)
-- [theme](reference.md#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI et bascule clair / sombre (`AdrThemeProvider`, `ColorModeToggle`, `createAdrTheme`, `EAdrAccent`, `EColorModeStorage`, `IAdrThemeOptions`, `IAdrThemeProviderProps`, `IColorModeState`, `IColorModeToggleProps`, `IUseColorModeOptions`, `useColorMode`)
+- [theme](reference.md#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI et bascule clair / sombre (`AdrThemeProvider`, `ColorModeToggle`, `createAdrTheme`, `EAdrAccent`, `EColorModeStorage`, `IAdrModeColors`, `IAdrThemeOptions`, `IAdrThemePalette`, `IAdrThemeProviderProps`, `IColorModeState`, `IColorModeToggleProps`, `IUseColorModeOptions`, `useColorMode`)
 - [permissions](reference.md#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
 - [fetch](reference.md#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiHttpClient`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
+- [http-snackbar](reference.md#http-snackbar) (`@etiennea20/adr-react/http-snackbar`) : messages de réussite et d'échec des écritures HTTP (`HttpSnackbarOutcome`, `HttpSnackbarProvider`, `IHttpSnackbarPosition`, `IHttpSnackbarProviderProps`, `ISnackbarApi`, `SnackbarSeverity`, `useSnackbar`)
 - [routing](reference.md#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
 - [list](reference.md#list) (`@etiennea20/adr-react/list`) : listes reliées à l'URL quel que soit le routeur et état d'une liste filtrée (`IListState`, `IUrlAdapter`, `IUrlNavigateOptions`, `IUseListStateOptions`, `IUseUrlListQueryOptions`, `useListState`, `useMemoryUrlAdapter`, `useUrlListQuery`)
 - [next](reference.md#next) (`@etiennea20/adr-react/next`) : intégration à Next.js (`useNextUrlAdapter`)
