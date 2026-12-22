@@ -73,6 +73,68 @@ describe("createAdrTheme", () => {
     expect(theme.components?.MuiLink?.defaultProps?.underline).toBe("always");
   });
 
+  it("prend les couleurs du projet, sans reste des couleurs adr", () => {
+    const light = {
+      background: "#ffffff",
+      surface: "#fafafa",
+      text: "#101010",
+      accent: "#0b5cad",
+      success: "#1b6e3c",
+      error: "#b3261e",
+    };
+    const dark = {
+      ...light,
+      background: "#101010",
+      surface: "#181818",
+      text: "#f0f0f0",
+      accent: "#8ab8f0",
+      info: "#66d9e8",
+      textSecondary: "#b0b0b0",
+      border: "#333333",
+      muted: "#222222",
+    };
+    const theme = createAdrTheme({ accent: EAdrAccent.NEST, palette: { light, dark } });
+    const lightPalette = paletteOf(theme, "light");
+    expect(lightPalette.primary).toMatchObject({ main: "#0b5cad", contrastText: "#ffffff" });
+    expect(lightPalette.primary).toHaveProperty("mainChannel", "11 92 173");
+    expect(lightPalette.info.main).toBe("#0b5cad");
+    expect(lightPalette.text.secondary).toBe("#585858");
+    expect(paletteOf(theme, "dark")).toMatchObject({
+      primary: { main: "#8ab8f0", contrastText: "#000000" },
+      info: { main: "#66d9e8" },
+      text: { secondary: "#b0b0b0" },
+      divider: "#333333",
+      action: { hover: "#222222" },
+    });
+    for (const mode of ["light", "dark"] as const) {
+      const adr = JSON.stringify(paletteOf(createAdrTheme(), mode));
+      const { primary, error, success, divider } = paletteOf(theme, mode);
+      for (const color of [primary.main, primary.dark, error.dark, success.light, divider]) {
+        expect(adr).not.toContain(color);
+      }
+    }
+    const single = createAdrTheme({ palette: { light } });
+    expect(paletteOf(single, "dark").background.default).toBe("#ffffff");
+  });
+
+  it("refuse une couleur de projet qui n'est pas hexadécimale", () => {
+    const light = {
+      background: "white",
+      surface: "#fff",
+      text: "#111",
+      accent: "#0b5cad",
+      success: "#1b6e3c",
+      error: "#b3261e",
+    };
+    expect(() => createAdrTheme({ palette: { light } })).toThrow();
+  });
+
+  it("floute la page derrière un dialogue et arrondit son cadre autour des boutons", () => {
+    const styles = createAdrTheme().components?.MuiDialog?.styleOverrides;
+    expect(styles?.root).toEqual({ "& > .MuiBackdrop-root": { backdropFilter: "blur(6px)" } });
+    expect(JSON.stringify(styles?.paper)).toContain("calc(0.4rem + 8px)");
+  });
+
   it("applique les surcharges MUI après le thème adr", () => {
     const theme = createAdrTheme({ overrides: { shape: { borderRadius: 4 } } });
     expect(theme.shape.borderRadius).toBe(4);

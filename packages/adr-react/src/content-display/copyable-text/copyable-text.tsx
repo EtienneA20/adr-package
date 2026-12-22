@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { useCopyToClipboard } from "../../hooks";
 import { CheckIcon, CopyIcon } from "../../icons";
+import { IconSwap } from "../../mui-shared";
 import { VisuallyHidden } from "../../ui";
 
 /**
@@ -70,7 +71,11 @@ export function CopyableText({
       </Box>
       <Tooltip title={feedback || label}>
         <IconButton size="small" aria-label={label} onClick={() => void copy()}>
-          {status === "copied" ? <CheckIcon fontSize="small" /> : <CopyIcon fontSize="small" />}
+          <IconSwap
+            from={<CopyIcon fontSize="small" />}
+            to={<CheckIcon fontSize="small" />}
+            active={status === "copied"}
+          />
         </IconButton>
       </Tooltip>
       <VisuallyHidden>

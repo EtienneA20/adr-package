@@ -1,5 +1,5 @@
 /**
- * Palettes d'accent des conventions d'UI adr (skill `adr-ui-design`) : corail par défaut, puis
+ * Palettes d'accent des projets adr : corail par défaut, puis
  * une couleur par section (bleu pour adr-react, rouge pour adr-nest, vert pour adr-misc, violet
  * pour adr-shape, `SHAPE` depuis 0.6.0).
  *

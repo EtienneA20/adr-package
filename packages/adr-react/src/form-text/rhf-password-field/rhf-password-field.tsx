@@ -6,6 +6,7 @@ import type { FieldPath, FieldValues } from "react-hook-form";
 import { type IFieldBaseProps, useFormField, useRHFFieldProps } from "../../form-core";
 import { textFieldPropsOf, textOf } from "../../form-shared";
 import { VisibilityIcon, VisibilityOffIcon } from "../../icons";
+import { IconSwap } from "../../mui-shared";
 
 /**
  * Props de {@link RHFPasswordField}.
@@ -158,7 +159,7 @@ export function RHFPasswordField<TValues extends FieldValues, TName extends Fiel
         }}
         edge="end"
       >
-        {visible ? <VisibilityOffIcon /> : <VisibilityIcon />}
+        <IconSwap from={<VisibilityIcon />} to={<VisibilityOffIcon />} active={visible} />
       </IconButton>
     </InputAdornment>
   );

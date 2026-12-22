@@ -1,8 +1,15 @@
-import { createTheme, type Shadows, type Theme, type ThemeOptions } from "@mui/material/styles";
+import {
+  createTheme,
+  type PaletteOptions,
+  type Shadows,
+  type Theme,
+  type ThemeOptions,
+} from "@mui/material/styles";
 
+import { MOVE_DURATION_MS } from "../../mui-shared";
 import { EAdrAccent } from "../adr-accent";
 import { adrComponents } from "../adr-components";
-import { adrPaletteOf } from "../adr-palette";
+import { adrPaletteOf, type IAdrThemePalette, projectPaletteOf } from "../adr-palette";
 import { ADR_FONTS } from "../adr-tokens";
 
 /**
@@ -18,6 +25,11 @@ export interface IAdrThemeOptions {
   /** Palette d'accent (couleur `primary`). Par défaut : corail. */
   accent?: EAdrAccent | undefined;
   /**
+   * Couleurs du projet, à la place des neutres et de l'accent adr (`accent` est alors ignoré).
+   * Les nuances (survol, fond teinté, texte posé dessus, transparences) en sont déduites.
+   */
+  palette?: IAdrThemePalette | undefined;
+  /**
    * Options MUI fusionnées après celles du thème adr (typographie, composants, points de
    * rupture…), pour adapter le thème à une application sans le réécrire.
    */
@@ -29,21 +41,39 @@ const NO_SHADOWS = Array.from({ length: 25 }, () => "none") as Shadows;
 
 const TITLE = { fontWeight: 700, letterSpacing: "-0.02em" } as const;
 
-/** Durée des transitions (couleur et bordure uniquement, `--adr-duration`). */
+/** Durée des transitions de couleur et de bordure (`--adr-duration`). */
 const DURATION = 150;
 
 /**
- * Crée le thème MUI des conventions d'UI adr (skill `adr-ui-design`) : neutres chauds, un
- * accent, mode clair et sombre, typographie système, aucune ombre ni ripple, cibles de 44 px,
+ * Palette d'un mode : celle du projet, sinon celle de l'accent adr.
+ *
+ * @param options - Options du thème.
+ * @param mode - Mode de couleur.
+ * @returns Les options de palette MUI.
+ */
+function modePalette(options: IAdrThemeOptions, mode: "light" | "dark"): PaletteOptions {
+  const { accent = EAdrAccent.CORAL, palette } = options;
+  if (!palette) return adrPaletteOf(accent, mode);
+  return projectPaletteOf(palette[mode] ?? palette.light, mode);
+}
+
+/**
+ * Crée le thème MUI des règles d'UI adr (skill `adr-ui-design`) : mode clair et sombre, typographie système, aucune ombre ni ripple, cibles de 44 px,
  * focus visible et liens soulignés.
  *
  * Le thème utilise les variables CSS de MUI et contient les deux modes. Le mode actif est celui
  * de l'attribut `data-theme` de `<html>` (`"light"` par défaut, `"dark"`), posé par
  * l'application avant le rendu comme le prévoient les conventions : le thème du système n'est
- * jamais suivi. À fournir à `AdrThemeProvider` (recommandé) ou au `ThemeProvider` de MUI.
+ * jamais suivi.
  *
- * @param options - Accent et surcharges MUI facultatives.
+ * Les règles d'UI ne fixent aucune couleur : un nouveau projet donne les siennes avec `palette`.
+ * Sans elle, le thème prend les couleurs des projets adr (neutres chauds et un `accent`).
+ *
+ * À fournir à `AdrThemeProvider` (recommandé) ou au `ThemeProvider` de MUI.
+ *
+ * @param options - Palette ou accent, et surcharges MUI facultatives.
  * @returns Le thème MUI.
+ * @throws {@link Error} Si une couleur de `palette` n'est pas hexadécimale.
  * @example
  * ```tsx
  * const theme = createAdrTheme({ accent: EAdrAccent.REACT });
@@ -52,14 +82,14 @@ const DURATION = 150;
  * @since 0.3.0
  */
 export function createAdrTheme(options: IAdrThemeOptions = {}): Theme {
-  const { accent = EAdrAccent.CORAL, overrides = {} } = options;
+  const { overrides = {} } = options;
   return createTheme(
     {
       cssVariables: { colorSchemeSelector: "data-theme" },
       defaultColorScheme: "light",
       colorSchemes: {
-        light: { palette: adrPaletteOf(accent, "light") },
-        dark: { palette: adrPaletteOf(accent, "dark") },
+        light: { palette: modePalette(options, "light") },
+        dark: { palette: modePalette(options, "dark") },
       },
       shape: { borderRadius: 10 },
       shadows: NO_SHADOWS,
@@ -68,9 +98,9 @@ export function createAdrTheme(options: IAdrThemeOptions = {}): Theme {
           shortest: DURATION,
           shorter: DURATION,
           short: DURATION,
-          standard: DURATION,
-          complex: DURATION,
-          enteringScreen: DURATION,
+          standard: MOVE_DURATION_MS,
+          complex: MOVE_DURATION_MS,
+          enteringScreen: MOVE_DURATION_MS,
           leavingScreen: DURATION,
         },
       },

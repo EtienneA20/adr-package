@@ -1,6 +1,7 @@
-import { Checkbox, TableBody, TableCell, TableRow } from "@mui/material";
+import { Checkbox, type SxProps, TableBody, TableCell, TableRow, type Theme } from "@mui/material";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 
+import { mergeSx, revealSx } from "../../mui-shared";
 import { cellText, cellValue } from "../client-rows";
 import type { IDataTableColumn } from "../data-table-types";
 import { cellSx, hoverHandlers, type ITableLayout } from "../table-layout";
@@ -30,6 +31,27 @@ export interface IDataTableBodyProps<TRow> {
   striped: boolean;
   /** Réglages d'affichage. */
   layout: ITableLayout;
+  /** Dévoile les lignes par balayage (premier affichage). */
+  reveal: boolean;
+}
+
+/** Décalage entre deux lignes dévoilées, et nombre de lignes décalées. */
+const REVEAL_STEP_MS = 20;
+const REVEAL_STEPS = 7;
+
+/**
+ * Styles d'une ligne : curseur si elle est cliquable, balayage au premier affichage.
+ *
+ * @param clickable - Ligne cliquable.
+ * @param reveal - Premier affichage.
+ * @param index - Rang de la ligne (les suivantes arrivent ensemble après la huitième).
+ * @returns Les styles `sx`.
+ */
+function rowSx(clickable: boolean, reveal: boolean, index: number): SxProps<Theme> {
+  return mergeSx(
+    clickable ? { cursor: "pointer" } : undefined,
+    reveal ? revealSx(Math.min(index, REVEAL_STEPS) * REVEAL_STEP_MS) : undefined,
+  );
 }
 
 /**
@@ -63,7 +85,6 @@ function clickableRow<TRow>(row: TRow, onRowClick: ((row: TRow) => void) | undef
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key === "Enter") onRowClick(row);
     },
-    sx: { cursor: "pointer" },
   };
 }
 
@@ -71,10 +92,12 @@ function clickableRow<TRow>(row: TRow, onRowClick: ((row: TRow) => void) | undef
  * Une ligne de données : case de sélection, cellules et actions.
  *
  * @typeParam TRow - Type d'une ligne.
- * @param props - Ligne et props du corps.
+ * @param props - Ligne, rang et props du corps.
  * @returns La ligne.
  */
-function DataRow<TRow>(props: IDataTableBodyProps<TRow> & { row: TRow }): ReactElement {
+function DataRow<TRow>(
+  props: IDataTableBodyProps<TRow> & { row: TRow; index: number },
+): ReactElement {
   const { row, columns, layout } = props;
   const id = props.getRowId(row);
   const isSelected = props.selected?.has(id) ?? false;
@@ -86,6 +109,7 @@ function DataRow<TRow>(props: IDataTableBodyProps<TRow> & { row: TRow }): ReactE
       hover={layout.highlight === "row" || layout.highlight === "both"}
       selected={isSelected}
       {...clickableRow(row, props.onRowClick)}
+      sx={rowSx(props.onRowClick !== undefined, props.reveal, props.index)}
     >
       {props.selected ? (
         <TableCell padding="checkbox" onClick={stop}>
@@ -129,8 +153,8 @@ export function DataTableBody<TRow>(props: IDataTableBodyProps<TRow>): ReactElem
     <TableBody
       sx={props.striped ? { "& tr:nth-of-type(even)": { bgcolor: "action.hover" } } : undefined}
     >
-      {props.rows.map((row) => (
-        <DataRow key={props.getRowId(row)} {...props} row={row} />
+      {props.rows.map((row, index) => (
+        <DataRow key={props.getRowId(row)} {...props} row={row} index={index} />
       ))}
     </TableBody>
   );
