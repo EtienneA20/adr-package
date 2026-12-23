@@ -4,9 +4,9 @@ title: AdrThemeProvider et createAdrTheme
 
 # AdrThemeProvider et createAdrTheme
 
-Thème MUI des [conventions d'UI](../conventions-ui.mdx) : neutres chauds, un accent (corail par
-défaut, une couleur par section), typographie système, aucune ombre ni ripple, cibles tactiles de
-44 px, focus visible et liens soulignés.
+Thème MUI des [conventions d'UI](../conventions-ui.mdx) : typographie système, aucune ombre ni
+ripple, cibles tactiles de 44 px, focus visible, liens soulignés, page floutée derrière un dialogue.
+Les couleurs sont celles du projet, ou à défaut celles des projets adr.
 
 ```tsx
 import { AdrThemeProvider, createAdrTheme, EAdrAccent } from "@etiennea20/adr-react/mui";
@@ -61,6 +61,37 @@ function Demo() {
   );
 }
 ```
+
+## Donner ses couleurs
+
+Un nouveau projet passe sa palette à `createAdrTheme`. Six couleurs hexadécimales suffisent par
+mode ; le survol, les fonds teintés, les transparences et le texte posé sur les aplats en sont
+déduits.
+
+```tsx
+const theme = createAdrTheme({
+  palette: {
+    light: { background, surface, text, accent, success, error },
+    dark: { background, surface, text, accent, success, error }, // valeurs du mode sombre
+  },
+});
+
+<AdrThemeProvider theme={theme}>
+  <App />
+</AdrThemeProvider>;
+```
+
+| Rôle                         | Obligatoire | Usage                                                          |
+| ---------------------------- | ----------- | -------------------------------------------------------------- |
+| `background`, `surface`      | oui         | Fond de page ; cartes, champs et dialogues.                    |
+| `text`                       | oui         | Texte principal.                                               |
+| `accent`, `success`, `error` | oui         | Aplats et textes : contraste ≥ 4,5:1 avec les fonds.           |
+| `info`                       | non         | Information. Par défaut : `accent`.                            |
+| `textSecondary`, `border`    | non         | Texte secondaire, bordures. Déduits de `text` et `background`. |
+| `muted`                      | non         | En-têtes de tableau et survols. Déduit de même.                |
+
+Sans `dark`, les couleurs claires servent aux deux modes. Sans `palette`, le thème prend les
+couleurs des projets adr et l'`accent` choisi.
 
 ## Adapter le thème
 

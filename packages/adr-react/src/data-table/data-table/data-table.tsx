@@ -8,6 +8,7 @@ import type { IDataTableProps, IDataTableQuery } from "../data-table-types";
 import { DataTableHead } from "../table-head";
 import { DataTablePagination } from "../table-pagination";
 import { DataTableToolbar } from "../table-toolbar";
+import { useElasticScroll } from "../use-elastic-scroll";
 
 /**
  * Tableau de données relié au contrat de liste d'`@etiennea20/adr-misc/contract`, construit sur
@@ -21,6 +22,9 @@ import { DataTableToolbar } from "../table-toolbar";
  * paramètres d'URL de TanStack Router) ou **local** (`rows` : tri, recherche, filtre et
  * pagination en mémoire). Les états de chargement, d'erreur (format d'erreur d'API) et vide sont
  * intégrés.
+ *
+ * Les lignes se dévoilent une seule fois, au premier affichage, et la fin du défilement à la
+ * molette est élastique (sauf si l'utilisateur réduit les animations).
  *
  * @typeParam TRow - Type d'une ligne.
  * @typeParam TQuery - Requête de liste contrôlée.
@@ -48,6 +52,7 @@ export function DataTable<TRow, TQuery extends IDataTableQuery = IDataTableQuery
   props: IDataTableProps<TRow, TQuery>,
 ): ReactElement {
   const model = useDataTableModel(props as unknown as IDataTableProps<TRow>);
+  const elasticRef = useElasticScroll();
   return (
     <Paper variant="outlined" sx={props.sx}>
       {model.toolbar ? <DataTableToolbar {...model.toolbar} /> : null}
@@ -59,7 +64,7 @@ export function DataTable<TRow, TQuery extends IDataTableQuery = IDataTableQuery
       <Box sx={{ height: 4 }}>
         {model.refreshing ? <LinearProgress aria-label="Chargement" /> : null}
       </Box>
-      <TableContainer sx={{ maxHeight: props.maxHeight }}>
+      <TableContainer ref={elasticRef} sx={{ maxHeight: props.maxHeight }}>
         <Table
           stickyHeader
           size={model.compact ? "small" : "medium"}

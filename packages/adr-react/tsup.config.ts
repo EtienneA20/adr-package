@@ -13,6 +13,7 @@ export default defineConfig((options) => ({
     "list/index": "src/list/index.ts",
     "next/index": "src/next/index.ts",
     "keyboard/index": "src/keyboard/index.ts",
+    "http-snackbar/index": "src/http-snackbar/index.ts",
   },
   format: ["esm", "cjs"],
   target: "es2022",

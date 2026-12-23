@@ -1,11 +1,11 @@
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useIsBrowser from "@docusaurus/useIsBrowser";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
+import { CopyButton } from "../copy-button";
 import styles from "./skill-download.module.css";
 
-const COPIED_FEEDBACK_MS = 2000;
 const DEFAULT_FILES = ["SKILL.md", "reference.md"] as const;
 
 type Scope = "project" | "global";
@@ -44,38 +44,11 @@ function useSiteOrigin(): string {
  * @returns Le bloc de commande.
  */
 function CommandBlock({ label, command }: ICommandBlockProps): ReactNode {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) {
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      setCopied(false);
-    }, COPIED_FEEDBACK_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [copied]);
-
-  const copy = (): void => {
-    navigator.clipboard.writeText(command).then(
-      () => {
-        setCopied(true);
-      },
-      () => {
-        setCopied(false);
-      },
-    );
-  };
-
   return (
     <div className={styles.command}>
       <div className={styles.commandHeader}>
         <span className={styles.commandLabel}>{label}</span>
-        <button type="button" className={styles.copy} onClick={copy} aria-live="polite">
-          {copied ? "Copié !" : "Copier"}
-        </button>
+        <CopyButton text={command} />
       </div>
       <pre className={styles.code}>
         <code>{command}</code>

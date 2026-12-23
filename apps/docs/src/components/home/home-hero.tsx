@@ -1,47 +1,20 @@
 import Link from "@docusaurus/Link";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { CopyButton } from "../copy-button";
 import styles from "./home.module.css";
 
 const INSTALL_COMMAND = "pnpm add @etiennea20/adr-misc";
-const COPIED_FEEDBACK_MS = 2000;
 
 /** Bloc de commande d'installation avec bouton de copie dans le presse-papiers. */
 function InstallCommand(): ReactNode {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) {
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      setCopied(false);
-    }, COPIED_FEEDBACK_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [copied]);
-
-  const copy = (): void => {
-    navigator.clipboard.writeText(INSTALL_COMMAND).then(
-      () => {
-        setCopied(true);
-      },
-      () => {
-        setCopied(false);
-      },
-    );
-  };
-
   return (
     <div className={styles.install}>
       <code>
         <span className={styles.prompt}>$ </span>
         {INSTALL_COMMAND}
       </code>
-      <button type="button" className={styles.copy} onClick={copy} aria-live="polite">
-        {copied ? "Copié !" : "Copier"}
-      </button>
+      <CopyButton text={INSTALL_COMMAND} />
     </div>
   );
 }

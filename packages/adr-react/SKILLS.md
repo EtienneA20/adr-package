@@ -7,7 +7,7 @@ description: >-
   raccourcis clavier et
   utilitaires front (interface générique, routing TanStack Router, listes reliées à l'URL avec
   Next.js ou sans routeur, filtres de liste, modèles CRUD, fetch avec Axios et TanStack Query,
-  erreurs d'API typées). Donne l'inventaire des éléments publics,
+  snackbar des requêtes HTTP, erreurs d'API typées). Donne l'inventaire des éléments publics,
   leur signature, leurs props, leur point d'entrée et un exemple d'utilisation.
 ---
 
@@ -33,6 +33,9 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
   - `@etiennea20/adr-react/fetch` : hooks de requête (`HttpProvider`, `useHttpGet`,
     `useHttpGetList`, `useHttpPost`, `useHttpCrud`, `useHttpCrudMutations`…) et erreurs d'API pour Axios et TanStack
     Query (`axios`, `@tanstack/react-query`, `@etiennea20/adr-misc` avec `zod`) ;
+  - `@etiennea20/adr-react/http-snackbar` : `HttpSnackbarProvider` (message vert ou rouge après
+    chaque écriture `useHttp*`) et `useSnackbar` (`@mui/material`, emotion,
+    `@etiennea20/adr-misc` avec `zod`) ;
   - `@etiennea20/adr-react/routing` : routes de liste et `useListQuery`
     (`@tanstack/react-router`) ;
   - `@etiennea20/adr-react/list` : `useUrlListQuery` (liste reliée à l'URL avec n'importe quel
@@ -47,6 +50,8 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
   `ApiErrorAlert` affiche le reste avec le `requestId` copiable.
 - Le mode clair ou sombre suit l'attribut `data-theme` de `<html>`, posé par l'application
   (rendu serveur ou script de tête) puis changé par `ColorModeToggle` / `useColorMode`.
+- Les couleurs appartiennent au projet : `createAdrTheme({ palette })` les reçoit ; sans elles, le
+  thème prend celles des projets adr.
 - Tous les modules sont marqués `"use client"` (compatibles React Server Components).
 
 ## Table des matières
@@ -62,9 +67,10 @@ MUI (≥ 9) et alignée sur les conventions d'UI adr (skill `adr-ui-design`).
 - [form-file](#form-file) (`@etiennea20/adr-react/form`) : champs de fichier (`IRHFFileDropzoneFieldProps`, `IRHFFileFieldProps`, `IRHFImageFieldProps`, `RHFFileDropzoneField`, `RHFFileField`, `RHFImageField`)
 - [form-text](#form-text) (`@etiennea20/adr-react/form`) : champs de texte et de nombres (`IRHFColorFieldProps`, `IRHFCurrencyFieldProps`, `IRHFEmailFieldProps`, `IRHFFormattedTextFieldProps`, `IRHFIbanFieldProps`, `IRHFNumberFieldProps`, `IRHFOtpFieldProps`, `IRHFPasswordFieldProps`, `IRHFPercentFieldProps`, `IRHFPhoneFieldProps`, `IRHFPostalCodeFieldProps`, `IRHFSearchFieldProps`, `IRHFSiretFieldProps`, `IRHFTextAreaFieldProps`, `IRHFTextFieldProps`, `IRHFUrlFieldProps`, `PasswordStrengthLevels`, `RHFColorField`, `RHFCurrencyField`, `RHFEmailField`, `RHFFormattedTextField`, `RHFIbanField`, `RHFNumberField`, `RHFOtpField`, `RHFPasswordField`, `RHFPercentField`, `RHFPhoneField`, `RHFPostalCodeField`, `RHFSearchField`, `RHFSiretField`, `RHFTextAreaField`, `RHFTextField`, `RHFUrlField`)
 - [ui](#ui) : interface générique et téléchargement (`downloadBlob`, `IVisuallyHiddenProps`, `VisuallyHidden`)
-- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI et bascule clair / sombre (`AdrThemeProvider`, `ColorModeToggle`, `createAdrTheme`, `EAdrAccent`, `EColorModeStorage`, `IAdrThemeOptions`, `IAdrThemeProviderProps`, `IColorModeState`, `IColorModeToggleProps`, `IUseColorModeOptions`, `useColorMode`)
+- [theme](#theme) (`@etiennea20/adr-react/mui`) : thème MUI des conventions d'UI et bascule clair / sombre (`AdrThemeProvider`, `ColorModeToggle`, `createAdrTheme`, `EAdrAccent`, `EColorModeStorage`, `IAdrModeColors`, `IAdrThemeOptions`, `IAdrThemePalette`, `IAdrThemeProviderProps`, `IColorModeState`, `IColorModeToggleProps`, `IUseColorModeOptions`, `useColorMode`)
 - [permissions](#permissions) (`@etiennea20/adr-react/permissions`) : masquer les actions interdites (`Can`, `ICanProps`, `IPermissionsContext`, `IPermissionsProviderProps`, `PermissionsProvider`, `useCan`, `usePermissions`)
 - [fetch](#fetch) (`@etiennea20/adr-react/fetch`) : erreurs d'API et hooks de requête Axios + TanStack Query (`ApiQueryError`, `createApiHttpClient`, `createApiQueryClient`, `downloadFile`, `HttpMutationUrl`, `HttpProvider`, `httpQueryKey`, `ICrudUpdateVariables`, `IDownloadFileOptions`, `IHttpCrud`, `IHttpCrudMutations`, `IHttpProviderProps`, `installApiErrorInterceptor`, `IUseHttpCrudMutationsOptions`, `IUseHttpCrudOptions`, `IUseHttpGetListOptions`, `IUseHttpGetOptions`, `IUseHttpMutationOptions`, `shouldRetryApiError`, `toApiRequestError`, `useApiMutation`, `useApiQuery`, `useHttpClient`, `useHttpCrud`, `useHttpCrudMutations`, `useHttpDelete`, `useHttpDownload`, `useHttpGet`, `useHttpGetList`, `useHttpPatch`, `useHttpPost`, `useHttpPut`)
+- [http-snackbar](#http-snackbar) (`@etiennea20/adr-react/http-snackbar`) : messages de réussite et d'échec des écritures HTTP (`HttpSnackbarOutcome`, `HttpSnackbarProvider`, `IHttpSnackbarPosition`, `IHttpSnackbarProviderProps`, `ISnackbarApi`, `SnackbarSeverity`, `useSnackbar`)
 - [routing](#routing) (`@etiennea20/adr-react/routing`) : listes reliées à l'URL avec TanStack Router (`IListSearchOptions`, `IUseListQueryOptions`, `listSearchOptions`, `useListQuery`)
 - [list](#list) (`@etiennea20/adr-react/list`) : listes reliées à l'URL quel que soit le routeur et état d'une liste filtrée (`IListState`, `IUrlAdapter`, `IUrlNavigateOptions`, `IUseListStateOptions`, `IUseUrlListQueryOptions`, `useListState`, `useMemoryUrlAdapter`, `useUrlListQuery`)
 - [next](#next) (`@etiennea20/adr-react/next`) : intégration à Next.js (`useNextUrlAdapter`)
@@ -1733,7 +1739,7 @@ function DataTable<TRow, TQuery extends IDataTableQuery = IDataTableQuery>(
 ): ReactElement;
 ```
 
-**Description** : tableau de données relié au contrat de liste d'`@etiennea20/adr-misc/contract`, construit sur la `Table` de MUI : tri simple ou multiple (Maj + clic, `aria-sort`), pagination à partir d'une `IPage` (total facultatif), recherche globale `q`, panneau de filtres généré depuis les champs du contrat, colonnes masquables, densité, sélection de lignes, ligne cliquable, actions, export CSV, en-tête fixe, première colonne fixée, et mise en évidence au survol de la ligne, de la colonne ou des deux. Deux modes : **serveur** (`page`, `query` et `onQueryChange`, la requête pouvant venir des paramètres d'URL de TanStack Router) ou **local** (`rows` : tri, recherche, filtre et pagination en mémoire). Les états de chargement, d'erreur (format d'erreur d'API) et vide sont intégrés.
+**Description** : tableau de données relié au contrat de liste d'`@etiennea20/adr-misc/contract`, construit sur la `Table` de MUI : tri simple ou multiple (Maj + clic, `aria-sort`), pagination à partir d'une `IPage` (total facultatif), recherche globale `q`, panneau de filtres généré depuis les champs du contrat, colonnes masquables, densité, sélection de lignes, ligne cliquable, actions, export CSV, en-tête fixe, première colonne fixée, et mise en évidence au survol de la ligne, de la colonne ou des deux. Deux modes : **serveur** (`page`, `query` et `onQueryChange`, la requête pouvant venir des paramètres d'URL de TanStack Router) ou **local** (`rows` : tri, recherche, filtre et pagination en mémoire). Les états de chargement, d'erreur (format d'erreur d'API) et vide sont intégrés. Les lignes se dévoilent une seule fois, au premier affichage, et la fin du défilement à la molette est élastique (sauf si l'utilisateur réduit les animations).
 
 **Paramètres**
 
@@ -3967,7 +3973,7 @@ const schema: IStandardSchema<{ title: string }> = z.object({ title: z.string() 
 function RHFSubmitButton(props: IRHFSubmitButtonProps): ReactElement | null;
 ```
 
-**Description** : bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de chargement et désactivation pendant l'envoi, pour éviter une double soumission. À placer dans un `RHFForm` (ou un `FormProvider`), en général dans `RHFFormActions`. Un seul bouton principal par formulaire.
+**Description** : bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de chargement et désactivation pendant l'envoi, pour éviter une double soumission, puis coche et pulsation quand l'envoi a réussi (jamais après un échec). À placer dans un `RHFForm` (ou un `FormProvider`), en général dans `RHFFormActions`. Un seul bouton principal par formulaire.
 
 **Paramètres** : `props`, voir [`IRHFSubmitButtonProps`](#irhfsubmitbuttonprops).
 
@@ -4003,6 +4009,8 @@ import { RHFFormActions, RHFResetButton, RHFSubmitButton } from "@etiennea20/adr
 interface IRHFSubmitButtonProps extends Omit<ButtonProps, "type"> {
   children?: ButtonProps["children"];
   disableWhenPristine?: boolean | undefined;
+  confirmSuccess?: boolean | undefined;
+  successLabel?: string | undefined;
 }
 ```
 
@@ -4012,6 +4020,8 @@ interface IRHFSubmitButtonProps extends Omit<ButtonProps, "type"> {
 
 - `children` (optionnel) : libellé du bouton. Par défaut : « Enregistrer ».
 - `disableWhenPristine` (optionnel) : désactive le bouton tant que le formulaire n'a pas été modifié. Par défaut `false`.
+- `confirmSuccess` (optionnel) : confirme un envoi réussi sur le bouton (coche et pulsation, 1,5 s). Par défaut `true` ; `false` pour un envoi qui n'enregistre rien (recherche, filtre).
+- `successLabel` (optionnel) : texte annoncé aux lecteurs d'écran après un envoi réussi. Par défaut : « Enregistré ».
 - et toutes les props du `Button` de MUI, sauf `type`.
 
 **Retour** : sans objet (type).
@@ -8394,7 +8404,7 @@ const EAdrAccent = {
 type EAdrAccent = (typeof EAdrAccent)[keyof typeof EAdrAccent];
 ```
 
-**Description** : palettes d'accent des conventions d'UI adr (skill `adr-ui-design`) : corail par défaut, puis une couleur par section (bleu pour adr-react, rouge pour adr-nest, vert pour adr-misc, violet pour adr-shape, `SHAPE` depuis 0.6.0). À passer à `createAdrTheme` ou `AdrThemeProvider` : l'accent devient la couleur `primary` du thème MUI (boutons principaux, champ actif, liens, focus). Un seul accent par écran.
+**Description** : palettes d'accent des projets adr : corail par défaut, puis une couleur par section (bleu pour adr-react, rouge pour adr-nest, vert pour adr-misc, violet pour adr-shape, `SHAPE` depuis 0.6.0). À passer à `createAdrTheme` ou `AdrThemeProvider` : l'accent devient la couleur `primary` du thème MUI (boutons principaux, champ actif, liens, focus). Un seul accent par écran.
 
 **Paramètres** : aucun.
 
@@ -8427,15 +8437,15 @@ const theme = createAdrTheme({ accent: EAdrAccent.REACT });
 function createAdrTheme(options?: IAdrThemeOptions): Theme;
 ```
 
-**Description** : crée le thème MUI des conventions d'UI adr (skill `adr-ui-design`) : neutres chauds, un accent, mode clair et sombre, typographie système, aucune ombre ni ripple, cibles de 44 px, focus visible et liens soulignés. Le thème utilise les variables CSS de MUI et contient les deux modes. Le mode actif est celui de l'attribut `data-theme` de `<html>` (`"light"` par défaut, `"dark"`), posé par l'application avant le rendu comme le prévoient les conventions : le thème du système n'est jamais suivi. À fournir à `AdrThemeProvider` (recommandé) ou au `ThemeProvider` de MUI.
+**Description** : crée le thème MUI des règles d'UI adr (skill `adr-ui-design`) : mode clair et sombre, typographie système, aucune ombre ni ripple, cibles de 44 px, focus visible et liens soulignés. Le thème utilise les variables CSS de MUI et contient les deux modes. Le mode actif est celui de l'attribut `data-theme` de `<html>` (`"light"` par défaut, `"dark"`), posé par l'application avant le rendu comme le prévoient les conventions : le thème du système n'est jamais suivi. Les règles d'UI ne fixent aucune couleur : un nouveau projet donne les siennes avec `palette` ; sans elle, le thème prend les couleurs des projets adr (neutres chauds et un `accent`). À fournir à `AdrThemeProvider` (recommandé) ou au `ThemeProvider` de MUI.
 
 **Paramètres**
 
-- `options` : accent et surcharges MUI facultatives.
+- `options` : palette ou accent, et surcharges MUI facultatives.
 
 **Retour** : le thème MUI.
 
-**Erreurs** : aucune.
+**Erreurs** : `Error` si une couleur de `palette` n'est pas hexadécimale.
 
 **Exemple**
 
@@ -8462,6 +8472,7 @@ const theme = createAdrTheme({ accent: EAdrAccent.REACT });
 ```ts
 interface IAdrThemeOptions {
   accent?: EAdrAccent | undefined;
+  palette?: IAdrThemePalette | undefined;
   overrides?: ThemeOptions | undefined;
 }
 ```
@@ -8471,6 +8482,7 @@ interface IAdrThemeOptions {
 **Paramètres** (membres)
 
 - `accent` (optionnel) : palette d'accent (couleur `primary`). Par défaut : corail.
+- `palette` (optionnel) : couleurs du projet, à la place des neutres et de l'accent adr (`accent` est alors ignoré). Les nuances (survol, fond teinté, texte posé dessus, transparences) en sont déduites. Voir [`IAdrThemePalette`](#iadrthemepalette).
 - `overrides` (optionnel) : options MUI fusionnées après celles du thème adr (typographie, composants, points de rupture…), pour adapter le thème à une application sans le réécrire.
 
 **Retour** : sans objet (type).
@@ -8484,6 +8496,103 @@ import { EAdrAccent } from "@etiennea20/adr-react/mui";
 import type { IAdrThemeOptions } from "@etiennea20/adr-react/mui";
 
 const options: IAdrThemeOptions = { accent: EAdrAccent.NEST };
+```
+
+### `IAdrThemePalette`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `theme`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.9.0                                                 |
+| Source         | `src/theme/adr-palette/adr-palette.ts`                |
+| Tests          | `src/theme/create-adr-theme/create-adr-theme.test.ts` |
+
+**Signature**
+
+```ts
+interface IAdrThemePalette {
+  light: IAdrModeColors;
+  dark?: IAdrModeColors | undefined;
+}
+```
+
+**Description** : palette d'un projet, passée à `createAdrTheme` : ses couleurs en mode clair et en mode sombre.
+
+**Paramètres** (membres)
+
+- `light` : couleurs du mode clair.
+- `dark` (optionnel) : couleurs du mode sombre. Par défaut : celles du mode clair (application à un seul mode).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IAdrThemePalette } from "@etiennea20/adr-react/mui";
+
+const palette: IAdrThemePalette = { light: LIGHT_COLORS, dark: DARK_COLORS };
+```
+
+### `IAdrModeColors`
+
+| Champ          | Valeur                                                |
+| -------------- | ----------------------------------------------------- |
+| Catégorie      | `theme`                                               |
+| Point d'entrée | `@etiennea20/adr-react/mui`                           |
+| Statut         | stable                                                |
+| Depuis         | 0.9.0                                                 |
+| Source         | `src/theme/adr-palette/adr-palette.ts`                |
+| Tests          | `src/theme/create-adr-theme/create-adr-theme.test.ts` |
+
+**Signature**
+
+```ts
+interface IAdrModeColors {
+  background: string;
+  surface: string;
+  text: string;
+  accent: string;
+  success: string;
+  error: string;
+  info?: string | undefined;
+  textSecondary?: string | undefined;
+  border?: string | undefined;
+  muted?: string | undefined;
+}
+```
+
+**Description** : couleurs d'un mode (clair ou sombre) d'une palette de projet, en hexadécimal. Les rôles facultatifs sont déduits des autres.
+
+**Paramètres** (membres)
+
+- `background`, `surface`, `text` : fond de page ; cartes, champs et dialogues ; texte principal.
+- `accent`, `success`, `error` : accent, réussite, échec. Employés en aplat et en texte : contraste ≥ 4,5:1 avec `background` et `surface`.
+- `info` (optionnel) : information. Par défaut : `accent`.
+- `textSecondary` (optionnel) : texte secondaire. Par défaut : `text` atténué vers `background`.
+- `border` (optionnel) : bordures et séparateurs. Par défaut : `background` teinté de `text`.
+- `muted` (optionnel) : en-têtes de tableau et survols. Par défaut : `background` légèrement teinté de `text`.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IAdrModeColors } from "@etiennea20/adr-react/mui";
+
+const light: IAdrModeColors = {
+  background: "#ffffff",
+  surface: "#ffffff",
+  text: "#111111",
+  accent: "#0b5cad",
+  success: "#1b6e3c",
+  error: "#b3261e",
+};
 ```
 
 ### `AdrThemeProvider`
@@ -9435,6 +9544,7 @@ interface IUseHttpMutationOptions<TResult, TVariables> extends Omit<
   body?: ((variables: TVariables) => unknown) | undefined;
   invalidate?: readonly string[] | false | undefined;
   parse?: ((data: unknown) => TResult) | undefined;
+  snackbar?: boolean | undefined;
 }
 ```
 
@@ -9445,6 +9555,7 @@ interface IUseHttpMutationOptions<TResult, TVariables> extends Omit<
 - `body` (optionnel) : corps envoyé, calculé à partir des variables (par exemple sans l'identifiant déjà dans l'URL). Par défaut : les variables (`POST`, `PUT`, `PATCH`), aucun corps (`DELETE`).
 - `invalidate` (optionnel) : URLs dont le cache est rafraîchi après une réussite (toutes les requêtes `useHttp*` sous chacune, voir `httpQueryKey`), ou `false`. Par défaut : la collection écrite, c'est-à-dire l'URL d'un `POST`, et l'URL sans son dernier segment pour `PUT`, `PATCH` et `DELETE` (`/livres/42` rafraîchit `/livres` et ses fiches).
 - `parse` (optionnel) : valide le corps de la réponse. Par défaut : accepté tel quel.
+- `snackbar` (optionnel) : `false` : aucune snackbar pour cette écriture, réussie ou non. Sans effet hors d'un `HttpSnackbarProvider` (`@etiennea20/adr-react/http-snackbar`). Par défaut `true`.
 
 **Retour** : sans objet (type).
 
@@ -9944,6 +10055,7 @@ const todos = useHttpCrudMutations<ITodo, ICreateTodo, IUpdateTodo>("/todos");
 interface IUseHttpCrudMutationsOptions<TItem> {
   updateMethod?: "patch" | "put" | undefined;
   parseItem?: ((data: unknown) => TItem) | undefined;
+  snackbar?: boolean | undefined;
 }
 ```
 
@@ -9953,6 +10065,7 @@ interface IUseHttpCrudMutationsOptions<TItem> {
 
 - `updateMethod` (optionnel) : méthode de modification. Par défaut `patch` (convention d'adr-nest).
 - `parseItem` (optionnel) : valide une entité reçue (fiche, création, modification).
+- `snackbar` (optionnel) : `false` : aucune snackbar pour les écritures de cette ressource. Sans effet hors d'un `HttpSnackbarProvider` (`@etiennea20/adr-react/http-snackbar`). Par défaut `true`.
 
 **Retour** : sans objet (type).
 
@@ -10413,6 +10526,284 @@ import { useHttpPut } from "@etiennea20/adr-react/fetch";
 
 const replaceBook = useHttpPut<IBook, IBook>((book) => `/livres/${book.id}`);
 replaceBook.mutate(book);
+```
+
+## http-snackbar
+
+Point d'entrée `@etiennea20/adr-react/http-snackbar` (exige `@mui/material` ≥ 9, emotion et
+`@etiennea20/adr-misc` ≥ 0.8 avec `zod` ; `/fetch` en plus pour les messages automatiques) : messages
+affichés après chaque écriture des hooks `useHttp*`, et à la demande.
+
+### `HttpSnackbarProvider`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `http-snackbar`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                                      |
+| Statut         | stable                                                                     |
+| Depuis         | 0.9.0                                                                      |
+| Source         | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.tsx`      |
+| Tests          | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.test.tsx` |
+
+**Signature**
+
+```ts
+function HttpSnackbarProvider(props: IHttpSnackbarProviderProps): ReactElement;
+```
+
+**Description** : affiche un message après chaque écriture des hooks `useHttpPost`, `useHttpPut`, `useHttpPatch`, `useHttpDelete`, `useHttpCrud` et `useHttpCrudMutations` : vert pour une réussite (4 s), rouge pour un échec (6 s). Le texte vient du back : champ `message` du corps, sinon `detail` puis `title` d'une erreur d'API, sinon un texte générique (« Suppression réussie. »). Les lectures (`useHttpGet`…) n'affichent rien, ni une erreur de validation qui porte sur des champs, déjà montrée par `RHFForm`. Les messages s'empilent (3 au plus) et une réussite ne cache jamais un échec. À poser une fois, sous `AdrThemeProvider`. Pour une écriture silencieuse, passer `snackbar: false` au hook. Si une entité a un champ `message` métier (commentaire, notification), c'est lui qui s'afficherait : utiliser `getMessage` ou `snackbar: false`.
+
+**Paramètres** : `props`, voir [`IHttpSnackbarProviderProps`](#ihttpsnackbarproviderprops).
+
+**Retour** : les enfants et la pile de messages.
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import { HttpProvider } from "@etiennea20/adr-react/fetch";
+import { HttpSnackbarProvider } from "@etiennea20/adr-react/http-snackbar";
+
+<HttpProvider client={api}>
+  <HttpSnackbarProvider>
+    <App />
+  </HttpSnackbarProvider>
+</HttpProvider>;
+```
+
+### `IHttpSnackbarProviderProps`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `http-snackbar`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                                      |
+| Statut         | stable                                                                     |
+| Depuis         | 0.9.0                                                                      |
+| Source         | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.tsx`      |
+| Tests          | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IHttpSnackbarProviderProps {
+  children: ReactNode;
+  successDuration?: number | null | undefined;
+  errorDuration?: number | null | undefined;
+  position?: IHttpSnackbarPosition | undefined;
+  maxVisible?: number | undefined;
+  getMessage?: ((outcome: HttpSnackbarOutcome) => string | null | undefined) | undefined;
+  closeLabel?: string | undefined;
+}
+```
+
+**Description** : props de `HttpSnackbarProvider`.
+
+**Paramètres** (props)
+
+- `children` : application, ou partie de l'application, dont les écritures affichent un message.
+- `successDuration`, `errorDuration` (optionnels) : durée d'affichage d'une réussite (4000) et d'un échec (6000), en millisecondes ; `null` : jusqu'à la fermeture.
+- `position` (optionnel) : position des messages. Par défaut : en bas à droite (toute la largeur sur mobile).
+- `maxVisible` (optionnel) : nombre de messages visibles en même temps. Par défaut 3.
+- `getMessage` (optionnel) : choisit le texte d'un résultat : un texte, `null` pour ne rien afficher, ou `undefined` pour le texte par défaut.
+- `closeLabel` (optionnel) : nom du bouton de fermeture. Par défaut : « Fermer ».
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```tsx
+import type { IHttpSnackbarProviderProps } from "@etiennea20/adr-react/http-snackbar";
+
+const props: IHttpSnackbarProviderProps = { successDuration: 3000, children: <App /> };
+```
+
+### `IHttpSnackbarPosition`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `http-snackbar`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                                      |
+| Statut         | stable                                                                     |
+| Depuis         | 0.9.0                                                                      |
+| Source         | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.tsx`      |
+| Tests          | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.test.tsx` |
+
+**Signature**
+
+```ts
+interface IHttpSnackbarPosition {
+  vertical: "top" | "bottom";
+  horizontal: "left" | "center" | "right";
+}
+```
+
+**Description** : coin de l'écran où s'affichent les messages de `HttpSnackbarProvider`.
+
+**Paramètres** (membres)
+
+- `vertical` : haut ou bas de l'écran.
+- `horizontal` : alignement horizontal sur grand écran (toute la largeur sur mobile).
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { IHttpSnackbarPosition } from "@etiennea20/adr-react/http-snackbar";
+
+const position: IHttpSnackbarPosition = { vertical: "top", horizontal: "center" };
+```
+
+### `HttpSnackbarOutcome`
+
+| Champ          | Valeur                                                                     |
+| -------------- | -------------------------------------------------------------------------- |
+| Catégorie      | `http-snackbar`                                                            |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                                      |
+| Statut         | stable                                                                     |
+| Depuis         | 0.9.0                                                                      |
+| Source         | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.tsx`      |
+| Tests          | `src/http-snackbar/http-snackbar-provider/http-snackbar-provider.test.tsx` |
+
+**Signature**
+
+```ts
+type HttpSnackbarOutcome =
+  | {
+      ok: true;
+      method: "post" | "put" | "patch" | "delete";
+      url: string;
+      status: number;
+      data: unknown;
+    }
+  | { ok: false; method: "post" | "put" | "patch" | "delete"; url: string; error: unknown };
+```
+
+**Description** : résultat d'une écriture, reçu par `getMessage` de `HttpSnackbarProvider` : réussite (statut et corps de la réponse) ou échec (erreur).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { HttpSnackbarOutcome } from "@etiennea20/adr-react/http-snackbar";
+
+const getMessage = (outcome: HttpSnackbarOutcome) =>
+  outcome.ok && outcome.url === "/connexion" ? "Bienvenue" : undefined;
+```
+
+### `useSnackbar`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `http-snackbar`                                        |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                  |
+| Statut         | stable                                                 |
+| Depuis         | 0.9.0                                                  |
+| Source         | `src/http-snackbar/use-snackbar/use-snackbar.ts`       |
+| Tests          | `src/http-snackbar/use-snackbar/use-snackbar.test.tsx` |
+
+**Signature**
+
+```ts
+function useSnackbar(): ISnackbarApi;
+```
+
+**Description** : affiche un message dans la snackbar du `HttpSnackbarProvider`, sans requête des hooks `useHttp*`. À utiliser pour une action qui n'y passe pas : copie, import local, `useApiMutation`. Les écritures `useHttp*` affichent déjà leur message.
+
+**Paramètres** : aucun.
+
+**Retour** : les commandes, voir [`ISnackbarApi`](#isnackbarapi).
+
+**Erreurs** : `Error` si aucun `HttpSnackbarProvider` n'englobe le composant.
+
+**Exemple**
+
+```tsx
+import { useSnackbar } from "@etiennea20/adr-react/http-snackbar";
+
+const { notify } = useSnackbar();
+<Button onClick={() => notify("Catalogue importé")}>Importer</Button>;
+```
+
+### `ISnackbarApi`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `http-snackbar`                                        |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                  |
+| Statut         | stable                                                 |
+| Depuis         | 0.9.0                                                  |
+| Source         | `src/http-snackbar/use-snackbar/use-snackbar.ts`       |
+| Tests          | `src/http-snackbar/use-snackbar/use-snackbar.test.tsx` |
+
+**Signature**
+
+```ts
+interface ISnackbarApi {
+  notify: (message: string, severity?: SnackbarSeverity) => void;
+}
+```
+
+**Description** : commandes renvoyées par `useSnackbar`.
+
+**Paramètres** (membres)
+
+- `notify` : affiche un message. Sans `severity`, c'est une réussite. Fonction stable entre les rendus.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import { useSnackbar } from "@etiennea20/adr-react/http-snackbar";
+import type { ISnackbarApi } from "@etiennea20/adr-react/http-snackbar";
+
+const { notify }: ISnackbarApi = useSnackbar();
+```
+
+### `SnackbarSeverity`
+
+| Champ          | Valeur                                                 |
+| -------------- | ------------------------------------------------------ |
+| Catégorie      | `http-snackbar`                                        |
+| Point d'entrée | `@etiennea20/adr-react/http-snackbar`                  |
+| Statut         | stable                                                 |
+| Depuis         | 0.9.0                                                  |
+| Source         | `src/http-snackbar/use-snackbar/use-snackbar.ts`       |
+| Tests          | `src/http-snackbar/use-snackbar/use-snackbar.test.tsx` |
+
+**Signature**
+
+```ts
+type SnackbarSeverity = "success" | "error";
+```
+
+**Description** : sens d'un message : réussite (vert) ou échec (rouge).
+
+**Paramètres** : aucun.
+
+**Retour** : sans objet (type).
+
+**Erreurs** : aucune.
+
+**Exemple**
+
+```ts
+import type { SnackbarSeverity } from "@etiennea20/adr-react/http-snackbar";
+
+const severity: SnackbarSeverity = response.ok ? "success" : "error";
 ```
 
 ## routing

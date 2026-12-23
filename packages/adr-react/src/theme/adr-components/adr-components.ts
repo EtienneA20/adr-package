@@ -1,5 +1,7 @@
 import type { Components, CssVarsTheme, Theme } from "@mui/material/styles";
 
+import { DIALOG_IN_ANIMATION, MOTION_OK } from "../../mui-shared";
+
 /** Rayon des boutons, éléments de menu et pastilles (`--adr-radius-sm`). */
 const RADIUS_SM = "0.4rem";
 /** Hauteur minimale d'une cible tactile. */
@@ -29,10 +31,29 @@ function focusRing(theme: Theme): Record<string, string | number> {
 }
 
 /**
+ * Dialogue mis en avant : page floutée derrière, arrivée avec une légère mise à l'échelle.
+ *
+ * @returns Les surcharges de `Dialog`.
+ */
+function dialogComponent(): NonNullable<Components<Theme>["MuiDialog"]> {
+  return {
+    styleOverrides: {
+      // S'ajoute au voile de MUI, qui suffit seul si le navigateur ne floute pas.
+      root: { "& > .MuiBackdrop-root": { backdropFilter: "blur(6px)" } },
+      paper: {
+        // Concentrique avec les boutons, à 8 px du bord (`DialogActions`).
+        "&:not(.MuiDialog-paperFullScreen)": { borderRadius: `calc(${RADIUS_SM} + 8px)` },
+        [MOTION_OK]: { animation: DIALOG_IN_ANIMATION },
+      },
+    },
+  };
+}
+
+/**
  * Surcharges des composants MUI pour respecter le skill `adr-ui-design` : aplats et bordures
  * fines, aucune ombre ni effet qui suit le pointeur (ripple désactivé), cibles de 44 px, focus
- * visible, liens soulignés, en-têtes de tableau atténués, mouvements neutralisés quand
- * l'utilisateur les réduit.
+ * visible, liens soulignés, en-têtes de tableau atténués, page floutée derrière un dialogue,
+ * mouvements neutralisés quand l'utilisateur les réduit.
  *
  * @returns Les surcharges de composants.
  * @internal
@@ -80,6 +101,7 @@ export function adrComponents(): Components<Theme> {
       defaultProps: { variant: "outlined" },
       styleOverrides: { root: { borderRadius: "0.875rem" } },
     },
+    MuiDialog: dialogComponent(),
     MuiLink: {
       defaultProps: { underline: "always" },
       styleOverrides: { root: { textUnderlineOffset: "0.2em", textDecorationThickness: 1 } },

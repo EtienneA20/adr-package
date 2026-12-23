@@ -6,7 +6,8 @@ sidebar_position: 4
 # RHFSubmitButton
 
 Bouton de soumission du formulaire englobant : action principale (aplat d'accent), indicateur de
-chargement et désactivation **pendant l'envoi** pour éviter une double soumission.
+chargement et désactivation **pendant l'envoi** pour éviter une double soumission, puis coche et
+**pulsation après une réussite** (jamais après un échec).
 
 ```tsx
 import { RHFSubmitButton } from "@etiennea20/adr-react/form";
@@ -30,11 +31,13 @@ import { RHFSubmitButton } from "@etiennea20/adr-react/form";
 
 Toutes celles du `Button` de MUI (sauf `type`), et :
 
-| Prop                  | Type        | Défaut          | Description                                         |
-| --------------------- | ----------- | --------------- | --------------------------------------------------- |
-| `children`            | `ReactNode` | « Enregistrer » | Libellé.                                            |
-| `disableWhenPristine` | `boolean`   | `false`         | Désactivé tant que le formulaire n'est pas modifié. |
-| `variant`             | `string`    | `contained`     | Variante MUI.                                       |
+| Prop                  | Type        | Défaut          | Description                                                                        |
+| --------------------- | ----------- | --------------- | ---------------------------------------------------------------------------------- |
+| `children`            | `ReactNode` | « Enregistrer » | Libellé.                                                                           |
+| `disableWhenPristine` | `boolean`   | `false`         | Désactivé tant que le formulaire n'est pas modifié.                                |
+| `confirmSuccess`      | `boolean`   | `true`          | Coche et pulsation après un envoi réussi. `false` pour une recherche ou un filtre. |
+| `successLabel`        | `string`    | « Enregistré »  | Texte annoncé aux lecteurs d'écran après un envoi réussi.                          |
+| `variant`             | `string`    | `contained`     | Variante MUI.                                                                      |
 
 ## Quand ne pas l'utiliser
 

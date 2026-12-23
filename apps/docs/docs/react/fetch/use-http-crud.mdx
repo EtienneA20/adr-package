@@ -61,13 +61,14 @@ function Books() {
 
 ## Options
 
-| Option         | Type               | Défaut  | Description                                    |
-| -------------- | ------------------ | ------- | ---------------------------------------------- |
-| `listQuery`    | `object \| null`   |         | Requête de la liste ; sans elle, pas de liste. |
-| `id`           | `string \| number` |         | Fiche à charger ; sans lui, pas de fiche.      |
-| `updateMethod` | `"patch" \| "put"` | `patch` | Méthode de `update`.                           |
-| `parseItem`    | `(data) => TItem`  |         | Valide une entité reçue.                       |
-| `parsePage`    | `(data) => IPage`  |         | Valide une page reçue.                         |
+| Option         | Type               | Défaut  | Description                                                                                                                |
+| -------------- | ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `listQuery`    | `object \| null`   |         | Requête de la liste ; sans elle, pas de liste.                                                                             |
+| `id`           | `string \| number` |         | Fiche à charger ; sans lui, pas de fiche.                                                                                  |
+| `updateMethod` | `"patch" \| "put"` | `patch` | Méthode de `update`.                                                                                                       |
+| `parseItem`    | `(data) => TItem`  |         | Valide une entité reçue.                                                                                                   |
+| `snackbar`     | `boolean`          | `true`  | `false` : pas de message après les écritures (voir [`HttpSnackbarProvider`](../http-snackbar/http-snackbar-provider.mdx)). |
+| `parsePage`    | `(data) => IPage`  |         | Valide une page reçue.                                                                                                     |
 
 `update.mutate({ id, data })` envoie `data` à `<ressource>/<id>` ; `remove.mutate(id)` supprime.
 Chaque écriture rafraîchit la liste et les fiches de la ressource.

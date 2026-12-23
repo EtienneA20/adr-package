@@ -40,6 +40,9 @@ const queryClient = createApiQueryClient(); // pas de nouvel essai sur une erreu
   même pour les appels Axios directs ; une instance créée avec `axios.create` convient aussi.
 - Deux API : deux `HttpProvider` imbriqués, le plus proche l'emporte.
 
+- Un message après chaque écriture : ajouter
+  [`HttpSnackbarProvider`](../http-snackbar/http-snackbar-provider.mdx) sous `HttpProvider`.
+
 ## useHttpClient
 
 Renvoie l'instance du provider, pour une requête que les hooks ne couvrent pas (envoi de

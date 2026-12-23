@@ -28,6 +28,11 @@ export interface IUseHttpCrudMutationsOptions<TItem> {
   updateMethod?: "patch" | "put" | undefined;
   /** Valide une entité reçue (fiche, création, modification). */
   parseItem?: ((data: unknown) => TItem) | undefined;
+  /**
+   * `false` : aucune snackbar pour les écritures de cette ressource. Sans effet hors d'un
+   * `HttpSnackbarProvider` (`@etiennea20/adr-react/http-snackbar`). Par défaut `true`.
+   */
+  snackbar?: boolean | undefined;
 }
 
 /**
@@ -163,11 +168,12 @@ export function useHttpCrudMutations<TItem, TCreate = Partial<TItem>, TUpdate = 
   resourceUrl: string,
   options: IUseHttpCrudMutationsOptions<TItem> = {},
 ): IHttpCrudMutations<TItem, TCreate, TUpdate> {
-  const { parseItem } = options;
+  const { parseItem, snackbar } = options;
   const updateOptions = {
     mutationKey: [CRUD_MUTATION_KEY, resourceUrl, "update"],
     body: (variables: ICrudUpdateVariables<TUpdate>) => variables.data,
     parse: parseItem,
+    snackbar,
   };
   const updateUrl = (variables: ICrudUpdateVariables<TUpdate>): string =>
     crudItemUrl(resourceUrl, variables.id);
@@ -178,10 +184,12 @@ export function useHttpCrudMutations<TItem, TCreate = Partial<TItem>, TUpdate = 
     create: useHttpPost<TItem, TCreate>(resourceUrl, {
       mutationKey: [CRUD_MUTATION_KEY, resourceUrl, "create"],
       parse: parseItem,
+      snackbar,
     }),
     update: options.updateMethod === "put" ? put : patch,
     remove: useHttpDelete<unknown, CrudId>((id) => crudItemUrl(resourceUrl, id), {
       mutationKey: [CRUD_MUTATION_KEY, resourceUrl, "remove"],
+      snackbar,
     }),
     ...usePendingIds(resourceUrl),
   };

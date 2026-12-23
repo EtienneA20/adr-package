@@ -47,4 +47,9 @@ export interface IUseHttpMutationOptions<TResult, TVariables> extends Omit<
   invalidate?: readonly string[] | false | undefined;
   /** Valide le corps de la réponse. Par défaut : accepté tel quel. */
   parse?: ((data: unknown) => TResult) | undefined;
+  /**
+   * `false` : aucune snackbar pour cette écriture, réussie ou non. Sans effet hors d'un
+   * `HttpSnackbarProvider` (`@etiennea20/adr-react/http-snackbar`). Par défaut `true`.
+   */
+  snackbar?: boolean | undefined;
 }

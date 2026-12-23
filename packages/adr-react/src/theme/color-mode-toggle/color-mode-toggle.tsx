@@ -3,7 +3,7 @@ import { IconButton, type SxProps, type Theme, Tooltip } from "@mui/material";
 import type { ReactElement } from "react";
 
 import { MoonIcon, SunIcon } from "../../icons";
-import { mergeSx } from "../../mui-shared";
+import { IconSwap, mergeSx } from "../../mui-shared";
 import type { EColorModeStorage } from "../color-mode-storage";
 import { useColorMode } from "../use-color-mode";
 
@@ -68,7 +68,7 @@ export function ColorModeToggle({
         aria-label={label}
         sx={mergeSx({ border: 1, borderColor: "divider", color: "text.secondary" }, sx)}
       >
-        {isDark ? <MoonIcon aria-hidden /> : <SunIcon aria-hidden />}
+        <IconSwap from={<SunIcon />} to={<MoonIcon />} active={isDark} />
       </IconButton>
     </Tooltip>
   );

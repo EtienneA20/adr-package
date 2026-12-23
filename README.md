@@ -113,8 +113,8 @@ Le miroir GitHub Packages reste disponible, mais il exige un token GitHub (class
 ### Installer les skills Claude Code d'un package
 
 Chaque package publié embarque son skill Claude Code (inventaire de ses éléments publics).
-adr-react embarque en plus `adr-ui-design` (conventions d'UI : palette, mode clair / sombre,
-composants, responsive), avec sa propre commande. Aucune installation automatique : depuis la
+adr-react embarque en plus `adr-ui-design` (règles d'UI : forme, mouvement, interaction,
+responsive ; aucune couleur), avec sa propre commande. Aucune installation automatique : depuis la
 racine du projet consommateur,
 
 ```powershell

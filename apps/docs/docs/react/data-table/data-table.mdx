@@ -244,6 +244,13 @@ Toute modification du tri, de la taille de page, de la recherche ou du filtre re
 page 1. Sans total (`withTotal: false`), la pagination affiche « 21–40 sur plus de 40 » et le
 bouton suivant suit `hasNextPage`.
 
+## Mouvement
+
+Les lignes se dévoilent par balayage une seule fois, au premier affichage : ni le tri, ni le
+changement de page, ni une recherche ne rejouent l'effet. Arrivé au bout du défilement à la molette
+(`maxHeight`, ou un tableau plus large que l'écran), le contenu dépasse de quelques pixels puis
+revient. Rien ne bouge si l'utilisateur réduit les animations.
+
 ## Props principales
 
 | Prop                | Type                                       | Défaut     | Description                                                                                                    |

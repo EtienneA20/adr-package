@@ -1,7 +1,7 @@
 import type { EAdrAccent } from "../adr-accent";
 
 /**
- * Mode de couleur des conventions d'UI adr : clair (par défaut) ou sombre, jamais celui du
+ * Mode de couleur des projets adr : clair (par défaut) ou sombre, jamais celui du
  * système.
  *
  * @internal
@@ -9,7 +9,7 @@ import type { EAdrAccent } from "../adr-accent";
 export type AdrColorMode = "light" | "dark";
 
 /**
- * Neutres d'un mode (voir le skill `adr-ui-design`, section « Neutres »).
+ * Neutres d'un mode.
  *
  * @internal
  */
@@ -47,7 +47,8 @@ export interface IAdrAccentTokens {
 }
 
 /**
- * Neutres des deux modes, recopiés du skill `adr-ui-design` (à modifier ensemble).
+ * Neutres des deux modes, identiques à ceux d'`apps/docs/src/css/custom.css` (à modifier
+ * ensemble).
  *
  * @internal
  */
@@ -71,7 +72,8 @@ export const ADR_NEUTRALS: Readonly<Record<AdrColorMode, IAdrNeutrals>> = {
 };
 
 /**
- * Palettes d'accent des deux modes, recopiées du skill `adr-ui-design` (à modifier ensemble).
+ * Palettes d'accent des deux modes, identiques à celles d'`apps/docs/src/css/custom.css` (à
+ * modifier ensemble).
  *
  * @internal
  */
@@ -161,7 +163,7 @@ export const ADR_ACCENTS: Readonly<
 };
 
 /**
- * Polices des conventions d'UI adr.
+ * Polices des règles d'UI adr.
  *
  * @internal
  */
