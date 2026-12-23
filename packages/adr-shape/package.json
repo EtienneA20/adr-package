@@ -1,6 +1,6 @@
 {
   "name": "@etiennea20/adr-shape",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Conception d'objets à partir de profils 2D : tracés précis en millimètres, mesures et cotes, assemblage, volume (épaisseur, profils de bord), matériaux, aperçu 3D, configurateur et exports de fabrication (SVG, DXF, gabarit, STL / GLB).",
   "license": "MIT",
   "type": "module",
@@ -135,7 +135,7 @@
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
     "@etiennea20/adr-misc": ">=0.8.0 <1.0.0",
-    "@etiennea20/adr-react": ">=0.8.0 <1.0.0",
+    "@etiennea20/adr-react": ">=0.9.0 <1.0.0",
     "@mui/material": "^9.0.0",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
