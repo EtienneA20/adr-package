@@ -1,4 +1,10 @@
+export type { IShapeEditorSlotProps, IShapeEditorSlots } from "./editor-layout";
+export type { IOrientationSource } from "./orientation-source";
 export * from "./shape-editor";
 export * from "./shape-toolbar";
 export * from "./shortcut-help";
+export * from "./use-viewer-controls";
+export * from "./view-cube";
+export * from "./viewer-controls";
+export type { IViewerDisplayProps } from "./viewer-display-menu";
 export * from "./viewer-toolbar";

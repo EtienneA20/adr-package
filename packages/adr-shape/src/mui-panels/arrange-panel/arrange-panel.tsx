@@ -1,4 +1,4 @@
-import { TitledSection, TooltipIconButton } from "@etiennea20/adr-react/mui";
+import { TooltipIconButton } from "@etiennea20/adr-react/mui";
 import { Button, Stack, type SvgIcon, Typography } from "@mui/material";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 
@@ -23,8 +23,8 @@ import {
   SubtractIcon,
   UnionIcon,
 } from "../../mui-icons";
-import { NumberField, RefusalText, useGuardedAction } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { NumberField, RefusalText, useGuardedAction, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeEditorStore } from "../../react";
 import {
   alignSelectionCommand,
@@ -310,6 +310,7 @@ function CombineActions({ count, arrange }: IArrangeActionsProps): ReactElement 
  * partie commune). Chaque action forme une entrée d'historique ; un refus est affiché et annoncé.
  * À placer sous un `ShapeEditorProvider` (`ShapeEditor` l'affiche par défaut).
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -321,7 +322,7 @@ function CombineActions({ count, arrange }: IArrangeActionsProps): ReactElement 
  * ```
  * @since 0.2.0
  */
-export function ArrangePanel(): ReactElement {
+export function ArrangePanel({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale().arrange;
   const { selection } = useSelection();
   const [message, setMessage] = useState<string>();
@@ -330,7 +331,7 @@ export function ArrangePanel(): ReactElement {
   const anchors = selection.filter(({ kind }) => kind === ESelectionKind.ANCHOR).length;
   const count = parts || anchors;
   return (
-    <TitledSection size="small" title={locale.title}>
+    <PanelSection title={locale.title} sx={sx}>
       {count === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.empty}
@@ -343,6 +344,6 @@ export function ArrangePanel(): ReactElement {
           <RefusalText message={message} />
         </Stack>
       )}
-    </TitledSection>
+    </PanelSection>
   );
 }

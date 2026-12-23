@@ -1,5 +1,5 @@
 // Budgets de taille (minifié + gzip), vérifiés par `size-limit` à la fin de `pnpm build`.
-// Budgets par usage (D-022, relevés en D-029, D-069 et D-077) : l'application ne paie que ce qu'elle importe
+// Budgets par usage (D-022, relevés en D-029, D-069, D-077 et D-078) : l'application ne paie que ce qu'elle importe
 // (`sideEffects: false`), donc le cœur et chaque format de fichier du point d'entrée principal
 // ont leur propre budget ; le point d'entrée entier garde une limite large. Les
 // peerDependencies des sous-chemins sont ignorées, ainsi que le cœur qu'ils importent par le nom
@@ -62,7 +62,7 @@ export default [
   {
     name: "/mui",
     path: "dist/mui/index.js",
-    limit: "27 kB",
+    limit: "32 kB",
     ignore: [
       "react",
       "react-dom",

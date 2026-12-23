@@ -8,10 +8,13 @@ import {
   Stack,
   TextField,
   Typography,
+  type SxProps,
+  type Theme,
 } from "@mui/material";
 import { type ReactElement, useState } from "react";
 
 import type { IMaterial, IMaterialCatalog, IMaterialQuery, IMaterialSummary } from "../../material";
+import { mergeSx } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
 import { useMaterialCatalog } from "../../react";
 import { MaterialGrid } from "../material-grid";
@@ -41,6 +44,8 @@ export interface IMaterialPickerProps {
   readonly disabled?: boolean;
   /** Nom accessible de la grille (défaut : `material.catalog` de la locale). */
   readonly label?: string;
+  /** Styles MUI ajoutés au cadre du catalogue. */
+  readonly sx?: SxProps<Theme>;
 }
 
 /**
@@ -124,7 +129,7 @@ export function MaterialPicker(props: IMaterialPickerProps): ReactElement {
   };
   const failure = state.error?.message ?? loadError;
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} sx={mergeSx(props.sx)}>
       <TextField
         size="small"
         type="search"

@@ -11,6 +11,9 @@ const DIRECTIONS: Readonly<Record<EViewPreset, readonly [number, number, number]
   [EViewPreset.FRONT]: [0, 0, 1],
   [EViewPreset.TOP]: [0, 1, 1e-4],
   [EViewPreset.SIDE]: [1, 0, 0],
+  [EViewPreset.BACK]: [0, 0, -1],
+  [EViewPreset.LEFT]: [-1, 0, 0],
+  [EViewPreset.BOTTOM]: [0, -1, 1e-4],
   [EViewPreset.THREE_QUARTER]: [1, 0.8, 1],
 };
 

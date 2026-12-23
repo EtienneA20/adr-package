@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, type ReactElement } from "react";
 import { Mesh, OrthographicCamera, Vector3, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -91,6 +91,77 @@ describe("ViewerScene", () => {
     });
     expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);
     expect(cameraDirection().z).toBeCloseTo(1, 6);
+  });
+
+  it("annonce l'orientation de la caméra à chaque mouvement", async () => {
+    const onOrientationChange = vi.fn();
+    render(
+      <ShapeViewer
+        document={DOCUMENT}
+        debounceMs={0}
+        view={EViewPreset.SIDE}
+        onOrientationChange={onOrientationChange}
+      />,
+    );
+    await waitFor(() => {
+      expect(onOrientationChange).toHaveBeenCalled();
+    });
+    expect(onOrientationChange).toHaveBeenLastCalledWith({
+      azimuth: expect.closeTo(90, 6) as number,
+      elevation: expect.closeTo(0, 6) as number,
+    });
+    const { camera, controls } = fiber.state as ReturnType<typeof threeState>;
+    const distance = camera.position.distanceTo(controls.target);
+    camera.position.copy(controls.target).add(new Vector3(0, 0, distance));
+    camera.lookAt(controls.target);
+    act(() => {
+      fiber.orbit.onChange?.();
+    });
+    expect(onOrientationChange).toHaveBeenLastCalledWith({
+      azimuth: expect.closeTo(0, 6) as number,
+      elevation: expect.closeTo(0, 6) as number,
+    });
+  });
+
+  it("garde le zoom quand l'annonce de l'orientation change d'identité", async () => {
+    const viewer = (): ReactElement => (
+      <ShapeViewer
+        document={DOCUMENT}
+        debounceMs={0}
+        view={EViewPreset.FRONT}
+        onOrientationChange={() => undefined}
+      />
+    );
+    const { rerender } = render(viewer());
+    await waitFor(() => {
+      expect(viewerRoot()?.children).toHaveLength(1);
+    });
+    const { camera } = fiber.state as ReturnType<typeof threeState>;
+    camera.position.multiplyScalar(1.5);
+    const zoomed = camera.position.toArray();
+    rerender(viewer());
+    expect(camera.position.toArray()).toEqual(zoomed);
+  });
+
+  it("capture une autre vue sans bouger celle de l'écran, puis redessine", async () => {
+    const ref = createRef<IShapeViewerHandle>();
+    render(<ShapeViewer ref={ref} document={DOCUMENT} debounceMs={0} view={EViewPreset.FRONT} />);
+    await waitFor(() => {
+      expect(viewerRoot()?.children).toHaveLength(1);
+    });
+    const { gl, camera, invalidate } = fiber.state as ReturnType<typeof threeState>;
+    const before = camera.position.clone();
+    invalidate.mockClear();
+    gl.render.mockClear();
+    await ref.current?.capture({ view: EViewPreset.TOP });
+    const used = gl.render.mock.calls[0]?.[1] as Object3D;
+    expect(used).not.toBe(camera);
+    expect(used.position.y).toBeGreaterThan(before.y);
+    expect(camera.position.toArray()).toEqual(before.toArray());
+    expect(invalidate).toHaveBeenCalled();
+    gl.render.mockClear();
+    await ref.current?.capture();
+    expect(gl.render.mock.calls[0]?.[1]).toBe(camera);
   });
 
   it("change de projection en gardant l'angle de vue", async () => {

@@ -1,5 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import {
+  type CSSProperties,
   useImperativeHandle,
   useRef,
   type ReactElement,
@@ -12,7 +13,7 @@ import type { Material } from "three";
 import type { IShapeDocument } from "../../document";
 import type { IMeshGroup, IMeshOptions, IMeshWorkerClient } from "../../mesh";
 import type { ITextureCache } from "../../three";
-import type { EViewPreset, EViewProjection } from "../../view-options";
+import type { EViewPreset, EViewProjection, IViewOrientation } from "../../view-options";
 import { useDocumentMesh } from "../use-document-mesh";
 import { useViewRequest } from "../use-view-request";
 import type { IShapeViewerCaptureOptions } from "../viewer-capture";
@@ -68,6 +69,11 @@ export interface IShapeViewerProps {
   readonly defaultView?: EViewPreset;
   /** Appelée quand la vue change : vue choisie, ou `undefined` après une rotation libre. */
   readonly onViewChange?: (view: EViewPreset | undefined) => void;
+  /**
+   * Appelée à chaque mouvement de la caméra, avec son orientation (cube de vue, boussole). Les
+   * appels se suivent à chaque image : éviter d'y changer l'état d'un gros composant.
+   */
+  readonly onOrientationChange?: (orientation: IViewOrientation) => void;
   /** Projection (défaut `PERSPECTIVE`) ; la changer garde l'angle de vue. */
   readonly projection?: EViewProjection;
   /** Dessine les arêtes vives des pièces (défaut `false`). */
@@ -104,6 +110,10 @@ export interface IShapeViewerProps {
   readonly height?: number | string;
   /** Nom accessible du canevas (rôle `img`, défaut « Aperçu 3D du document »). */
   readonly label?: string;
+  /** Classe CSS du cadre. */
+  readonly className?: string;
+  /** Style du cadre (il l'emporte sur `height`). */
+  readonly style?: CSSProperties;
   /** Éléments react-three-fiber ajoutés à la scène. */
   readonly children?: ReactNode;
   /** Actions de la visionneuse (`setView`, `capture`). */
@@ -183,6 +193,7 @@ export function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement 
   return (
     <div
       ref={container}
+      className={props.className}
       role="img"
       aria-label={props.label ?? "Aperçu 3D du document"}
       style={style}
@@ -206,6 +217,7 @@ export function ShapeViewer({ ref, ...props }: IShapeViewerProps): ReactElement 
           background={props.background}
           shadows={props.shadows !== false}
           onUserRotate={release}
+          onOrientationChange={props.onOrientationChange}
           apiRef={api}
         />
         {props.children}

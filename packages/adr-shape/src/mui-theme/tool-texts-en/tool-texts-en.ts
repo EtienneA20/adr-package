@@ -6,7 +6,10 @@ import type { IShapeUiLocale } from "../shape-ui-locale";
  *
  * @internal
  */
-export const TOOL_TEXTS_EN: Pick<IShapeUiLocale, "holes" | "arrange" | "help" | "viewer"> = {
+export const TOOL_TEXTS_EN: Pick<
+  IShapeUiLocale,
+  "holes" | "arrange" | "help" | "layout" | "viewer"
+> = {
   holes: {
     title: "Hole pattern",
     kind: "Layout",
@@ -83,13 +86,37 @@ export const TOOL_TEXTS_EN: Pick<IShapeUiLocale, "holes" | "arrange" | "help" | 
       ["Drag from a ruler", "Place a guide; drag it back to remove it"],
     ],
   },
+  layout: {
+    workspace: "Workspace",
+    workspaces: { drawing: "Drawing", split: "Drawing and 3D", preview: "3D" },
+    settings: "Settings",
+    selectionTab: "Part",
+    documentTab: "Document",
+    issues: "Issues: {count}",
+    pick: "Choose a part to edit it.",
+  },
   viewer: {
     label: "3D view",
-    views: { front: "Front", top: "Top", side: "Side", "three-quarter": "Three-quarter" },
-    recenter: "Recenter the part",
+    views: {
+      front: "Front",
+      top: "Top",
+      side: "Right",
+      back: "Back",
+      left: "Left",
+      bottom: "Bottom",
+      "three-quarter": "Three-quarter",
+    },
+    recenter: "Recenter",
     fullscreen: "Full screen",
-    orthographic: "No perspective",
+    display: "Display",
+    projection: "Projection",
+    projections: { perspective: "Perspective", orthographic: "No distortion" },
     edges: "Edges",
+    shadows: "Ground shadow",
     capture: "Save an image",
+    chooseView: "Choose a view",
+    viewButton: "Views",
+    cube: "View cube",
+    hint: "Drag to rotate the part",
   },
 };

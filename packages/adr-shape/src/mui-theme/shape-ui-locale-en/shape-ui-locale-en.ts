@@ -23,8 +23,10 @@ export const SHAPE_UI_LOCALE_EN: IShapeUiLocale = {
     zoomOut: "Zoom out",
     fit: "Fit view to document",
     snapping: "Snapping",
-    symmetry: "Symmetric editing",
+    symmetryShort: "Symmetry",
+    symmetry: "Symmetry: mirrored editing",
     polygonSides: "Sides",
+    groups: { shapes: "Shapes", points: "Points", measures: "Measures" },
   },
   anchor: {
     title: "Anchor",

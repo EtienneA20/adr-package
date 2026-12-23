@@ -7,7 +7,8 @@ sidebar_position: 3
 
 Les panneaux de `ShapeEditor` s'utilisent aussi seuls, sous un `ShapeEditorProvider`, pour
 composer une interface sur mesure : chacun lit le store de l'éditeur et le modifie par des
-commandes annulables. Chaque panneau est une région nommée par son titre.
+commandes annulables. Chaque panneau est une carte, région nommée par son titre, et accepte `sx`
+pour changer son cadre ; dans `ShapeEditor`, il devient une section repliable.
 
 ```tsx
 import {
@@ -40,7 +41,8 @@ import {
 
 ## Démo
 
-Une interface composée : canevas à gauche, quatre panneaux à droite. Sélectionner une ancre au
+Une interface composée, avec la barre d'outils horizontale `ShapeToolbar` : canevas à gauche,
+quatre panneaux à droite. Sélectionner une ancre au
 canevas remplit l'inspecteur (un coin s'y arrondit, un trou s'y répète) ; la liste des pièces
 renomme, verrouille, réordonne ou ajoute une pièce ; sélectionner les deux pièces (Maj + clic)
 permet de les aligner ou de les combiner.

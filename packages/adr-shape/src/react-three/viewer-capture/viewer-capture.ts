@@ -8,6 +8,8 @@ import {
   type WebGLRenderer,
 } from "three";
 
+import type { EViewPreset } from "../../view-options";
+
 /**
  * Options d'une capture de `ShapeViewer`.
  *
@@ -26,6 +28,8 @@ export interface IShapeViewerCaptureOptions {
   readonly background?: string;
   /** Type MIME (défaut `image/png`). */
   readonly type?: string;
+  /** Vue prédéfinie à capturer, sans changer celle de l'écran (défaut : la vue courante). */
+  readonly view?: EViewPreset;
 }
 
 /** Moteur de rendu, réduit à ce que la capture utilise. */

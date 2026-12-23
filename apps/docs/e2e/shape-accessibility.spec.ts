@@ -47,8 +47,13 @@ const DEMOS = [
   { path: "/shape/demos/plaque-decoupee", region: "Démo de la plaque découpée", ready: "img" },
 ] as const;
 
-/** Démos de référence vérifiées sur un écran de 360 px de large. */
-const REFERENCE_DEMOS = DEMOS.filter(({ path }) => path.startsWith("/shape/demos/"));
+/** Démos de référence, éditeur et visionneuse vérifiés sur un écran de 360 px de large. */
+const REFERENCE_DEMOS = DEMOS.filter(
+  ({ path }) =>
+    path.startsWith("/shape/demos/") ||
+    path.endsWith("/shape-editor") ||
+    path.endsWith("/shape-viewer"),
+);
 
 /** Modes de couleur du site (clé `theme` de Docusaurus dans `localStorage`). */
 const MODES = ["light", "dark"] as const;
@@ -89,6 +94,10 @@ for (const { path, region, ready } of REFERENCE_DEMOS) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+    // La barre de navigation collante ne doit pas recouvrir une cible de la démo pendant la mesure.
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
     const results = await new AxeBuilder({ page })
       .include(`section[aria-label="${region}"]`)
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

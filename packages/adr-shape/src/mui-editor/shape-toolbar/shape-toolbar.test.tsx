@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EShapeCommandType } from "../../command";
@@ -20,13 +20,12 @@ describe("ShapeToolbar", () => {
     expect(store.getState().tool).toBe(EEditorTool.PAN);
     expect(pan).toHaveAttribute("aria-pressed", "true");
     expect(pan).toHaveAttribute("aria-keyshortcuts", "H");
-    expect(screen.getByRole("button", { name: "Calibrer un calque" })).not.toHaveAttribute(
-      "aria-keyshortcuts",
-    );
     await user.click(pan);
     expect(store.getState().tool).toBe(EEditorTool.PAN);
     expect(screen.queryByRole("button", { name: "Zoom avant" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Édition symétrique" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Symétrie : édition en miroir" }),
+    ).not.toBeInTheDocument();
   });
 
   it("limite les outils proposés et ajoute les actions en enfants", () => {
@@ -73,7 +72,7 @@ describe("ShapeToolbar", () => {
     expect(snapping).toHaveAttribute("aria-pressed", "true");
     await user.click(snapping);
     expect(store.getState().snapping.enabled).toBe(false);
-    const symmetry = screen.getByRole("button", { name: "Édition symétrique" });
+    const symmetry = screen.getByRole("button", { name: "Symétrie : édition en miroir" });
     await user.click(symmetry);
     expect(store.getState().symmetry).toBe(axis);
     expect(symmetry).toHaveAttribute("aria-pressed", "true");
@@ -81,13 +80,39 @@ describe("ShapeToolbar", () => {
     expect(store.getState().symmetry).toBeUndefined();
   });
 
-  it("propose les outils de dessin, et le nombre de côtés du polygone", async () => {
+  it("réunit les autres outils dans des menus nommés, avec leurs touches", async () => {
+    const { store, user } = renderInEditor(<ShapeToolbar sx={{ p: 1 }} />);
+    expect(screen.getByRole("toolbar")).toHaveStyle({ padding: "8px" });
+    const measures = screen.getByRole("button", { name: "Mesures" });
+    expect(measures).toHaveAttribute("aria-haspopup", "menu");
+    expect(measures).toHaveAttribute("aria-expanded", "false");
+    await user.click(measures);
+    const menu = within(screen.getByRole("menu", { name: "Mesures" }));
+    expect(menu.getByRole("menuitemradio", { name: "Mesurer" })).toHaveAttribute(
+      "aria-keyshortcuts",
+      "L",
+    );
+    expect(menu.getByRole("menuitemradio", { name: "Calibrer un calque" })).not.toHaveAttribute(
+      "aria-keyshortcuts",
+    );
+    await user.click(menu.getByRole("menuitemradio", { name: "Mesurer" }));
+    expect(store.getState().tool).toBe(EEditorTool.MEASURE);
+    const active = await screen.findByRole("button", { name: "Mesures : Mesurer" });
+    expect(active).toHaveAttribute("aria-pressed", "true");
+    await user.click(active);
+    expect(screen.getByRole("menuitemradio", { name: "Mesurer" })).toBeChecked();
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+  });
+
+  it("montre le nombre de côtés avec l'outil Polygone", async () => {
     const { store, user } = renderInEditor(<ShapeToolbar />);
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
-    for (const name of ["Rectangle", "Cercle", "Plume", "Mesurer", "Polygone"]) {
-      await user.click(screen.getByRole("button", { name }));
-      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
-    }
+    act(() => {
+      store.setTool(EEditorTool.POLYGON);
+    });
     const sides = screen.getByRole("spinbutton", { name: "Côtés" });
     await user.click(sides);
     await user.keyboard("{ArrowUp}{ArrowUp}{Enter}");

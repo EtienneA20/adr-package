@@ -1,10 +1,5 @@
 import { interpolate } from "@etiennea20/adr-misc";
-import {
-  useConfirm,
-  TooltipIconButton,
-  TitledSection,
-  TextCommitField,
-} from "@etiennea20/adr-react/mui";
+import { useConfirm, TooltipIconButton, TextCommitField } from "@etiennea20/adr-react/mui";
 import { List, ListItem, Stack, Typography } from "@mui/material";
 import type { ReactElement } from "react";
 
@@ -18,8 +13,8 @@ import {
   LockOpenIcon,
   SelectToolIcon,
 } from "../../mui-icons";
-import { useExecuteSafely } from "../../mui-shared";
-import { useShapeUiLocale } from "../../mui-theme";
+import { useExecuteSafely, PanelSection } from "../../mui-shared";
+import { type IShapePanelProps, useShapeUiLocale } from "../../mui-theme";
 import { useSelection, useShapeDocument } from "../../react";
 import { ESelectionKind, isSelected } from "../../selection";
 import { AddPartMenu } from "../add-part-menu";
@@ -99,7 +94,7 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
           label={locale.name}
           value={name}
           onCommit={rename}
-          sx={{ flex: "1 1 120px" }}
+          sx={{ flex: "1 1 110px" }}
         />
         <TooltipIconButton
           label={interpolate(part.locked ? locale.unlock : locale.lock, { name })}
@@ -129,6 +124,7 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
  * supprimer après confirmation (ses cotes partent avec elle ; l'action s'annule). Un menu ajoute
  * une pièce simple (rectangle, cercle, polygone). À placer sous un `ShapeEditorProvider`.
  *
+ * @param props - Voir {@link IShapePanelProps}.
  * @returns Le panneau.
  * @throws {@link ShapeError} `INVALID_ARGUMENT` hors d'un `ShapeEditorProvider`.
  * @example
@@ -140,7 +136,7 @@ function PartRow({ part, index, count, onRemove }: IPartRowProps): ReactElement 
  * ```
  * @since 0.1.0
  */
-export function PartList(): ReactElement {
+export function PartList({ sx }: IShapePanelProps): ReactElement {
   const locale = useShapeUiLocale();
   const { document } = useShapeDocument();
   const run = useExecuteSafely();
@@ -162,7 +158,7 @@ export function PartList(): ReactElement {
     });
   };
   return (
-    <TitledSection size="small" title={locale.parts.title}>
+    <PanelSection title={locale.parts.title} sx={sx}>
       {parts.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {locale.parts.empty}
@@ -182,6 +178,6 @@ export function PartList(): ReactElement {
       )}
       <AddPartMenu />
       {dialog}
-    </TitledSection>
+    </PanelSection>
   );
 }

@@ -9,8 +9,8 @@ Panneau MUI du volume de la pièce sélectionnée, relié au store de l'éditeur
 pièce reste plane), **plaque** (épaisseur, décalage en hauteur, profils de bord par plages,
 chacun avec son [`EdgeProfileEditor`](./edge-profile-editor.mdx)) ou **loft** (axe,
 interpolation, sections). Chaque modification est une commande `SET_PART_VOLUME`, annulable
-comme les autres ; une saisie impossible est refusée et annoncée. Il fait partie des panneaux
-par défaut de [`ShapeEditor`](./shape-editor.mdx).
+comme les autres ; une saisie impossible est refusée et annoncée. Il fait partie de l'onglet
+« Pièce » de [`ShapeEditor`](./shape-editor.mdx).
 
 ```tsx
 import { VolumePanel } from "@etiennea20/adr-shape/mui";
@@ -61,16 +61,19 @@ function createBody() {
   return store;
 }
 
-function Preview({ store }) {
-  const document = useSyncExternalStore(store.subscribe, () => store.getState().editor.document);
+function Preview() {
+  const { document } = useShapeDocument();
+  const { controls, viewerProps } = useViewerControls({ fileName: "corps" });
   return (
-    <ShapeViewer
-      document={document}
-      // Aperçu plus léger que les réglages par défaut : remaillé à chaque saisie.
-      meshOptions={{ tolerance: 0.2, profileEdgeLength: 2 }}
-      height={320}
-      label="Aperçu 3D du corps de guitare"
-    />
+    <ViewerControls controls={controls} height="100%">
+      <ShapeViewer
+        document={document}
+        // Aperçu plus léger que les réglages par défaut : remaillé à chaque saisie.
+        meshOptions={{ tolerance: 0.2, profileEdgeLength: 2 }}
+        label="Aperçu 3D du corps de guitare"
+        {...viewerProps}
+      />
+    </ViewerControls>
   );
 }
 
@@ -78,10 +81,7 @@ function Demo() {
   const [store] = useState(createBody);
   return (
     <Box component="section" aria-label="Démo du panneau de volume">
-      <ShapeEditor store={store} height={420} />
-      <Box sx={{ mt: 2 }}>
-        <Preview store={store} />
-      </Box>
+      <ShapeEditor store={store} preview={<Preview />} height={720} />
     </Box>
   );
 }
@@ -101,7 +101,7 @@ interface composée :
 </ShapeEditorProvider>
 ```
 
-Il n'a pas de props : la pièce éditée est celle du premier élément sélectionné, et les
+Sa seule prop est `sx` (styles du cadre) : la pièce éditée est celle du premier élément sélectionné, et les
 longueurs s'affichent dans l'unité du document (`displayUnit`). Ses textes sont dans la
 section `volume` de la locale (`IShapeUiLocale`).
 

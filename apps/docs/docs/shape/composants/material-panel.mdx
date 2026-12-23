@@ -9,7 +9,7 @@ Panneau MUI du matériau de la pièce sélectionnée, relié au store de l'édit
 **zone** (toute la pièce, faces, flancs, profils de bord, extrémités), du **matériau** dans un
 catalogue ([`MaterialPicker`](./material-picker.mdx)), de sa **teinte** et de sa
 **finition**, et réglage des **motifs de surface**. Chaque modification est une commande
-annulable. [`ShapeEditor`](./shape-editor.mdx) l'ajoute à ses panneaux quand il reçoit un
+annulable. [`ShapeEditor`](./shape-editor.mdx) l'ajoute à l'onglet « Pièce » quand il reçoit un
 `catalog`.
 
 ```tsx
@@ -18,7 +18,8 @@ import { MaterialPanel } from "@etiennea20/adr-shape/mui";
 
 ## Démo
 
-Une plaque striée et une patte, toutes deux en noyer. Sélectionner une pièce, puis choisir un
+Une plaque striée et une patte, toutes deux en noyer. Sélectionner une pièce, ouvrir le panneau
+« Matériau » de l'onglet « Pièce », puis choisir un
 autre matériau, une zone (« Flancs » en laiton…), une finition ou une teinte : l'aperçu 3D
 suit, et `Ctrl+Z` annule. Le noyer étant partagé, le panneau prévient que le modifier change
 les deux pièces ; « Dupliquer pour cette pièce » en fait une copie propre.
@@ -96,15 +97,18 @@ function createStore() {
   return store;
 }
 
-function Preview({ store }) {
-  const document = useSyncExternalStore(store.subscribe, () => store.getState().editor.document);
+function Preview() {
+  const { document } = useShapeDocument();
+  const { controls, viewerProps } = useViewerControls({ fileName: "plaque" });
   return (
-    <ShapeViewer
-      document={document}
-      meshOptions={{ tolerance: 0.2 }}
-      height={320}
-      label="Aperçu 3D de la plaque et de la patte"
-    />
+    <ViewerControls controls={controls} height="100%">
+      <ShapeViewer
+        document={document}
+        meshOptions={{ tolerance: 0.2 }}
+        label="Aperçu 3D de la plaque et de la patte"
+        {...viewerProps}
+      />
+    </ViewerControls>
   );
 }
 
@@ -122,10 +126,7 @@ function Demo() {
   );
   return (
     <Box component="section" aria-label="Démo du panneau de matériau">
-      <ShapeEditor store={store} catalog={catalog} height={420} />
-      <Box sx={{ mt: 2 }}>
-        <Preview store={store} />
-      </Box>
+      <ShapeEditor store={store} catalog={catalog} preview={<Preview />} height={720} />
     </Box>
   );
 }

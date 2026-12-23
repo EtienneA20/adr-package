@@ -23,7 +23,7 @@ démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 - Purs et sans `"use client"` : cœur, `/schema`, `/mesh`, `/texture`, `/texture-node`,
   `/three` (Node, Web Worker, serveur). Avec `"use client"` : `/react` (store et hooks
   headless), `/react-konva` (`ShapeCanvas`, `SectionView`), `/react-three` (`ShapeViewer`),
-  `/mui` (`ShapeEditor`, panneaux, `MaterialPicker`, `ConfiguratorStepper`, textes par
+  `/mui` (`ShapeEditor`, panneaux, `ViewerControls`, `MaterialPicker`, `ConfiguratorStepper`, textes par
   `IShapeUiLocale`). peerDependencies : `zod` (`/schema`), `sharp` (`/texture-node`), `three`
   (`/three`), `konva` + `react-konva`, `@react-three/fiber` + `drei`, `@mui/material` +
   emotion + `@etiennea20/adr-react` (`/mui`), `@etiennea20/adr-misc` (`/react`, `/mui`).
@@ -36,7 +36,8 @@ démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 
 1. **Éditeur** : `<ShapeEditor document={createDocument({ parts })} />` sous le thème MUI ;
    enregistrer par `createShapeEditorStore(document, { onDocumentChange })` passé en `store`
-   et `serializeDocument`. Interface composée : `ShapeEditorProvider` + `ShapeCanvas`
+   et `serializeDocument`. Aperçu 3D dans l'éditeur : `preview={<Preview />}`, qui lit
+   `useShapeDocument`. Styles : `sx` et `slotProps`. Interface composée : `ShapeEditorProvider` + `ShapeCanvas`
    (`theme={useMuiCanvasTheme()}`) + panneaux (`GridPanel`, `VolumePanel`, `ExportMenu`…) ;
    hooks `useShapeDocument` (`execute`), `useDimensions` (`setValue`), `useShapeEditorStore`.
 2. **Pièce paramétrique** : document recalculé (`createRectanglePath` avec `cornerRadius`,
@@ -46,8 +47,10 @@ démos couteau, guitare, plaque découpée, sécurité des fichiers reçus).
 targetPoint, point, rotation, mirrored }` ; garder des identifiants d'ancres stables pour
    que plages et points survivent à un `SET_CONTOUR`. Symétrie : `mirrorComplete`.
 4. **Volume et 3D** : `createExtrusion(épaisseur, traitements)` (profil sur des `edgeRanges`,
-   `faces`) ou `createLoft(axe, sections)` ; `<ShapeViewer document meshOptions />`, document
-   lu par `useSyncExternalStore(store.subscribe, () => store.getState().editor.document)` ;
+   `faces`) ou `createLoft(axe, sections)`. Affichage : `const { controls, viewerProps } =
+useViewerControls()`, puis `<ViewerControls controls={controls}><ShapeViewer document
+{...viewerProps} /></ViewerControls>` (cube de vue, vignettes au doigt, barre) ; `ShapeViewer`
+   seul pour un aperçu figé. Hors de l'éditeur, lire le document par `useSyncExternalStore` ;
    gros document : `createMeshWorkerClient` + `exposeMeshWorker` (prop `worker`).
 5. **Matériaux** : `createMaterial` (cartes, `textureSize` en mm, finition, teinte),
    `createMemoryCatalog` ; `ShapeEditor catalog` ajoute `MaterialPanel` ; sinon
@@ -103,9 +106,9 @@ parseShapeDocument }, onComplete })` et `ConfiguratorStepper` ; une commande par
 - [three](reference.md#three) : conversion vers three.js : géométries, placements, matériaux d'aperçu et du document, cache de textures, libération (sous-chemin `/three`) (`disposeObject`, `IDocumentMaterials`, `ICreateDocumentMaterialsOptions`, `createDocumentMaterials`, `ICreateDocumentObjectOptions`, `createDocumentObject`, `placementMatrix`, `IPreviewColors`, `createPreviewMaterials`, `ITextureCache`, `ITextureLoader`, `createTextureCache`, `toBufferGeometry`, `toThreeMaterial`)
 - [react](reference.md#react) : éditeur headless (sous-chemin `/react`) : store, fournisseur, hooks, vue, outils, raccourcis, contrôleur pointeur, locales (`IDraftStorage`, `createLocalStorageDraft`, `IEditorLocale`, `EDITOR_LOCALE_FR`, `EDITOR_LOCALE_EN`, `EEditorPreviewKind`, `IEditorPreview`, `ICalibrationRequest`, `EEditorTool`, `fitViewport`, `IPointerControllerOptions`, `IPointerController`, `createPointerController`, `IPointerInput`, `IShapeEditorProviderProps`, `ShapeEditorProvider`, `IShapeEditorState`, `IShapeEditorStore`, `ICreateShapeEditorStoreOptions`, `createShapeEditorStore`, `EShortcutAction`, `IShortcutBindings`, `DEFAULT_SHORTCUTS`, `ISnapSettings`, `DEFAULT_SNAP_SETTINGS`, `IConfiguratorDraftOptions`, `IUseConfiguratorOptions`, `IUseConfiguratorResult`, `useConfigurator`, `IUseDimensionsResult`, `useDimensions`, `IUseHistoryResult`, `useHistory`, `IUseMaterialCatalogOptions`, `IUseMaterialCatalogResult`, `useMaterialCatalog`, `IUsePointerControllerOptions`, `IUsePointerControllerResult`, `usePointerController`, `IUseReferenceImagesResult`, `useReferenceImages`, `IUseSelectionResult`, `useSelection`, `IUseShapeDocumentResult`, `useShapeDocument`, `useShapeEditorStore`, `useShapeEditor`, `useShortcuts`, `IUseSnappingResult`, `useSnapping`, `IUseSymmetryResult`, `useSymmetry`, `IUseToolResult`, `useTool`, `IUseViewportResult`, `useViewport`, `worldToScreen`, `screenToWorld`, `IViewport`, `IZoomLimits`, `zoomViewportAt`, `IDrawSettings`, `DEFAULT_DRAW_SETTINGS`, `IRulerGuide`)
 - [react-konva](reference.md#react-konva) : canevas d'édition 2D (sous-chemin `/react-konva`) : `ShapeCanvas`, thèmes du canevas, rendus substituables (`IPartFill`, `IPartRenderProps`, `IAnchorRenderProps`, `IHandleRenderProps`, `IDimensionRenderProps`, `IGuideRenderProps`, `IIssueRenderProps`, `ICanvasRenderers`, `ICanvasTheme`, `DEFAULT_CANVAS_THEME`, `DARK_CANVAS_THEME`, `ISectionViewProps`, `SectionView`, `IShapeCanvasProps`, `ShapeCanvas`)
-- [react-three](reference.md#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`, `EViewProjection`)
-- [mui-theme](reference.md#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`)
-- [mui-editor](reference.md#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor`, `ShapeToolbar`, aide des raccourcis et barre de la visionneuse (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`, `ShortcutHelp`, `IShortcutHelpProps`, `ViewerToolbar`, `IViewerToolbarProps`)
+- [react-three](reference.md#react-three) : visionneuse 3D (sous-chemin `/react-three`) : `ShapeViewer`, maillage en arrière-plan, vues prédéfinies (`IShapeViewerHandle`, `IShapeViewerProps`, `ShapeViewer`, `IUseDocumentMeshOptions`, `IUseDocumentMeshResult`, `useDocumentMesh`, `EViewPreset`, `IShapeViewerCaptureOptions`, `EViewProjection`, `IViewOrientation`)
+- [mui-theme](reference.md#mui-theme) : locale de l'interface MUI (FR / EN, surcharge) et thème du canevas dérivé du thème MUI (sous-chemin `/mui`) (`ICanvasPalette`, `canvasThemeFromPalette`, `ShapeUiLocaleOverrides`, `mergeShapeUiLocale`, `SHAPE_UI_LOCALE_EN`, `SHAPE_UI_LOCALE_FR`, `IShapeUiLocaleProviderProps`, `ShapeUiLocaleProvider`, `useShapeUiLocale`, `IShapeUiLocale`, `useMuiCanvasTheme`, `EEditorWorkspace`, `IShapePanelProps`)
+- [mui-editor](reference.md#mui-editor) : éditeur MUI prêt à l'emploi (sous-chemin `/mui`) : `ShapeEditor`, `ShapeToolbar`, aide des raccourcis, commandes de la visionneuse 3D (`ViewerControls`, cube de vue, barre) (`IShapeEditorProps`, `ShapeEditor`, `IShapeToolbarProps`, `ShapeToolbar`, `ShortcutHelp`, `IShortcutHelpProps`, `ViewerToolbar`, `IViewerToolbarProps`, `IShapeEditorSlots`, `IShapeEditorSlotProps`, `IViewerDisplayProps`, `useViewerControls`, `IUseViewerControlsOptions`, `IUseViewerControlsResult`, `IViewerControlsState`, `IControlledViewerProps`, `IViewerActions`, `IOrientationSource`, `ViewerControls`, `IViewerControlsProps`, `ViewCube`, `IViewCubeProps`)
 - [mui-panels](reference.md#mui-panels) : panneaux MUI de l'éditeur (sous-chemin `/mui`) : inspecteurs, cotes, pièces, grille, calques, validation, menu d'export et ses formats (`AnchorInspector`, `IDefaultExportFormatsOptions`, `defaultExportFormats`, `DimensionPanel`, `IExportFormat`, `IExportedFile`, `IExportMenuProps`, `ExportMenu`, `GridPanel`, `PartList`, `IImageFile`, `IReferenceImagePanelProps`, `ReferenceImagePanel`, `SelectionInspector`, `IPngExportOptions`, `ValidationPanel`, `ArrangePanel`)
 - [mui-volume](reference.md#mui-volume) : volume dans l'interface MUI (sous-chemin `/mui`) : `VolumePanel` et `EdgeProfileEditor` (`IEdgeProfileEditorProps`, `EdgeProfileEditor`, `VolumePanel`)
 - [mui-material](reference.md#mui-material) : matériaux dans l'interface MUI (sous-chemin `/mui`) : `MaterialPicker` et `MaterialPanel` (`IMaterialPanelProps`, `MaterialPanel`, `IMaterialPickerProps`, `MaterialPicker`)

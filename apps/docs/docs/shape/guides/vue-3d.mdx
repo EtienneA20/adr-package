@@ -50,12 +50,17 @@ que soit la taille de l'objet. Le cadrage suit la boîte englobante du document.
 
 ## Vues, rotation, capture
 
-- Vues prédéfinies (`EViewPreset`) : `FRONT`, `TOP`, `SIDE`, `THREE_QUARTER` (défaut), en
+- Vues prédéfinies (`EViewPreset`) : `THREE_QUARTER` (défaut), `FRONT`, `BACK`, `LEFT`, `SIDE` (la
+  droite), `TOP` et `BOTTOM`, en
   prop contrôlée (`view`) ou par la poignée (`ref.current.setView`). `onViewChange` reçoit
   `undefined` après une rotation libre.
 - Rotation à la souris ou au doigt (contrôles orbitaux de drei), zoom à la molette.
+  `onOrientationChange` suit l'angle de la caméra (azimut et élévation, en degrés).
+- Interface toute prête : [`ViewerControls`](../composants/shape-viewer.mdx#commandes-de-la-vue)
+  (`/mui`) ajoute le cube de vue, ou des vignettes au doigt, et une barre de trois boutons nommés.
 - `ref.current.capture({ width, height, background, type })` rend la vue à la taille demandée
-  et renvoie un `Blob` (PNG par défaut), par exemple pour une vignette de commande.
+  et renvoie un `Blob` (PNG par défaut), par exemple pour une vignette de commande ; `view` prend
+  l'image d'une autre vue sans bouger celle qui est affichée.
 
 ## Matériaux et éclairage
 

@@ -1,18 +1,20 @@
-import { TooltipIconButton } from "@etiennea20/adr-react/mui";
-import { Stack, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Stack, type SxProps, type Theme, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import type { ReactElement, ReactNode } from "react";
 
-import {
-  CameraIcon,
-  CubeIcon,
-  EdgesIcon,
-  FitIcon,
-  FullscreenIcon,
-  ProjectionIcon,
-} from "../../mui-icons";
-import { TOUCH_TARGETS } from "../../mui-shared";
+import { FitIcon, FullscreenIcon } from "../../mui-icons";
+import { mergeSx, TOGGLE_CONTRAST, TOUCH_TARGETS } from "../../mui-shared";
 import { useShapeUiLocale } from "../../mui-theme";
-import { EViewPreset, EViewProjection } from "../../view-options";
+import { EViewPreset } from "../../view-options";
+import { ViewerBarButton } from "../viewer-bar-button";
+import { type IViewerDisplayProps, ViewerDisplayMenu } from "../viewer-display-menu";
+
+/** Vues proposées par les boutons de la barre : les autres se choisissent au cube de vue. */
+const TOOLBAR_VIEWS = [
+  EViewPreset.FRONT,
+  EViewPreset.TOP,
+  EViewPreset.SIDE,
+  EViewPreset.THREE_QUARTER,
+] as const;
 
 /**
  * Props de {@link ViewerToolbar}. Un bouton n'est affiché que si son action est donnée.
@@ -23,27 +25,23 @@ import { EViewPreset, EViewProjection } from "../../view-options";
  * ```
  * @since 0.2.0
  */
-export interface IViewerToolbarProps {
+export interface IViewerToolbarProps extends IViewerDisplayProps {
   /** Vue prédéfinie montrée, `undefined` quand la caméra a été tournée (`onViewChange`). */
-  readonly view?: EViewPreset;
+  readonly view?: EViewPreset | undefined;
   /** Choix d'une vue prédéfinie. */
   readonly onViewChange?: (view: EViewPreset) => void;
   /** Recadre la pièce (`ref.recenter()`). */
   readonly onRecenter?: () => void;
   /** Bascule le plein écran (`ref.toggleFullscreen()`). */
   readonly onFullscreen?: () => void;
-  /** Projection de la visionneuse. */
-  readonly projection?: EViewProjection;
-  /** Choix de la projection. */
-  readonly onProjectionChange?: (projection: EViewProjection) => void;
-  /** Arêtes vives affichées. */
-  readonly edges?: boolean;
-  /** Affiche ou masque les arêtes. */
-  readonly onEdgesChange?: (edges: boolean) => void;
-  /** Enregistre une image (`ref.capture()`). */
-  readonly onCapture?: () => void;
+  /** Icônes au-dessus des textes, boutons de même largeur : barre d'un petit écran. */
+  readonly stacked?: boolean;
+  /** Actions ajoutées au début. */
+  readonly startActions?: ReactNode;
   /** Actions ajoutées à la fin. */
   readonly children?: ReactNode;
+  /** Styles MUI ajoutés à la barre. */
+  readonly sx?: SxProps<Theme> | undefined;
 }
 
 /**
@@ -65,15 +63,14 @@ function ViewButtons({
       exclusive
       size="small"
       value={view ?? null}
-      // Gris par défaut de MUI trop pâle sur le fond d'une page (contraste AA).
-      sx={{ "& .MuiToggleButton-root:not(.Mui-selected)": { color: "text.secondary" } }}
+      sx={{ mr: 0.5, ...TOGGLE_CONTRAST }}
       onChange={(_event, next: EViewPreset | null) => {
         // Un clic sur la vue déjà choisie y revient : la caméra a pu bouger depuis.
         const chosen = next ?? view;
         if (chosen) onViewChange(chosen);
       }}
     >
-      {Object.values(EViewPreset).map((preset) => (
+      {TOOLBAR_VIEWS.map((preset) => (
         <ToggleButton key={preset} value={preset} sx={{ textTransform: "none", px: 1.5 }}>
           {views[preset]}
         </ToggleButton>
@@ -83,9 +80,10 @@ function ViewButtons({
 }
 
 /**
- * Barre de commandes d'une visionneuse 3D (`role="toolbar"`) : vues prédéfinies, recadrage,
- * vue sans perspective, arêtes, plein écran et capture. Elle ne dépend pas de three : ses
- * actions se relient aux props et à la `ref` de `ShapeViewer` (`/react-three`).
+ * Barre de commandes d'une visionneuse 3D (`role="toolbar"`) : vues prédéfinies, « Recadrer »,
+ * « Affichage » (projection, contours, ombre, image) et « Plein écran », tous avec leur texte.
+ * Elle ne dépend pas de three : ses actions se relient aux props et à la `ref` de `ShapeViewer`
+ * (`/react-three`). `ViewerControls` la relie toute seule, avec le cube de vue.
  *
  * @param props - Voir {@link IViewerToolbarProps}.
  * @returns La barre.
@@ -103,54 +101,40 @@ function ViewButtons({
  * @since 0.2.0
  */
 export function ViewerToolbar(props: IViewerToolbarProps): ReactElement {
+  const { view, onViewChange, onRecenter, onFullscreen, stacked = false, ...rest } = props;
+  const { startActions, children, sx, ...display } = rest;
   const locale = useShapeUiLocale().viewer;
-  const { onViewChange, onProjectionChange, onEdgesChange } = props;
-  const isOrthographic = props.projection === EViewProjection.ORTHOGRAPHIC;
-  const actions = [
-    { label: locale.recenter, icon: <FitIcon fontSize="small" />, onClick: props.onRecenter },
-    {
-      label: locale.orthographic,
-      icon: isOrthographic ? <ProjectionIcon fontSize="small" /> : <CubeIcon fontSize="small" />,
-      pressed: isOrthographic,
-      onClick:
-        onProjectionChange &&
-        (() => {
-          onProjectionChange(
-            isOrthographic ? EViewProjection.PERSPECTIVE : EViewProjection.ORTHOGRAPHIC,
-          );
-        }),
-    },
-    {
-      label: locale.edges,
-      icon: <EdgesIcon fontSize="small" />,
-      pressed: props.edges === true,
-      onClick:
-        onEdgesChange &&
-        (() => {
-          onEdgesChange(props.edges !== true);
-        }),
-    },
-    {
-      label: locale.fullscreen,
-      icon: <FullscreenIcon fontSize="small" />,
-      onClick: props.onFullscreen,
-    },
-    { label: locale.capture, icon: <CameraIcon fontSize="small" />, onClick: props.onCapture },
-  ];
   return (
     <Stack
       role="toolbar"
       aria-label={locale.label}
       direction="row"
-      sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, ...TOUCH_TARGETS }}
+      sx={mergeSx(
+        { alignItems: "center", flexWrap: stacked ? "nowrap" : "wrap", gap: 0.5 },
+        TOUCH_TARGETS,
+        sx,
+      )}
     >
-      {onViewChange && <ViewButtons view={props.view} onViewChange={onViewChange} />}
-      <Stack direction="row">
-        {actions.map((action) =>
-          action.onClick ? <TooltipIconButton key={action.label} {...action} /> : null,
-        )}
-      </Stack>
-      {props.children}
+      {startActions}
+      {onViewChange && <ViewButtons view={view} onViewChange={onViewChange} />}
+      {onRecenter && (
+        <ViewerBarButton
+          label={locale.recenter}
+          icon={<FitIcon fontSize="small" />}
+          stacked={stacked}
+          onClick={onRecenter}
+        />
+      )}
+      <ViewerDisplayMenu {...display} stacked={stacked} />
+      {onFullscreen && (
+        <ViewerBarButton
+          label={locale.fullscreen}
+          icon={<FullscreenIcon fontSize="small" />}
+          stacked={stacked}
+          onClick={onFullscreen}
+        />
+      )}
+      {children}
     </Stack>
   );
 }

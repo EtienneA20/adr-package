@@ -6,7 +6,10 @@ import type { IShapeUiLocale } from "../shape-ui-locale";
  *
  * @internal
  */
-export const TOOL_TEXTS_FR: Pick<IShapeUiLocale, "holes" | "arrange" | "help" | "viewer"> = {
+export const TOOL_TEXTS_FR: Pick<
+  IShapeUiLocale,
+  "holes" | "arrange" | "help" | "layout" | "viewer"
+> = {
   holes: {
     title: "Série de trous",
     kind: "Disposition",
@@ -83,13 +86,37 @@ export const TOOL_TEXTS_FR: Pick<IShapeUiLocale, "holes" | "arrange" | "help" | 
       ["Glisser depuis une règle", "Poser un repère ; l'y ramener le retire"],
     ],
   },
+  layout: {
+    workspace: "Espace de travail",
+    workspaces: { drawing: "Dessin", split: "Dessin et 3D", preview: "3D" },
+    settings: "Réglages",
+    selectionTab: "Pièce",
+    documentTab: "Document",
+    issues: "Problèmes : {count}",
+    pick: "Choisissez une pièce pour la modifier.",
+  },
   viewer: {
     label: "Vue 3D",
-    views: { front: "Face", top: "Dessus", side: "Côté", "three-quarter": "Trois quarts" },
-    recenter: "Recadrer la pièce",
+    views: {
+      front: "Face",
+      top: "Dessus",
+      side: "Droite",
+      back: "Arrière",
+      left: "Gauche",
+      bottom: "Dessous",
+      "three-quarter": "Trois quarts",
+    },
+    recenter: "Recadrer",
     fullscreen: "Plein écran",
-    orthographic: "Vue sans perspective",
-    edges: "Arêtes",
+    display: "Affichage",
+    projection: "Projection",
+    projections: { perspective: "Perspective", orthographic: "Sans déformation" },
+    edges: "Contours",
+    shadows: "Ombre au sol",
     capture: "Enregistrer une image",
+    chooseView: "Choisir une vue",
+    viewButton: "Vues",
+    cube: "Cube de vue",
+    hint: "Glissez pour tourner la pièce",
   },
 };

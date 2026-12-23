@@ -137,7 +137,11 @@ test("prise en main : l'éditeur minimal ajoute une ancre puis l'annule", async 
   const undo = demo.getByRole("button", { name: "Annuler" });
   await expect(undo).toBeDisabled();
 
-  await demo.getByRole("button", { name: "Ajouter une ancre" }).click();
+  await demo.getByRole("button", { name: "Points" }).click();
+  await page.getByRole("menuitemradio", { name: "Ajouter une ancre" }).click();
+  // Le voile du menu capte les clics jusqu'à son retrait (par rôle, il est déjà introuvable).
+  await expect(page.locator('[role="menu"]')).toHaveCount(0);
+  await demo.getByRole("application").scrollIntoViewIfNeeded();
   const { x, y } = await toPage(page, { x: 60, y: 0 }); // milieu du bord inférieur
   await page.mouse.click(x, y);
   await expect(undo).toHaveAccessibleName("Annuler : Ajouter une ancre");
@@ -183,7 +187,7 @@ test("corps de guitare : l'édition symétrique déplace aussi le reflet de l'an
   await waitForParts(page, 1);
   const viewer = demo.getByRole("img", { name: "Aperçu 3D du corps de guitare" });
   await expect(viewer).toBeVisible();
-  await demo.getByRole("button", { name: "Édition symétrique" }).click();
+  await demo.getByRole("button", { name: "Symétrie" }).click();
 
   // Au clavier : Tab parcourt les ancres de la pièce sélectionnée jusqu'à une ancre de la
   // moitié haute (y > 250 mm), loin de l'axe, puis Alt + flèche haut la monte de 10 mm.
@@ -216,12 +220,14 @@ test("corps de guitare : l'édition symétrique déplace aussi le reflet de l'an
 test("corps de guitare : glisser une ancre garde 60 images par seconde, 3D affichée", async ({
   page,
 }) => {
+  // Sans carte graphique, le glisser à lui seul peut approcher la limite de 30 s.
+  test.slow();
   await page.goto("/shape/demos/corps-de-guitare");
   const demo = page.getByRole("region", { name: "Démo du corps de guitare" });
   await demo.scrollIntoViewIfNeeded();
   await waitForParts(page, 1);
   await expect(demo.getByRole("img", { name: "Aperçu 3D du corps de guitare" })).toBeVisible();
-  await demo.getByRole("button", { name: "Édition symétrique" }).click();
+  await demo.getByRole("button", { name: "Symétrie" }).click();
   // L'ancre la plus haute à l'écran (bord du corps, loin de l'axe), en pixels de la page.
   const start = await page.evaluate(() => {
     const stage = (window as unknown as IKonvaWindow).Konva.stages[0];
@@ -271,7 +277,8 @@ test("corps de guitare : glisser une ancre garde 60 images par seconde, 3D affic
   expect(intervals.length).toBeGreaterThan(40);
   expect(median).toBeLessThanOrEqual(FRAME_BUDGET * 1.1);
   // Quelques images plus longues : rendu WebGL logiciel de Chromium sans écran (SwiftShader).
-  expect(p95).toBeLessThanOrEqual(FRAME_BUDGET * 4);
+  // Marge d'arrondi : les horodatages du navigateur sont à 0,1 ms près.
+  expect(p95).toBeLessThanOrEqual(FRAME_BUDGET * 4 + 0.1);
 });
 
 test("couteau : étapes validées, bois changé, brouillon repris, gabarit téléchargé", async ({

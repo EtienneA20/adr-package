@@ -10,9 +10,10 @@ import {
   type EventDispatcher,
 } from "three";
 
-import { EViewPreset } from "../../view-options";
+import { EViewPreset, type IViewOrientation } from "../../view-options";
 import { cameraLimits } from "../camera-limits";
 import { cameraPlacement, orthographicZoom, viewDirection } from "../camera-placement";
+import { animateView, viewOrientation } from "../view-transition";
 
 /** Champ vertical d'une caméra qui n'est pas en perspective (degrés). */
 const DEFAULT_FOV = 35;
@@ -133,6 +134,35 @@ function frameCamera(camera: Camera, controls: EventDispatcher | null, frame: IF
 }
 
 /**
+ * Caméra qui cadre la scène depuis une vue prédéfinie, sans toucher à celle de l'écran (image
+ * d'une vue, vignette).
+ *
+ * @param camera - Caméra de l'écran, dont la projection est reprise.
+ * @param bounds - Boîte englobante de la scène.
+ * @param view - Vue.
+ * @param image - Taille de l'image (pixels).
+ * @returns La copie, placée.
+ * @internal
+ */
+export function presetCamera(
+  camera: Camera,
+  bounds: Box3,
+  view: EViewPreset,
+  image: { readonly width: number; readonly height: number },
+): Camera {
+  const copy = camera.clone();
+  // Le zoom orthographique se calcule sur le cadre de la caméra, que la capture adapte à l'image.
+  const size =
+    copy instanceof OrthographicCamera
+      ? { width: copy.right - copy.left, height: copy.top - copy.bottom }
+      : image;
+  frameCamera(copy, null, { box: bounds, direction: viewDirection(view), size });
+  limitCamera(copy, null, bounds);
+  copy.updateMatrixWorld();
+  return copy;
+}
+
+/**
  * Cadrage de la scène et limites de la caméra.
  *
  * @internal
@@ -149,11 +179,12 @@ export interface IUseViewFramingResult {
  * chaque vue demandée, au changement de projection (même angle), et au redimensionnement tant
  * qu'une vue est active. Après une rotation libre (vue absente), la caméra reste où
  * l'utilisateur l'a laissée, même si le document change. Ses limites suivent le document et
- * chaque mouvement.
+ * chaque mouvement. Un changement de vue fait tourner la scène (voir `animateView`).
  *
  * @param bounds - Boîte englobante de la scène (mètres).
  * @param view - Vue demandée, absente après une rotation libre.
  * @param viewVersion - Numéro de la demande (une même vue peut être redemandée).
+ * @param onOrientationChange - Annonce de l'orientation, à chaque mouvement de la caméra.
  * @returns Les fonctions de limite et de recadrage.
  * @internal
  */
@@ -161,21 +192,26 @@ export function useViewFraming(
   bounds: Box3 | undefined,
   view: EViewPreset | undefined,
   viewVersion: number,
+  onOrientationChange?: (orientation: IViewOrientation) => void,
 ): IUseViewFramingResult {
   const camera = useThree((state) => state.camera);
   const controls = useThree((state) => state.controls);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const latestBounds = useRef(bounds);
+  // En ref : une fonction écrite en ligne change à chaque rendu et ne doit pas recadrer la vue.
+  const announce = useRef(onOrientationChange);
   const framedCamera = useRef<Camera>(undefined);
   const direction = useRef(viewDirection(EViewPreset.THREE_QUARTER));
   useEffect(() => {
     latestBounds.current = bounds;
-  }, [bounds]);
+    announce.current = onOrientationChange;
+  }, [bounds, onOrientationChange]);
   const limit = useCallback(() => {
     if (!latestBounds.current || framedCamera.current !== camera) return;
     limitCamera(camera, controls, latestBounds.current);
     camera.getWorldDirection(direction.current).negate();
+    announce.current?.(viewOrientation(direction.current));
   }, [camera, controls]);
   const recenter = useCallback(() => {
     const box = latestBounds.current;
@@ -187,9 +223,17 @@ export function useViewFraming(
   }, [camera, controls, size, limit, invalidate]);
   const hasBounds = bounds !== undefined;
   useEffect(() => {
-    if (view === undefined && framedCamera.current === camera) return;
-    if (view !== undefined) direction.current.copy(viewDirection(view));
-    recenter();
+    const framed = framedCamera.current === camera;
+    if (view === undefined && framed) return undefined;
+    const goal = view === undefined ? direction.current : viewDirection(view);
+    const apply = (next: Vector3): void => {
+      direction.current.copy(next);
+      recenter();
+    };
+    if (framed) return animateView(direction.current.clone(), goal, apply);
+    // Première image, ou autre projection : il n'y a pas de vue précédente à quitter.
+    apply(goal);
+    return undefined;
   }, [hasBounds, view, viewVersion, camera, recenter]);
   useEffect(limit, [limit, bounds]);
   return { limit, recenter };

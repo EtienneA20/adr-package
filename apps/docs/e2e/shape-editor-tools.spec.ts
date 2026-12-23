@@ -57,7 +57,8 @@ test("la page défile au-dessus du canevas ; un clic l'active pour zoomer", asyn
   await canvas.scrollIntoViewIfNeeded();
   const active = await canvas.boundingBox();
   if (!active) throw new Error("canevas absent");
-  await page.mouse.click(active.x + active.width - 20, active.y + active.height - 20);
+  // À mi-hauteur : le haut du canevas peut être sous la barre de navigation de la page.
+  await page.mouse.click(active.x + active.width - 20, active.y + active.height / 2);
   const scrolled = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, -300);
   await expect.poll(() => zoomOf(page)).toBeGreaterThan(zoom);
@@ -66,7 +67,10 @@ test("la page défile au-dessus du canevas ; un clic l'active pour zoomer", asyn
 
 test("dessine un rectangle, l'annonce et l'ajoute à la liste des pièces", async ({ page }) => {
   const { demo, canvas } = await openDemo(page);
-  await demo.getByRole("button", { name: "Rectangle", exact: true }).click();
+  await demo.getByRole("button", { name: "Formes" }).click();
+  await page.getByRole("menuitemradio", { name: "Rectangle" }).click();
+  // Le voile du menu capte les clics jusqu'à son retrait (par rôle, il est déjà introuvable).
+  await expect(page.locator('[role="menu"]')).toHaveCount(0);
   await expect(demo.getByText(/Glissez d'un coin à l'autre/)).toBeVisible();
   await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
@@ -80,6 +84,7 @@ test("dessine un rectangle, l'annonce et l'ajoute à la liste des pièces", asyn
   await page.mouse.move(start.x + 60, start.y - 40, { steps: 6 });
   await page.mouse.move(start.x + 120, start.y - 80, { steps: 6 });
   await page.mouse.up();
+  await demo.getByRole("tab", { name: "Document" }).click();
   const parts = demo.getByRole("region", { name: "Pièces" });
   await expect(parts.getByRole("textbox", { name: "Nom de la pièce" })).toHaveCount(3);
   await expect(parts.getByRole("textbox", { name: "Nom de la pièce" }).nth(2)).toHaveValue(
@@ -114,16 +119,42 @@ test("affiche le refus d'une cote nulle sous son champ", async ({ page }) => {
 
 test("aligne puis réunit les deux pièces depuis le panneau d'arrangement", async ({ page }) => {
   const { demo } = await openDemo(page);
+  // L'onglet « Document » garde la liste des pièces pendant une sélection multiple.
+  await demo.getByRole("tab", { name: "Document" }).click();
   const parts = demo.getByRole("region", { name: "Pièces" });
   await parts.getByRole("button", { name: "Sélectionner Plaque" }).click();
-  const arrange = demo.getByRole("region", { name: "Arrangement" });
-  await expect(arrange.getByRole("button", { name: "Réunir" })).toBeDisabled();
   await page.keyboard.down("Shift");
   await parts.getByRole("button", { name: "Sélectionner Équerre" }).click();
   await page.keyboard.up("Shift");
+  await demo.getByRole("tab", { name: "Pièce" }).click();
+  const arrange = demo.getByRole("region", { name: "Arrangement" });
   await expect(arrange.getByRole("button", { name: "Réunir" })).toBeEnabled();
   await arrange.getByRole("button", { name: "Aligner à gauche" }).click();
   await expect(demo.getByRole("button", { name: "Annuler : Aligner à gauche" })).toBeEnabled();
   await arrange.getByRole("button", { name: "Réunir" }).click();
+  await demo.getByRole("tab", { name: "Document" }).click();
   await expect(parts.getByRole("textbox", { name: "Nom de la pièce" })).toHaveCount(1);
+});
+
+test("montre le dessin, la 3D ou les deux, et suit la pièce choisie au canevas", async ({
+  page,
+}) => {
+  const { demo, canvas } = await openDemo(page);
+  const viewer = demo.getByRole("img", { name: "Aperçu 3D de la plaque et de l'équerre" });
+  await expect(viewer).toBeVisible();
+  await demo.getByRole("button", { name: "Dessin", exact: true }).click();
+  await expect(viewer).toHaveCount(0);
+
+  await demo.getByRole("tab", { name: "Document" }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("canevas absent");
+  // Le dessin est recadré dans son nouvel espace : à mi-hauteur, le clic est dans la plaque.
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height / 2);
+  await expect(demo.getByRole("tab", { name: "Pièce" })).toHaveAttribute("aria-selected", "true");
+  await expect(demo.getByRole("region", { name: "Volume" })).toBeVisible();
+
+  await demo.getByRole("button", { name: "3D", exact: true }).click();
+  await expect(viewer).toBeVisible();
+  await expect(canvas).toHaveCount(0);
 });

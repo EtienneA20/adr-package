@@ -103,10 +103,10 @@ n'est pas une contrainte.
 | `src/react/`            | `/react`        | Hooks headless : document, sélection, historique, vue, raccourcis, configurateur |
 | `src/react-konva/`      | `/react-konva`  | `ShapeCanvas`, rendus 2D substituables, vue en coupe `SectionView`               |
 | `src/react-three/`      | `/react-three`  | `ShapeViewer`                                                                    |
-| `src/view-options/`     | `/react-three`  | Vues prédéfinies et projections, sans three (partagées avec `ViewerToolbar`)     |
+| `src/view-options/`     | `/react-three`  | Vues, orientation et projections, sans three (partagées avec `/mui`)             |
 | `src/mui/`              | `/mui`          | Point d'entrée seul : réexporte les six catégories `mui-*` suivantes             |
 | `src/mui-theme/`        | `/mui`          | Locale de l'interface (FR / EN, fusion), thème du canevas dérivé du thème MUI    |
-| `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`, `ShortcutHelp`, `ViewerToolbar`                   |
+| `src/mui-editor/`       | `/mui`          | `ShapeEditor`, `ShapeToolbar`, `ViewerControls`, `ViewCube`, `ViewerToolbar`…    |
 | `src/mui-panels/`       | `/mui`          | Inspecteurs, arrangement, cotes, pièces, grille, calques, validation, export     |
 | `src/mui-volume/`       | `/mui`          | `VolumePanel`, `EdgeProfileEditor`                                               |
 | `src/mui-material/`     | `/mui`          | `MaterialPanel`, `MaterialPicker`                                                |
@@ -119,14 +119,15 @@ aire de polygones), `src/id/` (ids séquentiels), `src/xml/` (lecteur XML sûr d
 SVG), `src/svg-path-data/` (attribut `d` de SVG), `src/io-shared/` (briques communes aux
 formats de fichier : chaînage et imbrication des contours, ancres, dimensions SVG) et
 `src/test-utils/` (générateurs fast-check et documents de test, exclus de la couverture).
-`src/canvas-activation/` (activation au clic des canevas 2D et 3D, hors liste `PURE`, projet
-Vitest `dom`) sert à `/react-konva` et `/react-three`.
+`src/canvas-activation/` (activation au clic des canevas 2D et 3D, plein écran d'un élément ;
+hors liste `PURE`, projet Vitest `dom`) sert à `/react-konva`, `/react-three` et `/mui`.
 
 Catégories privées de `/mui` (hors liste `PURE`, couvertes par le glob `src/mui*/**` d'ESLint
 et du projet Vitest `dom`) : `src/mui-icons/` (icônes au trait dessinées pour le package),
 `src/mui-shared/` (`NumberField`, enveloppe de celui d'adr-react qui convertit les
 longueurs et suit la locale ; garde d'erreurs `useGuardedAction` / `useExecuteSafely` ;
-`RefusalText` ; cibles tactiles `TOUCH_TARGETS`) et `src/mui-test-utils/`
+`RefusalText` ; cibles tactiles `TOUCH_TARGETS` ; cadre des panneaux `PanelSection`, repliable
+dans un `PanelFold` ; `mergeSx`) et `src/mui-test-utils/`
 (`renderInEditor`, réservé aux tests, exclu de la couverture). `/mui` est découpé en
 catégories `mui-*` pour éviter les cycles d'import : `mui-theme` ← `mui-shared` ←
 `mui-panels` / `mui-volume` / `mui-material` ← `mui-editor`. De même, `/mesh` est découpé
@@ -196,7 +197,9 @@ se demande, comme ailleurs dans le monorepo.
   (fonctions de rendu par élément), apparence fournie par un objet de thème du canevas
   (`ICanvasTheme`) ; aucune couleur en dur.
 - `/mui` : style par le thème MUI et `sx` uniquement, thème du canevas **dérivé** du thème MUI,
-  mode clair / sombre via les variables du thème (règles d'`adr-react`). Lire le skill
+  mode clair / sombre via les variables du thème (règles d'`adr-react`). Tout composant public
+  accepte `sx` (fusionné par `mergeSx`) ; un panneau passe par `PanelSection` et
+  `IShapePanelProps`. `/mui` n'importe jamais three : il décrit la visionneuse par un type. Lire le skill
   `adr-ui-design` avant tout travail sur `/mui`.
 - Textes affichés : français par défaut (comme `adr-react`), via un objet de locale complet et
   surchargeable ; une locale anglaise est fournie.

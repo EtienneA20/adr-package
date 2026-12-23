@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderInEditor } from "../../mui-test-utils";
@@ -14,7 +14,7 @@ describe("ViewerToolbar", () => {
     );
     expect(screen.getByRole("toolbar", { name: "Vue 3D" })).toBeInTheDocument();
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Recadrer la pièce" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Recadrer" })).toBeInTheDocument();
   });
 
   it("choisit une vue, et revient à celle déjà choisie", async () => {
@@ -29,30 +29,47 @@ describe("ViewerToolbar", () => {
     expect(onViewChange.mock.calls).toEqual([[EViewPreset.TOP], [EViewPreset.FRONT]]);
   });
 
-  it("bascule la projection et les arêtes, dans les deux sens", async () => {
-    const onProjectionChange = vi.fn();
-    const onEdgesChange = vi.fn();
-    const handlers = { onProjectionChange, onEdgesChange };
-    const first = renderInEditor(<ViewerToolbar {...handlers} />);
-    await first.user.click(screen.getByRole("button", { name: "Vue sans perspective" }));
-    await first.user.click(screen.getByRole("button", { name: "Arêtes" }));
-    first.unmount();
-    const { user } = renderInEditor(
-      <ViewerToolbar {...handlers} projection={EViewProjection.ORTHOGRAPHIC} edges />,
+  it("règle la projection, les contours et l'ombre dans le menu « Affichage »", async () => {
+    const handlers = {
+      onProjectionChange: vi.fn(),
+      onEdgesChange: vi.fn(),
+      onShadowsChange: vi.fn(),
+    };
+    const { user } = renderInEditor(<ViewerToolbar {...handlers} />);
+    const button = screen.getByRole("button", { name: "Affichage" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await user.click(button);
+    const menu = within(screen.getByRole("dialog", { name: "Affichage" }));
+    expect(menu.getByRole("button", { name: "Perspective" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    const projection = screen.getByRole("button", { name: "Vue sans perspective" });
-    expect(projection).toHaveAttribute("aria-pressed", "true");
-    await user.click(projection);
-    await user.click(screen.getByRole("button", { name: "Arêtes" }));
-    expect(onProjectionChange.mock.calls).toEqual([["orthographic"], ["perspective"]]);
-    expect(onEdgesChange.mock.calls).toEqual([[true], [false]]);
+    await user.click(menu.getByRole("button", { name: "Perspective" }));
+    await user.click(menu.getByRole("button", { name: "Sans déformation" }));
+    expect(handlers.onProjectionChange.mock.calls).toEqual([[EViewProjection.ORTHOGRAPHIC]]);
+    expect(menu.getByRole("switch", { name: "Contours" })).not.toBeChecked();
+    expect(menu.getByRole("switch", { name: "Ombre au sol" })).toBeChecked();
+    await user.click(menu.getByRole("switch", { name: "Contours" }));
+    await user.click(menu.getByRole("switch", { name: "Ombre au sol" }));
+    expect(handlers.onEdgesChange).toHaveBeenCalledWith(true);
+    expect(handlers.onShadowsChange).toHaveBeenCalledWith(false);
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("recadre, passe en plein écran et enregistre une image", async () => {
     const actions = { onRecenter: vi.fn(), onFullscreen: vi.fn(), onCapture: vi.fn() };
-    const { user } = renderInEditor(<ViewerToolbar {...actions} />);
-    for (const name of ["Recadrer la pièce", "Plein écran", "Enregistrer une image"])
+    const { user } = renderInEditor(<ViewerToolbar {...actions} stacked sx={{ p: 3 }} />);
+    expect(screen.getByRole("toolbar")).toHaveStyle({ padding: "24px" });
+    for (const name of ["Recadrer", "Plein écran", "Affichage"])
       await user.click(screen.getByRole("button", { name }));
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Enregistrer une image" }));
     for (const action of Object.values(actions)) expect(action).toHaveBeenCalledOnce();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 });

@@ -8,6 +8,8 @@ import {
   DialogContent,
   DialogTitle,
   Typography,
+  type SxProps,
+  type Theme,
 } from "@mui/material";
 import { type ReactElement, useId } from "react";
 
@@ -34,6 +36,8 @@ import {
 export interface IShortcutHelpProps {
   /** Liaisons propres à l'application, celles données à `useShortcuts`. */
   readonly bindings?: Partial<IShortcutBindings>;
+  /** Styles MUI ajoutés au bouton. */
+  readonly sx?: SxProps<Theme>;
 }
 
 /** Préfixe des actions qui choisissent un outil. */
@@ -156,7 +160,7 @@ function HelpGroup({ title, rows }: IHelpGroup): ReactElement {
  * ```
  * @since 0.2.0
  */
-export function ShortcutHelp({ bindings }: IShortcutHelpProps): ReactElement {
+export function ShortcutHelp({ bindings, sx }: IShortcutHelpProps): ReactElement {
   const locale = useShapeUiLocale();
   const store = useShapeEditorStore();
   const open = useShapeEditor((state) => state.helpOpen);
@@ -169,6 +173,7 @@ export function ShortcutHelp({ bindings }: IShortcutHelpProps): ReactElement {
       <TooltipIconButton
         label={locale.help.button}
         icon={<HelpIcon fontSize="small" />}
+        sx={sx}
         onClick={() => {
           store.setHelpOpen(true);
         }}
